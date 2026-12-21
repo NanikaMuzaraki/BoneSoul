@@ -1,52 +1,29 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BONESOUL: Rise of the Undead</title>
-<link rel="stylesheet" href="css/style.css">
+<title>Bonesoul</title>
+<meta name="description" content="A side-scrolling adventure about a very small skeleton in a very old kingdom.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23efe4c6' d='M3 2h10v2h1v6h-2v3H4v-3H2V4h1z'/%3E%3Cpath fill='%23120f1a' d='M4 6h3v3H4zM9 6h3v3H9zM6 11h1v2H6zM9 11h1v2H9z'/%3E%3Cpath fill='%235fe3d0' d='M5 7h1v1H5zM10 7h1v1h-1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
-<canvas id="game"></canvas>
-<div id="hud" hidden>
-  <div class="tl"><canvas id="h-face" width="40" height="40"></canvas>
-    <div class="bars"><div class="bar hp"><i id="h-hp"></i><b id="h-sh"></b><span id="h-hpt"></span></div><div class="bar xp"><i id="h-xp"></i></div><div class="lv"><span id="h-lvl"></span></div><div id="h-buffs"></div></div></div>
-  <div id="h-boss" hidden><div id="h-bn"></div><div class="bar boss"><i id="h-bh"></i></div><div id="h-bp"></div></div>
-  <div class="tr"><canvas id="h-map" width="150" height="100"></canvas><div id="h-floor"></div></div>
-  <div class="bl"><div class="bar soul"><i id="h-so"></i><span id="h-sot"></span></div><div id="h-cur"></div></div>
-  <div id="h-abil"></div>
-  <div class="br"><div id="h-cons"></div></div>
-  <button id="h-evo" data-a="go:evolve" hidden></button>
-  <div id="h-prompt" hidden></div>
+<div id="stage">
+  <canvas id="game" class="px" aria-label="Bonesoul"></canvas>
+  <div id="hud" hidden>
+    <div id="h-main"><div id="h-hp" role="img"></div><div id="h-soul"><i></i></div><div id="h-shards"><img id="h-shard" class="px" alt="Bone Shards"><span id="h-sh">0</span></div></div>
+    <div id="h-boss" hidden><p>The Gravekeeper</p><div id="h-bar"><b></b><i></i></div></div>
+    <div id="h-prompt" hidden></div>
+  </div>
+  <div id="banner" aria-live="polite"></div>
+  <div id="toasts" aria-live="polite"></div>
 </div>
-<div id="banner"></div>
 <div id="screen" hidden></div>
-<div id="toasts" role="status"></div>
-<script src="js/util.js"></script>
-<script src="js/paint.js"></script>
-<script src="data/items.js"></script>
-<script src="data/forms.js"></script>
-<script src="data/abilities.js"></script>
-<script src="data/upgrades.js"></script>
-<script src="data/enemies.js"></script>
-<script src="data/world.js"></script>
-<script src="js/sprites.js"></script>
-<script src="js/rig.js"></script>
-<script src="js/save.js"></script>
-<script src="js/input.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/particles.js"></script>
-<script src="js/map.js"></script>
-<script src="js/combat.js"></script>
-<script src="js/skull.js"></script>
-<script src="js/player.js"></script>
-<script src="js/abilities.js"></script>
-<script src="js/enemy.js"></script>
-<script src="js/boss.js"></script>
-<script src="js/items.js"></script>
-<script src="js/progression.js"></script>
-<script src="js/game.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/main.js"></script>
+<noscript>Bonesoul needs JavaScript.</noscript>
+<script>
+// Browsers refuse ES modules from a file on disk, so opening this page directly uses the single-file copy (see tools/bundle.py)
+(function () { var s = document.createElement('script'); if (location.protocol === 'file:') s.src = 'play-offline.js'; else { s.type = 'module'; s.src = 'src/main.js'; } document.body.appendChild(s); })();
+</script>
 </body>
 </html>

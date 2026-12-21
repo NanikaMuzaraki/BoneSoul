@@ -1,0 +1,68 @@
+// ---------- the player: movement first, everything else on top ----------
+import { G, TS, SET, later } from '../core/state.js';
+import { clamp, rnd, chance } from '../core/util.js';
+import { isDown, wasHit } from '../core/input.js';
+import { FX } from '../core/fx.js';
+import { Snd } from '../core/audio.js';
+import { moveBody, onSpikes, floorAhead, boxHits, tileAt, blocks, PLAT } from '../world/tiles.js';
+import { strike, hurtPlayer, quake } from '../systems/combat.js';
+import { has } from '../systems/progress.js';
+import { drawHero } from './art.js';
+// all the numbers that decide how it feels
+export const MOVE = { run: 116, accel: 1050, stop: 1400, air: 780, airStop: 420, grav: 980, cut: 2.3, fall: 1.12, maxFall: 330, jump: 332, leap: 292, coyote: .09, buffer: .11, roll: 225, rollT: .27, rollCd: .42 };
+export const MENDCOST = 33, BURSTCOST = 33;
+export const newPlayer = (x, y) => ({ x, y, px: x, py: y, w: 8, h: 14, vx: 0, vy: 0, face: 1, ground: false, nudge: true, coyote: 0, buffer: 0, jumping: false, leapt: false, roll: 0, rollCd: 0, atk: null, atkCd: 0, combo: 0, charge: 0, mend: 0, inv: 0, hurt: 0, lock: 0, drop: 0, squash: 0, walk: 0, idle: 0, sit: 0, joy: 0, look: 0, fear: 0, tilt: 0, blink: 2, breath: false, dead: 0, safe: { x, y }, air: 0 });
+export const refillAir = P => { P.leapt = false; };
+export function updPlayer(dt) {
+  const P = G.P, s = G.save.player, S = G.st; P.px = P.x; P.py = P.y; for (const k of ['inv', 'hurt', 'lock', 'drop', 'rollCd', 'atkCd', 'buffer', 'coyote']) P[k] = Math.max(0, P[k] - dt);
+  P.squash *= Math.pow(.0005, dt); P.joy = Math.max(0, P.joy - dt); if (P.dead) { P.dead += dt; return; }
+  const free = !P.lock && !P.hurt && !P.roll, on = a => free && isDown(a), hit = a => free && wasHit(a); let mx = (on('right') ? 1 : 0) - (on('left') ? 1 : 0); if (P.mend > 0) mx = 0;
+  // ---- run ----
+  const top = MOVE.run * (1 + S.spd / 100) * (P.charge > .3 ? .55 : 1);
+  if (P.roll > 0) { P.roll -= dt; P.vx = P.face * MOVE.roll * (P.roll > .07 ? 1 : .6); if (chance(.5)) FX.smoke(P.x, P.y - 1, 1, '#4b4f63'); if (P.roll <= 0) { P.roll = 0; P.rollCd = MOVE.rollCd; } }
+  else if (!P.hurt) { const a = mx ? (P.ground ? MOVE.accel : MOVE.air) : (P.ground ? MOVE.stop : MOVE.airStop), want = mx * top, d = want - P.vx; P.vx += clamp(d, -a * dt * (mx && Math.sign(want) !== Math.sign(P.vx) ? 1.7 : 1), a * dt * (mx && Math.sign(want) !== Math.sign(P.vx) ? 1.7 : 1)); if (mx && !(P.atk && P.atk.t < .12)) P.face = mx; }
+  // ---- jump, with a little forgiveness on both sides ----
+  if (P.ground) { P.coyote = MOVE.coyote; refillAir(P); } if (free && wasHit('jump')) P.buffer = MOVE.buffer;
+  if (P.buffer && free) {
+    if (isDown('down') && P.ground && onThin(P)) { P.drop = .16; P.buffer = 0; P.ground = false; P.coyote = 0; P.y += 1; P.vy = 40; }
+    else if (P.coyote) { P.vy = -MOVE.jump; P.jumping = true; P.buffer = P.coyote = 0; P.ground = false; P.ride = null; P.squash = .32; P.mend = 0; Snd.play('jump'); FX.smoke(P.x, P.y, 3, '#4b4f63'); }
+    else if (has('leap') && !P.leapt) { P.leapt = true; P.vy = -MOVE.leap; P.jumping = true; P.buffer = 0; P.squash = .35; Snd.play('leap'); FX.ring(P.x, P.y, 18, '#83dccb', .35, 3); FX.soul(P.x, P.y, '#83dccb', 8); }
+  }
+  if (P.vy >= 0) P.jumping = false; const lift = P.jumping && !isDown('jump') ? MOVE.cut : P.vy > 0 ? MOVE.fall : 1; P.vy = Math.min(MOVE.maxFall, P.vy + MOVE.grav * lift * dt);
+  // ---- tumble ----
+  if (hit('dodge') && P.ground && !P.rollCd) { if (mx) P.face = mx; P.roll = MOVE.rollT; P.atk = null; P.charge = 0; P.mend = 0; Snd.play('dash'); FX.smoke(P.x, P.y, 5, '#4b4f63'); }
+  // ---- attacks: up, side, down, and a held heavy blow ----
+  const W = S.weapon, speed = 1 + S.asp / 100;
+  if (free && P.mend <= 0) {
+    if (wasHit('attack')) { P.want = .12; P.charge = 0; } P.want = Math.max(0, (P.want || 0) - dt); if (P.want && !P.atkCd) { P.want = 0; swing(P, false); }
+    if (isDown('attack') && !P.atk) { const b = P.charge, full = .55 / (1 + S.charge / 100); P.charge += dt; P.full = P.charge >= full; if (b < .2 && P.charge >= .2) Snd.play('charge'); if (b < full && P.full) { FX.ring(P.x, P.y - 8, 20, '#fff7d0', .25, 2); Snd.play('clink'); } if (P.charge > .2 && chance(.3)) FX.soul(P.x + P.face * 8, P.y - 6, P.full ? '#fff7d0' : '#83dccb', 1); }
+    else if (!isDown('attack') && P.charge) { if (P.full && !P.atkCd) swing(P, true); P.charge = 0; P.full = false; }
+    if (hit('special') && has('burst')) { if (s.soul >= BURSTCOST) burst(P); else { Snd.play('no'); P.dry = .3; } }
+  }
+  P.dry = Math.max(0, (P.dry || 0) - dt); if (P.atk) updSwing(P, dt);
+  // ---- mend: stand still, spend soul ----
+  if (free && P.ground && isDown('mend') && !P.atk && s.health < S.hp && s.soul >= MENDCOST && Math.abs(P.vx) < 40) { P.mend += dt; if (chance(.4)) FX.soul(P.x + rnd(-10, 10), P.y, '#83dccb', 1); if (P.mend >= .85) { P.mend = .001; s.soul -= MENDCOST; s.health++; Snd.play('mend'); FX.ring(P.x, P.y - 8, 26, '#d9fff0', .4, 3); FX.soul(P.x, P.y - 6, '#d9fff0', 12); } } else P.mend = 0;
+  const vy = P.vy, was = P.ground; moveBody(P, dt, P.drop > 0);
+  if (P.ground && !was) { if (vy > 120) { P.squash = -clamp(vy / 900, .12, .36); Snd.play('land'); FX.smoke(P.x, P.y, vy > 280 ? 6 : 3, '#4b4f63'); } P.air = 0; } if (!P.ground) P.air += dt;
+  if (P.ground && !P.ride && !P.lock && !G.fadeTo && !onSpikes(P) && Math.abs(P.x - P.safe.x) > 4 && floorAhead(P, 1, 8) && floorAhead(P, -1, 8) && !onThin(P)) { P.safe = { x: P.x, y: P.y }; }
+  if (onSpikes(P) && !P.lock && !G.fadeTo) hurtPlayer(1, P.x, { hazard: true });
+  // ---- small signs of life ----
+  const busy = Math.abs(P.vx) > 8 || !P.ground || P.atk || P.mend || P.charge || P.hurt; P.walk += P.vx * P.face * dt * .16; if (P.ground && Math.abs(P.vx) > 50) { const n = Math.floor(P.walk / Math.PI); if (n !== P.stepN) { P.stepN = n; Snd.play('step'); } }
+  P.idle = busy ? 0 : P.idle + dt; P.sit = clamp(P.sit + (P.idle > 7 ? dt * 3 : -dt * 8), 0, 1); P.look = !busy && isDown('up') ? -1 : !busy && isDown('down') ? 1 : 0; P.lookT = P.look ? (P.lookT || 0) + dt : 0;
+  if (P.idle > 2 && chance(dt * .5)) P.tilt = P.tilt ? 0 : rnd() < .5 ? -1 : 1; if (busy) P.tilt = 0; P.blink -= dt; if (P.blink < -.12) P.blink = rnd(1.5, 5);
+  const big = G.foes.some(f => !f.dead && f.h > 20 && Math.abs(f.x - P.x) < 90 && Math.abs(f.y - P.y) < 50); P.fear = clamp(P.fear + (big && !P.atk ? dt * 2 : -dt * 3), 0, 1);
+}
+const onThin = P => { if (P.ride) return true; const ty = Math.floor((P.y + 1) / TS); let any = false; for (let tx = Math.floor((P.x - P.w / 2) / TS); tx <= Math.floor((P.x + P.w / 2 - .01) / TS); tx++) { const v = tileAt(tx, ty); if (blocks(v)) return false; if (v === PLAT) any = true; } return any; };
+function swing(P, heavy) {
+  const S = G.st, W = S.weapon, dir = isDown('up') ? 'up' : isDown('down') && !P.ground ? 'down' : 'side', rate = W.rate / (1 + S.asp / 100) * (heavy ? 1.35 : 1); P.combo ^= 1; P.idle = 0; P.sit = 0;
+  P.atk = { t: 0, T: rate, dir, heavy, seen: new Set(), face: P.face, on: .035, off: heavy ? .16 : .12 }; P.atkCd = rate; Snd.play(heavy ? 'heavy' : 'swing'); if (heavy) { P.vx += dir === 'side' ? P.face * 120 : 0; }
+  const r = (W.reach + (heavy ? 9 : 0)) * (1 + S.reach / 100), a = dir === 'up' ? -Math.PI / 2 : dir === 'down' ? Math.PI / 2 : P.face > 0 ? 0 : Math.PI; P.atk.r = r; FX.slash(P.x, P.y - 8, a, r, heavy ? 3 : 2.3, heavy ? '#fff7d0' : '#bff5ea', (P.combo ? 1 : -1) * P.face, heavy ? .22 : .15); const L = FX.l[FX.l.length - 1]; if (L && L.k === 'slash') L.on = P;
+}
+function updSwing(P, dt) {
+  const A = P.atk; A.t += dt; if (A.t >= A.on && A.t <= A.off) {
+    const r = A.r, b = A.dir === 'side' ? { x: A.face > 0 ? P.x - 4 : P.x - r, y: P.y - 20, w: r + 4, h: 22 } : A.dir === 'up' ? { x: P.x - 13, y: P.y - 10 - r, w: 26, h: r + 2 } : { x: P.x - 11, y: P.y - 8, w: 22, h: r };
+    const h = strike(b, Math.round(G.st.dmg * (A.heavy ? 2.4 : 1)), { seen: A.seen, dir: A.dir === 'side' ? A.face : 0, down: A.dir === 'down', up: A.dir === 'up', heavy: A.heavy, breaks: A.heavy });
+    if (h && !A.done) { A.done = true; if (A.dir === 'down') { P.vy = -270; P.jumping = false; refillAir(P); P.squash = .25; if (h === 'spike') { Snd.play('clink'); FX.burst(P.x, P.y + 10, 5, '#dbe6ee'); } } else if (A.dir === 'side' && h !== 'prop' && h !== 'block') P.vx = -A.face * (A.heavy ? 30 : 70); else if (A.dir === 'up' && P.vy < 0) P.vy *= .5; }
+  } if (A.t >= A.T) P.atk = null;
+}
+function burst(P) { const s = G.save.player; s.soul -= BURSTCOST; P.vy = Math.min(P.vy, -60); P.squash = .3; P.inv = Math.max(P.inv, .35); Snd.play('boom'); Snd.play('magic'); quake(6); G.stop = .05; const r = 48; FX.ring(P.x, P.y - 8, r, '#5fe3d0', .4, 7); FX.ring(P.x, P.y - 8, r * .7, '#d9fff0', .3, 4); FX.soul(P.x, P.y - 8, '#83dccb', 20); G.flashL = { x: P.x, y: P.y - 8, t: .35 }; strike({ x: P.x - r, y: P.y - 8 - r * .8, w: r * 2, h: r * 1.5 }, Math.round(16 * (1 + G.st.burst / 100)), { breaks: true, heavy: true, noSoul: true }); }

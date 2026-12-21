@@ -1,0 +1,44 @@
+// ---------- which room is alive, moving between rooms, the camera, and one tick of the world ----------
+import { G, TS, VW, VH, SET, TICK, later, flag } from '../core/state.js';
+import { clamp, lerp, rnd } from '../core/util.js';
+import { wasHit, clearInput } from '../core/input.js';
+import { FX } from '../core/fx.js';
+import { Snd } from '../core/audio.js';
+import { ROOMS, REGION } from '../data/rooms.js';
+import { buildRoom, setDoors, solidPx } from './tiles.js';
+import { spawnThings, updProps, useProp } from './props.js';
+import { newPlayer, updPlayer } from '../player/player.js';
+import { updFoes } from '../enemies/foes.js';
+import { updShots } from '../systems/combat.js';
+import { refresh } from '../systems/progress.js';
+import { store } from '../systems/save.js';
+import { UI } from '../ui/ui.js';
+FX.solid = (x, y) => !!G.room && solidPx(x, y);
+export const roomAt = (wx, wy) => Object.keys(ROOMS).find(k => { const [x, y] = ROOMS[k].at, [w, h] = ROOMS[k].size; return wx >= x * TS && wx < (x + w) * TS && wy >= y * TS && wy < (y + h) * TS; });
+const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy' }[r.d.biome]);
+export function enterRoom(id, x, y) {
+  G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; snapCam(); const s = G.save;
+  if (!s.rooms[id]) { s.rooms[id] = 1; if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGION : ''); } Snd.music(songOf(r));
+}
+const camGoal = () => { const P = G.P, r = G.room, f = G.focus; const x = f ? f.x : P.x + P.face * 26 + P.vx * .16, y = f ? f.y : P.y - 26; return [clamp(x - VW / 2, 0, r.pw - VW), clamp(y - VH / 2, 0, Math.max(0, r.ph - VH))]; };
+export const snapCam = () => { const [x, y] = camGoal(), c = G.cam; c.x = c.px = x; c.y = c.py = y; };
+function cross() { // walked, fell or jumped out of the room
+  const P = G.P, r = G.room, cy = P.y - P.h / 2; if (P.dead || (P.x >= 0 && P.x < r.pw && cy >= 0 && cy < r.ph)) return; const wx = r.x + P.x, wy = r.y + cy, id = roomAt(wx, wy); if (!id) { P.x = clamp(P.x, 4, r.pw - 4); if (cy < 0) P.vy = Math.max(0, P.vy); if (cy >= r.ph) { P.x = P.safe.x; P.y = P.safe.y; P.vy = 0; } return; }
+  const n = ROOMS[id], x = wx - n.at[0] * TS, up = cy < 0; let y = wy + P.h / 2 - n.at[1] * TS; const side = cy >= 0 && cy < r.ph; enterRoom(id, side ? clamp(x, 6, n.size[0] * TS - 6) : x, y); if (up) { P.vy = Math.min(P.vy, -400); P.jumping = false; P.leapt = false; } if (side) P.safe = { x: P.x < 100 ? 20 : G.room.pw - 20, y }; P.inv = Math.max(P.inv, .35); store();
+}
+export const altarSpot = () => { const a = G.save.player.altar; for (const id in ROOMS) for (const [k, x, y, o] of ROOMS[id].things) if (k === 'altar' && o.id === a) return [id, x * TS + 24, (y + 1) * TS]; return ['grave', 5 * TS + 8, 12 * TS]; };
+export function beginPlay(fresh) { G.felled = new Set(); G.P = newPlayer(0, 0); G.mode = 'play'; G.stop = 0; G.fadeTo = null; G.time = 0; refresh(); const [id, x, y] = altarSpot(); if (!fresh) G.save.player.health = G.st.hp; enterRoom(id, x, y); clearInput(); if (fresh) { G.P.sit = 1; G.P.idle = 9; G.P.lock = 1.2; later(1.3, () => UI.banner('BONESOUL', 'The Forgotten Graveyard')); } }
+export function dieNow() {
+  const P = G.P, s = G.save; P.dead = .01; P.atk = null; s.deaths++; if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; G.boss = null; Snd.music('none'); Snd.play('over'); G.stop = .3; FX.bones(P.x, P.y - 8, 16); FX.soul(P.x, P.y - 8, '#83dccb', 20); store(); UI.banner('You came apart', s.remains ? 'Your shards are waiting where you fell' : 'It has happened before', 1);
+  G.reborn = 2.4;
+}
+export function rebirth() { const s = G.save; G.felled.clear(); s.player.health = G.st.hp; G.P = newPlayer(0, 0); const [id, x, y] = altarSpot(); enterRoom(id, x, y); G.P.sit = 1; G.P.lock = .7; FX.soul(G.P.x, G.P.y - 6, '#83dccb', 18); Snd.play('altar'); store(); }
+export function tick(dt = TICK) {
+  const c = G.cam; c.px = c.x; c.py = c.y; G.white = Math.max(0, G.white - dt * 1.6); G.red = Math.max(0, G.red - dt * 2.4); G.shake *= Math.pow(.004, dt); if (G.shake < .2) G.shake = 0; if (G.flashL && (G.flashL.t -= dt) <= 0) G.flashL = null;
+  if (G.fadeTo) { G.fade = Math.min(1, G.fade + dt / G.fadeTo.t); if (G.fade >= 1) { const f = G.fadeTo.fn; G.fadeTo = null; f(); snapCam(); } } else G.fade = Math.max(0, G.fade - dt * 3.4);
+  if (G.stop > 0) { G.stop -= dt; const P = G.P; P.px = P.x; P.py = P.y; for (const f of G.foes) { f.px = f.x; f.py = f.y; } return; }
+  G.time += dt; G.save.played += dt; for (let i = G.later.length - 1; i >= 0; i--) { const q = G.later[i]; if (!q) continue; q.t -= dt; if (q.t <= 0) { G.later.splice(i, 1); q.fn(); } }
+  if (G.reborn > 0) { G.reborn -= dt; if (G.reborn < .5 && !G.fadeTo) G.fadeTo = { t: .4, fn: rebirth }; if (G.fadeTo) G.reborn = 0; }
+  updProps(dt); updPlayer(dt); if (G.near && wasHit('use') && !G.P.lock && !G.P.hurt && !G.P.dead) useProp(G.near); updFoes(dt); updShots(dt); FX.upd(dt); for (const o of G.room.doors) o.t = Math.min(1, o.t + dt * 4); cross();
+  if (G.focus && (G.focus.t -= dt) <= 0) G.focus = null; const [x, y] = camGoal(), k = 1 - Math.pow(.004, dt); c.x += (x - c.x) * k; c.y += (y - c.y) * k;
+}
