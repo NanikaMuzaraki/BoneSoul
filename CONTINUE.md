@@ -1,6 +1,6 @@
 # Continue working on Bonesoul
 
-This file lets you pick the project up on another computer. It was written on 2026-12-21.
+This file lets you pick the project up on another computer. It is updated after every finished task. Last update: 2026-12-21.
 
 ## Start here
 
@@ -53,7 +53,8 @@ Regions after that: Sunken Kingdom, Ashen Depths, Frozen Reliquary, Soul Cathedr
 - Every new feature must work in co-op. The notes at the top of `src/net/coop.js` explain who runs what.
 - If a change makes old and new versions unable to play together, raise `NET_V` in `src/net/net.js`.
 - Original designs only. Do not copy names or characters from other games. The planner's "Hollow Knight" enemy is called Hollow Guard here for that reason.
-- Ask before committing or pushing. Pushing to `main` updates the public game.
+- After every finished task, update this file and push it. `CLAUDE.md` has the details.
+- Ask before committing or pushing anything else. Pushing to `main` updates the public game.
 - Progress is saved in the browser, so it does not move between computers by itself. Use export and import on the save slots.
 - The automated tests were temporary scripts on the old computer and are not in this repository. Adding `?dev` to the address when the game is opened from disk exposes `window.BONE` for testing.
 
