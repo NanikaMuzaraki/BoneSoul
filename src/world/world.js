@@ -4,7 +4,7 @@ import { clamp, lerp, rnd } from '../core/util.js';
 import { wasHit, clearInput } from '../core/input.js';
 import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
-import { ROOMS, REGION } from '../data/rooms.js';
+import { ROOMS, REGIONS } from '../data/rooms.js';
 import { buildRoom, setDoors, solidPx } from './tiles.js';
 import { spawnThings, updProps, useProp } from './props.js';
 import { newPlayer, updPlayer } from '../player/player.js';
@@ -15,16 +15,16 @@ import { store } from '../systems/save.js';
 import { UI } from '../ui/ui.js';
 FX.solid = (x, y) => !!G.room && solidPx(x, y);
 export const roomAt = (wx, wy) => Object.keys(ROOMS).find(k => { const [x, y] = ROOMS[k].at, [w, h] = ROOMS[k].size; return wx >= x * TS && wx < (x + w) * TS && wy >= y * TS && wy < (y + h) * TS; });
-const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy' }[r.d.biome]);
+export const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy', grove: 'forest', sea: 'deep', ash: 'ember', frost: 'rime' }[r.d.biome]);
 export function enterRoom(id, x, y) {
   if (G.co) G.co.entered(id); G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; snapCam(); const s = G.save;
-  if (!s.rooms[id]) { s.rooms[id] = 1; if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGION : ''); } Snd.music(songOf(r));
+  if (!s.rooms[id]) { s.rooms[id] = 1; if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGIONS.yard : id === 'rootgate' ? REGIONS.forest : id === 'landing' ? REGIONS.sea : id === 'kilngate' ? REGIONS.ash : id === 'rimegate' ? REGIONS.frost : ''); } Snd.music(songOf(r));
 }
 const camGoal = () => { const P = G.P, r = G.room, f = G.focus; const x = f ? f.x : P.x + P.face * 26 + P.vx * .16, y = f ? f.y : P.y - 26; return [clamp(x - VW / 2, 0, r.pw - VW), clamp(y - VH / 2, 0, Math.max(0, r.ph - VH))]; };
 export const snapCam = () => { const [x, y] = camGoal(), c = G.cam; c.x = c.px = x; c.y = c.py = y; };
 function cross() { // walked, fell or jumped out of the room
   const P = G.P, r = G.room, cy = P.y - P.h / 2; if (P.dead || (P.x >= 0 && P.x < r.pw && cy >= 0 && cy < r.ph)) return; const wx = r.x + P.x, wy = r.y + cy, id = roomAt(wx, wy); if (!id) { P.x = clamp(P.x, 4, r.pw - 4); if (cy < 0) P.vy = Math.max(0, P.vy); if (cy >= r.ph) { P.x = P.safe.x; P.y = P.safe.y; P.vy = 0; } return; }
-  const n = ROOMS[id], x = wx - n.at[0] * TS, up = cy < 0; let y = wy + P.h / 2 - n.at[1] * TS; const side = cy >= 0 && cy < r.ph; enterRoom(id, side ? clamp(x, 6, n.size[0] * TS - 6) : x, y); if (up) { P.vy = Math.min(P.vy, -400); P.jumping = false; P.leapt = false; } if (side) P.safe = { x: P.x < 100 ? 20 : G.room.pw - 20, y }; P.inv = Math.max(P.inv, .35); store();
+  const n = ROOMS[id], x = wx - n.at[0] * TS, up = cy < 0; let y = wy + P.h / 2 - n.at[1] * TS; const side = cy >= 0 && cy < r.ph; enterRoom(id, side ? clamp(x, 6, n.size[0] * TS - 6) : x, y); if (up) { P.vy = Math.min(P.vy, -400); P.jumping = false; P.leapt = false; } if (side) P.safe = { x: P.x < 100 ? 8 : G.room.pw - 8, y }; P.inv = Math.max(P.inv, .35); store();
 }
 export const altarSpot = () => { const a = G.save.player.altar; for (const id in ROOMS) for (const [k, x, y, o] of ROOMS[id].things) if (k === 'altar' && o.id === a) return [id, x * TS + 24 + (G.co ? G.co.spot() : 0), (y + 1) * TS]; return ['grave', 5 * TS + 8 + (G.co ? G.co.spot() - 14 : 0), 12 * TS]; };
 export function beginPlay(fresh) { G.felled = new Set(); G.P = newPlayer(0, 0); G.mode = 'play'; G.stop = 0; G.fadeTo = null; G.time = 0; refresh(); const [id, x, y] = altarSpot(); if (!fresh) G.save.player.health = G.st.hp; enterRoom(id, x, y); clearInput(); if (fresh) { G.P.sit = 1; G.P.idle = 9; G.P.lock = 1.2; later(1.3, () => UI.banner('BONESOUL', 'The Forgotten Graveyard')); } }

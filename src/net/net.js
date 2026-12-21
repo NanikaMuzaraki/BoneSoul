@@ -3,7 +3,8 @@
 // Some home networks refuse a direct link between two players. scale() then passes their messages through a friend both can reach,
 // so everyone still sees everyone. Without it, those two would each be missing from the other's game.
 const TRYSTERO = 'https://esm.sh/trystero@0.27.0'; // pinned: its API changes between versions
-export const PARTY_MAX = 4, NET_V = 2; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const APP = 'bonesoul-adventure-coop-1';
+export const PARTY_MAX = 4, NET_V = 3; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
 export const cleanName = s => String(s || '').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 export const randomId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => CODE_ABC[b % CODE_ABC.length]).join('');
@@ -18,8 +19,8 @@ export const Net = {
   async enter(code, create, hello) {
     if (this.status !== 'off') return; const v = ++this.visit, live = f => (...a) => { if (v === this.visit) f(...a); }; Object.assign(this, { status: 'joining', code, lead: blankLead(), me: '', hello, lostAt: 0 }); this.people.clear(); this.say('Connecting'); this.timer(true);
     try {
-      await this.leaving; const { joinRoom, scale } = await import(TRYSTERO); if (v !== this.visit) return;
-      const r = this.room = joinRoom({ appId: 'bonesoul-adventure-coop-1', identity: 'none', maxUsers: PARTY_MAX, use: [scale()] }, code); this.out = {};
+      await this.leaving; const { joinRoom, scale, clearUserIdentity } = await import(TRYSTERO); if (v !== this.visit) return; await clearUserIdentity(APP); if (v !== this.visit) return; // a new id for every visit, or old messages left on the meeting servers slow down a quick rejoin
+      const r = this.room = joinRoom({ appId: APP, identity: 'none', maxUsers: PARTY_MAX, use: [scale()] }, code); this.out = {};
       for (const k of ['hi', 'lead', 'go', 'prog', 'u', 'ev']) { const a = r.makeAction(k); a.onMessage(live((d, c) => this.receive(k, d, c.userId))); this.out[k] = a; }
       r.onUserJoin(live(c => this.met(c.userId)), { replay: true }); r.onUserLeave(live(c => this.gone(c.userId))); r.onError(live(e => this.trouble(e.code)));
       const self = await r.getSelf(); if (v !== this.visit) return; this.me = self.userId; this.status = 'in'; this.since = performance.now();

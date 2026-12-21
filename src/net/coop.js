@@ -11,7 +11,7 @@ import { ROOMS } from '../data/rooms.js';
 import { BONES, CHARMS, WEAPONS, ABILITIES, MEMORIES, KEYITEMS, QUESTS, FOES, SLOTS } from '../data/items.js';
 import { setDoors, breakCrack, boxHits, onSpikes, moveBody } from '../world/tiles.js';
 import { makeFoe } from '../enemies/foes.js';
-import { wakeShow } from '../enemies/gravekeeper.js';
+import { wakeShow, BOSSES } from '../enemies/gravekeeper.js';
 import { hurtFoe, hurtPlayer, fellFoe, over, boxOf, spill, SHOTS, quake } from '../systems/combat.js';
 import { refresh, addShards } from '../systems/progress.js';
 import { freshSave, loadSlot, eraseSlot, store } from '../systems/save.js';
@@ -24,7 +24,7 @@ import { Net, NET_V, cleanName, randomId } from './net.js';
 export const SEATCOL = ['#5fe3d0', '#f0c457', '#cfa3f0', '#ff8b74'];
 const COOP = 'coop', STEP = 1 / 60, REVIVE = 2.5, BLEED = 15, NAMEKEY = 'bonesoul.adventure.name';
 const FOEKEYS = ['k', 'x', 'y', 'vx', 'vy', 'hp', 'max', 'face', 'st', 't', 'T', 'ang', 'rise', 'elite', 'low', 'mad', 'ground', 'asleep', 'turned', 'n', 'did', 'hop', 'poise', 'tough', 'flash', 'last', 'awake', 'turn'];
-const FXOK = ['burst', 'bones', 'ring', 'slash', 'thrust', 'line', 'soul', 'smoke'], MYSND = new Set(['swing', 'heavy', 'hit', 'crit', 'block', 'hurt', 'boom', 'magic', 'mend', 'leap', 'clink']), DIRS = ['side', 'up', 'down'];
+const FXOK = ['burst', 'bones', 'ring', 'slash', 'thrust', 'line', 'soul', 'smoke'], MYSND = new Set(['swing', 'heavy', 'hit', 'crit', 'block', 'hurt', 'boom', 'magic', 'mend', 'leap', 'clink', 'phantom', 'slam', 'breath', 'shatter']), DIRS = ['side', 'up', 'down'];
 const r1 = v => typeof v === 'number' ? Math.round(v * 100) / 100 : v, fin = (v, d = 0) => Number.isFinite(v) ? v : d, bits = (...f) => f.reduce((n, v, i) => n | (v ? 1 << i : 0), 0), nowMs = () => performance.now();
 let myName = ''; try { myName = cleanName(localStorage.getItem(NAMEKEY)); } catch (e) { /* storage blocked */ } if (!myName) myName = 'Skelly ' + (10 + Math.floor(Math.random() * 90));
 export const partyName = (n, keep = true) => { if (n !== undefined && cleanName(n)) { myName = cleanName(n); if (keep) try { localStorage.setItem(NAMEKEY, myName); } catch (e) { /* storage blocked */ } } return myName; };
@@ -59,7 +59,7 @@ export const Co = {
   hit(f, dmg, o) { this.tell('hit', f.key, dmg, bits(o.dir > 0, o.dir < 0, o.down, o.up, o.heavy, o.breaks), r1(G.P.x)); },
   spot: () => Net.seat(Net.me) * 9, still() { for (const m of Co.mates.values()) { m.px = m.x; m.py = m.y; } },
   tell(k, ...a) { Net.send('ev', [k, G.room.id, ...a]); },
-  pose() { const P = G.P; return [P.x, P.y, P.vx, P.vy, P.face, bits(P.ground, P.full, P.combo, P.inv > 0, P.look > 0, P.look < 0, P.fear > .5), P.roll, P.sit, P.mend, P.charge, P.hurt, P.joy, P.dead, P.atk ? P.atk.t : -1, P.atk ? DIRS.indexOf(P.atk.dir) : 0, P.squash, P.walk, Math.max(0, G.save.player.health), G.st.hp, P.safe.x, P.safe.y].map(r1); },
+  pose() { const P = G.P; return [P.x, P.y, P.vx, P.vy, P.face, bits(P.ground, P.full, P.combo, P.inv > 0, P.look > 0, P.look < 0, P.fear > .5, P.dash > 0, P.cling, P.slam > 0, P.blow > 0), P.roll, P.sit, P.mend, P.charge, P.hurt, P.joy, P.dead, P.atk ? P.atk.t : -1, P.atk ? DIRS.indexOf(P.atk.dir) : 0, P.squash, P.walk, Math.max(0, G.save.player.health), G.st.hp, P.safe.x, P.safe.y].map(r1); },
   snapshot() { return { f: G.foes.map(f => [f.key, ...FOEKEYS.map(k => r1(f[k] ?? null))]), d: [...G.room.fight], m: G.movers.map(m => [r1(m.x), m.vx]) }; },
   clock() { // called twenty times a second by Net
     if (!G.co) return; if (document.hidden && G.mode === 'play') for (let i = 0; i < 3; i++) tick(STEP); if (!G.co || !G.room) return;
@@ -75,7 +75,7 @@ export const Co = {
   },
   update(d, from) {
     const p = d.p, m = this.mate(from); if (!Array.isArray(p) || p.length < 21 || !p.every(Number.isFinite) || !Object.hasOwn(ROOMS, d.r)) return; const jump = !m.on || m.room !== d.r || Math.hypot(p[0] - m.x, p[1] - m.y) > 90;
-    Object.assign(m, { on: true, seen: nowMs(), room: d.r, rank: fin(d.k, 99), tx: p[0], ty: p[1], vx: p[2], vy: p[3], face: p[4] < 0 ? -1 : 1, ground: !!(p[5] & 1), full: !!(p[5] & 2), combo: p[5] & 4 ? 1 : 0, inv: p[5] & 8 ? 1 : 0, look: p[5] & 16 ? 1 : p[5] & 32 ? -1 : 0, fear: p[5] & 64 ? 1 : 0, roll: p[6], sit: p[7], mend: p[8], charge: p[9], hurt: p[10], joy: p[11], dead: p[12], atk: p[13] >= 0 ? { t: p[13], dir: DIRS[p[14]] || 'side' } : null, squash: p[15], walk: p[16], hp: p[17], max: p[18], safe: { x: p[19], y: p[20] } });
+    Object.assign(m, { on: true, seen: nowMs(), room: d.r, rank: fin(d.k, 99), tx: p[0], ty: p[1], vx: p[2], vy: p[3], face: p[4] < 0 ? -1 : 1, ground: !!(p[5] & 1), full: !!(p[5] & 2), combo: p[5] & 4 ? 1 : 0, inv: p[5] & 8 ? 1 : 0, look: p[5] & 16 ? 1 : p[5] & 32 ? -1 : 0, fear: p[5] & 64 ? 1 : 0, dash: p[5] & 128 ? 1 : 0, cling: p[5] & 256 ? 1 : 0, slam: p[5] & 512 ? 1 : 0, blow: p[5] & 1024 ? 1 : 0, roll: p[6], sit: p[7], mend: p[8], charge: p[9], hurt: p[10], joy: p[11], dead: p[12], atk: p[13] >= 0 ? { t: p[13], dir: DIRS[p[14]] || 'side' } : null, squash: p[15], walk: p[16], hp: p[17], max: p[18], safe: { x: p[19], y: p[20] } });
     if (jump) { m.x = m.px = m.tx; m.y = m.py = m.ty; } if (this.arrive) { if (nowMs() > this.arrive) this.arrive = 0; else if (!m.dead) { this.arrive = 0; this.goTo(m.id); } }
     if (!G.room || d.r !== G.room.id) return; if (Array.isArray(d.e)) for (const e of d.e.slice(0, 120)) try { this.show(e); } catch (x) { /* a friend with another version */ } if (d.w && !this.owns() && !this.here().some(q => q !== m && (q.rank < m.rank || q.rank === m.rank && q.id < m.id))) this.world(d.w);
   },
@@ -98,11 +98,11 @@ export const Co = {
     else if (k === 'rest') G.felled.clear();
     else if (k === 'urn') { const p = same && G.props.find(q => q.key === a[0] && q.k === 'urn' && !q.gone); if (p) breakUrn(p); else G.felled.add(String(a[0])); }
     else if (k === 'loot') { const n = clamp(fin(a[0]) | 0, 0, 200); if (same && !G.P.dead) spill(fin(a[1]), fin(a[2]), n); else addShards(n); if (!same) UI.toast(`${who} found ${n} Bone Shards for each of you`, '#f0c457'); }
-    else if (k === 'boss') { if (!Object.hasOwn(ROOMS, room) || G.P.dead) return; if (!same) { this.jump(room, 11 * TS, 13 * TS); UI.toast(`${who} woke the Gravekeeper. Everyone is here`, '#ffc3a3'); } this.call(); const f = G.foes.find(q => q.boss); if (f) { f.asleep = false; f.st = 'intro'; f.t = f.T = 3.4; G.room.fight.add('arenaL'); this.doors(); if (UI.open) UI.close(); wakeShow(f); } }
+    else if (k === 'boss') { if (!Object.hasOwn(ROOMS, room) || G.P.dead) return; if (!same) { this.jump(room, 11 * TS, 13 * TS); UI.toast(`${who} woke ${FOES[(ROOMS[room].things.find(q => q[0] === 'boss') || [])[3]?.id || 'gravekeeper'].n}. Everyone is here`, '#ffc3a3'); } this.call(); const f = G.foes.find(q => q.boss); if (f) { f.asleep = false; f.st = 'intro'; f.t = f.T = 3.4; G.room.fight.add(BOSSES[f.k].L); this.doors(); if (UI.open) UI.close(); wakeShow(f); } }
   },
   call() { const P = G.P; if (P.x < 9 * TS && !P.dead) { P.x = P.px = 10.5 * TS + Net.seat(Net.me) * 10; P.y = P.py = 13 * TS; P.vx = P.vy = 0; } }, // nobody is left outside a boss fight
   // ---------- moving around the party ----------
-  jump(room, x, y) { const P = G.P; if (UI.open) UI.close(); P.vx = P.vy = 0; P.roll = 0; P.atk = null; P.lock = 0; G.fadeTo = null; enterRoom(room, x, y); P.safe = { x, y }; P.inv = Math.max(P.inv, 1.5); this.unstick(); FX.soul(P.x, P.y - 6, '#83dccb', 16); Snd.play('altar'); },
+  jump(room, x, y) { const P = G.P; if (UI.open) UI.close(); P.vx = P.vy = 0; P.roll = 0; P.dash = 0; P.atk = null; P.lock = 0; G.fadeTo = null; enterRoom(room, x, y); P.safe = { x, y }; P.inv = Math.max(P.inv, 1.5); this.unstick(); FX.soul(P.x, P.y - 6, '#83dccb', 16); Snd.play('altar'); },
   goTo(id) { const m = this.mates.get(id); if (!m || !m.on || G.P.dead || G.fadeTo) return false; const f = m.ground && !m.dead; this.jump(m.room, f ? m.tx : m.safe.x, f ? m.ty : m.safe.y); return true; },
   doors() { if (setDoors(G.room)) { G.room.dirty = true; Snd.play('gate'); this.unstick(); } },
   unstick() { const P = G.P; if (!boxHits(P.x, P.y, P.w, P.h)) return; const mid = P.x < G.room.pw / 2 ? 1 : -1; for (let d = 4; d < 90; d += 4) for (const s of [mid, -mid]) if (!boxHits(P.x + d * s, P.y, P.w, P.h)) { P.x += d * s; P.px = P.x; return; } P.x = P.px = P.safe.x; P.y = P.py = P.safe.y; },
@@ -115,7 +115,7 @@ export const Co = {
     if (P.lone > 2.4 || L.length && !G.boss && P.dead > BLEED && !P.rev) { if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; store(); G.reborn = .6; }
   },
   tick(dt) { // end of every world tick
-    G.P.eye = SEATCOL[Net.seat(Net.me)]; for (const m of this.mates.values()) { m.eye = SEATCOL[Net.seat(m.id)]; m.px = m.x; m.py = m.y; if (nowMs() - m.seen < 150 && !m.dead) { m.tx += m.vx * dt; if (!m.ground) m.ty += m.vy * dt; } m.x += (m.tx - m.x) * .35; m.y += (m.ty - m.y) * .4; if (m.atk) m.atk.t += dt; m.joy = Math.max(0, m.joy - dt); if (m.ground) m.walk += m.vx * m.face * dt * .16; m.squash *= Math.pow(.0005, dt); if (m.roll > 0) m.roll = Math.max(0, m.roll - dt); m.blink -= dt; if (m.blink < -.12) m.blink = 2 + Math.random() * 3; }
+    G.P.eye = SEATCOL[Net.seat(Net.me)]; for (const m of this.mates.values()) { m.eye = SEATCOL[Net.seat(m.id)]; m.px = m.x; m.py = m.y; if (nowMs() - m.seen < 150 && !m.dead) { m.tx += m.vx * dt; if (!m.ground) m.ty += m.vy * dt; } m.x += (m.tx - m.x) * .35; m.y += (m.ty - m.y) * .4; if (m.dash && m.room === G.room.id) FX.soul(m.x, m.y - 5, '#cfa3f0', 1); if (m.atk) m.atk.t += dt; m.joy = Math.max(0, m.joy - dt); if (m.ground) m.walk += m.vx * m.face * dt * .16; m.squash *= Math.pow(.0005, dt); if (m.roll > 0) m.roll = Math.max(0, m.roll - dt); m.blink -= dt; if (m.blink < -.12) m.blink = 2 + Math.random() * 3; }
     if (G.P.dead) this.fallen(dt);
   },
   // ---------- shared progress ----------
@@ -123,20 +123,20 @@ export const Co = {
   merge(p, who) {
     if (!p || typeof p !== 'object') return; const s = G.save, quiet = who === '', news = [], ids = (v, T) => Array.isArray(v) ? v.filter(k => typeof k === 'string' && Object.hasOwn(T, k)) : [];
     for (const k of Array.isArray(p.f) ? p.f.slice(0, 400) : []) if (typeof k === 'string' && k.length < 60 && /^[\w.]+$/.test(k) && k !== '__proto__') s.flags[k] = s.flags[k] || 1;
-    for (const [L, T, v] of [[s.bones, BONES, p.b], [s.weapons, WEAPONS, p.w], [s.charms, CHARMS, p.c], [s.abilities, ABILITIES, p.a], [s.memories, MEMORIES, p.m], [s.keys, KEYITEMS, p.k]]) for (const id of ids(v, T)) if (!L.includes(id)) { if (id === 'bell' && T === KEYITEMS && s.flags['q.bell.done']) continue; L.push(id); news.push([T, id]); }
-    if (s.flags['q.bell.done']) s.keys = s.keys.filter(k => k !== 'bell'); for (const r of ids(p.r, ROOMS)) s.rooms[r] = 1; if (p.q && typeof p.q === 'object') for (const k in QUESTS) if (Number.isInteger(p.q[k]) && (s.quests[k] ?? -1) < p.q[k]) s.quests[k] = Math.min(p.q[k], QUESTS[k].steps.length - 1);
-    if (p.d && !s.done) { s.done = true; if (!quiet) UI.toast(`${who || 'A friend'} reached the door to Hollowroot Forest`, '#5fe3d0'); }
+    for (const [L, T, v] of [[s.bones, BONES, p.b], [s.weapons, WEAPONS, p.w], [s.charms, CHARMS, p.c], [s.abilities, ABILITIES, p.a], [s.memories, MEMORIES, p.m], [s.keys, KEYITEMS, p.k]]) for (const id of ids(v, T)) if (!L.includes(id)) { if (id === 'bell' && T === KEYITEMS && s.flags['q.bell.done'] || ['jar', 'pearl', 'whistle', 'locket'].includes(id) && T === KEYITEMS && s.flags[`q.${id}.done`]) continue; L.push(id); news.push([T, id]); }
+    if (s.flags['q.bell.done']) s.keys = s.keys.filter(k => k !== 'bell'); s.keys = s.keys.filter(k => !['jar', 'pearl', 'whistle', 'locket'].includes(k) || !s.flags[`q.${k}.done`]); for (const r of ids(p.r, ROOMS)) s.rooms[r] = 1; if (p.q && typeof p.q === 'object') for (const k in QUESTS) if (Number.isInteger(p.q[k]) && (s.quests[k] ?? -1) < p.q[k]) s.quests[k] = Math.min(p.q[k], QUESTS[k].steps.length - 1);
+    if (p.d && !s.done) { s.done = true; if (!quiet) UI.toast(`${who || 'A friend'} opened the door to Hollowroot Forest`, '#5fe3d0'); }
     const frag = Object.keys(s.flags).filter(k => /^got\.\w+\.fragment\./.test(k)).length, more = frag > s.fragments; s.fragments = Math.max(s.fragments, frag); if (quiet) return; refresh(); if (more && s.fragments % 2 === 0 && !G.P.dead) s.player.health = G.st.hp; if (more) UI.toast(`${who || 'A friend'} found a Soul Fragment for the party`, '#5fe3d0');
     for (const [T, id] of news) { UI.toast(`${who || 'A friend'} found ${T === MEMORIES ? 'a memory: ' + T[id].t : T[id].n}`, '#f0c457'); if (T === ABILITIES) { if (id === 'burst') s.player.soul = Math.max(s.player.soul, 66); this.learned(id); } if (T === BONES || T === WEAPONS || T === CHARMS) this.tip(); }
     if (news.length) { Snd.play('legend'); store(); if (UI.open === 'shop') UI.redraw(); } if (G.room) this.catchUp();
   },
   catchUp() { // what changed may be right here
     const r = G.room; this.doors(); for (const k of r.cracks) if (!k.gone && flag('wall.' + k.id)) { breakCrack(r, k); r.dirty = true; Snd.play('boom'); FX.smoke((k.x + k.w / 2) * TS, (k.y + k.h) * TS, 20, '#565562'); }
-    for (const p of G.props) { if (p.key && flag('got.' + p.key)) { if (p.k === 'chest') { p.open = true; p.use = null; } else { p.gone = true; p.use = null; } } if (p.k === 'lever' && !p.on && flag('door.' + p.door)) { p.on = true; p.use = null; p.hit = false; } if (p.k === 'gate' && flag('door.' + p.door)) p.use = null; if (p.k === 'leap' && G.save.abilities.includes('leap')) p.gone = true; }
+    for (const p of G.props) { if (p.key && flag('got.' + p.key)) { if (p.k === 'chest') { p.open = true; p.use = null; } else { p.gone = true; p.use = null; } } if (p.k === 'lever' && !p.on && flag('door.' + p.door)) { p.on = true; p.use = null; p.hit = false; } if (p.k === 'gate' && flag('door.' + p.door)) p.use = null; if (p.k === 'leap' && G.save.abilities.includes('leap')) p.gone = true; if (p.k === 'loom' && G.save.abilities.includes('dash')) p.use = null; if (p.k === 'choir' && G.save.abilities.includes('cling')) p.use = null; if (p.k === 'anvil' && G.save.abilities.includes('breaker')) p.use = null; if (p.k === 'font' && G.save.abilities.includes('breath')) p.use = null; if (p.k === 'door' && flag('door.' + (p.id || 'forest'))) p.use = null; }
   },
   // item cards would cover the screen while the others play on, so finds are announced instead
   found(kind, it, id) { if (kind === 'ability') return this.learned(id); UI.banner(it.n, kind === 'memory' ? 'A memory. Read it in your journal' : kind === 'fragment' ? it.d : 'For the whole party'); if (['bone', 'weapon', 'charm'].includes(kind)) this.tip(); },
-  learned(id) { const a = ABILITIES[id]; UI.banner(a.n, `${keyLabel(a.key)}${id === 'leap' ? ' in midair' : ''}. ${a.d}`); },
+  learned(id) { const a = ABILITIES[id]; UI.banner(a.n, `${keyLabel(a.key)}${id === 'leap' || id === 'dash' ? ' in midair' : id === 'cling' ? ' on a wall' : id === 'breaker' ? ' with ' + keyLabel('down') + ' in midair' : id === 'breath' ? ' with ' + keyLabel('up') : ''}. ${a.d}`); },
   tip() { if (!this.tipped) { this.tipped = true; UI.toast(`Press ${keyLabel('inv')} to wear what the party finds`, '#5fe3d0'); } },
   // ---------- names and party list ----------
   hud(cx, cy) {

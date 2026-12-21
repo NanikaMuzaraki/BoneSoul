@@ -1,6 +1,6 @@
 # Bonesoul
 
-A side-scrolling adventure about a very small skeleton in a very old kingdom. This is **Prototype 0.1: The Forgotten Graveyard**.
+A side-scrolling adventure about a very small skeleton in a very old kingdom. This is **Prototype 0.5: The Forgotten Graveyard, Hollowroot Forest, the Sunken Kingdom, the Ashen Depths and the Frozen Reliquary**.
 
 Plain HTML, CSS and JavaScript. No build step, and every picture and sound is made by code. Playing alone downloads nothing else.
 
@@ -27,7 +27,11 @@ Browsers connect straight to each other with [Trystero](https://github.com/dmotz
 | Jump (hold for height) | Space | A |
 | Strike, hold for a heavy blow | J or left mouse button | X |
 | Strike up, strike down in midair | W or S with J | Up or down with X |
-| Tumble | Shift | B |
+| Swim up | Jump, again and again, in water | A |
+| Grave Cling (found under the sea) | Hold towards a wall, then jump | Same |
+| Soul Breaker (found in the ash) | S with K in midair | Down with Y |
+| Abyssal Breath (found in the ice) | W with K | Up with Y |
+| Tumble, and Phantom Dash in midair (found in the forest) | Shift | B |
 | Soul Burst (found in the crypts) | K or right mouse button | Y |
 | Mend (hold) | Q | LB or LT |
 | Interact | E | RB |
@@ -36,7 +40,37 @@ Browsers connect straight to each other with [Trystero](https://github.com/dmotz
 
 Keys can be changed in Settings. S with Space drops through boards. A downward strike bounces off enemies and spikes.
 
-## What is in 0.1
+## What is in 0.5
+
+The Frozen Reliquary, through the Frosted Door:
+
+- Fifteen rooms with slippery ice, falling icicles, wind that comes in gusts, and two tall climbs
+- Rime Acolyte, Glass Owl, Hungry Casket (it looks like a chest), and the boss, the Abbess of Names, who freezes the floor halfway through the fight
+- Abyssal Breath: melt walls of ice. With Soul Energy to spare it also goes far and does damage
+- Four bones, two charms, the Long Icicle, three memories, two soul fragments, a shop and a side quest
+
+The Ashen Depths, through the Warm Door:
+
+- Fourteen rooms with lava, vents that spit fire, and boards of ash that fall away under you
+- Ash Hound, Walking Kiln, Little Fuse, and the boss, Orrun, the Last Smith
+- Soul Breaker: fall like a stone and break floors of black glass
+- Four bones, two charms, the Fire Poker, three memories, two soul fragments, a shop and a side quest
+
+The Sunken Kingdom, through the door at the bottom of the Drowned Stair:
+
+- Fourteen rooms, many of them under water, with swimming and two tall climbs
+- Drowned Lantern, Coffin Crab, Grave Eel, and the boss, the Drowned Bellringer, who lets the sea into the room halfway through the fight
+- Grave Cling: hold on to walls and climb them. It also opens a hidden nest high above the forest
+- Four bones, two charms, the Rusted Anchor, three memories, two soul fragments, a shop and a side quest
+
+Hollowroot Forest, through the door at the end of the graveyard:
+
+- Thirteen rooms, two of them tall climbs, with bouncing mushrooms, poison plants and the village of Lanternroot
+- Sporeling, Root Snapper, Grave Moth, and the boss, Old Briar
+- Phantom Dash: a dash through the air that nothing can hit, and that passes through pale veils. Two veils hide new rooms back in the graveyard
+- Three bones, two charms, the Moss Sickle, three memories, two soul fragments, a shop and a side quest
+
+The Forgotten Graveyard:
 
 - Fifteen connected rooms: the graveyard, the crypts below it, and the heights above it, which need Soul Leap
 - Bone Crawler, Lost Wisp, Grave Archer, Hollow Guard, and one elite
@@ -47,7 +81,7 @@ Keys can be changed in Settings. S with Space drops through boards. A downward s
 - Soul Altars that heal, save and set where you return. If you die, your shards wait where you fell
 - Three save slots, export and import, map, journal, settings, and Gentle mode
 
-Planned next, and not built yet: Hollowroot Forest and the regions after it, Phantom Dash, Grave Cling, more weapons, relics.
+Planned next, and not built yet: the Soul Cathedral, more abilities, more weapons, relics.
 
 ## How it is put together
 
@@ -57,14 +91,14 @@ Planned next, and not built yet: Hollowroot Forest and the regions after it, Pha
     src/data            rooms, items, enemies, dialogue, shop, quests. Start here to add content
     src/world           room grids and collision, props, moving between rooms, terrain painting, drawing a frame
     src/player          movement and combat (player.js), the drawn skeleton (art.js)
-    src/enemies         enemy behaviour, the Gravekeeper, enemy art
+    src/enemies         enemy behaviour, the bosses, enemy art
     src/systems         damage, progress and equipment, saves
     src/net             rooms and messages (net.js), playing together (coop.js)
     src/ui              menus, HUD, map, title picture
     tools/bundle.py     makes play-offline.js
     play-offline.js     generated copy for opening the page from disk
 
-**After changing anything in `src/`, run `python3 tools/bundle.py`.** Browsers refuse to load modules from a file on disk, so `index.html` uses `play-offline.js` there and `src/` on a web server.
+**After changing anything in `src/`, run `python3 tools/bundle.py` (`python` on Windows).** Browsers refuse to load modules from a file on disk, so `index.html` uses `play-offline.js` there and `src/` on a web server.
 
 The simulation runs at a fixed 60 updates a second and never depends on drawing. Only the current room is simulated.
 
@@ -72,7 +106,7 @@ When playing together, each browser runs its own skeleton. A room's enemies are 
 
 ### Adding a room
 
-Add an entry to `src/data/rooms.js`. `at` places it in the world and `size` gives its size, both in tiles. Rooms that touch are connected wherever both have an opening, and the map draws itself. The top of that file explains the shapes. A normal jump clears three tiles, and Soul Leap reaches five.
+Add an entry to `src/data/rooms.js`. `at` places it in the world and `size` gives its size, both in tiles. Rooms that touch are connected wherever both have an opening, and the map draws itself. The top of that file explains the shapes. A normal jump clears three tiles, and Soul Leap reaches five. Rooms can be taller than 17 tiles, and the floor is always the last four rows. Rooms outside the graveyard need a `region` (`'forest'`, `'sea'`, `'ash'` or `'frost'`) to appear on the right map. In a shape, `W` is water, `L` lava, `A` ash boards, `C` black glass, `I` ice walls, `G` slippery floor and `N` wind.
 
 ### How movement feels
 

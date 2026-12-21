@@ -1,14 +1,15 @@
 // ---------- things in rooms: altars, chests, levers, people. Each has "use" (press the key) or "hit" (strike it) ----------
 import { G, TS, flag, setFlag, later } from '../core/state.js';
-import { clamp, rnd, irnd } from '../core/util.js';
+import { clamp, rnd, irnd, chance } from '../core/util.js';
 import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
 import { FOES } from '../data/items.js';
 import { NPCS } from '../data/npcs.js';
 import { makeFoe } from '../enemies/foes.js';
-import { startBoss } from '../enemies/gravekeeper.js';
-import { setDoors, solidPx, moveBody } from './tiles.js';
-import { spill, quake, over, boxOf } from '../systems/combat.js';
+import { startBoss, relicOf, BOSSES } from '../enemies/gravekeeper.js';
+import { setDoors, solidPx, moveBody, updAsh, groundBelow } from './tiles.js';
+import { spill, quake, over, boxOf, hurtPlayer } from '../systems/combat.js';
+import { refillAir } from '../player/player.js';
 import { award, quest, addShards, wears, has, refresh } from '../systems/progress.js';
 import { store } from '../systems/save.js';
 import { UI } from '../ui/ui.js';
@@ -18,12 +19,12 @@ export function spawnThings(r) {
   for (const [k, tx, ty, o = {}] of r.d.things) {
     const x = px(tx), y = py(ty), key = `${r.id}.${k}.${o.id || tx}`;
     if (FOES[k]) { if (!G.felled.has(key) && !(o.elite && flag('elite.' + r.id))) G.foes.push(makeFoe(k, x, y, { ...o, key })); continue; }
-    if (k === 'boss') { if (!flag('boss.' + o.id)) G.foes.push(makeFoe(o.id, x, y, { asleep: true, key })); else if (!has('leap')) G.props.push({ k: 'leap', x, y, use: 'Take what he was guarding', age: 0 }); continue; }
+    if (k === 'boss') { if (!flag('boss.' + o.id)) G.foes.push(makeFoe(o.id, x, y, { asleep: true, key })); else if (BOSSES[o.id].give) { if (!flag('got.relic.' + o.id)) G.props.push(relicOf(o.id, x, y)); } else if (!has('leap')) G.props.push({ k: 'leap', x, y, use: 'Take what he was guarding', age: 0 }); continue; }
     if (k === 'mover') { G.movers.push({ x: tx * TS, y: (ty + 1) * TS, w: o.w * TS, a: tx * TS, b: o.to * TS, vx: o.sp, sp: o.sp, px: tx * TS, t: 0 }); continue; }
     const p = { k, x, y, key, age: rnd(9), ...o }, once = flag('got.' + key);
-    if (k === 'urn') { if (G.felled.has(key)) continue; p.hit = true; } if (['shards', 'cache', 'memory', 'fragment', 'bell', 'pedestal', 'ambush'].includes(k) && once) { if (k === 'pedestal') { p.gone = true; } else continue; }
+    if (k === 'urn') { if (G.felled.has(key)) continue; p.hit = true; } if (['shards', 'cache', 'memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'pedestal', 'ambush'].includes(k) && once) { if (k === 'pedestal') { p.gone = true; } else continue; }
     if (k === 'chest') { p.open = once; if (!once) p.use = 'Open'; } if (k === 'altar') p.use = 'Rest'; if (k === 'lever') { p.on = flag('door.' + o.door); p.hit = !p.on; if (!p.on) p.use = 'Pull'; }
-    if (o.npc) p.use = NPCS[o.npc].silent ? 'Look closer' : 'Talk'; if (k === 'gate' && !flag('door.' + o.door)) p.use = 'Open the gate'; if (k === 'door') p.use = 'Listen at the door'; if (['memory', 'fragment', 'bell'].includes(k)) p.use = 'Take'; if (k === 'pedestal' && !once) p.use = 'Take the key';
+    if (o.npc) p.use = NPCS[o.npc].silent ? 'Look closer' : 'Talk'; if (k === 'gate' && !flag('door.' + o.door)) p.use = 'Open the gate'; if (k === 'door' && !flag('door.' + (o.id || 'forest'))) p.use = o.id === 'cathedral' ? 'Listen at the door' : 'Touch the door'; if (k === 'choir' && !has('cling')) p.use = 'Sing the last note'; if (k === 'anvil' && !has('breaker')) p.use = 'Strike the anvil'; if (k === 'font' && !has('breath')) p.use = 'Breathe in'; if (k === 'icicle') { p.home = y; p.vy = 0; p.st = 0; p.w = 0; } if (k === 'loom' && !has('dash')) p.use = 'Touch the threads'; if (['memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket'].includes(k)) p.use = 'Take'; if (k === 'pedestal' && !once) p.use = 'Take the key';
     if (k === 'cache') p.hit = true; G.props.push(p);
   }
   const m = G.save.remains; if (m && m.room === r.id && m.n > 0) G.props.push({ k: 'remains', x: m.x, y: m.y, n: m.n, age: 0 });
@@ -38,13 +39,26 @@ export function useProp(p) {
     case 'memory': take(p); award('memory', p.id); break;
     case 'fragment': take(p); award('fragment', p.id); break;
     case 'bell': take(p); award('key', 'bell'); quest('bell', 1); break;
+    case 'jar': take(p); award('key', 'jar'); quest('jar', 1); break;
+    case 'pearl': take(p); award('key', 'pearl'); quest('pearl', 1); break;
+    case 'whistle': take(p); award('key', 'whistle'); quest('whistle', 1); break;
+    case 'locket': take(p); award('key', 'locket'); quest('locket', 1); break;
+    case 'font': p.use = null; G.white = .7; Snd.play('breath'); award('ability', 'breath'); quest('frost', 2); store(); break;
+    case 'anvil': p.use = null; G.white = .9; Snd.play('forge'); quake(7); award('ability', 'breaker'); quest('ash', 2); store(); break;
+    case 'choir': p.use = null; G.white = .9; award('ability', 'cling'); quest('sea', 2); store(); break;
+    case 'relic': take(p); G.white = .5; award(...p.give); break;
+    case 'loom': p.use = null; G.white = .9; award('ability', 'dash'); quest('forest', 2); store(); break;
     case 'pedestal': setFlag('got.' + p.key); p.gone = true; p.use = null; award('key', 'cryptKey'); award('ability', 'burst'); G.save.player.soul = Math.max(G.save.player.soul, 66); quest('gate', 2); break;
     case 'leap': p.gone = true; G.white = .9; award('ability', 'leap'); quest('gate', 3); store(); break;
-    case 'door': quest('gate', 4); G.save.done = true; store(); UI.ending(); break;
+    case 'door': if (p.id === 'cathedral') { quest('frost', 4); setFlag('end.frost'); store(); UI.ending(); break; }
+      if (p.id === 'frost') { quest('ash', 4); setFlag('door.frost'); p.use = null; if (setDoors(G.room)) G.room.dirty = true; Snd.play('gate'); Snd.play('shatter'); quake(5); FX.burst(p.x, p.y - 24, 24, ['#c3dfea', '#f4fdff'], 120, .8); UI.toast('The frost cracks. The way east is open', '#c3dfea'); quest('frost', 0); store(); break; }
+      if (p.id === 'ash') { quest('sea', 4); setFlag('door.ash'); p.use = null; if (setDoors(G.room)) G.room.dirty = true; Snd.play('gate'); Snd.play('flare'); quake(5); FX.burst(p.x, p.y - 24, 24, ['#ff9f5a', '#ffe0a8'], 120, .8); UI.toast('Dry heat rolls out. The way east is open', '#ff9f5a'); quest('ash', 0); store(); break; }
+      if (p.id === 'sunken') { quest('forest', 4); setFlag('door.sunken'); p.use = null; if (setDoors(G.room)) G.room.dirty = true; Snd.play('gate'); Snd.play('splash'); quake(5); FX.soul(p.x, p.y - 24, '#91cde2', 30); UI.toast('Cold air comes up from below. The way east is open', '#91cde2'); quest('sea', 0); store(); break; }
+      quest('gate', 4); G.save.done = true; setFlag('door.forest'); p.use = null; if (setDoors(G.room)) G.room.dirty = true; Snd.play('gate'); Snd.play('altar'); quake(5); FX.soul(p.x, p.y - 24, '#b9e08a', 30); UI.toast('The roots let go. The way east is open', '#9fd98a'); quest('forest', 0); store(); break;
     default: if (p.npc) { if (!NPCS[p.npc].silent) G.P.face = Math.sign(p.x - G.P.x) || 1; UI.talk(p.npc); }
   }
 }
-function pullLever(p) { if (p.on || G.room.fight.size) return; p.on = true; p.use = null; p.hit = false; setFlag('door.' + p.door); Snd.play('lever'); quake(4); FX.burst(p.x, p.y - 10, 8, '#f0c457', 90, .3); if (setDoors(G.room)) { G.room.dirty = true; Snd.play('gate'); } UI.toast(p.door === 'hatch' ? 'Something opens far above' : 'A door grinds open', '#f0c457'); store(); }
+function pullLever(p) { if (p.on || G.room.fight.size) return; p.on = true; p.use = null; p.hit = false; setFlag('door.' + p.door); Snd.play('lever'); quake(4); FX.burst(p.x, p.y - 10, 8, '#f0c457', 90, .3); if (setDoors(G.room)) { G.room.dirty = true; Snd.play('gate'); } UI.toast(p.door === 'hatch' ? 'Something opens far above' : p.door === 'loomHatch' ? 'The boards to the village swing open' : 'A door grinds open', '#f0c457'); store(); }
 export function breakUrn(p) { p.gone = true; G.felled.add(p.key); Snd.play('bone'); Snd.play('block'); FX.burst(p.x, p.y - 7, 12, ['#6f4d37', '#96704b', '#4a3229'], 110, .5); spill(p.x, p.y - 4, irnd(1, 3)); }
 export function hitProp(p) {
   if (p.k === 'urn') { breakUrn(p); if (G.co) G.co.tell('urn', p.key); } else if (p.k === 'cache') { take(p); Snd.play('crit'); FX.burst(p.x, p.y - 7, 16, ['#efe4c6', '#cdbb9b'], 130, .6); spill(p.x, p.y - 6, p.n); if (G.co) G.co.tell('loot', p.n, p.x, p.y - 6); } else if (p.k === 'lever') pullLever(p);
@@ -53,13 +67,24 @@ export function updProps(dt) {
   const P = G.P, party = G.co ? G.co.everyone() : [P], lead = !G.co || G.co.owns(); G.near = null; let best = 26;
   for (const p of G.props) { p.age += dt; if (p.lit) p.lit = Math.max(0, p.lit - dt * .5); if (p.gone && p.k !== 'pedestal') continue; const d = Math.abs(P.x - p.x), lvl = Math.abs(P.y - p.y) < 26;
     if (p.use && lvl && d < best && P.ground && !G.room.fight.size) { best = d; G.near = p; }
-    if (p.k === 'hint') p.show = d < 62 && Math.abs(P.y - p.y) < 90 && !(p.t === 'leap' && !has('leap'));
+    if (p.k === 'hint') p.show = d < 62 && Math.abs(P.y - p.y) < 90 && !(p.t === 'leap' && !has('leap')) && !(p.t === 'dash' && !has('dash')) && !(p.t === 'cling' && !has('cling')) && !(p.t === 'slam' && !has('breaker')) && !(p.t === 'breath' && !has('breath'));
+    if (p.k === 'cap') { p.bend = Math.max(0, (p.bend || 0) - dt * 2.5); if (d < 15 && P.vy > 40 && !P.dead && !P.lock && P.y >= p.y - 15 && P.y <= p.y - 4) { P.y = p.y - 15; P.vy = -475; P.jumping = false; P.squash = .36; P.ground = false; refillAir(P); p.bend = 1; Snd.play('toss'); FX.soul(p.x, p.y - 14, '#b9e08a', 6); } }
+    if (p.k === 'puffer') { const c = p.age % 3.6; p.sw = c < 2.2 ? 0 : c < 2.85 ? (c - 2.2) / .65 : -1; if (p.sw < 0) { if (!p.puffed) { p.puffed = true; if (d < 260) Snd.play('dig'); } if (chance(.5)) FX.smoke(p.x + rnd(-20, 20), p.y - rnd(4, 26), 1, '#8fa25f'); if (d < 27 && P.y > p.y - 34 && P.y < p.y + 8) hurtPlayer(1, p.x); } else p.puffed = false; }
+    if (p.k === 'icicle') { // hangs, trembles when someone walks below, falls, and grows back
+      p.w = Math.max(0, p.w - dt); if (p.st === 0) { if (!p.w && party.some(q => !q.dead && Math.abs(q.x - p.x) < 20 && q.y > p.home && q.y - p.home < 210)) { p.st = 1; p.w = .42; if (d < 200) Snd.play('bone'); } }
+      else if (p.st === 1) { if (!p.w) { p.st = 2; p.vy = 40; p.end = groundBelow(p.x, p.home + 4); } }
+      else if (p.st === 2) { p.vy = Math.min(360, p.vy + 900 * dt); p.y += p.vy * dt; if (d < 9 && P.y > p.y - 12 && P.y - 14 < p.y) hurtPlayer(1, p.x); if (p.y >= p.end) { p.st = 3; p.w = 2.6; if (d < 260) Snd.play('shatter'); FX.burst(p.x, p.end - 3, 9, ['#c3dfea', '#f4fdff', '#7da4bd'], 90, .4); p.y = p.home; } }
+      else if (!p.w) p.st = 0; }
+    if (p.k === 'vent') { const c = p.age % 3.4; p.sw = c < 1.8 ? 0 : c < 2.5 ? (c - 1.8) / .7 : -1; if (p.sw < 0) { if (!p.puffed) { p.puffed = true; if (d < 260) Snd.play('flare'); } if (d < 11 && P.y > p.y - 58 && P.y < p.y + 8) hurtPlayer(1, p.x); } else p.puffed = false; } // smokes, then throws up a tongue of fire
     if (p.k === 'shards' && d < 10 && Math.abs(P.y - p.y) < 14) { take(p); spill(p.x, p.y, 12); if (G.co) G.co.tell('loot', 12, p.x, p.y); Snd.play('item'); }
     if (p.k === 'remains' && d < 14 && Math.abs(P.y - p.y) < 24) { p.gone = true; addShards(p.n); G.save.remains = null; Snd.play('legend'); FX.soul(p.x, p.y - 10, '#d9fff0', 24); UI.toast(`${p.n} Bone Shards returned to you`, '#5fe3d0'); P.joy = 1; store(); }
     if (p.k === 'ambush' && lead && G.save.keys.includes('cryptKey') && party.some(q => q.x > p.x - 4 && !q.dead) && !P.lock) { if (!p.on) { p.on = true; G.room.fight.add(p.door); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('warn'); quake(5); for (const [k, x] of p.foes) G.foes.push(makeFoe(k, px(x), p.y, { rise: .9, key: p.key + k })); } }
     if (p.k === 'ambush' && lead && p.on && !G.foes.length) { take(p); G.room.fight.clear(); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('win'); store(); }
   }
   G.props = G.props.filter(p => !p.gone || p.k === 'pedestal');
+  if (G.room.ash.length) { const a = updAsh(G.room, party, dt); if (a) { Snd.play('dig'); FX.smoke((a.x + a.w / 2) * TS, a.y * TS + 6, 10, '#756a62'); FX.burst((a.x + a.w / 2) * TS, a.y * TS + 4, 10, ['#756a62', '#b3a596', '#ff9f5a'], 60, .6); } }
+  if (G.room.d.tide) { const b = G.boss, want = b && b.k === 'ringer' && b.turned && !b.dead ? 5 : 0, r = G.room; r.tide += clamp(want - r.tide, -dt * 2.2, dt * 2.2); r.water = r.tide > .05 ? [{ x: 2, y: 13 - r.tide, w: r.W - 4, h: r.tide }] : []; } // the boss lets the sea in
+  if (G.room.d.rime) { const b = G.boss; G.room.glaze = b && b.k === 'abbess' && b.turned && !b.dead ? [{ x: 2, y: 13, w: G.room.W - 4 }] : []; } // the floor freezes over halfway through
   const boss = G.foes.find(f => f.boss); if (lead && boss && boss.asleep && party.some(q => q.x > 9 * TS && !q.dead)) startBoss(boss);
   for (const m of G.movers) { m.px = m.x; m.x += m.vx * dt; if (m.x > m.b) { m.x = m.b; m.vx = -m.sp; } if (m.x < m.a) { m.x = m.a; m.vx = m.sp; } }
   for (const s of G.picks) { s.px = s.x; s.py = s.y; s.t += dt; const dx = P.x - s.x, dy = P.y - 8 - s.y, d = Math.hypot(dx, dy) || 1, R = wears('magnet') ? 150 : 34; if (s.t > .35 && d < R && !P.dead) { s.fly = true; s.vx += dx / d * 900 * dt; s.vy += dy / d * 900 * dt; s.vx *= .94; s.vy *= .94; s.x += s.vx * dt; s.y += s.vy * dt; } else { s.fly = false; s.vy += 700 * dt; const v = s.vy; moveBody(s, dt); if (s.ground) { s.vx *= .8; if (v > 60) { s.vy = -v * .4; Snd.play('bone'); } } } if (s.t > .25 && d < 12 && !P.dead) { s.got = true; addShards(s.v); Snd.play('clink'); FX.burst(s.x, s.y, 3, '#fffbea', 50, .25); } if (s.t > 25) s.got = true; }

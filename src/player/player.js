@@ -4,51 +4,62 @@ import { clamp, rnd, chance } from '../core/util.js';
 import { isDown, wasHit } from '../core/input.js';
 import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
-import { moveBody, onSpikes, floorAhead, boxHits, tileAt, blocks, PLAT } from '../world/tiles.js';
+import { moveBody, onSpikes, floorAhead, boxHits, tileAt, blocks, PLAT, wetAt, grips, slickAt, windAt } from '../world/tiles.js';
 import { strike, hurtPlayer, quake } from '../systems/combat.js';
-import { has } from '../systems/progress.js';
+import { has, wears } from '../systems/progress.js';
 import { drawHero } from './art.js';
 // all the numbers that decide how it feels
-export const MOVE = { run: 116, accel: 1050, stop: 1400, air: 780, airStop: 420, grav: 980, cut: 2.3, fall: 1.12, maxFall: 330, jump: 332, leap: 292, coyote: .09, buffer: .11, roll: 225, rollT: .27, rollCd: .42 };
+export const MOVE = { run: 116, accel: 1050, stop: 1400, air: 780, airStop: 420, grav: 980, cut: 2.3, fall: 1.12, maxFall: 330, jump: 332, leap: 292, coyote: .09, buffer: .11, roll: 225, rollT: .27, rollCd: .42, dash: 330, dashT: .2, slide: 42, kick: 150, swim: 175, surface: 310, slam: 480, slick: .2 };
 export const MENDCOST = 33, BURSTCOST = 33;
-export const newPlayer = (x, y) => ({ x, y, px: x, py: y, w: 8, h: 14, vx: 0, vy: 0, face: 1, ground: false, nudge: true, coyote: 0, buffer: 0, jumping: false, leapt: false, roll: 0, rollCd: 0, atk: null, atkCd: 0, combo: 0, charge: 0, mend: 0, inv: 0, hurt: 0, lock: 0, drop: 0, squash: 0, walk: 0, idle: 0, sit: 0, joy: 0, look: 0, fear: 0, tilt: 0, blink: 2, breath: false, dead: 0, safe: { x, y }, air: 0 });
-export const refillAir = P => { P.leapt = false; };
+export const newPlayer = (x, y) => ({ x, y, px: x, py: y, w: 8, h: 14, vx: 0, vy: 0, face: 1, ground: false, nudge: true, coyote: 0, buffer: 0, jumping: false, leapt: false, roll: 0, rollCd: 0, dash: 0, dashed: false, slam: 0, blow: 0, wet: false, cling: 0, gripT: 0, gripD: 0, away: 0, atk: null, atkCd: 0, combo: 0, charge: 0, mend: 0, inv: 0, hurt: 0, lock: 0, drop: 0, squash: 0, walk: 0, idle: 0, sit: 0, joy: 0, look: 0, fear: 0, tilt: 0, blink: 2, breath: false, dead: 0, safe: { x, y }, air: 0 });
+const burstCost = () => wears('echo') ? 22 : BURSTCOST;
+export const refillAir = P => { P.leapt = false; P.dashed = false; };
 export function updPlayer(dt) {
   const P = G.P, s = G.save.player, S = G.st; P.px = P.x; P.py = P.y; for (const k of ['inv', 'hurt', 'lock', 'drop', 'rollCd', 'atkCd', 'buffer', 'coyote']) P[k] = Math.max(0, P[k] - dt);
   P.squash *= Math.pow(.0005, dt); P.joy = Math.max(0, P.joy - dt); if (P.dead) { P.dead += dt; return; }
-  const free = !P.lock && !P.hurt && !P.roll, on = a => free && isDown(a), hit = a => free && wasHit(a); let mx = (on('right') ? 1 : 0) - (on('left') ? 1 : 0); if (P.mend > 0) mx = 0;
+  const free = !P.lock && !P.hurt && !P.roll && !P.dash && !P.slam && !P.blow, on = a => free && isDown(a), hit = a => free && wasHit(a); let mx = (on('right') ? 1 : 0) - (on('left') ? 1 : 0); if (P.mend > 0) mx = 0;
+  const wet = wetAt(P.x, P.y - 7); if (wet !== P.wet) { P.wet = wet; if (Math.abs(P.vy) > 60) { Snd.play('splash'); FX.burst(P.x, P.y - 8, 8, ['#91cde2', '#e0f8ff'], 90, .4); } if (wet) refillAir(P); } if (wet && chance(.05)) FX.soul(P.x, P.y - 12, '#91cde2', 1);
+  // ---- walls: press toward one in midair to hold on ----
+  if (P.away > 0) { P.away -= dt; mx = 0; } P.cling = 0; P.gripT = Math.max(0, P.gripT - dt); if (has('cling') && mx && !P.ground && !wet && free && grips(P, mx)) { P.gripT = .1; P.gripD = mx; if (P.vy > 0) { P.cling = 1; refillAir(P); if (chance(.2)) FX.smoke(P.x + mx * 4, P.y - 4, 1, '#4b4f63'); } }
   // ---- run ----
-  const top = MOVE.run * (1 + S.spd / 100) * (P.charge > .3 ? .55 : 1);
-  if (P.roll > 0) { P.roll -= dt; P.vx = P.face * MOVE.roll * (P.roll > .07 ? 1 : .6); if (chance(.5)) FX.smoke(P.x, P.y - 1, 1, '#4b4f63'); if (P.roll <= 0) { P.roll = 0; P.rollCd = MOVE.rollCd; } }
-  else if (!P.hurt) { const a = mx ? (P.ground ? MOVE.accel : MOVE.air) : (P.ground ? MOVE.stop : MOVE.airStop), want = mx * top, d = want - P.vx; P.vx += clamp(d, -a * dt * (mx && Math.sign(want) !== Math.sign(P.vx) ? 1.7 : 1), a * dt * (mx && Math.sign(want) !== Math.sign(P.vx) ? 1.7 : 1)); if (mx && !(P.atk && P.atk.t < .12)) P.face = mx; }
+  const top = MOVE.run * (1 + S.spd / 100) * (P.charge > .3 ? .55 : 1) * (P.wet ? wears('tide') ? 1.05 : .78 : 1);
+  if (P.dash > 0) { P.dash -= dt; P.vx = P.face * MOVE.dash; FX.soul(P.x, P.y - 5, '#cfa3f0', 1); if (P.dash <= 0) { if (boxHits(P.x, P.y, P.w, P.h) && (P.deep = (P.deep || 0) + dt) < .5) P.dash = .01; else { if (P.deep >= .5) { P.x = P.safe.x; P.y = P.safe.y; } P.dash = 0; P.deep = 0; P.vx = P.face * top; } } } // never stops inside a veil
+  else if (P.roll > 0) { P.roll -= dt; P.vx = P.face * MOVE.roll * (P.roll > .07 ? 1 : .6); if (chance(.5)) FX.smoke(P.x, P.y - 1, 1, '#4b4f63'); if (P.roll <= 0) { P.roll = 0; P.rollCd = MOVE.rollCd; } }
+  else if (!P.hurt) { const cleats = wears('skate'), W = P.wet || P.ground && !mx ? 0 : windAt(P) * (P.ground ? .5 : 1) * (cleats ? .4 : 1), a = (mx ? (P.ground ? MOVE.accel : MOVE.air) : (P.ground ? MOVE.stop : MOVE.airStop)) * (P.ground && !cleats && slickAt(P) ? MOVE.slick : 1), want = mx * top + W, d = want - P.vx; P.vx += clamp(d, -a * dt * (mx && Math.sign(want) !== Math.sign(P.vx) ? 1.7 : 1), a * dt * (mx && Math.sign(want) !== Math.sign(P.vx) ? 1.7 : 1)); if (mx && !(P.atk && P.atk.t < .12)) P.face = mx; }
   // ---- jump, with a little forgiveness on both sides ----
   if (P.ground) { P.coyote = MOVE.coyote; refillAir(P); } if (free && wasHit('jump')) P.buffer = MOVE.buffer;
   if (P.buffer && free) {
     if (isDown('down') && P.ground && onThin(P)) { P.drop = .16; P.buffer = 0; P.ground = false; P.coyote = 0; P.y += 1; P.vy = 40; }
+    else if (P.wet) { const top = !wetAt(P.x, P.y - 15); P.vy = -(top ? MOVE.surface : MOVE.swim * (wears('tide') ? 1.25 : 1)); P.jumping = top; P.buffer = P.coyote = 0; P.ground = false; P.ride = null; P.squash = .25; P.mend = 0; refillAir(P); Snd.play(top ? 'splash' : 'swim'); FX.burst(P.x, P.y, 4, ['#91cde2', '#5398c1'], 50, .4); }
+    else if (P.gripT && !P.coyote) { P.vy = -MOVE.jump * .95; P.vx = -P.gripD * MOVE.kick; P.face = -P.gripD; P.away = .12; P.gripT = 0; P.jumping = true; P.buffer = 0; P.squash = .3; refillAir(P); Snd.play('jump'); FX.smoke(P.x + P.gripD * 4, P.y - 4, 4, '#7f7d87'); }
     else if (P.coyote) { P.vy = -MOVE.jump; P.jumping = true; P.buffer = P.coyote = 0; P.ground = false; P.ride = null; P.squash = .32; P.mend = 0; Snd.play('jump'); FX.smoke(P.x, P.y, 3, '#4b4f63'); }
     else if (has('leap') && !P.leapt) { P.leapt = true; P.vy = -MOVE.leap; P.jumping = true; P.buffer = 0; P.squash = .35; Snd.play('leap'); FX.ring(P.x, P.y, 18, '#83dccb', .35, 3); FX.soul(P.x, P.y, '#83dccb', 8); }
   }
-  if (P.vy >= 0) P.jumping = false; const lift = P.jumping && !isDown('jump') ? MOVE.cut : P.vy > 0 ? MOVE.fall : 1; P.vy = Math.min(MOVE.maxFall, P.vy + MOVE.grav * lift * dt);
+  if (P.vy >= 0) P.jumping = false; const lift = P.jumping && !isDown('jump') ? MOVE.cut : P.vy > 0 ? MOVE.fall : 1; P.vy = Math.min(wears('drift') && free && isDown('jump') && !P.jumping ? 95 : P.wet ? Math.max(85, P.vy * .9) : P.cling ? MOVE.slide : MOVE.maxFall, P.vy + MOVE.grav * (P.wet && !P.jumping ? .33 : lift) * dt); if (P.dash > 0) P.vy = 0;
+  if (P.slam) { P.slam += dt; P.vx = 0; P.vy = P.slam < .13 ? -50 : MOVE.slam; FX.soul(P.x + rnd(-4, 4), P.y - 8, P.slam < .13 ? '#ffd9a0' : '#ff9f5a', 1); if (P.wet || P.slam > 1.5) P.slam = 0; } // hangs for a moment, then falls like a stone
   // ---- tumble ----
   if (hit('dodge') && P.ground && !P.rollCd) { if (mx) P.face = mx; P.roll = MOVE.rollT; P.atk = null; P.charge = 0; P.mend = 0; Snd.play('dash'); FX.smoke(P.x, P.y, 5, '#4b4f63'); }
+  else if (hit('dodge') && !P.ground && has('dash') && !P.dashed) { if (mx) P.face = mx; P.dash = MOVE.dashT; P.dashed = true; P.deep = 0; P.atk = null; P.charge = 0; P.jumping = false; P.vy = 0; P.squash = -.2; Snd.play('phantom'); FX.ring(P.x, P.y - 7, 16, '#cfa3f0', .3, 3); FX.soul(P.x, P.y - 7, '#dfb6ee', 6); }
   // ---- attacks: up, side, down, and a held heavy blow ----
   const W = S.weapon, speed = 1 + S.asp / 100;
   if (free && P.mend <= 0) {
     if (wasHit('attack')) { P.want = .12; P.charge = 0; } P.want = Math.max(0, (P.want || 0) - dt); if (P.want && !P.atkCd) { P.want = 0; swing(P, false); }
     if (isDown('attack') && !P.atk) { const b = P.charge, full = .55 / (1 + S.charge / 100); P.charge += dt; P.full = P.charge >= full; if (b < .2 && P.charge >= .2) Snd.play('charge'); if (b < full && P.full) { FX.ring(P.x, P.y - 8, 20, '#fff7d0', .25, 2); Snd.play('clink'); } if (P.charge > .2 && chance(.3)) FX.soul(P.x + P.face * 8, P.y - 6, P.full ? '#fff7d0' : '#83dccb', 1); }
     else if (!isDown('attack') && P.charge) { if (P.full && !P.atkCd) swing(P, true); P.charge = 0; P.full = false; }
-    if (hit('special') && has('burst')) { if (s.soul >= BURSTCOST) burst(P); else { Snd.play('no'); P.dry = .3; } }
+    if (hit('special') && has('breath') && isDown('up')) breathe(P);
+    else if (hit('special') && has('breaker') && isDown('down') && !P.ground && !P.wet) { P.slam = .001; P.atk = null; P.charge = 0; P.jumping = false; P.squash = -.25; Snd.play('leap'); FX.ring(P.x, P.y - 7, 18, '#ff9f5a', .25, 3); }
+    else if (hit('special') && has('burst')) { if (s.soul >= burstCost()) burst(P); else { Snd.play('no'); P.dry = .3; } }
   }
-  P.dry = Math.max(0, (P.dry || 0) - dt); if (P.atk) updSwing(P, dt);
+  P.dry = Math.max(0, (P.dry || 0) - dt); if (P.atk) updSwing(P, dt); if (P.blow) updBreath(P, dt);
   // ---- mend: stand still, spend soul ----
-  if (free && P.ground && isDown('mend') && !P.atk && s.health < S.hp && s.soul >= MENDCOST && Math.abs(P.vx) < 40) { P.mend += dt; if (chance(.4)) FX.soul(P.x + rnd(-10, 10), P.y, '#83dccb', 1); if (P.mend >= .85) { P.mend = .001; s.soul -= MENDCOST; s.health++; Snd.play('mend'); FX.ring(P.x, P.y - 8, 26, '#d9fff0', .4, 3); FX.soul(P.x, P.y - 6, '#d9fff0', 12); } } else P.mend = 0;
-  const vy = P.vy, was = P.ground; moveBody(P, dt, P.drop > 0);
+  if (free && P.ground && isDown('mend') && !P.atk && s.health < S.hp && s.soul >= MENDCOST && Math.abs(P.vx) < 40) { P.mend += dt; if (chance(.4)) FX.soul(P.x + rnd(-10, 10), P.y, '#83dccb', 1); if (P.mend >= (wears('sap') ? .55 : .85)) { P.mend = .001; s.soul -= MENDCOST; s.health++; Snd.play('mend'); FX.ring(P.x, P.y - 8, 26, '#d9fff0', .4, 3); FX.soul(P.x, P.y - 6, '#d9fff0', 12); } } else P.mend = 0;
+  P.phase = P.dash > 0; const vy = P.vy, was = P.ground; moveBody(P, dt, P.drop > 0); if (P.slam && P.ground) crash(P);
   if (P.ground && !was) { if (vy > 120) { P.squash = -clamp(vy / 900, .12, .36); Snd.play('land'); FX.smoke(P.x, P.y, vy > 280 ? 6 : 3, '#4b4f63'); } P.air = 0; } if (!P.ground) P.air += dt;
   if (P.ground && !P.ride && !P.lock && !G.fadeTo && !onSpikes(P) && Math.abs(P.x - P.safe.x) > 4 && floorAhead(P, 1, 8) && floorAhead(P, -1, 8) && !onThin(P)) { P.safe = { x: P.x, y: P.y }; }
   if (onSpikes(P) && !P.lock && !G.fadeTo) hurtPlayer(1, P.x, { hazard: true });
   // ---- small signs of life ----
   const busy = Math.abs(P.vx) > 8 || !P.ground || P.atk || P.mend || P.charge || P.hurt; P.walk += P.vx * P.face * dt * .16; if (P.ground && Math.abs(P.vx) > 50) { const n = Math.floor(P.walk / Math.PI); if (n !== P.stepN) { P.stepN = n; Snd.play('step'); } }
-  P.idle = busy ? 0 : P.idle + dt; P.sit = clamp(P.sit + (P.idle > 7 ? dt * 3 : -dt * 8), 0, 1); P.look = !busy && isDown('up') ? -1 : !busy && isDown('down') ? 1 : 0; P.lookT = P.look ? (P.lookT || 0) + dt : 0;
+  P.idle = busy ? 0 : P.idle + dt; if (wears('coal') && P.idle > .6 && s.soul < MENDCOST) { s.soul = Math.min(MENDCOST, s.soul + 6 * dt); if (chance(.12)) FX.soul(P.x + rnd(-6, 6), P.y - 2, '#ff9f5a', 1); } P.sit = clamp(P.sit + (P.idle > 7 ? dt * 3 : -dt * 8), 0, 1); P.look = !busy && isDown('up') ? -1 : !busy && isDown('down') ? 1 : 0; P.lookT = P.look ? (P.lookT || 0) + dt : 0;
   if (P.idle > 2 && chance(dt * .5)) P.tilt = P.tilt ? 0 : rnd() < .5 ? -1 : 1; if (busy) P.tilt = 0; P.blink -= dt; if (P.blink < -.12) P.blink = rnd(1.5, 5);
   const big = G.foes.some(f => !f.dead && f.h > 20 && Math.abs(f.x - P.x) < 90 && Math.abs(f.y - P.y) < 50); P.fear = clamp(P.fear + (big && !P.atk ? dt * 2 : -dt * 3), 0, 1);
 }
@@ -65,4 +76,18 @@ function updSwing(P, dt) {
     if (h && !A.done) { A.done = true; if (A.dir === 'down') { P.vy = -270; P.jumping = false; refillAir(P); P.squash = .25; if (h === 'spike') { Snd.play('clink'); FX.burst(P.x, P.y + 10, 5, '#dbe6ee'); } } else if (A.dir === 'side' && h !== 'prop' && h !== 'block') P.vx = -A.face * (A.heavy ? 30 : 70); else if (A.dir === 'up' && P.vy < 0) P.vy *= .5; }
   } if (A.t >= A.T) P.atk = null;
 }
-function burst(P) { const s = G.save.player; s.soul -= BURSTCOST; P.vy = Math.min(P.vy, -60); P.squash = .3; P.inv = Math.max(P.inv, .35); Snd.play('boom'); Snd.play('magic'); quake(6); G.stop = .05; const r = 48; FX.ring(P.x, P.y - 8, r, '#5fe3d0', .4, 7); FX.ring(P.x, P.y - 8, r * .7, '#d9fff0', .3, 4); FX.soul(P.x, P.y - 8, '#83dccb', 20); G.flashL = { x: P.x, y: P.y - 8, t: .35 }; strike({ x: P.x - r, y: P.y - 8 - r * .8, w: r * 2, h: r * 1.5 }, Math.round(16 * (1 + G.st.burst / 100)), { breaks: true, heavy: true, noSoul: true }); }
+function burst(P) { const s = G.save.player; s.soul -= burstCost(); P.vy = Math.min(P.vy, -60); P.squash = .3; P.inv = Math.max(P.inv, .35); Snd.play('boom'); Snd.play('magic'); quake(6); G.stop = .05; const r = 48; FX.ring(P.x, P.y - 8, r, '#5fe3d0', .4, 7); FX.ring(P.x, P.y - 8, r * .7, '#d9fff0', .3, 4); FX.soul(P.x, P.y - 8, '#83dccb', 20); G.flashL = { x: P.x, y: P.y - 8, t: .35 }; strike({ x: P.x - r, y: P.y - 8 - r * .8, w: r * 2, h: r * 1.5 }, Math.round(16 * (1 + G.st.burst / 100)), { breaks: true, heavy: true, noSoul: true }); }
+
+function crash(P) { // Soul Breaker lands: it hurts what is close and opens slabs of fused glass
+  const big = wears('cinder'), r = big ? 58 : 40; P.slam = 0; P.squash = -.36; P.inv = Math.max(P.inv, .3); Snd.play('slam'); quake(6); G.stop = Math.max(G.stop, .05); FX.ring(P.x, P.y - 4, r, '#ff9f5a', .35, 6); FX.ring(P.x, P.y - 4, r * .6, '#ffe0a8', .25, 3); FX.burst(P.x, P.y - 2, 14, ['#ff9f5a', '#ffd9a0', '#756a62'], 150, .5); FX.smoke(P.x, P.y, 8, '#4b4f63');
+  strike({ x: P.x - r, y: P.y - 34, w: r * 2, h: 38 }, Math.round((10 + G.st.dmg) * (1 + G.st.burst / 200) * (big ? 1.4 : 1)), { breaks: true, heavy: true, slam: true });
+}
+
+const BREATH = .34;
+function breathe(P) { // Abyssal Breath: always melts ice. With Soul Energy to spare it also goes far, and hurts
+  const s = G.save.player, deep = wears('lungs'), cost = deep ? 8 : 16, full = s.soul >= cost; if (full) s.soul -= cost; P.blow = BREATH; P.blowR = full ? deep ? 142 : 98 : 40; P.blowSeen = new Set(); P.atk = null; P.charge = 0; P.mend = 0; P.idle = 0; Snd.play('breath');
+}
+function updBreath(P, dt) {
+  P.blow = Math.max(0, P.blow - dt); const n = P.blowR * Math.min(1, (BREATH - P.blow) / BREATH * 1.5), d = P.face, strong = P.blowR > 40; strike({ x: d > 0 ? P.x : P.x - n, y: P.y - 20, w: n, h: 20 }, strong ? Math.round(13 * (1 + G.st.burst / 200)) : 1, { seen: P.blowSeen, dir: d, melt: true, noSoul: true });
+  FX.burst(P.x + d * (8 + rnd(0, n)), P.y - 9 + rnd(-6, 6), strong ? 2 : 1, ['#7a479f', '#ad78cc', '#2b2654'], 46, .4); if (P.ground) P.vx *= .85;
+}
