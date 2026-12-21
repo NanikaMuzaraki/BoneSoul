@@ -3,7 +3,7 @@ export const VW = 480, VH = 270, TS = 16, TICK = 1 / 60;
 export const G = {
   mode: 'menu', // menu, play
   save: null, slot: 0, P: null, room: null, foes: [], shots: [], picks: [], props: [], movers: [], later: [], boss: null, near: null,
-  time: 0, stop: 0, slow: 0, shake: 0, fade: 1, white: 0, red: 0, focus: null, cam: { x: 0, y: 0, px: 0, py: 0 }, paused: false, frozen: 0, sim: false
+  time: 0, stop: 0, slow: 0, shake: 0, fade: 1, white: 0, red: 0, focus: null, cam: { x: 0, y: 0, px: 0, py: 0 }, paused: false, frozen: 0, sim: false, co: null // co: net/coop.js while playing together
 };
 export const DEFAULT_SET = { master: .8, music: .6, sfx: .8, shake: 1, flashes: true, hud: true, scale: 1, assist: false, keys: {} };
 export const SET = structuredClone(DEFAULT_SET);

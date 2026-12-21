@@ -8,7 +8,7 @@ import { tick } from './world/world.js';
 import { initScene, render, drawBack, drawFog, veil, Scene } from './world/scene.js';
 import { drawBones, PLAIN, restPose } from './player/art.js';
 import { drawGlow, blit, RAMP, INK } from './core/paint.js';
-import { UI, wireUI } from './ui/ui.js';
+import { UI, wireUI, bootParty } from './ui/ui.js';
 import { hud } from './ui/hud.js';
 import { paintMenu } from './ui/title.js';
 const stage = document.getElementById('stage'), cv = document.getElementById('game');
@@ -16,8 +16,8 @@ function fit() { const w = innerWidth, h = innerHeight; let k = Math.min(w / VW,
 let lastT = 0, acc = 0;
 export function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (now - lastT) / 1000 || 0); lastT = now; pollPad(); Snd.tick(); UI.tick(dt);
-  if (G.mode === 'play' && !G.sim) { if (!UI.open) { acc += dt; let n = 0; while (acc >= TICK && n++ < 6) { tick(TICK); endTick(); acc -= TICK; if (UI.open) { acc = 0; break; } } if (n > 6) acc = 0; } render(UI.open ? 1 : acc / TICK, dt); hud(dt); } else if (!G.sim) { endTick(); paintMenu(Scene.c, dt); }
+  if (G.mode === 'play' && !G.sim) { if (!UI.open || G.co) { acc += dt; let n = 0; while (acc >= TICK && n++ < 6) { tick(TICK); endTick(); acc -= TICK; if (G.mode !== 'play') return; if (UI.open && !G.co) { acc = 0; break; } } if (n > 6) acc = 0; } render(UI.open && !G.co ? 1 : acc / TICK, dt); hud(dt); } else if (!G.sim) { endTick(); paintMenu(Scene.c, dt); }
 }
-addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.mode === 'play' && G.save) { store(); if (!UI.open && !G.P.dead) UI.pause('pause'); } if (Snd.ctx) Snd.ctx.suspend(); } else if (Snd.ctx) Snd.ctx.resume(); });
+addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.mode === 'play' && G.save) { store(); if (!G.co && !UI.open && !G.P.dead) UI.pause('pause'); } if (Snd.ctx) Snd.ctx.suspend(); } else if (Snd.ctx) Snd.ctx.resume(); });
 addEventListener('pagehide', () => { if (G.mode === 'play') store(); }); addEventListener('pointerdown', () => Snd.wake());
-loadSettings(); fit(); initScene(cv); wireUI(); UI.menu(); requestAnimationFrame(frame);
+loadSettings(); fit(); initScene(cv); wireUI(); UI.menu(); bootParty(); requestAnimationFrame(frame);

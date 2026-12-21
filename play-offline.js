@@ -148,7 +148,7 @@ const VW = 480, VH = 270, TS = 16, TICK = 1 / 60;
 const G = {
   mode: 'menu', // menu, play
   save: null, slot: 0, P: null, room: null, foes: [], shots: [], picks: [], props: [], movers: [], later: [], boss: null, near: null,
-  time: 0, stop: 0, slow: 0, shake: 0, fade: 1, white: 0, red: 0, focus: null, cam: { x: 0, y: 0, px: 0, py: 0 }, paused: false, frozen: 0, sim: false
+  time: 0, stop: 0, slow: 0, shake: 0, fade: 1, white: 0, red: 0, focus: null, cam: { x: 0, y: 0, px: 0, py: 0 }, paused: false, frozen: 0, sim: false, co: null // co: net/coop.js while playing together
 };
 const DEFAULT_SET = { master: .8, music: .6, sfx: .8, shake: 1, flashes: true, hud: true, scale: 1, assist: false, keys: {} };
 const SET = structuredClone(DEFAULT_SET);
@@ -166,7 +166,7 @@ const down = {}, pad = {}, mouse = {}; let hits = new Set(), held = new Set();
 const In = { bind: null, onKey: null, onPad: null, lastPad: 0, blocked: () => false };
 const keyOf = a => SET.keys[a] || KEYDEF[a];
 const keyLabel = a => keyOf(a).replace(/^Key|^Digit/, '').replace('Arrow', '').replace(/(Shift|Control|Alt)(Left|Right)/, '$1');
-const isDown = a => !!(down[keyOf(a)] || (ALT[a] && down[ALT[a]]) || pad[a] || mouse[a]);
+const isDown = a => !In.blocked() && !!(down[keyOf(a)] || (ALT[a] && down[ALT[a]]) || pad[a] || mouse[a]);
 const wasHit = a => hits.has(a);
 const endTick = () => { hits.clear(); };
 const clearInput = () => { for (const o of [down, pad, mouse]) for (const k in o) o[k] = false; hits.clear(); };
@@ -467,7 +467,7 @@ const freshSave = () => ({ version: SAVE_V, created: Date.now(), played: 0, at: 
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v), num = (v, a, b, d) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
 function repair(d) { // older, edited or damaged saves become usable ones. Unknown things are dropped
   if (!isObj(d) || !isObj(d.player)) throw new Error('not a save'); const f = freshSave(), list = (v, T) => Array.isArray(v) ? [...new Set(v.filter(k => typeof k === 'string' && Object.hasOwn(T, k)))] : [];
-  f.created = num(d.created, 0, 1e15, f.created); f.played = num(d.played, 0, 1e9, 0); f.at = num(d.at, 0, 1e15, 0); f.deaths = num(d.deaths, 0, 1e6, 0) | 0; f.done = !!d.done;
+  f.created = num(d.created, 0, 1e15, f.created); f.played = num(d.played, 0, 1e9, 0); f.at = num(d.at, 0, 1e15, 0); f.deaths = num(d.deaths, 0, 1e6, 0) | 0; f.done = !!d.done; if (typeof d.wid === 'string' && /^[A-Z0-9]{6,20}$/.test(d.wid)) f.wid = d.wid; // which shared journey this is
   f.player = { health: num(d.player.health, 1, 30, 5), soul: num(d.player.soul, 0, 300, 0), shards: num(d.player.shards, 0, 1e6, 0) | 0, room: Object.hasOwn(ROOMS, d.player.room) ? d.player.room : 'grave', altar: typeof d.player.altar === 'string' ? d.player.altar : null };
   f.abilities = [...new Set([...f.abilities, ...list(d.abilities, ABILITIES)])]; f.bones = list(d.bones, BONES); f.weapons = [...new Set(['femur', ...list(d.weapons, WEAPONS)])]; f.charms = list(d.charms, CHARMS); f.memories = list(d.memories, MEMORIES); f.fragments = num(d.fragments, 0, 20, 0) | 0; f.keys = Array.isArray(d.keys) ? d.keys.filter(k => typeof k === 'string').slice(0, 50) : [];
   let n = NOTCHES; f.worn = list(d.worn, CHARMS).filter(k => f.charms.includes(k) && CHARMS[k].cost <= n && (n -= CHARMS[k].cost, true)); if (isObj(d.equipment)) { for (const s in SLOTS) { const b = d.equipment[s]; if (f.bones.includes(b) && BONES[b].slot === s) f.equipment[s] = b; } if (f.weapons.includes(d.equipment.weapon)) f.equipment.weapon = d.equipment.weapon; }
@@ -517,7 +517,7 @@ const statText = st => Object.entries(st || {}).map(([k, v]) => ({ good: k === '
 // ---------- hits, damage and death, in both directions ----------
 const boxOf = e => ({ x: e.x - e.w / 2, y: e.y - e.h, w: e.w, h: e.h });
 const over = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-const quake = n => { G.shake = Math.max(G.shake, n); };
+const quake = n => { G.shake = Math.max(G.shake, n); if (G.co && G.co.scope === 'foe') G.co.push(['q', n]); };
 function spill(x, y, n) { while (n > 0) { const v = n >= 10 ? 5 : 1; n -= v; G.picks.push({ x: x + rnd(-4, 4), y: y - 6, w: 4, h: 4, vx: rnd(-70, 70), vy: rnd(-190, -90), v, t: 0, px: x, py: y }); } }
 // strike everything inside a box. seen keeps one swing from hitting twice. Returns what was struck
 function strike(b, dmg, o = {}) {
@@ -525,27 +525,36 @@ function strike(b, dmg, o = {}) {
   for (const f of [...G.foes]) if (!f.dead && !f.asleep && !seen.has(f) && over(b, boxOf(f))) { seen.add(f); hit = hurtFoe(f, dmg, o) || hit || 'foe'; }
   for (const q of G.props) if (q.hit && !q.gone && !seen.has(q) && over(b, { x: q.x - 9, y: q.y - 18, w: 18, h: 18 })) { seen.add(q); hitProp(q); hit = hit || 'prop'; }
   for (const k of G.room.cracks) if (!k.gone && !seen.has(k) && over(b, { x: k.x * TS, y: k.y * TS, w: k.w * TS, h: k.h * TS })) { seen.add(k); k.hp -= o.heavy ? 2 : 1; hit = 'wall'; const cx = (k.x + k.w / 2) * TS, cy = (k.y + k.h / 2) * TS; FX.burst(cx, cy, 14, ['#565562', '#7f7d87', '#33313c'], 110, .7); Snd.play('boom'); quake(3); if (k.hp <= 0) { breakCrack(G.room, k); G.room.dirty = true; setFlag('wall.' + k.id); FX.smoke(cx, cy + 20, 24, '#565562'); quake(7); store(); } }
-  for (const s of G.shots) if (s.foe && s.cut && !s.dead && over(b, { x: s.x - 4, y: s.y - 4, w: 8, h: 8 })) { s.dead = true; FX.burst(s.x, s.y, 5, '#e6d7b0'); Snd.play('clink'); hit = hit || 'shot'; }
+  for (const s of G.shots) if (s.foe && s.cut && !s.dead && over(b, { x: s.x - 4, y: s.y - 4, w: 8, h: 8 })) { s.dead = true; if (G.co) G.co.push(['cut', s.id]); FX.burst(s.x, s.y, 5, '#e6d7b0'); Snd.play('clink'); hit = hit || 'shot'; }
   if (o.down && !hit) for (let tx = Math.floor(b.x / TS); tx <= (b.x + b.w) / TS; tx++) for (let ty = Math.floor(b.y / TS); ty <= (b.y + b.h) / TS; ty++) if (tileAt(tx, ty) === SPIKE) { hit = 'spike'; }
   return hit;
 }
-function hurtFoe(f, dmg, o = {}) {
-  const dir = o.dir || Math.sign(f.x - G.P.x) || 1, from = -dir; if (f.boss && f.st === 'intro') return 'foe'; f.awake = true;
-  if (f.shield && f.st !== 'swing' && f.st !== 'tired' && f.st !== 'stun' && !o.down && !o.up && from === f.face) {
-    if (o.breaks) { f.st = 'stun'; f.t = 1.3; f.vx = dir * 90; FX.ring(f.x, f.y - 12, 22, '#a5b4c4'); Snd.play('crit'); dmg *= .6; }
-    else { f.vx = dir * 40; FX.burst(f.x - dir * 8, f.y - 13, 6, '#dbe6ee', 90, .25); Snd.play('block'); G.P.vx = -dir * 120; G.stop = Math.max(G.stop, .04); return 'block'; }
-  }
-  f.hp -= dmg; f.flash = .11; G.stop = Math.max(G.stop, o.heavy ? .09 : .045); quake(o.heavy ? 4 : 1.5); Snd.play(o.heavy ? 'crit' : 'hit');
+const guarded = (f, dir, o) => f.shield && !['swing', 'tired', 'stun'].includes(f.st) && !o.down && !o.up && -dir === f.face;
+const clang = (f, dir) => { FX.burst(f.x - dir * 8, f.y - 13, 6, '#dbe6ee', 90, .25); Snd.play('block'); G.P.vx = -dir * 120; G.stop = Math.max(G.stop, .04); };
+function landed(f, o) { // what a hit looks, sounds and pays like, for the one who struck
+  f.flash = .11; if (o.by) return; G.stop = Math.max(G.stop, o.heavy ? .09 : .045); quake(o.heavy ? 4 : 1.5); Snd.play(o.heavy ? 'crit' : 'hit');
   if (!o.noSoul) gainSoul(11 * (1 + G.st.gain / 100)); const cy = f.y - f.h / 2; FX.burst(f.x, cy, o.heavy ? 12 : 6, f.soft ? ['#83dccb', '#d9fff0'] : ['#efe4c6', '#cdbb9b', '#ffffff'], 120, .35); if (!o.noSoul) FX.soul(f.x, cy, '#83dccb', 2);
+}
+function hurtFoe(f, dmg, o = {}) { // o.by: a friend struck, and has already seen it land
+  const dir = o.dir || Math.sign(f.x - (o.sx ?? G.P.x)) || 1; if (f.boss && f.st === 'intro') return 'foe'; const shut = guarded(f, dir, o);
+  if (G.co && !G.co.owns()) { G.co.hit(f, dmg, o); if (shut && !o.breaks) { clang(f, dir); return 'block'; } landed(f, o); return 'foe'; }
+  f.awake = true; if (shut) {
+    if (o.breaks) { f.st = 'stun'; f.t = 1.3; f.vx = dir * 90; FX.ring(f.x, f.y - 12, 22, '#a5b4c4'); Snd.play('crit'); dmg *= .6; }
+    else { f.vx = dir * 40; if (!o.by) clang(f, dir); return 'block'; }
+  }
+  f.hp -= dmg; landed(f, o);
   if (f.boss) bossHurt(f, dmg, o); else if (!f.heavy) { f.vx = dir * (o.heavy ? 190 : 110); if (f.fly) f.vy = (o.up ? -90 : -20); f.hurtT = .16; if (f.st === 'aim' || f.st === 'shiver') { if (o.heavy) { f.st = 'idle'; f.t = .5; } } }
   if (f.hp <= 0 && !f.dead) killFoe(f); return 'foe';
 }
-function killFoe(f) {
-  f.dead = true; learnFoe(f.k); const d = FOES[f.k]; if (f.boss) { bossDown(f); return; }
-  FX.smoke(f.x, f.y - 6, 8); if (!f.soft) FX.bones(f.x, f.y - f.h / 2, f.k === 'guard' ? 12 : 7, f.k === 'guard' ? 'iron' : 'old'); FX.ring(f.x, f.y - f.h / 2, 18, f.soft ? '#83dccb' : '#efe4c6', .3); FX.soul(f.x, f.y - f.h / 2, '#5fe3d0', 6);
-  Snd.play('die'); Snd.play('soul'); spill(f.x, f.y - f.h / 2, f.shards || d.shards); G.felled.add(f.key); if (f.elite) { setFlag('elite.' + G.room.id); store(); }
+function killFoe(f) { if (G.co) G.co.tell('kill', f.key); fellFoe(f); }
+function fellFoe(f) { // runs on the screen of everyone in the room, so each of them gets the shards
+  f.dead = true; learnFoe(f.k); const d = FOES[f.k], was = G.co && G.co.scope; if (G.co) G.co.scope = null; if (f.boss) bossDown(f); else {
+    FX.smoke(f.x, f.y - 6, 8); if (!f.soft) FX.bones(f.x, f.y - f.h / 2, f.k === 'guard' ? 12 : 7, f.k === 'guard' ? 'iron' : 'old'); FX.ring(f.x, f.y - f.h / 2, 18, f.soft ? '#83dccb' : '#efe4c6', .3); FX.soul(f.x, f.y - f.h / 2, '#5fe3d0', 6);
+    Snd.play('die'); Snd.play('soul'); spill(f.x, f.y - f.h / 2, f.shards || d.shards); G.felled.add(f.key); if (f.elite) { setFlag('elite.' + G.room.id); store(); }
+  } if (G.co) G.co.scope = was;
 }
-function hurtPlayer(n, sx, o = {}) {
+function hurtPlayer(n, sx, o = {}) { if (!G.co) return takeHit(n, sx, o); const was = G.co.scope; G.co.scope = 'me'; try { return takeHit(n, sx, o); } finally { G.co.scope = was; } }
+function takeHit(n, sx, o) {
   const P = G.P, s = G.save.player; if (P.dead || (P.inv > 0 && !o.hazard) || P.roll > 0 && !o.hazard) return false;
   if (SET.assist) n = o.hazard ? 0 : 1; else n += G.st.frail; s.health -= n; P.mend = 0; P.charge = 0; P.atk = null;
   if (s.health <= 0 && wears('breath') && !P.breath) { P.breath = true; s.health = 1; FX.ring(P.x, P.y - 8, 70, '#91cde2', .7, 6); Snd.play('altar'); G.white = .5; }
@@ -553,7 +562,16 @@ function hurtPlayer(n, sx, o = {}) {
   if (s.health <= 0) dieNow(); else if (o.hazard) hazardBack(); return true;
 }
 function hazardBack() { G.P.lock = 9; G.P.vx = 0; G.P.vy = 0; G.fadeTo = { t: .28, fn: () => { const P = G.P; P.x = P.safe.x; P.y = P.safe.y; P.px = P.x; P.py = P.y; P.vx = P.vy = 0; P.lock = .15; P.ride = null; } }; }
-function shoot(o) { G.shots.push({ foe: true, dmg: 1, t: 4, r: 3, vx: 0, vy: 0, g: 0, px: o.x, py: o.y, ...o }); }
+// everything enemies throw, made from plain numbers so that it can also be made on a friend's screen
+const shot = o => ({ foe: true, dmg: 1, t: 4, r: 3, vx: 0, vy: 0, g: 0, px: o.x, py: o.y, ...o });
+const SHOTS = {
+  arrow: (x, y, a) => shot({ x, y, vx: Math.cos(a) * 235, vy: Math.sin(a) * 235, art: 'arrow', cut: true }),
+  wave: (x, dir, sp = 165) => shot({ x, y: FLOOR, base: FLOOR, vx: dir * sp, wave: true, art: 'wave', t: 3, box: s => ({ x: s.x - 6, y: s.y - 15, w: 12, h: 15 }) }),
+  hand: (x, wait) => shot({ x: clamp(x, LEFT, RIGHT), y: FLOOR, wait, t: wait + .5, stay: true, ghost: true, art: 'hand', wake: s => { Snd.play('dig'); quake(2); FX.burst(s.x, s.y, 9, ['#33313c', '#565562', '#4a6a40'], 120, .5); }, box: s => s.t > .08 ? { x: s.x - 8, y: s.y - 34, w: 16, h: 34 } : null }),
+  flame: (x, y, vx, vy) => shot({ x, y, vx, vy, g: 420, r: 4, t: 4, art: 'flame', c: '#83dccb', cut: true, pop: s => { FX.burst(s.x, s.y, 8, ['#83dccb', '#d9fff0'], 80, .4); } })
+};
+function shoot(k, ...a) { const s = SHOTS[k](...a); if (G.co) s.id = G.co.threw(k, a); G.shots.push(s); }
+function reach(b, n, sx) { if (G.co) G.co.push(['h', b, n, sx]); if (over(b, boxOf(G.P))) hurtPlayer(n, sx); } // an enemy's swing, for whoever stands in it
 function updShots(dt) {
   const P = G.P; for (const s of G.shots) {
     s.px = s.x; s.py = s.y; s.t -= dt; s.age = (s.age || 0) + dt; if (s.wait > 0) { s.wait -= dt; if (s.wait <= 0 && s.wake) s.wake(s); continue; } s.vy += s.g * dt; s.x += s.vx * dt; s.y += s.vy * dt; if (s.t <= 0) s.dead = true;
@@ -596,7 +614,7 @@ function heroPose(P, t) {
   if (P.hurt > 0) { q.tilt = -.4; q.lean = -.6; q.jaw = 1; q.a1 = 2.2; q.a2 = 2.4; q.w = -.4; q.back = false; }
   if (P.roll > 0) { q.spin = (1 - P.roll / .27) * Math.PI * 2; q.sit = 1; q.l1 = q.l2 = 1.9; q.k1 = q.k2 = 2; q.a1 = q.a2 = 1; q.w = .4; } return q;
 }
-function drawHero(c, x, y, P, L, t, alpha = 1) { return drawBones(c, x, y, P.face, L, heroPose(P, t), alpha); }
+function drawHero(c, x, y, P, L, t, alpha = 1) { const q = heroPose(P, t); if (P.eye && !q.eye) q.eye = P.eye; return drawBones(c, x, y, P.face, L, q, alpha); }
 
 // ===== player/player.js =====
 // ---------- the player: movement first, everything else on top ----------
@@ -663,15 +681,11 @@ function burst(P) { const s = G.save.player; s.soul -= BURSTCOST; P.vy = Math.mi
 // ---------- the Gravekeeper: four clear attacks, then the same four without rest, plus his lantern ----------
 const FLOOR = 13 * TS, LEFT = 2 * TS + 16, RIGHT = 38 * TS - 16;
 const go = (f, st, t) => { f.st = st; f.t = t; f.T = t; f.did = 0; };
-const wave = (f, x, dir, sp = 165) => shoot({ x, y: FLOOR, base: FLOOR, vx: dir * sp, wave: true, art: 'wave', t: 3, box: s => ({ x: s.x - 6, y: s.y - 15, w: 12, h: 15 }) });
-const hand = (x, wait) => shoot({ x: clamp(x, LEFT, RIGHT), y: FLOOR, wait, t: wait + .5, stay: true, ghost: true, art: 'hand', wake: s => { Snd.play('dig'); quake(2); FX.burst(s.x, s.y, 9, ['#33313c', '#565562', '#4a6a40'], 120, .5); }, box: s => s.t > .08 ? { x: s.x - 8, y: s.y - 34, w: 16, h: 34 } : null });
-const flame = (f, vx, vy) => shoot({ x: f.x + f.face * 14, y: f.y - 30, vx, vy, g: 420, r: 4, t: 4, art: 'flame', c: '#83dccb', cut: true, pop: s => { FX.burst(s.x, s.y, 8, ['#83dccb', '#d9fff0'], 80, .4); } });
-function startBoss(f) {
-  go(f, 'intro', 3.4); f.asleep = false; G.boss = f; G.room.fight.add('arenaL'); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.music('none'); G.P.lock = 3.1; G.focus = { x: f.x - 60, y: f.y - 40, t: 3.1 }; later(1.2, () => { Snd.play('boss'); quake(5); UI.banner('The Gravekeeper', 'He has been digging for four hundred years', 1); }); later(3, () => Snd.music('boss'));
-}
-function bossHurt(f, dmg, o) { f.poise = (f.poise || 0) + dmg * (o.heavy ? 1.3 : 1); if (f.poise > 130 && f.st !== 'stagger' && f.st !== 'hop' && f.st !== 'turned') { f.poise = 0; go(f, 'stagger', 1.7); f.vx = 0; Snd.play('crit'); quake(6); FX.ring(f.x, f.y - 24, 50, '#fff7d0', .5, 5); } }
+function startBoss(f) { go(f, 'intro', 3.4); f.asleep = false; G.room.fight.add('arenaL'); setDoors(G.room); G.room.dirty = true; if (G.co) { G.co.tell('boss'); G.co.call(); } wakeShow(f); }
+function wakeShow(f) { G.boss = f; Snd.play('gate'); Snd.music('none'); G.P.lock = 3.1; G.focus = { x: f.x - 60, y: f.y - 40, t: 3.1 }; later(1.2, () => { Snd.play('boss'); quake(5); UI.banner('The Gravekeeper', 'He has been digging for four hundred years', 1); }); later(3, () => Snd.music('boss')); }
+function bossHurt(f, dmg, o) { f.poise = (f.poise || 0) + dmg * (o.heavy ? 1.3 : 1); if (f.poise > 130 * f.tough && f.st !== 'stagger' && f.st !== 'hop' && f.st !== 'turned') { f.poise = 0; go(f, 'stagger', 1.7); f.vx = 0; Snd.play('crit'); quake(6); FX.ring(f.x, f.y - 24, 50, '#fff7d0', .5, 5); } }
 function bossDown(f) {
-  go(f, 'dying', 3.6); f.hp = 0; f.touch = 0; f.vx = 0; G.shots.length = 0; G.stop = .35; G.white = .8; quake(10); Snd.music('none'); Snd.play('boom'); G.P.inv = 5; G.save.player.health = Math.max(1, G.save.player.health); setFlag('boss.gravekeeper'); setFlag('door.arenaR'); store();
+  go(f, 'dying', 3.6); f.hp = 0; f.touch = 0; f.vx = 0; G.shots.length = 0; G.stop = .35; G.white = .8; quake(10); Snd.music('none'); Snd.play('boom'); G.P.inv = 5; G.save.player.health = Math.max(1, G.save.player.health); setFlag('boss.gravekeeper'); setFlag('door.arenaR'); if (G.co && G.P.dead) G.co.rise(3); store();
   for (let i = 0; i < 7; i++) later(.4 + i * .35, () => { FX.burst(f.x + rnd(-14, 14), f.y - rnd(8, 40), 10, ['#83dccb', '#d9fff0', '#efe4c6'], 130, .7); FX.soul(f.x, f.y - 20, '#83dccb', 8); Snd.play('die'); quake(3); });
   later(3.5, () => { FX.bones(f.x, f.y - 20, 26, 'old'); FX.ring(f.x, f.y - 20, 110, '#d9fff0', .9, 9); G.white = 1; Snd.play('win'); f.gone = true; G.boss = null; G.foes = G.foes.filter(q => q !== f); spill(f.x, f.y - 20, FOES.gravekeeper.shards); G.props.push({ k: 'leap', x: clamp(f.x, LEFT + 20, RIGHT - 20), y: FLOOR, use: 'Take what he was guarding', age: 0 }); G.room.fight.clear(); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); });
 }
@@ -680,17 +694,17 @@ function updGravekeeper(f, P, dt) {
   switch (f.st) {
     case 'intro': f.vx = 0; f.face = Math.sign(dx) || -1; if (f.t <= 0) go(f, 'idle', .5); break;
     case 'idle': {
-      const side = Math.sign(dx) || 1; f.face = side; f.vx += ((d > 44 ? side * (two ? 62 : 44) : 0) - f.vx) * Math.min(1, dt * 5); if (two && !f.turned) { f.turned = true; go(f, 'turned', 1.7); f.vx = 0; Snd.play('boss'); G.shots.length = 0; quake(7); break; }
+      const side = Math.sign(dx) || 1; f.face = side; f.vx += ((d > 44 ? side * (two ? 62 : 44) : 0) - f.vx) * Math.min(1, dt * 5); if (two && !f.turned) { f.turned = true; go(f, 'turned', 1.7); f.vx = 0; Snd.play('boss'); G.shots.length = 0; if (G.co) G.co.push(['clear']); quake(7); break; }
       if (f.t > 0) break; const L = [['sweep', d < 80 ? 4 : .4], ['slam', d < 150 ? 2 : 3], ['graves', 2.4], ['hop', d > 90 ? 3 : 1.4], ['lantern', two ? 2.6 : 0]].filter(k => k[0] !== f.last || k[1] > 3.5 && chance(.4)); let r = rnd(L.reduce((a, k) => a + k[1], 0)), k = 'sweep'; for (const e of L) { r -= e[1]; if (r <= 0) { k = e[0]; break; } } f.last = k;
       if (k === 'sweep') { go(f, 'sweep', .62 * q); f.n = two ? 2 : 1; Snd.play('warn'); } if (k === 'slam') { go(f, 'slam', .78 * q); Snd.play('warn'); } if (k === 'graves') { go(f, 'graves', 1.9); Snd.play('dig'); } if (k === 'hop') { go(f, 'crouch', .5 * q); } if (k === 'lantern') { go(f, 'lantern', 1.5); Snd.play('magic'); } break; }
     case 'sweep': f.vx = d > 50 && f.t > .35 ? f.face * 60 : f.vx * .85; if (f.t <= 0) { go(f, 'swept', .22); f.vx = f.face * 110; Snd.play('heavy'); FX.slash(f.x + f.face * 6, f.y - 18, f.face > 0 ? .1 : Math.PI - .1, 52, 2.7, '#dbe6ee', f.face, .24); } break;
-    case 'swept': f.vx *= .88; if (over({ x: f.face > 0 ? f.x : f.x - 50, y: f.y - 32, w: 50, h: 32 }, boxOf(P))) hurtPlayer(1, f.x); if (f.t <= 0) { if (--f.n > 0) { f.face = Math.sign(dx) || f.face; go(f, 'sweep', .42); } else go(f, 'rest', 1.05 * q); } break;
-    case 'slam': f.vx *= .8; if (f.t > .25) f.face = Math.sign(dx) || 1; if (f.t <= 0) { const x = f.x + f.face * 34; go(f, 'rest', 1.2 * q); f.low = 1; quake(8); Snd.play('slam'); FX.smoke(x, FLOOR, 14, '#565562'); FX.burst(x, FLOOR, 14, ['#565562', '#7f7d87', '#83dccb'], 170, .6); if (over({ x: x - 20, y: FLOOR - 40, w: 40, h: 40 }, boxOf(P))) hurtPlayer(1, f.x); wave(f, x, 1); wave(f, x, -1); if (two) later(.42, () => { if (!f.dead) { wave(f, x, f.face, 200); Snd.play('dig'); } }); } break;
-    case 'graves': f.vx = 0; { const n = two ? 5 : 3, k = Math.floor((1.9 - f.t - .3) / (two ? .3 : .45)); if (k >= f.did && f.did < n) { f.did++; hand(P.x + P.vx * .22, two ? .62 : .75); Snd.play('bone'); } } if (f.t <= 0) go(f, 'rest', .5 * q); break;
+    case 'swept': f.vx *= .88; reach({ x: f.face > 0 ? f.x : f.x - 50, y: f.y - 32, w: 50, h: 32 }, 1, f.x); if (f.t <= 0) { if (--f.n > 0) { f.face = Math.sign(dx) || f.face; go(f, 'sweep', .42); } else go(f, 'rest', 1.05 * q); } break;
+    case 'slam': f.vx *= .8; if (f.t > .25) f.face = Math.sign(dx) || 1; if (f.t <= 0) { const x = f.x + f.face * 34; go(f, 'rest', 1.2 * q); f.low = 1; quake(8); Snd.play('slam'); FX.smoke(x, FLOOR, 14, '#565562'); FX.burst(x, FLOOR, 14, ['#565562', '#7f7d87', '#83dccb'], 170, .6); reach({ x: x - 20, y: FLOOR - 40, w: 40, h: 40 }, 1, f.x); shoot('wave', x, 1); shoot('wave', x, -1); if (two) later(.42, () => { if (!f.dead) { shoot('wave', x, f.face, 200); Snd.play('dig'); } }); } break;
+    case 'graves': f.vx = 0; { const n = two ? 5 : 3, k = Math.floor((1.9 - f.t - .3) / (two ? .3 : .45)); if (k >= f.did && f.did < n) { f.did++; shoot('hand', P.x + P.vx * .22, two ? .62 : .75); Snd.play('bone'); } } if (f.t <= 0) go(f, 'rest', .5 * q); break;
     case 'crouch': f.vx *= .8; if (f.t <= 0) { const T = .78; f.aim = clamp(P.x + P.vx * .2, LEFT, RIGHT); f.vy = -900 * T / 2; f.vx = (f.aim - f.x) / T; go(f, 'hop', 2); f.y -= 2; f.ground = false; Snd.play('toss'); } break;
-    case 'hop': if (f.ground && f.T - f.t > .1) { go(f, 'rest', 1 * q); f.vx = 0; f.low = 1; quake(8); Snd.play('slam'); FX.smoke(f.x, FLOOR, 18, '#565562'); wave(f, f.x + 14, 1, 150); wave(f, f.x - 14, -1, 150); } break;
-    case 'lantern': f.vx = 0; f.face = Math.sign(dx) || 1; { const k = Math.floor((1.5 - f.t - .5) / .2); if (k >= f.did && f.did < 4) { f.did++; const t = .95, tx = P.x + (f.did - 2.5) * 34 - (f.x + f.face * 14); flame(f, tx / t, -(420 * t / 2) + (P.y - f.y + 24) / t); Snd.play('magic'); } } if (f.t <= 0) go(f, 'rest', .5); break;
-    case 'turned': if (chance(.5)) FX.soul(f.x + rnd(-16, 16), f.y - rnd(0, 40), '#83dccb', 1); if (f.t < .9 && !f.did) { f.did = 1; hand(f.x - 90, .5); hand(f.x + 90, .5); FX.ring(f.x, f.y - 24, 90, '#83dccb', .7, 7); quake(8); Snd.play('boom'); } if (f.t <= 0) go(f, 'idle', .2); break;
+    case 'hop': if (f.ground && f.T - f.t > .1) { go(f, 'rest', 1 * q); f.vx = 0; f.low = 1; quake(8); Snd.play('slam'); FX.smoke(f.x, FLOOR, 18, '#565562'); shoot('wave', f.x + 14, 1, 150); shoot('wave', f.x - 14, -1, 150); } break;
+    case 'lantern': f.vx = 0; f.face = Math.sign(dx) || 1; { const k = Math.floor((1.5 - f.t - .5) / .2); if (k >= f.did && f.did < 4) { f.did++; const t = .95, tx = P.x + (f.did - 2.5) * 34 - (f.x + f.face * 14); shoot('flame', f.x + f.face * 14, f.y - 30, tx / t, -(420 * t / 2) + (P.y - f.y + 24) / t); Snd.play('magic'); } } if (f.t <= 0) go(f, 'rest', .5); break;
+    case 'turned': if (chance(.5)) FX.soul(f.x + rnd(-16, 16), f.y - rnd(0, 40), '#83dccb', 1); if (f.t < .9 && !f.did) { f.did = 1; shoot('hand', f.x - 90, .5); shoot('hand', f.x + 90, .5); FX.ring(f.x, f.y - 24, 90, '#83dccb', .7, 7); quake(8); Snd.play('boom'); } if (f.t <= 0) go(f, 'idle', .2); break;
     case 'rest': f.vx *= .85; if (f.t <= 0) { f.low = 0; go(f, 'idle', rnd(.15, .5) * q); } break;
     case 'stagger': f.vx = 0; if (f.t <= 0) { f.low = 0; go(f, 'idle', .2); } break;
     case 'dying': f.vx = 0; break;
@@ -700,7 +714,7 @@ function updGravekeeper(f, P, dt) {
 // ===== enemies/foes.js =====
 // ---------- the ordinary dead. Every attack shows itself before it can hurt ----------
 function makeFoe(k, x, y, o = {}) {
-  const d = FOES[k]; return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp: d.hp * (o.elite ? 2 : 1), max: d.hp * (o.elite ? 2 : 1), face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: 1, home: { x, y }, soft: k === 'wisp', fly: k === 'wisp', shield: k === 'guard', heavy: k === 'guard' || d.boss, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
+  const d = FOES[k], tough = G.co ? G.co.tough(d.boss) : 1, hp = Math.round(d.hp * (o.elite ? 2 : 1) * tough); return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp, max: hp, tough, face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: 1, home: { x, y }, soft: k === 'wisp', fly: k === 'wisp', shield: k === 'guard', heavy: k === 'guard' || d.boss, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
 }
 const to = (f, st, t) => { f.st = st; f.t = t; };
 const AI = {
@@ -720,26 +734,30 @@ const AI = {
   archer(f, P, dt, near) {
     const dx = P.x - f.x, d = Math.abs(dx), see = d < 215 && Math.abs(P.y - f.y) < 90 && sees(f.x, f.y - 14, P.x, P.y - 8);
     if (f.st === 'idle') { f.vx *= .8; if (see) { f.face = Math.sign(dx) || 1; if (d < 42 && f.ground && f.hop <= 0 && floorAhead(f, -f.face, 26)) { f.vx = -f.face * 130; f.vy = -170; f.hop = 1.6; f.t = .45; } else if (f.t <= 0) { to(f, 'aim', .78); Snd.play('bone'); } } }
-    else if (f.st === 'aim') { f.vx *= .8; if (f.t > .22) { f.face = Math.sign(dx) || 1; f.ang = Math.atan2(P.y - 8 - (f.y - 13), dx); } if (f.t <= 0) { shoot({ x: f.x + Math.cos(f.ang) * 9, y: f.y - 13 + Math.sin(f.ang) * 9, vx: Math.cos(f.ang) * 235, vy: Math.sin(f.ang) * 235, art: 'arrow', cut: true }); Snd.play('arrow'); f.vx = -f.face * 40; to(f, 'tired', .5); } }
+    else if (f.st === 'aim') { f.vx *= .8; if (f.t > .22) { f.face = Math.sign(dx) || 1; f.ang = Math.atan2(P.y - 8 - (f.y - 13), dx); } if (f.t <= 0) { shoot('arrow', f.x + Math.cos(f.ang) * 9, f.y - 13 + Math.sin(f.ang) * 9, f.ang); Snd.play('arrow'); f.vx = -f.face * 40; to(f, 'tired', .5); } }
     else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.7, 1.3)); } f.hop = (f.hop || 0) - dt;
   },
   guard(f, P, dt, near) {
     const dx = P.x - f.x, d = Math.abs(dx), lvl = Math.abs(P.y - f.y) < 34, q = f.elite ? .78 : 1, see = d < 150 && lvl;
     if (f.st === 'idle') { const side = Math.sign(dx) || 1; if (see) { if (side !== f.face) { f.turn = (f.turn || 0) + dt; if (f.turn > .42 * q) { f.face = side; f.turn = 0; } } else f.turn = 0; const go = d > 27 && floorAhead(f, f.face, 3) ? 1 : 0; f.vx += (f.face * 34 / q * go - f.vx) * Math.min(1, dt * 6); if (d < 36 && side === f.face && f.t <= 0) { to(f, 'raise', .56 * q); f.n = f.elite ? 2 : 1; Snd.play('warn'); } } else { f.vx += (f.face * 14 - f.vx) * dt * 4; if (f.wall || f.ground && !floorAhead(f, f.face, 3) || Math.abs(f.x - f.home.x) > 60 && Math.sign(f.x - f.home.x) === f.face) f.face *= -1; } }
     else if (f.st === 'raise') { f.vx *= .8; if (f.t <= 0) { to(f, 'swing', .2); f.vx = f.face * 150; if (!floorAhead(f, f.face, 14)) f.vx = 0; Snd.play('heavy'); FX.slash(f.x + f.face * 4, f.y - 12, f.face > 0 ? .2 : Math.PI - .2, 31, 2.6, '#dbe6ee', f.face, .2); } }
-    else if (f.st === 'swing') { f.vx *= .86; if (over({ x: f.face > 0 ? f.x : f.x - 32, y: f.y - 26, w: 32, h: 26 }, boxOf(P))) hurtPlayer(1, f.x); if (f.t <= 0) { if (--f.n > 0) { f.face = Math.sign(dx) || f.face; to(f, 'raise', .3); } else to(f, 'tired', .95 * q); } }
+    else if (f.st === 'swing') { f.vx *= .86; reach({ x: f.face > 0 ? f.x : f.x - 32, y: f.y - 26, w: 32, h: 26 }, 1, f.x); if (f.t <= 0) { if (--f.n > 0) { f.face = Math.sign(dx) || f.face; to(f, 'raise', .3); } else to(f, 'tired', .95 * q); } }
     else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', .35); }
   },
   gravekeeper: updGravekeeper
 };
+const touching = (f, P) => { if (!f.dead && f.touch && !f.asleep && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, boxOf(P)) && f.st !== 'stun' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x); };
+function followFoes(dt) { // a friend runs this room's enemies: move them toward where they were last reported
+  for (const f of G.foes) { f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); if (f.dead || f.tx === undefined) continue; f.tx += f.vx * dt; if (!f.ground) f.ty += f.vy * dt; f.x += (f.tx - f.x) * .35; f.y += (f.ty - f.y) * .4; if (!(f.rise > 0)) touching(f, G.P); }
+}
 function updFoes(dt) {
-  const P = G.P; for (const f of G.foes) {
+  if (G.co) { if (!G.co.owns()) return followFoes(dt); G.co.scope = 'foe'; } const P = G.P; for (const f of G.foes) {
     if (f.dead && !f.boss) continue; f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); f.hurtT = Math.max(0, f.hurtT - dt); if (f.rise > 0) { f.rise -= dt; if (chance(.5)) FX.burst(f.x + rnd(-8, 8), f.y, 1, '#565562', 60, .4); continue; }
-    if (!f.boss && Math.abs(f.x - G.cam.x - 240) > 420) continue; // far outside the picture: rest
-    if (f.hurtT <= 0 || f.boss) AI[f.k](f, P, dt); if (!f.fly) f.vy = Math.min(330, f.vy + (f.g ?? 900) * dt); if (!f.ghosty) { if (!f.fly && !f.boss && f.ground && f.hurtT > 0 && !floorAhead(f, Math.sign(f.vx), 1)) f.vx = 0; moveBody(f, dt); if (f.x < 12 || f.x > G.room.pw - 12) { f.x = clamp(f.x, 12, G.room.pw - 12); f.wall = f.x < 100 ? -1 : 1; f.vx = 0; } }
+    if (!f.boss && (G.co ? G.co.far(f) : Math.abs(f.x - G.cam.x - 240) > 420)) continue; // far outside the picture: rest
+    if (f.hurtT <= 0 || f.boss) AI[f.k](f, G.co ? G.co.target(f) : P, dt); if (!f.fly) f.vy = Math.min(330, f.vy + (f.g ?? 900) * dt); if (!f.ghosty) { if (!f.fly && !f.boss && f.ground && f.hurtT > 0 && !floorAhead(f, Math.sign(f.vx), 1)) f.vx = 0; moveBody(f, dt); if (f.x < 12 || f.x > G.room.pw - 12) { f.x = clamp(f.x, 12, G.room.pw - 12); f.wall = f.x < 100 ? -1 : 1; f.vx = 0; } }
     if (!f.fly && onSpikes(f)) f.hp = 0; if (f.hp <= 0 && !f.dead) f.dead = true;
-    if (!f.dead && f.touch && !f.asleep && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, boxOf(P)) && f.st !== 'stun' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x);
-  } G.foes = G.foes.filter(f => !f.dead || f.boss);
+    touching(f, P);
+  } G.foes = G.foes.filter(f => !f.dead || f.boss); if (G.co) G.co.scope = null;
 }
 
 // ===== world/terrain.js =====
@@ -861,7 +879,8 @@ function render(al, dt) {
   for (const o of r.doors) drawDoor(c, o); for (const p of G.props) if (!behind(p) && on(p.x)) drawProp(c, p, p.x, p.y, t + (p.age || 0));
   for (const m of G.movers) { const x = Math.round(I(m, 'x')); c.fillStyle = INK; c.fillRect(x - 1, m.y - 1, m.w + 2, 9); for (let i = 0; i < m.w; i += 12) { c.fillStyle = RAMP.old[2]; c.fillRect(x + i, m.y, 11, 7); c.fillStyle = RAMP.old[4]; c.fillRect(x + i, m.y, 11, 1); c.fillStyle = RAMP.old[1]; c.fillRect(x + i, m.y + 5, 11, 2); } c.fillStyle = '#5fe3d0'; c.fillRect(x + m.w / 2 - 2, m.y + 2, 4, 3); shine(x + m.w / 2, m.y + 4, '#5fe3d0', 26, .5); lampAt(x + m.w / 2, m.y, 70, '#8fe8dc'); }
   for (const f of G.foes) if (on(f.x, 80) && !f.gone) { const x = I(f, 'x'), y = I(f, 'y'); f.flash > 0 ? flashDraw(c, f, x, y, t) : drawFoe(c, f, x, y, t); if (f.k === 'wisp') lampAt(x, y - 7, 66, '#8fe8dc'); if (f.boss) lampAt(x - f.face * 8, y - 24, 130, f.mad ? '#ffb27a' : '#8fe8dc'); }
-  FX.draw(c, 1); const L = lookOf(G.save), hx = I(P, 'x'), hy = I(P, 'y'); if (!(P.inv > 0 && !P.hurt && Math.floor(t * 16) & 1 && G.stop <= 0 && !P.lock) || P.roll) { const h = drawHero(c, hx, hy, P, L, t); if (!P.dead) shine(h.x, h.y, P.full ? '#fff7d0' : '#5fe3d0', 12, .4); } if (!P.dead) lampAt(hx, hy - 8, P.mend > 0 ? 130 : 92, '#bfe9e0');
+  Scene.cx = cx; Scene.cy = cy; if (G.co) for (const m of G.co.here()) { const x = I(m, 'x'), y = I(m, 'y'), h = drawHero(c, x, y, m, m.bones, t, m.inv && !m.dead ? .7 : 1); if (!m.dead) { shine(h.x, h.y, m.eye, 12, .4); lampAt(x, y - 8, 80, '#bfe9e0'); } }
+  FX.draw(c, 1); const L = lookOf(G.save), hx = I(P, 'x'), hy = I(P, 'y'); if (!(P.inv > 0 && !P.hurt && Math.floor(t * 16) & 1 && G.stop <= 0 && !P.lock) || P.roll) { const h = drawHero(c, hx, hy, P, L, t); if (!P.dead) shine(h.x, h.y, P.full ? '#fff7d0' : P.eye || '#5fe3d0', 12, .4); } if (!P.dead) lampAt(hx, hy - 8, P.mend > 0 ? 130 : 92, '#bfe9e0');
   for (const s of G.shots) if (on(s.x)) drawShot(c, s, I(s, 'x'), I(s, 'y'), t); for (const s of G.picks) { blit(c, shardSprite(), I(s, 'x'), I(s, 'y') - 3); shine(s.x, s.y - 3, '#fff0a8', 7, .4); }
   c.drawImage(Scene.paint.over, cx, Math.max(0, cy), VW, VH, cx, Math.max(0, cy), VW, VH);
   // ---- light: a soft dark over everything, with holes where things glow ----
@@ -944,7 +963,7 @@ function spawnThings(r) {
 const take = p => { setFlag('got.' + p.key); p.gone = true; };
 function useProp(p) {
   switch (p.k) {
-    case 'altar': { const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; if (store()) UI.toast('Rested. Your journey is saved', '#5fe3d0'); else UI.toast('Rested, but this browser would not save', '#ff8b74'); setFlag('altar.' + p.id); break; }
+    case 'altar': { const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); if (G.co) G.co.tell('rest'); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; if (store()) UI.toast('Rested. Your journey is saved', '#5fe3d0'); else UI.toast('Rested, but this browser would not save', '#ff8b74'); setFlag('altar.' + p.id); break; }
     case 'chest': p.open = true; p.use = null; setFlag('got.' + p.key); Snd.play('gate'); FX.burst(p.x, p.y - 10, 16, ['#f0c457', '#fff0a8'], 110, .6); G.P.joy = 1.2; award(...p.give); break;
     case 'lever': pullLever(p); break;
     case 'gate': if (G.save.keys.includes('cryptKey')) { setFlag('door.' + p.door); setDoors(G.room); G.room.dirty = true; p.use = null; Snd.play('gate'); Snd.play('lever'); quake(4); UI.toast('The Yard Key turns', '#f0c457'); store(); } else { Snd.play('no'); UI.toast('Locked. The keyhole is as big as your head', '#ff8b74'); } break;
@@ -958,22 +977,22 @@ function useProp(p) {
   }
 }
 function pullLever(p) { if (p.on || G.room.fight.size) return; p.on = true; p.use = null; p.hit = false; setFlag('door.' + p.door); Snd.play('lever'); quake(4); FX.burst(p.x, p.y - 10, 8, '#f0c457', 90, .3); if (setDoors(G.room)) { G.room.dirty = true; Snd.play('gate'); } UI.toast(p.door === 'hatch' ? 'Something opens far above' : 'A door grinds open', '#f0c457'); store(); }
+function breakUrn(p) { p.gone = true; G.felled.add(p.key); Snd.play('bone'); Snd.play('block'); FX.burst(p.x, p.y - 7, 12, ['#6f4d37', '#96704b', '#4a3229'], 110, .5); spill(p.x, p.y - 4, irnd(1, 3)); }
 function hitProp(p) {
-  if (p.k === 'urn') { p.gone = true; G.felled.add(p.key); Snd.play('bone'); Snd.play('block'); FX.burst(p.x, p.y - 7, 12, ['#6f4d37', '#96704b', '#4a3229'], 110, .5); spill(p.x, p.y - 4, irnd(1, 3)); }
-  else if (p.k === 'cache') { take(p); Snd.play('crit'); FX.burst(p.x, p.y - 7, 16, ['#efe4c6', '#cdbb9b'], 130, .6); spill(p.x, p.y - 6, p.n); } else if (p.k === 'lever') pullLever(p);
+  if (p.k === 'urn') { breakUrn(p); if (G.co) G.co.tell('urn', p.key); } else if (p.k === 'cache') { take(p); Snd.play('crit'); FX.burst(p.x, p.y - 7, 16, ['#efe4c6', '#cdbb9b'], 130, .6); spill(p.x, p.y - 6, p.n); if (G.co) G.co.tell('loot', p.n, p.x, p.y - 6); } else if (p.k === 'lever') pullLever(p);
 }
 function updProps(dt) {
-  const P = G.P; G.near = null; let best = 26;
+  const P = G.P, party = G.co ? G.co.everyone() : [P], lead = !G.co || G.co.owns(); G.near = null; let best = 26;
   for (const p of G.props) { p.age += dt; if (p.lit) p.lit = Math.max(0, p.lit - dt * .5); if (p.gone && p.k !== 'pedestal') continue; const d = Math.abs(P.x - p.x), lvl = Math.abs(P.y - p.y) < 26;
     if (p.use && lvl && d < best && P.ground && !G.room.fight.size) { best = d; G.near = p; }
     if (p.k === 'hint') p.show = d < 62 && Math.abs(P.y - p.y) < 90 && !(p.t === 'leap' && !has('leap'));
-    if (p.k === 'shards' && d < 10 && Math.abs(P.y - p.y) < 14) { take(p); spill(p.x, p.y, 12); Snd.play('item'); }
+    if (p.k === 'shards' && d < 10 && Math.abs(P.y - p.y) < 14) { take(p); spill(p.x, p.y, 12); if (G.co) G.co.tell('loot', 12, p.x, p.y); Snd.play('item'); }
     if (p.k === 'remains' && d < 14 && Math.abs(P.y - p.y) < 24) { p.gone = true; addShards(p.n); G.save.remains = null; Snd.play('legend'); FX.soul(p.x, p.y - 10, '#d9fff0', 24); UI.toast(`${p.n} Bone Shards returned to you`, '#5fe3d0'); P.joy = 1; store(); }
-    if (p.k === 'ambush' && G.save.keys.includes('cryptKey') && P.x > p.x - 4 && !P.lock) { if (!p.on) { p.on = true; G.room.fight.add(p.door); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('warn'); quake(5); for (const [k, x] of p.foes) G.foes.push(makeFoe(k, px(x), p.y, { rise: .9, key: p.key + k })); } }
-    if (p.k === 'ambush' && p.on && !G.foes.length) { take(p); G.room.fight.clear(); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('win'); store(); }
+    if (p.k === 'ambush' && lead && G.save.keys.includes('cryptKey') && party.some(q => q.x > p.x - 4 && !q.dead) && !P.lock) { if (!p.on) { p.on = true; G.room.fight.add(p.door); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('warn'); quake(5); for (const [k, x] of p.foes) G.foes.push(makeFoe(k, px(x), p.y, { rise: .9, key: p.key + k })); } }
+    if (p.k === 'ambush' && lead && p.on && !G.foes.length) { take(p); G.room.fight.clear(); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('win'); store(); }
   }
   G.props = G.props.filter(p => !p.gone || p.k === 'pedestal');
-  const boss = G.foes.find(f => f.boss); if (boss && boss.asleep && P.x > 9 * TS && !P.dead) startBoss(boss);
+  const boss = G.foes.find(f => f.boss); if (lead && boss && boss.asleep && party.some(q => q.x > 9 * TS && !q.dead)) startBoss(boss);
   for (const m of G.movers) { m.px = m.x; m.x += m.vx * dt; if (m.x > m.b) { m.x = m.b; m.vx = -m.sp; } if (m.x < m.a) { m.x = m.a; m.vx = m.sp; } }
   for (const s of G.picks) { s.px = s.x; s.py = s.y; s.t += dt; const dx = P.x - s.x, dy = P.y - 8 - s.y, d = Math.hypot(dx, dy) || 1, R = wears('magnet') ? 150 : 34; if (s.t > .35 && d < R && !P.dead) { s.fly = true; s.vx += dx / d * 900 * dt; s.vy += dy / d * 900 * dt; s.vx *= .94; s.vy *= .94; s.x += s.vx * dt; s.y += s.vy * dt; } else { s.fly = false; s.vy += 700 * dt; const v = s.vy; moveBody(s, dt); if (s.ground) { s.vx *= .8; if (v > 60) { s.vy = -v * .4; Snd.play('bone'); } } } if (s.t > .25 && d < 12 && !P.dead) { s.got = true; addShards(s.v); Snd.play('clink'); FX.burst(s.x, s.y, 3, '#fffbea', 50, .25); } if (s.t > 25) s.got = true; }
   G.picks = G.picks.filter(s => !s.got);
@@ -985,7 +1004,7 @@ FX.solid = (x, y) => !!G.room && solidPx(x, y);
 const roomAt = (wx, wy) => Object.keys(ROOMS).find(k => { const [x, y] = ROOMS[k].at, [w, h] = ROOMS[k].size; return wx >= x * TS && wx < (x + w) * TS && wy >= y * TS && wy < (y + h) * TS; });
 const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy' }[r.d.biome]);
 function enterRoom(id, x, y) {
-  G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; snapCam(); const s = G.save;
+  if (G.co) G.co.entered(id); G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; snapCam(); const s = G.save;
   if (!s.rooms[id]) { s.rooms[id] = 1; if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGION : ''); } Snd.music(songOf(r));
 }
 const camGoal = () => { const P = G.P, r = G.room, f = G.focus; const x = f ? f.x : P.x + P.face * 26 + P.vx * .16, y = f ? f.y : P.y - 26; return [clamp(x - VW / 2, 0, r.pw - VW), clamp(y - VH / 2, 0, Math.max(0, r.ph - VH))]; };
@@ -994,9 +1013,10 @@ function cross() { // walked, fell or jumped out of the room
   const P = G.P, r = G.room, cy = P.y - P.h / 2; if (P.dead || (P.x >= 0 && P.x < r.pw && cy >= 0 && cy < r.ph)) return; const wx = r.x + P.x, wy = r.y + cy, id = roomAt(wx, wy); if (!id) { P.x = clamp(P.x, 4, r.pw - 4); if (cy < 0) P.vy = Math.max(0, P.vy); if (cy >= r.ph) { P.x = P.safe.x; P.y = P.safe.y; P.vy = 0; } return; }
   const n = ROOMS[id], x = wx - n.at[0] * TS, up = cy < 0; let y = wy + P.h / 2 - n.at[1] * TS; const side = cy >= 0 && cy < r.ph; enterRoom(id, side ? clamp(x, 6, n.size[0] * TS - 6) : x, y); if (up) { P.vy = Math.min(P.vy, -400); P.jumping = false; P.leapt = false; } if (side) P.safe = { x: P.x < 100 ? 20 : G.room.pw - 20, y }; P.inv = Math.max(P.inv, .35); store();
 }
-const altarSpot = () => { const a = G.save.player.altar; for (const id in ROOMS) for (const [k, x, y, o] of ROOMS[id].things) if (k === 'altar' && o.id === a) return [id, x * TS + 24, (y + 1) * TS]; return ['grave', 5 * TS + 8, 12 * TS]; };
+const altarSpot = () => { const a = G.save.player.altar; for (const id in ROOMS) for (const [k, x, y, o] of ROOMS[id].things) if (k === 'altar' && o.id === a) return [id, x * TS + 24 + (G.co ? G.co.spot() : 0), (y + 1) * TS]; return ['grave', 5 * TS + 8 + (G.co ? G.co.spot() - 14 : 0), 12 * TS]; };
 function beginPlay(fresh) { G.felled = new Set(); G.P = newPlayer(0, 0); G.mode = 'play'; G.stop = 0; G.fadeTo = null; G.time = 0; refresh(); const [id, x, y] = altarSpot(); if (!fresh) G.save.player.health = G.st.hp; enterRoom(id, x, y); clearInput(); if (fresh) { G.P.sit = 1; G.P.idle = 9; G.P.lock = 1.2; later(1.3, () => UI.banner('BONESOUL', 'The Forgotten Graveyard')); } }
 function dieNow() {
+  if (G.co) return G.co.down();
   const P = G.P, s = G.save; P.dead = .01; P.atk = null; s.deaths++; if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; G.boss = null; Snd.music('none'); Snd.play('over'); G.stop = .3; FX.bones(P.x, P.y - 8, 16); FX.soul(P.x, P.y - 8, '#83dccb', 20); store(); UI.banner('You came apart', s.remains ? 'Your shards are waiting where you fell' : 'It has happened before', 1);
   G.reborn = 2.4;
 }
@@ -1004,12 +1024,207 @@ function rebirth() { const s = G.save; G.felled.clear(); s.player.health = G.st.
 function tick(dt = TICK) {
   const c = G.cam; c.px = c.x; c.py = c.y; G.white = Math.max(0, G.white - dt * 1.6); G.red = Math.max(0, G.red - dt * 2.4); G.shake *= Math.pow(.004, dt); if (G.shake < .2) G.shake = 0; if (G.flashL && (G.flashL.t -= dt) <= 0) G.flashL = null;
   if (G.fadeTo) { G.fade = Math.min(1, G.fade + dt / G.fadeTo.t); if (G.fade >= 1) { const f = G.fadeTo.fn; G.fadeTo = null; f(); snapCam(); } } else G.fade = Math.max(0, G.fade - dt * 3.4);
-  if (G.stop > 0) { G.stop -= dt; const P = G.P; P.px = P.x; P.py = P.y; for (const f of G.foes) { f.px = f.x; f.py = f.y; } return; }
+  if (G.stop > 0) { G.stop -= dt; const P = G.P; P.px = P.x; P.py = P.y; for (const f of G.foes) { f.px = f.x; f.py = f.y; } if (G.co) G.co.still(); return; }
   G.time += dt; G.save.played += dt; for (let i = G.later.length - 1; i >= 0; i--) { const q = G.later[i]; if (!q) continue; q.t -= dt; if (q.t <= 0) { G.later.splice(i, 1); q.fn(); } }
   if (G.reborn > 0) { G.reborn -= dt; if (G.reborn < .5 && !G.fadeTo) G.fadeTo = { t: .4, fn: rebirth }; if (G.fadeTo) G.reborn = 0; }
-  updProps(dt); updPlayer(dt); if (G.near && wasHit('use') && !G.P.lock && !G.P.hurt && !G.P.dead) useProp(G.near); updFoes(dt); updShots(dt); FX.upd(dt); for (const o of G.room.doors) o.t = Math.min(1, o.t + dt * 4); cross();
+  updProps(dt); if (G.co) G.co.scope = 'me'; updPlayer(dt); if (G.co) G.co.scope = null; if (G.near && wasHit('use') && !G.P.lock && !G.P.hurt && !G.P.dead) useProp(G.near); updFoes(dt); updShots(dt); FX.upd(dt); for (const o of G.room.doors) o.t = Math.min(1, o.t + dt * 4); cross(); if (G.co) G.co.tick(dt);
   if (G.focus && (G.focus.t -= dt) <= 0) G.focus = null; const [x, y] = camGoal(), k = 1 - Math.pow(.004, dt); c.x += (x - c.x) * k; c.y += (y - c.y) * k;
 }
+
+// ===== net/net.js =====
+// ---------- rooms: who is here, who leads, and passing messages. Knows nothing about the game (that is net/coop.js) ----------
+// Browsers connect straight to each other through Trystero, which is only loaded when a room is opened.
+const TRYSTERO = 'https://esm.sh/trystero@0.27.0'; // pinned: its API changes between versions
+const PARTY_MAX = 4, NET_V = 1; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
+const cleanName = s => String(s || '').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+const randomId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => CODE_ABC[b % CODE_ABC.length]).join('');
+const blankLead = () => ({ host: '', term: 0, rev: 0, play: '', list: [] }); // list: [player id, seat number], longest standing first
+const Net = {
+  status: 'off', code: '', me: '', note: '', bad: false, lead: blankLead(), people: new Map(), visit: 0, since: 0, lostAt: 0, room: null, out: {}, leaving: Promise.resolve(),
+  on: { change() { }, message() { }, joined() { }, left() { }, clock() { }, closed() { }, playing: () => '' }, // filled in by net/coop.js
+  get isHost() { return !!this.me && this.lead.host === this.me; },
+  seat(id) { const e = this.lead.list.find(q => q[0] === id); return e ? e[1] : 0; },
+  say(t, bad = false) { this.note = t; this.bad = bad; this.on.change(); },
+  // ---- entering and leaving ----
+  async enter(code, create, hello) {
+    if (this.status !== 'off') return; const v = ++this.visit, live = f => (...a) => { if (v === this.visit) f(...a); }; Object.assign(this, { status: 'joining', code, lead: blankLead(), me: '', hello, lostAt: 0 }); this.people.clear(); this.say('Connecting'); this.timer(true);
+    try {
+      await this.leaving; const { joinRoom } = await import(TRYSTERO); if (v !== this.visit) return;
+      const r = this.room = joinRoom({ appId: 'bonesoul-adventure-coop-1', identity: 'none', maxUsers: PARTY_MAX }, code); this.out = {};
+      for (const k of ['hi', 'lead', 'go', 'prog', 'u', 'ev']) { const a = r.makeAction(k); a.onMessage(live((d, c) => this.receive(k, d, c.userId))); this.out[k] = a; }
+      r.onUserJoin(live(c => this.met(c.userId)), { replay: true }); r.onUserLeave(live(c => this.gone(c.userId))); r.onError(live(e => this.trouble(e.code)));
+      const self = await r.getSelf(); if (v !== this.visit) return; this.me = self.userId; this.status = 'in'; this.since = performance.now();
+      this.send('hi', this.hello()); if (create && !this.lead.host) this.claim(); this.say(create ? 'Room open. Send the invite link to your friends' : this.lead.host ? '' : 'Looking for the others in this room');
+    } catch (e) { if (v !== this.visit) return; console.warn('Could not open the room:', e); this.leave(navigator.onLine === false ? 'You are offline. Playing together needs the internet.' : 'Multiplayer could not start. Check your connection and try again.', true); }
+  },
+  leave(note = '', bad = false) { if (this.status === 'off') return; this.visit++; const r = this.room; if (r) this.leaving = Promise.resolve(r.leave()).catch(() => { }); Object.assign(this, { status: 'off', room: null, out: {}, code: '', me: '', lead: blankLead() }); this.people.clear(); this.timer(false); this.note = note; this.bad = bad; this.on.closed(); this.on.change(); },
+  trouble(c) { if (c === 'room-full' && !this.people.size) this.leave('That room is full. Four players is the limit.', true); else if (c === 'peer-connect-failed' && !this.people.size) this.say('A player was found, but one of the networks blocks direct connections', true); else if (c === 'relay-failed' && !this.people.size) this.say('The meeting service is not answering. Still trying', true); },
+  send(k, d, to) { const a = this.out[k]; if (a && (to || this.people.size)) Promise.resolve(a.send(d, to ? { target: to } : {})).catch(() => { /* they just left */ }); },
+  // ---- players ----
+  met(id) { if (!this.people.has(id)) this.people.set(id, { id, name: '' }); this.send('hi', this.hello(), id); if (this.isHost) { this.change({ list: this.seats() }); this.on.joined(id); } this.on.change(); },
+  gone(id) { const p = this.people.get(id); if (!p) return; this.people.delete(id); this.on.left(id, p); if (this.isHost) this.change({ list: this.seats() }); else if (id === this.lead.host) this.lostAt = performance.now(); this.on.change(); },
+  seats() { const here = [this.me, ...this.people.keys()], L = this.lead.list.filter(q => here.includes(q[0])); for (const id of here) if (!L.some(q => q[0] === id)) { let n = 0; while (L.some(q => q[1] === n)) n++; L.push([id, n]); } return L; },
+  receive(k, d, from) {
+    if (!d || typeof d !== 'object') return; if (!this.people.has(from)) this.people.set(from, { id: from, name: '' }); const p = this.people.get(from);
+    if (k === 'hi') { const first = !p.name; p.name = cleanName(d.name) || 'Skeleton'; p.v = d.v; p.look = d.look; if (d.v !== NET_V) this.say(`${p.name} has a different version of the game. Everyone should refresh the page`, true); else if (first) this.say(`${p.name} joined`); else this.on.change(); return; }
+    if (k === 'lead') return this.weigh(d, from); this.on.message(k, d, from, p);
+  },
+  // ---- who leads. A new leader always uses a higher term, so everyone settles on the same one ----
+  better(a, b) { if (!b.host) return true; if (a.host === b.host) return a.term > b.term || a.term === b.term && a.rev > b.rev; if (a.term !== b.term) return a.term > b.term; if (!!a.play !== !!b.play) return !!a.play; if (a.list.length !== b.list.length) return a.list.length > b.list.length; return a.host < b.host; },
+  weigh(d, from) {
+    if (d.host !== from || !Number.isSafeInteger(d.term) || !Number.isSafeInteger(d.rev) || !Array.isArray(d.list)) return; const n = { host: d.host, term: d.term, rev: d.rev, play: String(d.play || '').slice(0, 20), list: d.list.filter(q => Array.isArray(q) && typeof q[0] === 'string' && Number.isInteger(q[1])).slice(0, 8).map(q => [q[0], q[1] & 3]) };
+    if (!this.better(n, this.lead)) { if (this.isHost && n.host !== this.me) { this.send('lead', this.lead, from); this.on.joined(from); } return; }
+    const old = this.lead.host; this.lead = n; this.lostAt = 0; if (old && old !== n.host) this.say(`${this.people.get(from).name || 'Another player'} leads the party now`); else if (!old) this.say(''); this.on.change();
+  },
+  claim() { this.lead = { host: this.me, term: this.lead.term + 1, rev: 1, play: this.on.playing(), list: this.seats() }; this.lostAt = 0; this.send('lead', this.lead); for (const id of this.people.keys()) this.on.joined(id); this.on.change(); },
+  change(o) { if (!this.isHost) return; this.lead = { ...this.lead, ...o, rev: this.lead.rev + 1 }; this.send('lead', this.lead); this.on.change(); },
+  // ---- twenty times a second, also while the tab is hidden (a worker's timer is not slowed down) ----
+  beat() {
+    this.on.clock(); if (this.status !== 'in' || this.isHost) return; const t = performance.now(), ids = [...this.people.keys()];
+    if (this.lostAt) { const line = this.lead.list.filter(q => q[0] === this.me || this.people.has(q[0])).map(q => q[0]), n = Math.max(0, line.indexOf(this.me)); if (t - this.lostAt > 800 + n * 2500) { this.claim(); this.say('You lead the party now'); } }
+    else if (!this.lead.host) { const w = t - this.since; if (!ids.length ? w > 12000 : w > 15000 && ids.every(i => this.me < i) || w > 22000) { this.claim(); this.say('Nobody answered, so this room is yours now'); } }
+  },
+  timer(on) { if (this.stopClock) this.stopClock(); this.stopClock = null; if (!on) return; const f = () => this.beat(); try { const u = URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 50)'], { type: 'text/javascript' })), w = new Worker(u); URL.revokeObjectURL(u); w.onmessage = f; this.stopClock = () => w.terminate(); } catch (e) { const i = setInterval(f, 50); this.stopClock = () => clearInterval(i); } }
+};
+addEventListener('pagehide', () => { if (Net.room) Net.leave(); });
+
+// ===== net/coop.js =====
+// ---------- playing together. G.co is this object during a shared journey and null when alone ----------
+// Every browser runs its own skeleton, so controls never wait for the network, and decides for itself when it is hit.
+// The enemies of a room are run by whoever has been in it longest (the keeper of the room); the others draw what the keeper reports and send their hits.
+// Progress (flags, keys, bones, abilities...) only ever grows, so everyone sends theirs when it changes and the results are simply added together.
+const SEATCOL = ['#5fe3d0', '#f0c457', '#cfa3f0', '#ff8b74'];
+const COOP = 'coop', STEP = 1 / 60, REVIVE = 2.5, BLEED = 15, NAMEKEY = 'bonesoul.adventure.name';
+const FOEKEYS = ['k', 'x', 'y', 'vx', 'vy', 'hp', 'max', 'face', 'st', 't', 'T', 'ang', 'rise', 'elite', 'low', 'mad', 'ground', 'asleep', 'turned', 'n', 'did', 'hop', 'poise', 'tough', 'flash', 'last', 'awake', 'turn'];
+const FXOK = ['burst', 'bones', 'ring', 'slash', 'thrust', 'line', 'soul', 'smoke'], MYSND = new Set(['swing', 'heavy', 'hit', 'crit', 'block', 'hurt', 'boom', 'magic', 'mend', 'leap', 'clink']), DIRS = ['side', 'up', 'down'];
+const r1 = v => typeof v === 'number' ? Math.round(v * 100) / 100 : v, fin = (v, d = 0) => Number.isFinite(v) ? v : d, bits = (...f) => f.reduce((n, v, i) => n | (v ? 1 << i : 0), 0), nowMs = () => performance.now();
+let myName = ''; try { myName = cleanName(localStorage.getItem(NAMEKEY)); } catch (e) { /* storage blocked */ } if (!myName) myName = 'Skelly ' + (10 + Math.floor(Math.random() * 90));
+const partyName = (n, keep = true) => { if (n !== undefined && cleanName(n)) { myName = cleanName(n); if (keep) try { localStorage.setItem(NAMEKEY, myName); } catch (e) { /* storage blocked */ } } return myName; };
+const partySave = () => loadSlot(COOP).save;
+const Co = {
+  mates: new Map(), ev: [], scope: null, rank: 1, last: '', sent: 0, progAt: 0, shotId: 0,
+  // ---------- starting ----------
+  hello: () => ({ v: NET_V, name: myName, look: G.co && G.save ? { equipment: G.save.equipment } : 0 }),
+  lead(cont) { // the leader starts a new shared journey or continues the last one
+    if (!Net.isHost || G.co) return; let s = cont ? partySave() : null; if (!s) { eraseSlot(COOP); s = freshSave(); } if (!s.wid) s.wid = randomId(12); this.begin(s, !s.rooms.path && !cont); Net.change({ play: s.wid }); Net.send('go', this.pack(false)); },
+  pack(late) { return { wid: G.save.wid, prog: this.prog(), altar: G.save.player.altar, late }; },
+  begin(s, fresh) { G.co = this; G.slot = COOP; G.save = s; this.ev = []; this.scope = null; this.last = ''; this.mates.clear(); for (const id of Net.people.keys()) this.mate(id); UI.queue = []; UI.close(); beginPlay(fresh); document.getElementById('hud').hidden = false; store(); Net.send('hi', this.hello()); },
+  follow(d) { // the leader says a journey is running
+    if (typeof d.wid !== 'string' || d.wid.length > 20) return; if (G.co) { G.save.wid = d.wid; this.merge(d.prog); return; } if (G.mode === 'play') return;
+    const old = partySave(), s = old && old.wid === d.wid ? old : freshSave(), known = s === old; s.wid = d.wid; if (!known && typeof d.altar === 'string') s.player.altar = d.altar; G.save = s; this.merge(d.prog, ''); this.begin(s, !known && !d.late && !d.altar); this.arrive = d.late ? nowMs() + 6000 : 0;
+  },
+  end() { if (!G.co) return; store(); G.co = null; this.hudWas = ''; this.scope = null; this.mates.clear(); this.names(); document.getElementById('h-party').innerHTML = ''; UI.menu(); },
+  // ---------- the others ----------
+  mate(id) { let m = this.mates.get(id); if (!m) { m = Object.assign(newPlayer(0, 0), { id, room: '', rank: 99, tx: 0, ty: 0, seen: nowMs(), hp: 5, max: 5, bones: PLAIN, on: false }); this.mates.set(id, m); this.dress(m); } return m; },
+  dress(m) { const p = Net.people.get(m.id), e = p && p.look && p.look.equipment, q = { weapon: 'femur' }; if (e && typeof e === 'object') { for (const s in SLOTS) if (Object.hasOwn(BONES, e[s] || '')) q[s] = e[s]; if (Object.hasOwn(WEAPONS, e.weapon || '')) q.weapon = e.weapon; } m.bones = lookOf({ equipment: q }); m.name = p ? p.name : ''; m.eye = SEATCOL[Net.seat(m.id)]; },
+  here() { return G.room ? [...this.mates.values()].filter(m => m.on && m.room === G.room.id && nowMs() - m.seen < 4000) : []; },
+  alive() { return this.here().filter(m => !m.dead); },
+  everyone() { return [G.P, ...this.here()]; },
+  target(f) { const L = this.everyone().filter(p => !p.dead); if (!L.length) return G.P; const d = p => Math.hypot(p.x - f.x, p.y - f.y) - (f.tg === p ? 30 : 0); return f.tg = L.reduce((a, b) => d(b) < d(a) ? b : a); },
+  far(f) { return this.everyone().every(p => Math.abs(p.x - f.x) > 420); },
+  tough(boss) { return 1 + Math.min(3, Net.people.size) * (boss ? .7 : .5); },
+  owns() { return !this.here().some(m => nowMs() - m.seen < 2500 && (m.rank < this.rank || m.rank === this.rank && m.id < Net.me)); },
+  entered(id) { this.rank = 1 + Math.max(0, ...[...this.mates.values()].filter(m => m.on && m.room === id).map(m => m.rank)); this.ev = []; },
+  // ---------- sending ----------
+  push(e) { if (!this.here().length) return; if (this.ev.length < 90 || e[0] !== 'f') this.ev.push(e); },
+  threw(k, a) { const id = Net.me.slice(0, 6) + (++this.shotId); this.push(['shot', k, a.map(r1), id]); return id; },
+  hit(f, dmg, o) { this.tell('hit', f.key, dmg, bits(o.dir > 0, o.dir < 0, o.down, o.up, o.heavy, o.breaks), r1(G.P.x)); },
+  spot: () => Net.seat(Net.me) * 9, still() { for (const m of Co.mates.values()) { m.px = m.x; m.py = m.y; } },
+  tell(k, ...a) { Net.send('ev', [k, G.room.id, ...a]); },
+  pose() { const P = G.P; return [P.x, P.y, P.vx, P.vy, P.face, bits(P.ground, P.full, P.combo, P.inv > 0, P.look > 0, P.look < 0, P.fear > .5), P.roll, P.sit, P.mend, P.charge, P.hurt, P.joy, P.dead, P.atk ? P.atk.t : -1, P.atk ? DIRS.indexOf(P.atk.dir) : 0, P.squash, P.walk, Math.max(0, G.save.player.health), G.st.hp, P.safe.x, P.safe.y].map(r1); },
+  snapshot() { return { f: G.foes.map(f => [f.key, ...FOEKEYS.map(k => r1(f[k] ?? null))]), d: [...G.room.fight], m: G.movers.map(m => [r1(m.x), m.vx]) }; },
+  clock() { // called twenty times a second by Net
+    if (!G.co) return; if (document.hidden && G.mode === 'play') for (let i = 0; i < 3; i++) tick(STEP); if (!G.co || !G.room) return;
+    const now = JSON.stringify(this.prog()); if (now !== this.last || Net.isHost && nowMs() - this.progAt > 5000) { this.last = now; this.progAt = nowMs(); Net.send('prog', { wid: G.save.wid, p: this.prog() }); }
+    const look = JSON.stringify(G.save.equipment); if (look !== this.wore) { this.wore = look; Net.send('hi', this.hello()); }
+    if (!Net.people.size) { this.ev = []; return; } const u = { r: G.room.id, k: this.rank, p: this.pose() }, near = this.here().length; if (near && this.ev.length) u.e = this.ev; if (near && this.owns()) u.w = this.snapshot(); this.ev = []; Net.send('u', u);
+  },
+  // ---------- receiving ----------
+  message(k, d, from) {
+    if (k === 'go') { if (from === Net.lead.host) this.follow(d); return; } if (!G.co) return;
+    if (k === 'prog') { if (d.wid === G.save.wid) this.merge(d.p, (Net.people.get(from) || {}).name); return; }
+    if (k === 'u') return this.update(d, from); if (k === 'ev' && Array.isArray(d)) this.event(d, from);
+  },
+  update(d, from) {
+    const p = d.p, m = this.mate(from); if (!Array.isArray(p) || p.length < 21 || !p.every(Number.isFinite) || !Object.hasOwn(ROOMS, d.r)) return; const jump = !m.on || m.room !== d.r || Math.hypot(p[0] - m.x, p[1] - m.y) > 90;
+    Object.assign(m, { on: true, seen: nowMs(), room: d.r, rank: fin(d.k, 99), tx: p[0], ty: p[1], vx: p[2], vy: p[3], face: p[4] < 0 ? -1 : 1, ground: !!(p[5] & 1), full: !!(p[5] & 2), combo: p[5] & 4 ? 1 : 0, inv: p[5] & 8 ? 1 : 0, look: p[5] & 16 ? 1 : p[5] & 32 ? -1 : 0, fear: p[5] & 64 ? 1 : 0, roll: p[6], sit: p[7], mend: p[8], charge: p[9], hurt: p[10], joy: p[11], dead: p[12], atk: p[13] >= 0 ? { t: p[13], dir: DIRS[p[14]] || 'side' } : null, squash: p[15], walk: p[16], hp: p[17], max: p[18], safe: { x: p[19], y: p[20] } });
+    if (jump) { m.x = m.px = m.tx; m.y = m.py = m.ty; } if (this.arrive) { if (nowMs() > this.arrive) this.arrive = 0; else if (!m.dead) { this.arrive = 0; this.goTo(m.id); } }
+    if (!G.room || d.r !== G.room.id) return; if (Array.isArray(d.e)) for (const e of d.e.slice(0, 120)) try { this.show(e); } catch (x) { /* a friend with another version */ } if (d.w && !this.owns() && !this.here().some(q => q !== m && (q.rank < m.rank || q.rank === m.rank && q.id < m.id))) this.world(d.w);
+  },
+  show(e) { const [k, a, b, c] = e;
+    if (k === 'f') { if (FXOK.includes(a) && Array.isArray(b)) FX[a](...b.map((v, i) => i === { burst: 2, bones: 2, smoke: 2, soul: 3 }[a] ? Math.min(40, v) : v)); }
+    else if (k === 's') Snd.play(String(a)); else if (k === 'q') quake(clamp(fin(a), 0, 10)); else if (k === 'h') { if (a && Number.isFinite(a.x + a.y + a.w + a.h) && over(a, boxOf(G.P))) hurtPlayer(clamp(fin(b, 1), 0, 3), fin(c)); }
+    else if (k === 'shot') { if (Object.hasOwn(SHOTS, a) && Array.isArray(b) && b.every(Number.isFinite)) G.shots.push({ ...SHOTS[a](...b), id: String(c) }); } else if (k === 'clear') G.shots.length = 0; else if (k === 'cut') for (const s of G.shots) if (s.id === a) s.dead = true; },
+  world(w) { // the keeper's enemies replace mine
+    if (!Array.isArray(w.f)) return; const seen = new Set();
+    for (const a of w.f.slice(0, 40)) { if (!Array.isArray(a) || !Object.hasOwn(FOES, a[1] || '')) continue; const key = String(a[0]); let f = G.foes.find(q => q.key === key), fresh = !f; if (fresh) { if (FOES[a[1]].boss && flag('boss.' + a[1])) continue; f = makeFoe(a[1], fin(a[2]), fin(a[3]), { key, elite: !!a[1 + FOEKEYS.indexOf('elite')] }); G.foes.push(f); } seen.add(f); if (f.dead) continue;
+      const fl = f.flash; FOEKEYS.forEach((k, i) => { const v = a[i + 1]; if (k === 'x') f.tx = fin(v); else if (k === 'y') f.ty = fin(v); else if (k !== 'k') f[k] = v === null ? undefined : v; }); f.flash = Math.max(fl, fin(f.flash)); if (fresh || Math.hypot(f.tx - f.x, f.ty - f.y) > 70) { f.x = f.px = f.tx; f.y = f.py = f.ty; }
+      if (f.boss && !f.asleep && !G.boss) { G.boss = f; if (f.st !== 'intro') Snd.music('boss'); } }
+    G.foes = G.foes.filter(f => seen.has(f) || f.dead && f.boss); if (Array.isArray(w.d)) { const n = w.d.map(String).sort().join(), r = G.room; if (n !== [...r.fight].sort().join()) { r.fight = new Set(n ? n.split(',') : []); this.doors(); } for (const p of G.props) if (p.k === 'ambush' && r.fight.has(p.door)) p.on = true; }
+    if (Array.isArray(w.m)) w.m.forEach((q, i) => { const m = G.movers[i]; if (m && Array.isArray(q) && Number.isFinite(q[0] + q[1])) { const e = q[0] - m.x; if (Math.sign(q[1]) === Math.sign(m.vx)) m.x += Math.abs(e) > 40 ? e : e * .15; else if (Math.abs(e) > 24) { m.x = q[0]; m.vx = q[1]; } } });
+  },
+  event([k, room, ...a], from) {
+    const same = G.room && room === G.room.id, who = (Net.people.get(from) || {}).name || 'A friend';
+    if (k === 'hit') { const f = same && this.owns() && G.foes.find(q => q.key === a[0]); if (!f || f.dead || f.asleep || !Number.isFinite(a[1] + a[3])) return; const b = a[2] | 0; this.scope = 'foe'; try { hurtFoe(f, clamp(a[1], 0, 200), { by: from, sx: a[3], dir: b & 1 ? 1 : b & 2 ? -1 : 0, down: !!(b & 4), up: !!(b & 8), heavy: !!(b & 16), breaks: !!(b & 32), noSoul: true }); } finally { this.scope = null; } }
+    else if (k === 'kill') { const key = String(a[0]); if (same) { const f = G.foes.find(q => q.key === key); if (f && !f.dead) { fellFoe(f); if (!f.boss) G.foes = G.foes.filter(q => q !== f); } } G.felled.add(key); }
+    else if (k === 'rest') G.felled.clear();
+    else if (k === 'urn') { const p = same && G.props.find(q => q.key === a[0] && q.k === 'urn' && !q.gone); if (p) breakUrn(p); else G.felled.add(String(a[0])); }
+    else if (k === 'loot') { const n = clamp(fin(a[0]) | 0, 0, 200); if (same && !G.P.dead) spill(fin(a[1]), fin(a[2]), n); else addShards(n); if (!same) UI.toast(`${who} found ${n} Bone Shards for each of you`, '#f0c457'); }
+    else if (k === 'boss') { if (!Object.hasOwn(ROOMS, room) || G.P.dead) return; if (!same) { this.jump(room, 11 * TS, 13 * TS); UI.toast(`${who} woke the Gravekeeper. Everyone is here`, '#ffc3a3'); } this.call(); const f = G.foes.find(q => q.boss); if (f) { f.asleep = false; f.st = 'intro'; f.t = f.T = 3.4; G.room.fight.add('arenaL'); this.doors(); if (UI.open) UI.close(); wakeShow(f); } }
+  },
+  call() { const P = G.P; if (P.x < 9 * TS && !P.dead) { P.x = P.px = 10.5 * TS + Net.seat(Net.me) * 10; P.y = P.py = 13 * TS; P.vx = P.vy = 0; } }, // nobody is left outside a boss fight
+  // ---------- moving around the party ----------
+  jump(room, x, y) { const P = G.P; if (UI.open) UI.close(); P.vx = P.vy = 0; P.roll = 0; P.atk = null; P.lock = 0; G.fadeTo = null; enterRoom(room, x, y); P.safe = { x, y }; P.inv = Math.max(P.inv, 1.5); this.unstick(); FX.soul(P.x, P.y - 6, '#83dccb', 16); Snd.play('altar'); },
+  goTo(id) { const m = this.mates.get(id); if (!m || !m.on || G.P.dead || G.fadeTo) return false; const f = m.ground && !m.dead; this.jump(m.room, f ? m.tx : m.safe.x, f ? m.ty : m.safe.y); return true; },
+  doors() { if (setDoors(G.room)) { G.room.dirty = true; Snd.play('gate'); this.unstick(); } },
+  unstick() { const P = G.P; if (!boxHits(P.x, P.y, P.w, P.h)) return; const mid = P.x < G.room.pw / 2 ? 1 : -1; for (let d = 4; d < 90; d += 4) for (const s of [mid, -mid]) if (!boxHits(P.x + d * s, P.y, P.w, P.h)) { P.x += d * s; P.px = P.x; return; } P.x = P.px = P.safe.x; P.y = P.py = P.safe.y; },
+  // ---------- falling and getting back up ----------
+  down() { const P = G.P; if (UI.open) UI.close(); if (onSpikes(P)) { P.x = P.px = P.safe.x; P.y = P.py = P.safe.y; } Object.assign(P, { dead: .01, atk: null, vx: 0, vy: 0, roll: 0, rev: 0, lone: 0 }); G.save.player.health = 0; G.save.deaths++; Snd.play('over'); G.stop = .2; FX.bones(P.x, P.y - 8, 16); FX.soul(P.x, P.y - 8, '#83dccb', 20); if (this.alive().length) UI.banner('You came apart', 'A friend can stand next to you to put you back together'); else UI.banner('You came apart', 'It has happened before', 1); },
+  rise(n) { const P = G.P; P.dead = 0; P.rev = 0; P.inv = 2; P.lock = 0; P.hurt = 0; P.joy = .8; G.reborn = 0; G.save.player.health = clamp(n, 1, G.st.hp); Snd.play('mend'); FX.ring(P.x, P.y - 8, 40, '#d9fff0', .5, 5); FX.soul(P.x, P.y - 6, '#d9fff0', 20); },
+  fallen(dt) {
+    const P = G.P, s = G.save, L = this.alive(); P.vx *= .85; P.vy = Math.min(330, P.vy + 980 * dt); moveBody(P, dt); if (onSpikes(P) || P.y > G.room.ph) { P.x = P.px = P.safe.x; P.y = P.py = P.safe.y; P.vy = 0; } if (G.reborn > 0 || G.fadeTo) return; if (!L.length) P.lone += dt; else P.lone = 0;
+    if (L.some(m => Math.abs(m.x - P.x) < 24 && Math.abs(m.y - P.y) < 26)) { P.rev += dt; if (Math.random() < .5) FX.soul(P.x, P.y - 4, '#d9fff0', 1); if (P.rev >= REVIVE) return this.rise(2); } else P.rev = Math.max(0, P.rev - dt);
+    if (P.lone > 2.4 || L.length && !G.boss && P.dead > BLEED && !P.rev) { if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; store(); G.reborn = .6; }
+  },
+  tick(dt) { // end of every world tick
+    G.P.eye = SEATCOL[Net.seat(Net.me)]; for (const m of this.mates.values()) { m.eye = SEATCOL[Net.seat(m.id)]; m.px = m.x; m.py = m.y; if (nowMs() - m.seen < 150 && !m.dead) { m.tx += m.vx * dt; if (!m.ground) m.ty += m.vy * dt; } m.x += (m.tx - m.x) * .35; m.y += (m.ty - m.y) * .4; if (m.atk) m.atk.t += dt; m.joy = Math.max(0, m.joy - dt); if (m.ground) m.walk += m.vx * m.face * dt * .16; m.squash *= Math.pow(.0005, dt); if (m.roll > 0) m.roll = Math.max(0, m.roll - dt); m.blink -= dt; if (m.blink < -.12) m.blink = 2 + Math.random() * 3; }
+    if (G.P.dead) this.fallen(dt);
+  },
+  // ---------- shared progress ----------
+  prog() { const s = G.save; return { f: Object.keys(s.flags).filter(k => s.flags[k]).sort(), a: s.abilities, b: s.bones, w: s.weapons, c: s.charms, m: s.memories, k: s.keys, r: Object.keys(s.rooms), q: s.quests, d: !!s.done }; },
+  merge(p, who) {
+    if (!p || typeof p !== 'object') return; const s = G.save, quiet = who === '', news = [], ids = (v, T) => Array.isArray(v) ? v.filter(k => typeof k === 'string' && Object.hasOwn(T, k)) : [];
+    for (const k of Array.isArray(p.f) ? p.f.slice(0, 400) : []) if (typeof k === 'string' && k.length < 60 && /^[\w.]+$/.test(k) && k !== '__proto__') s.flags[k] = s.flags[k] || 1;
+    for (const [L, T, v] of [[s.bones, BONES, p.b], [s.weapons, WEAPONS, p.w], [s.charms, CHARMS, p.c], [s.abilities, ABILITIES, p.a], [s.memories, MEMORIES, p.m], [s.keys, KEYITEMS, p.k]]) for (const id of ids(v, T)) if (!L.includes(id)) { if (id === 'bell' && T === KEYITEMS && s.flags['q.bell.done']) continue; L.push(id); news.push([T, id]); }
+    if (s.flags['q.bell.done']) s.keys = s.keys.filter(k => k !== 'bell'); for (const r of ids(p.r, ROOMS)) s.rooms[r] = 1; if (p.q && typeof p.q === 'object') for (const k in QUESTS) if (Number.isInteger(p.q[k]) && (s.quests[k] ?? -1) < p.q[k]) s.quests[k] = Math.min(p.q[k], QUESTS[k].steps.length - 1);
+    if (p.d && !s.done) { s.done = true; if (!quiet) UI.toast(`${who || 'A friend'} reached the door to Hollowroot Forest`, '#5fe3d0'); }
+    const frag = Object.keys(s.flags).filter(k => /^got\.\w+\.fragment\./.test(k)).length, more = frag > s.fragments; s.fragments = Math.max(s.fragments, frag); if (quiet) return; refresh(); if (more && s.fragments % 2 === 0 && !G.P.dead) s.player.health = G.st.hp; if (more) UI.toast(`${who || 'A friend'} found a Soul Fragment for the party`, '#5fe3d0');
+    for (const [T, id] of news) { UI.toast(`${who || 'A friend'} found ${T === MEMORIES ? 'a memory: ' + T[id].t : T[id].n}`, '#f0c457'); if (T === ABILITIES) { if (id === 'burst') s.player.soul = Math.max(s.player.soul, 66); this.learned(id); } if (T === BONES || T === WEAPONS || T === CHARMS) this.tip(); }
+    if (news.length) { Snd.play('legend'); store(); if (UI.open === 'shop') UI.redraw(); } if (G.room) this.catchUp();
+  },
+  catchUp() { // what changed may be right here
+    const r = G.room; this.doors(); for (const k of r.cracks) if (!k.gone && flag('wall.' + k.id)) { breakCrack(r, k); r.dirty = true; Snd.play('boom'); FX.smoke((k.x + k.w / 2) * TS, (k.y + k.h) * TS, 20, '#565562'); }
+    for (const p of G.props) { if (p.key && flag('got.' + p.key)) { if (p.k === 'chest') { p.open = true; p.use = null; } else { p.gone = true; p.use = null; } } if (p.k === 'lever' && !p.on && flag('door.' + p.door)) { p.on = true; p.use = null; p.hit = false; } if (p.k === 'gate' && flag('door.' + p.door)) p.use = null; if (p.k === 'leap' && G.save.abilities.includes('leap')) p.gone = true; }
+  },
+  // item cards would cover the screen while the others play on, so finds are announced instead
+  found(kind, it, id) { if (kind === 'ability') return this.learned(id); UI.banner(it.n, kind === 'memory' ? 'A memory. Read it in your journal' : kind === 'fragment' ? it.d : 'For the whole party'); if (['bone', 'weapon', 'charm'].includes(kind)) this.tip(); },
+  learned(id) { const a = ABILITIES[id]; UI.banner(a.n, `${keyLabel(a.key)}${id === 'leap' ? ' in midair' : ''}. ${a.d}`); },
+  tip() { if (!this.tipped) { this.tipped = true; UI.toast(`Press ${keyLabel('inv')} to wear what the party finds`, '#5fe3d0'); } },
+  // ---------- names and party list ----------
+  hud(cx, cy) {
+    this.names(cx, cy); const t = nowMs(); if (t - (this.hudAt || 0) < 200) return; this.hudAt = t; const P = G.P, h = [...this.mates.values()].filter(m => m.on).sort((a, b) => Net.seat(a.id) - Net.seat(b.id)).map(m => `<div class="${m.dead ? 'down' : ''}" style="--c:${m.eye}"><b>${esc(m.name)}</b> <span>${m.dead ? 'Down' : Math.round(m.hp) + ' / ' + Math.round(m.max)}</span>${G.room && m.room !== G.room.id ? `<small>${esc(ROOMS[m.room].n)}</small>` : ''}</div>`).join('') + (P.dead && this.alive().length ? `<p>${P.rev > 0 ? 'Being put back together' : 'Waiting for a friend'}</p>` : ''); if (h !== this.hudWas) { this.hudWas = h; document.getElementById('h-party').innerHTML = SET.hud || P.dead ? h : ''; }
+  },
+  names(cx, cy) { const box = document.getElementById('h-names'), L = G.co && !UI.open ? this.here() : []; while (box.children.length > L.length) box.lastChild.remove(); while (box.children.length < L.length) box.append(document.createElement('span')); L.forEach((m, i) => { const e = box.children[i]; const n = m.dead ? `Stand by ${m.name} to help` : m.name; if (e.textContent !== n) e.textContent = n; e.style.color = m.eye; e.style.left = (m.x - cx) / VW * 100 + '%'; e.style.top = (m.y - 26 - 9 * L.slice(0, i).filter(q => Math.abs(q.x - m.x) < 50 && Math.abs(q.y - m.y) < 20).length - cy) / VH * 100 + '%'; }); }
+};
+// ---------- hooks: what others should see and hear is written down while my own player or my room's enemies move ----------
+for (const n of FXOK) { const f = FX[n]; FX[n] = function (...a) { if (G.co && Co.scope && !(Co.scope === 'me' && (n === 'soul' || n === 'smoke'))) Co.push(['f', n, a.map(r1)]); return f.apply(FX, a); }; }
+{ const f = Snd.play; Snd.play = function (k) { if (G.co && Co.scope && (Co.scope === 'foe' || MYSND.has(k))) Co.push(['s', k]); return f.call(Snd, k); }; }
+Object.assign(Net.on, {
+  playing: () => G.co ? G.save.wid : '', message: (k, d, from) => Co.message(k, d, from), clock: () => Co.clock(), closed: () => Co.end(),
+  joined: id => { if (G.co && Net.isHost) Net.send('go', Co.pack(true), id); },
+  left: (id, p) => { const m = Co.mates.get(id); Co.mates.delete(id); if (G.co) { UI.toast(`${p.name || 'A friend'} left`, '#a79d8c'); if (m) FX.smoke(m.x, m.y, 12); } }
+});
 
 // ===== ui/map.js =====
 // ---------- the map, drawn from the same shapes the rooms are built from ----------
@@ -1021,7 +1236,7 @@ function drawMap(c) {
     g.globalAlpha = seen ? 1 : .35; const C = { yard: ['#3d4d66', '#5d7391'], high: ['#3a5f60', '#5d8a86'], crypt: ['#4a3d5c', '#6e5d84'] }[R.biome]; for (const [x, y, p] of shape(id)) { g.fillStyle = p ? C[1] : here ? C[1] : C[0]; g.fillRect(X + x * Z, Y + y * Z, Z, p ? 2 : Z); } g.globalAlpha = 1; if (!seen) continue;
     const dot = (x, y, col, r = 5) => { g.fillStyle = '#120f1a'; g.beginPath(); g.arc(X + x * Z, Y + y * Z, r + 2, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(X + x * Z, Y + y * Z, r, 0, 7); g.fill(); };
     for (const [k, x, y, o] of R.things) { if (k === 'altar') dot(x, y - 1, '#ffc27a'); if (k === 'npc') dot(x, y - 1, '#ad78cc'); if (k === 'boss' && !flag('boss.' + o.id)) dot(x, y - 2, '#ff8b74', 6); } for (const q of R.shape) if (q[0] === 'D' && !['arenaL', 'arenaR', 'keyL'].includes(q[5]) && !flag('door.' + q[5])) dot(q[1] + q[3] / 2, q[2] + q[4] / 2, '#f0c457', 4); if (s.remains && s.remains.room === id) dot(s.remains.x / TS, s.remains.y / TS - 1, '#fffbea', 4);
-    if (here && G.P) dot(G.P.x / TS, G.P.y / TS - .8, '#5fe3d0', 6); if (known || here) { g.fillStyle = here ? '#efe4c6' : '#a79d8c'; g.fillText(R.n, X + W / 2, Y - 3); } }
+    if (G.co) for (const m of G.co.mates.values()) if (m.on && m.room === id) dot(m.x / TS, m.y / TS - .8, m.eye); if (here && G.P) dot(G.P.x / TS, G.P.y / TS - .8, '#5fe3d0', 6); if (known || here) { g.fillStyle = here ? '#efe4c6' : '#a79d8c'; g.fillText(R.n, X + W / 2, Y - 3); } }
 }
 
 // ===== ui/ui.js =====
@@ -1035,14 +1250,14 @@ const UI = {
   toast(t, col = '#efe4c6') { if (G.sim) return; const d = document.createElement('div'); d.className = 'toast'; d.style.setProperty('--c', col); d.textContent = t; $('#toasts').append(d); setTimeout(() => d.classList.add('out'), 3000); setTimeout(() => d.remove(), 3400); },
   banner(t, sub = '', boss) { if (G.sim) return; const b = $('#banner'); b.className = ''; void b.offsetWidth; b.innerHTML = `<h1>${esc(t)}</h1><p>${esc(sub)}</p>`; b.className = 'go' + (boss ? ' boss' : ''); },
   // ---- item cards ----
-  got(kind, it, id) { this.queue.push({ kind, it, id }); if (!this.open) setTimeout(() => { if (!this.open && this.queue.length) this.next(); }, G.sim ? 0 : 450); },
+  got(kind, it, id) { if (G.co) return G.co.found(kind, it, id); this.queue.push({ kind, it, id }); if (!this.open) setTimeout(() => { if (!this.open && this.queue.length) this.next(); }, G.sim ? 0 : 450); },
   next() { const q = this.queue.shift(); if (!q) return; const { kind, it, id } = q, K = { bone: 'New bone for your ' + (kind === 'bone' ? SLOTS[it.slot].toLowerCase() : ''), charm: 'New charm', weapon: 'New weapon', ability: 'New ability', memory: 'A memory that is not yours', fragment: 'Soul Fragment', key: 'You found' }[kind], wearable = kind === 'bone' || kind === 'weapon' || (kind === 'charm' && CHARMS[id].cost <= notchesLeft());
     this.show('got', `<div class="got ${kind}"><p class="kind">${K}</p><canvas class="px" data-icon="${kind}:${id || ''}" width="64" height="64"></canvas><h2>${esc(it.n)}</h2><p>${esc(it.d)}</p>${it.st ? this.stat(it.st) : ''}${kind === 'charm' ? `<p class="note">Takes ${it.cost} of your ${NOTCHES} charm notches</p>` : ''}${kind === 'ability' ? `<p class="how">${it.key === 'mend' ? 'Hold ' : ''}${kb(it.key)}${id === 'leap' ? ' in midair' : ''}</p>` : ''}<div class="acts">${wearable ? btn('wear', kind === 'bone' ? 'Attach it now' : kind === 'charm' ? 'Wear it now' : 'Hold it now', 'pri', `data-kind="${kind}" data-id="${id}"`) + btn('close', 'Keep it for later') : btn('close', 'Continue', 'pri')}</div></div>`, 'soft'); this.icons(); },
   stat: st => `<p class="st">${statText(st).map(s => `<span class="${s.good ? 'up' : 'dn'}">${esc(s.t)}</span>`).join('')}</p>`,
   icons() { document.querySelectorAll('[data-icon]').forEach(c => { const [k, id] = c.dataset.icon.split(':'); drawIcon(c, k, id); }); },
   // ---- menu ----
   menu() { G.mode = 'menu'; G.save = null; G.P = null; G.room = null; G.later.length = 0; this.queue = []; this.back = null; Snd.music('menu'); $('#hud').hidden = true; const l = lastSlot(), s = l >= 0 ? loadSlot(l).save : null;
-    this.show('menu', `<div class="menu"><h1 class="title">Bonesoul</h1><p class="tag">A very small skeleton, in a very old kingdom.</p><nav>${s ? btn('continue', `Continue <small>${slotLine(s)}</small>`, 'm', 'data-first') : ''}${btn('new', 'New game', 'm')}${btn('slots', 'Load game', 'm')}${btn('settings', 'Settings', 'm')}${btn('credits', 'Credits', 'm')}</nav><p class="note foot">Prototype 0.1. The earlier run-based game is still here: <a href="classic/index.html">play Bonesoul Classic</a></p></div>`); },
+    this.show('menu', `<div class="menu"><h1 class="title">Bonesoul</h1><p class="tag">A very small skeleton, in a very old kingdom.</p><nav>${s ? btn('continue', `Continue <small>${slotLine(s)}</small>`, 'm', 'data-first') : ''}${btn('new', 'New game', 'm')}${btn('party', 'Play together', 'm')}${btn('slots', 'Load game', 'm')}${btn('settings', 'Settings', 'm')}${btn('credits', 'Credits', 'm')}</nav><p class="note foot">Prototype 0.1</p></div>`); },
   slots(mode = 'load', note = '') { const L = []; for (let i = 0; i < SLOT_COUNT; i++) { const { save: s, note: n, broken } = loadSlot(i); L.push(`<div class="row"><canvas class="px pv" data-look="${i}" width="44" height="40"></canvas><div><b>Slot ${i + 1}</b><p>${s ? slotLine(s) : broken ? '<span class="dn">Damaged</span>' : 'Empty'}</p>${n ? `<p class="dn">${esc(n)}</p>` : ''}</div><div class="acts">${mode === 'new' ? btn('start', s ? 'Start over here' : 'Start here', s ? 'sm' : 'pri sm', `data-i="${i}"`) : s ? btn('load', 'Play', 'pri sm', `data-i="${i}"`) + btn('export', 'Export', 'sm', `data-i="${i}"`) + btn('erase', 'Delete', 'sm bad', `data-i="${i}"`) : btn('import', 'Import', 'sm', `data-i="${i}"`)}</div></div>`); }
     this.show('slots', `<section class="panel"><header><h2>${mode === 'new' ? 'Where should this journey be kept?' : 'Your journeys'}</h2>${btn('menu', 'Back')}</header><div class="body"><div class="list">${L.join('')}</div><p class="note" id="slotnote">${esc(note) || 'Journeys are kept in this browser. Export one to move it to another computer.'}</p><div id="io"></div></div></section>`); document.querySelectorAll('[data-look]').forEach(c => { const s = loadSlot(+c.dataset.look).save, g = c.getContext('2d'); drawBones(g, 20, 37, 1, s ? lookOf(s) : PLAIN, restPose(0), s ? 1 : .2); }); },
   credits() { this.show('credits', `<section class="panel slim"><header><h2>Credits</h2>${btn('menu', 'Back')}</header><div class="body"><p>Bonesoul is written in plain JavaScript. Every picture is drawn by code, and every sound is made by code while you play. Nothing is downloaded.</p><p>Designed by you. Built with Claude.</p></div></section>`); },
@@ -1055,8 +1270,8 @@ const UI = {
     if (k.T.then === 'gateQuest') { quest('gate', 1); } if (k.T.then === 'askBell') { quest('bell', 0); } if (k.T.then === 'giveBell') { setFlag('q.bell.done'); G.save.keys = G.save.keys.filter(q => q !== 'bell'); quest('bell', 2); award('charm', 'breath'); } store(); if (k.n.shop) this.shop(); },
   shop() { const s = G.save; const rows = SHOP.map(q => { const T = { bone: BONES, charm: CHARMS, key: KEYITEMS }[q.kind][q.id], own = { bone: s.bones, charm: s.charms, key: s.keys }[q.kind].includes(q.id), poor = s.player.shards < q.price; return `<div class="row ${own ? 'done' : ''}"><canvas class="px ic" data-icon="${q.kind}:${q.id}" width="64" height="64"></canvas><div><b>${esc(T.n)}</b><p>${esc(q.d || T.d)}</p>${T.st ? this.stat(T.st) : ''}</div>${own ? '<span class="note">Yours</span>' : btn('buy', `${q.price} shards`, poor ? 'sm' : 'pri sm', `data-id="${q.id}" ${poor ? 'disabled' : ''}`)}</div>`; }).join(''); this.show('shop', `<section class="panel"><header><h2>The Cartographer's things</h2><div><span class="purse">${s.player.shards} Bone Shards</span>${btn('close', 'Leave')}</div></header><div class="body"><div class="list">${rows}</div></div></section>`); this.icons(); },
   // ---- pause and its tabs ----
-  pause(tab) { this.tab = tab || 'pause'; const T = [['pause', 'Paused'], ['inv', 'Skeleton'], ['abil', 'Abilities'], ['map', 'Map'], ['journal', 'Journal'], ['set', 'Settings']]; const tabs = `<nav class="tabs">${T.map(([k, n]) => `<button class="tab ${k === this.tab ? 'on' : ''}" data-a="tab" data-t="${k}">${n}</button>`).join('')}</nav>`; this.show('pause', `<section class="panel wide">${tabs}<div class="body">${this['t_' + this.tab]()}</div></section>`, 'still'); this.icons(); if (this.tab === 'inv') this.doll(); if (this.tab === 'map') drawMap($('#bigmap')); if (this.tab === 'journal') this.beasts(); document.querySelector('.tab.on').focus(); },
-  t_pause() { const s = G.save; return `<div class="center">${Object.entries(s.quests).filter(([k, v]) => QUESTS[k] && v < QUESTS[k].steps.length - 1).map(([k, v]) => `<p class="quote">${esc(QUESTS[k].steps[v])}</p>`).join('')}<div class="stack">${btn('close', 'Resume', 'pri')}${btn('quit', 'Save and return to the main menu')}</div><p class="note">${mmss(s.played)} played, ${s.deaths} ${s.deaths === 1 ? 'death' : 'deaths'}. You return to the last altar where you rested.</p></div>`; },
+  pause(tab) { this.tab = tab || 'pause'; const T = [['pause', G.co ? 'Party' : 'Paused'], ['inv', 'Skeleton'], ['abil', 'Abilities'], ['map', 'Map'], ['journal', 'Journal'], ['set', 'Settings']]; const tabs = `<nav class="tabs">${T.map(([k, n]) => `<button class="tab ${k === this.tab ? 'on' : ''}" data-a="tab" data-t="${k}">${n}</button>`).join('')}</nav>`; this.show('pause', `<section class="panel wide">${tabs}<div class="body">${this['t_' + this.tab]()}</div></section>`, 'still'); this.icons(); if (this.tab === 'inv') this.doll(); if (this.tab === 'map') drawMap($('#bigmap')); if (this.tab === 'journal') this.beasts(); document.querySelector('.tab.on').focus(); },
+  t_pause() { const s = G.save; return `<div class="center">${Object.entries(s.quests).filter(([k, v]) => QUESTS[k] && v < QUESTS[k].steps.length - 1).map(([k, v]) => `<p class="quote">${esc(QUESTS[k].steps[v])}</p>`).join('')}<div class="stack">${btn('close', 'Resume', 'pri')}${btn('quit', G.co ? 'Save and leave the party' : 'Save and return to the main menu')}</div>${G.co ? this.partyList() : ''}<p class="note">${mmss(s.played)} played, ${s.deaths} ${s.deaths === 1 ? 'death' : 'deaths'}. ${G.co ? 'The game goes on while this is open.' : 'You return to the last altar where you rested.'}</p></div>`; },
   t_inv() { const s = G.save, S = G.st, e = s.equipment; const slot = k => { const L = s.bones.filter(b => BONES[b].slot === k); return `<div class="slotrow"><b>${SLOTS[k]}</b><div class="picks"><button class="pick ${e[k] ? '' : 'on'}" data-a="own" data-s="${k}" title="Your own ${SLOTS[k].toLowerCase()}"><canvas class="px" data-icon="own:${k}" width="64" height="64"></canvas><span>Your own</span></button>${L.map(b => `<button class="pick ${e[k] === b ? 'on' : ''}" data-a="bone" data-id="${b}"><canvas class="px" data-icon="bone:${b}" width="64" height="64"></canvas><span>${esc(BONES[b].n)}</span>${this.stat(BONES[b].st).replace(/<\/?p[^>]*>/g, '')}</button>`).join('')}</div></div>`; };
     return `<div class="inv"><div><canvas class="px" id="doll" width="64" height="60"></canvas><table class="stats">${[['Health', `${s.player.health} / ${S.hp}`], ['Soul Energy', `${Math.floor(s.player.soul)} / ${S.soul}`], ['Attack damage', S.dmg], ['Move speed', `${100 + S.spd}%`], ['Attack speed', `${Math.round(100 + S.asp)}%`], ['Soul from hits', `${100 + S.gain}%`], ['Bone Shards', s.player.shards]].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div><div><h3>Bones</h3>${Object.keys(SLOTS).map(slot).join('')}</div><div><h3>Weapon</h3><div class="picks">${s.weapons.map(w => `<button class="pick ${e.weapon === w ? 'on' : ''}" data-a="weapon" data-id="${w}"><canvas class="px" data-icon="weapon:${w}" width="64" height="64"></canvas><span>${esc(WEAPONS[w].n)}</span><small>${WEAPONS[w].dmg} damage, ${(1 / WEAPONS[w].rate).toFixed(1)} per second</small></button>`).join('')}</div><h3>Charms <small>${notchesLeft()} of ${NOTCHES} notches free</small></h3>${s.charms.length ? `<div class="list">${s.charms.map(c => { const on = s.worn.includes(c), no = !on && CHARMS[c].cost > notchesLeft(); return `<button class="row ${on ? 'on' : ''}" data-a="charm" data-id="${c}" ${no ? 'disabled' : ''}><canvas class="px ic" data-icon="charm:${c}" width="64" height="64"></canvas><div><b>${esc(CHARMS[c].n)}</b> <small>${CHARMS[c].cost} ${CHARMS[c].cost > 1 ? 'notches' : 'notch'}</small><p>${esc(CHARMS[c].d)}</p></div></button>`; }).join('')}</div>` : '<p class="note">None yet. Chests and people have them.</p>'}</div></div>`; },
   doll() { const c = $('#doll'); if (!c) return; const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 64, 60); g.imageSmoothingEnabled = false; g.setTransform(2, 0, 0, 2, 0, 0); drawBones(g, 14, 28, 1, lookOf(G.save), restPose(performance.now() / 1000)); },
@@ -1065,8 +1280,15 @@ const UI = {
   t_journal() { const s = G.save; return `<div class="cols"><div><h3>Quests</h3>${Object.entries(s.quests).map(([k, v]) => QUESTS[k] ? `<div class="row ${v >= QUESTS[k].steps.length - 1 ? 'done' : ''}"><div><b>${QUESTS[k].n}</b><p>${esc(QUESTS[k].steps[clamp(v, 0, 9)])}</p></div></div>` : '').join('')}<h3>Memories <small>${s.memories.length} of ${Object.keys(MEMORIES).length}</small></h3>${s.memories.map(m => `<div class="row"><canvas class="px ic" data-icon="memory:${m}" width="64" height="64"></canvas><div><b>${MEMORIES[m].t}</b><p>${esc(MEMORIES[m].d)}</p></div></div>`).join('') || '<p class="note">None yet. They glow violet.</p>'}</div><div><h3>The dead <small>${Object.keys(FOES).filter(k => s.foes[k]).length} of ${Object.keys(FOES).length}</small></h3>${Object.entries(FOES).map(([k, f]) => s.foes[k] ? `<div class="row"><canvas class="px beast" data-foe="${k}" width="64" height="56"></canvas><div><b>${f.n}</b> <small>beaten ${s.foes[k]} ${s.foes[k] === 1 ? 'time' : 'times'}</small><p>${esc(f.d)}</p><p class="up">${esc(f.tip)}</p></div></div>` : '<div class="row unk"><div><b>Unknown</b><p>Defeat it to learn about it.</p></div></div>').join('')}</div></div>`; },
   beasts() { document.querySelectorAll('[data-foe]').forEach(c => { const g = c.getContext('2d'), f = makeFoe(c.dataset.foe, 0, 0); f.face = 1; f.age = 1; g.imageSmoothingEnabled = false; const k = f.boss ? 1 : 1.6; g.setTransform(k, 0, 0, k, 0, 0); drawFoe(g, f, 28 / k, 52 / k, 1); }); },
   t_set() { return settingsHtml(); },
+  // ---- playing together ----
+  partyList() { return `<div class="list">${[...Co.mates.values()].filter(m => m.on).map(m => `<div class="row"><div><b style="color:${m.eye}">${esc(m.name)}</b><p>${m.dead ? 'Down' : Math.round(m.hp) + ' / ' + Math.round(m.max) + ' health'}</p></div>${btn('goTo', 'Go to them', 'sm', `data-id="${esc(m.id)}"`)}</div>`).join('') || '<p class="note">Nobody else is here right now.</p>'}</div><p>Room code <b class="code">${esc(Net.code)}</b> ${btn('partyLink', partyLink() ? 'Copy invite link' : 'Copy code', 'sm')}</p>`; },
+  party() {
+    const off = Net.status === 'off', on = Net.status === 'in', L = on ? [[Net.me, partyName() + ' (you)'], ...[...Net.people.values()].map(p => [p.id, p.name || 'Joining'])] : [], s = partySave(), boss = (Net.people.get(Net.lead.host) || {}).name || 'the leader', going = !!Net.lead.play;
+    const body = off ? `<label class="opt"><span>Your name</span><input id="pname" maxlength="14" value="${esc(partyName())}"></label><div class="cols"><div><h3>Open a room</h3><p>You get a code and a link for up to ${PARTY_MAX - 1} friends.</p>${btn('partyMake', 'Open a room', 'pri', 'data-first')}</div><div><h3>Join a friend</h3><div class="acts"><input id="pcode" maxlength="24" placeholder="Room code" value="${esc(this.codeIn || '')}" autocapitalize="characters" autocomplete="off">${btn('partyJoin', 'Join')}</div></div></div>`
+      : `<p>Room code <b class="code">${esc(Net.code)}</b> ${btn('partyLink', partyLink() ? 'Copy invite link' : 'Copy code', 'sm', 'data-first')}</p><div class="list">${L.map(([id, n]) => `<div class="row"><div><b style="color:${SEATCOL[Net.seat(id)]}">${esc(n)}</b></div>${id === Net.lead.host ? '<span class="note">Leads</span>' : ''}</div>`).join('')}</div>${!on ? '' : Net.isHost ? `<div class="acts">${s ? btn('partyGo', `Continue <small>${slotLine(s)}</small>`, 'pri', 'data-first') : ''}${btn('partyNew', 'Start a new journey', s ? '' : 'pri')}</div>` : `<p>${going ? 'The journey is already going. You are being let in.' : `Waiting for ${esc(boss)} to start.`}</p>`}<p class="leave">${btn('partyLeave', 'Leave the room', 'sm')}</p>`;
+    this.show('party', `<section class="panel"><header><h2>Play together</h2>${btn('partyBack', 'Back')}</header><div class="body"><p class="${Net.bad ? 'dn' : 'note'}" role="status">${esc(Net.note) || 'Two to four players, each on their own computer.'}</p>${body}<p class="note">A shared journey is kept apart from your own save slots. Everything you find counts for the whole party.</p></div></section>`); },
   settings() { this.show('settings', `<section class="panel"><header><h2>Settings</h2>${btn('menu', 'Back')}</header><div class="body">${settingsHtml()}</div></section>`); },
-  redraw() { const b = $('#screen .body'), y = b ? b.scrollTop : 0, k = this.open, a = document.activeElement, sel = a && a.dataset.a ? `[data-a="${a.dataset.a}"]` + ['id', 's', 'key', 'set'].filter(q => a.dataset[q]).map(q => `[data-${q}="${a.dataset[q]}"]`).join('') : null; if (k === 'pause') this.pause(this.tab); else if (k === 'settings') this.settings(); else if (k === 'shop') this.shop(); const n = $('#screen .body'); if (n) n.scrollTop = y; const f = sel && $('#screen ' + sel); if (f) f.focus({ preventScroll: true }); },
+  redraw() { const b = $('#screen .body'), y = b ? b.scrollTop : 0, k = this.open, a = document.activeElement, sel = a && a.dataset.a ? `[data-a="${a.dataset.a}"]` + ['id', 's', 'key', 'set'].filter(q => a.dataset[q]).map(q => `[data-${q}="${a.dataset[q]}"]`).join('') : null; if (k === 'pause') this.pause(this.tab); else if (k === 'settings') this.settings(); else if (k === 'shop') this.shop(); else if (k === 'party') this.party(); const n = $('#screen .body'); if (n) n.scrollTop = y; const f = sel && $('#screen ' + sel); if (f) f.focus({ preventScroll: true }); },
   ending() { Snd.music('end'); const s = G.save; this.show('ending', `<div class="got"><p class="kind">The end of Prototype 0.1</p><h2>Something green is breathing on the other side</h2><p>The door to Hollowroot Forest is closed for now. You are still a very small skeleton. But you have been further than anyone in four hundred years.</p><p class="note">${mmss(s.played)}, ${s.deaths} ${s.deaths === 1 ? 'death' : 'deaths'}, ${s.bones.length} of ${Object.keys(BONES).length} bones, ${s.charms.length} of ${Object.keys(CHARMS).length} charms, ${s.memories.length} of ${Object.keys(MEMORIES).length} memories</p><div class="acts">${btn('stay', 'Keep exploring the graveyard', 'pri')}${btn('quit', 'Main menu')}</div></div>`, 'soft'); },
   tick(dt) { if (this.open === 'talk') { const k = this.talking, l = k.T.lines[k.i], b = Math.floor(k.at); k.at += dt * 52; const n = Math.min(l.length, Math.floor(k.at)); if (n > b && n % 3 === 0 && !k.n.silent && n < l.length) Snd.play('talk'); k.done = n >= l.length; const e = $('#tline'); if (e) { const t = l.slice(0, n); if (e.textContent !== t) e.textContent = t; } } if (this.open === 'pause' && this.tab === 'inv') this.doll(); }
 };
@@ -1091,29 +1313,41 @@ const DO = {
   start: d => { const i = +d.i; if (!d.ok && loadSlot(i).save && !armed(d, 'Sure? This erases it')) return; eraseSlot(i); G.slot = i; G.save = freshSave(); UI.intro(0); }, load: d => { const r = loadSlot(+d.i); if (r.save) UI.play(+d.i, r.save); },
   erase: d => { if (armed(d, 'Really delete?')) { eraseSlot(+d.i); UI.slots('load', `Slot ${+d.i + 1} is empty now.`); } }, export: d => { $('#io').innerHTML = `<h3>Slot ${+d.i + 1}</h3><p>Copy this text and keep it somewhere safe.</p><textarea rows="4" readonly>${exportSlot(+d.i)}</textarea>`; const t = $('#io textarea'); t.focus(); t.select(); },
   import: d => { $('#io').innerHTML = `<h3>Import into slot ${+d.i + 1}</h3><textarea rows="4" placeholder="Paste the exported text here"></textarea>${btn('importGo', 'Import', 'pri', `data-i="${d.i}"`)}`; $('#io textarea').focus(); }, importGo: d => { try { importSlot(+d.i, $('#io textarea').value); UI.slots('load', 'Imported.'); } catch (e) { $('#slotnote').textContent = 'That text is not a Bonesoul journey. Copy all of it and try again.'; $('#slotnote').className = 'note dn'; } },
-  introNext: () => UI.intro(UI.introI + 1), introSkip: () => UI.intro(INTRO.length), close: () => UI.close(), stay: () => { UI.close(); Snd.music('graveyard'); }, talkNext: () => UI.talkNext(), tab: d => UI.pause(d.t), quit: () => { store(); UI.menu(); },
+  introNext: () => UI.intro(UI.introI + 1), introSkip: () => UI.intro(INTRO.length), close: () => UI.close(), stay: () => { UI.close(); Snd.music('graveyard'); }, talkNext: () => UI.talkNext(), tab: d => UI.pause(d.t), quit: () => { store(); if (G.co) Net.leave(); else UI.menu(); },
+  party: () => { Net.note = ''; UI.party(); }, partyBack: () => { Net.leave(); UI.menu(); }, partyMake: () => Net.enter(randomId(5), true, Co.hello), partyLeave: () => Net.leave('You left the room'), partyNew: d => { if (partySave() && !armed(d, 'Sure? This replaces the last one')) return; Co.lead(false); }, partyGo: () => Co.lead(true),
+  partyJoin: () => { const c = cleanCode($('#pcode').value); if (c.length < 3) { Net.say('Type the code your friend sent you', true); return; } Net.enter(c, false, Co.hello); },
+  partyLink: d => { const t = partyLink() || Net.code, done = () => { d.el.textContent = 'Copied'; }; Promise.resolve(navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(done, () => { prompt('Copy this and send it to your friends', t); }); },
+  goTo: d => { UI.close(); if (!Co.goTo(d.id)) Snd.play('no'); },
   wear: d => { if (d.kind === 'bone') { if (G.save.equipment[BONES[d.id].slot] !== d.id) equipBone(d.id); } else if (d.kind === 'weapon') { G.save.equipment.weapon = d.id; refresh(); store(); } else if (!G.save.worn.includes(d.id)) wearCharm(d.id); Snd.play('forge'); UI.close(); },
   bone: d => { equipBone(d.id); Snd.play('bone'); UI.redraw(); }, own: d => { delete G.save.equipment[d.s]; refresh(); store(); Snd.play('bone'); UI.redraw(); }, weapon: d => { G.save.equipment.weapon = d.id; refresh(); store(); Snd.play('forge'); UI.redraw(); }, charm: d => { if (!wearCharm(d.id)) Snd.play('no'); else Snd.play('clink'); UI.redraw(); },
-  buy: d => { const q = SHOP.find(s => s.id === d.id), s = G.save; if (s.player.shards < q.price) return; s.player.shards -= q.price; award(q.kind, q.id, true); Snd.play('buy'); UI.toast((q.n || { bone: BONES, charm: CHARMS }[q.kind][q.id].n) + ' is yours', '#f0c457'); UI.redraw(); },
+  buy: d => { const q = SHOP.find(s => s.id === d.id), s = G.save; if (s.player.shards < q.price || { bone: s.bones, charm: s.charms, key: s.keys }[q.kind].includes(q.id)) return; s.player.shards -= q.price; award(q.kind, q.id, true); Snd.play('buy'); UI.toast((q.n || { bone: BONES, charm: CHARMS }[q.kind][q.id].n) + ' is yours', '#f0c457'); UI.redraw(); },
   bind: d => { In.bind = d.key; UI.redraw(); }, unbind: () => { SET.keys = {}; storeSettings(); UI.redraw(); }, full: () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); Promise.resolve(p).then(() => UI.redraw(), () => { }); }
 };
 let arm = null; const armed = (d, t) => { if (arm === d.el) { arm = null; return true; } arm = d.el; if (d.el) d.el.textContent = t; return false; };
 function wireUI() {
   const s = $('#screen'); s.addEventListener('click', e => { Snd.wake(); const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; Snd.play('ui'); if (DO[b.dataset.a]) DO[b.dataset.a]({ ...b.dataset, el: b }); });
-  s.addEventListener('input', e => { const k = e.target.dataset.set; if (!k) return; SET[k] = e.target.type === 'checkbox' ? e.target.checked : +e.target.value; Snd.vol(); storeSettings(); if (k === 'assist' && G.save) refresh(); dispatchEvent(new Event('resize')); });
-  In.blocked = () => !!UI.open; In.onBlur = () => { if (G.mode === 'play' && !UI.open && !G.sim && !G.P.dead) UI.pause('pause'); };
+  s.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'pcode') DO.partyJoin(); if (e.target.id === 'pname') e.target.blur(); }); s.addEventListener('input', e => { if (e.target.id === 'pname') partyName(e.target.value); const k = e.target.dataset.set; if (!k) return; SET[k] = e.target.type === 'checkbox' ? e.target.checked : +e.target.value; Snd.vol(); storeSettings(); if (k === 'assist' && G.save) refresh(); dispatchEvent(new Event('resize')); });
+  In.blocked = () => !!UI.open; In.onBlur = () => { if (G.mode === 'play' && !G.co && !UI.open && !G.sim && !G.P.dead) UI.pause('pause'); };
   In.onKey = (e, bind) => {
     Snd.wake(); if (bind) { const a = In.bind; In.bind = null; if (e.code !== 'Escape') { const old = keyOf(a); for (const k in KEYDEF) if (k !== a && keyOf(k) === e.code) SET.keys[k] = old; SET.keys[a] = e.code; storeSettings(); } UI.redraw(); return true; }
-    const is = a => keyOf(a) === e.code; if (!UI.open) { if (G.mode !== 'play' || G.P.dead) return false; if (e.code === 'Escape') { UI.pause('pause'); return true; } for (const [a, t] of [['map', 'map'], ['inv', 'inv'], ['journal', 'journal']]) if (is(a)) { UI.pause(t); return true; } return false; }
+    const is = a => keyOf(a) === e.code; if (!UI.open) { if (G.mode !== 'play' || G.P.dead && !G.co) return false; if (e.code === 'Escape') { UI.pause('pause'); return true; } for (const [a, t] of [['map', 'map'], ['inv', 'inv'], ['journal', 'journal']]) if (is(a)) { UI.pause(t); return true; } return false; }
     if (UI.open === 'talk') { if (is('use') || is('attack') || is('jump') || e.code === 'Enter' || e.code === 'Escape') { e.preventDefault(); UI.talkNext(); } return true; }
     if (e.code === 'Escape') { menuBack(); return true; } if (UI.open === 'pause' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) for (const [a, t] of [['map', 'map'], ['inv', 'inv'], ['journal', 'journal']]) if (is(a)) { e.preventDefault(); UI.tab === t ? UI.close() : UI.pause(t); return true; }
     const D = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] }[e.code]; if (D && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); moveFocus(...D); } return true;
   };
   In.onPad = a => { Snd.wake(); if (!UI.open) { if (G.mode !== 'play' || G.P.dead) return false; if (a === 'pause') { UI.pause('pause'); return true; } if (a === 'map') { UI.pause('map'); return true; } return false; } if (UI.open === 'talk') { if (['jump', 'use', 'attack'].includes(a)) UI.talkNext(); return true; } const D = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[a]; if (D) moveFocus(...D); else if (a === 'jump') { const f = document.activeElement; if (f && f.closest('#screen')) f.click(); } else if (a === 'dodge' || a === 'pause') menuBack(); return true; };
 }
-function menuBack() { if (['pause', 'shop', 'got'].includes(UI.open)) UI.close(); else if (['slots', 'settings', 'credits'].includes(UI.open)) DO.menu(); else if (UI.open === 'intro') DO.introSkip(); else if (UI.open === 'ending') DO.stay(); }
+function menuBack() { if (['pause', 'shop', 'got'].includes(UI.open)) UI.close(); else if (['slots', 'settings', 'credits'].includes(UI.open)) DO.menu(); else if (UI.open === 'party') DO.partyBack(); else if (UI.open === 'intro') DO.introSkip(); else if (UI.open === 'ending') DO.stay(); }
 function moveFocus(dx, dy) { const L = [...document.querySelectorAll('#screen button:not(:disabled), #screen input, #screen select, #screen a')], a = document.activeElement; if (!L.includes(a)) { L[0] && L[0].focus(); return; } const A = a.getBoundingClientRect(), ax = A.left + A.width / 2, ay = A.top + A.height / 2; let best = null, bd = 1e9; for (const e of L) { if (e === a) continue; const B = e.getBoundingClientRect(), x = B.left + B.width / 2 - ax, y = B.top + B.height / 2 - ay, f = x * dx + y * dy; if (f < 4) continue; const d = f + Math.abs(dx ? y : x) * 2.2; if (d < bd) { bd = d; best = e; } } if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); Snd.play('ui'); } }
 const hintText = t => HINTS[t].map(l => esc(l).replace(/\{(\w+)\}/g, (_, a) => kb(a))).join('<br>');
+const partyLink = () => location.protocol === 'file:' ? '' : `${location.origin}${location.pathname}?room=${encodeURIComponent(Net.code)}`;
+Net.on.change = () => { keepAddress(); if (UI.open === 'party') UI.redraw(); else if (G.co && Net.note && Net.note !== UI.said) UI.toast(Net.note, Net.bad ? '#ff8b74' : '#5fe3d0'); UI.said = Net.note; };
+function keepAddress() { // so that refreshing the page returns to the room
+  if (location.protocol === 'file:') return; const u = new URL(location.href), c = Net.status === 'off' ? '' : Net.code; if ((u.searchParams.get('room') || '') === c) return; if (c) u.searchParams.set('room', c); else for (const k of ['room', 'host']) u.searchParams.delete(k); try { history.replaceState(null, '', u.href); } catch (e) { /* not allowed here */ }
+}
+function bootParty() { // an invite link, or a room of the Game Holder: ?room=CODE&name=Ana&host=1
+  const q = new URLSearchParams(location.search), code = cleanCode(q.get('room')); if (q.get('name')) partyName(q.get('name'), false); if (code.length < 3) return; UI.codeIn = code; UI.party(); Net.enter(code, q.get('host') === '1', Co.hello);
+}
 
 // ===== ui/hud.js =====
 // ---------- health, Soul Energy, shards, boss bar and prompts ----------
@@ -1121,7 +1355,7 @@ const el = id => document.getElementById(id); const last = {}; let lag = 1;
 const put = (k, v, f) => { if (last[k] !== v) { last[k] = v; f(v); } };
 let full = null, empty = null, t = 0;
 function hud(dt) {
-  if (G.mode !== 'play' || !G.save) return; t += dt; const s = G.save.player, S = G.st;
+  if (G.mode !== 'play' || !G.save) return; if (G.co) G.co.hud(Scene.cx, Scene.cy); t += dt; const s = G.save.player, S = G.st;
   if (!full) { const mk = (r, eyes) => { const c = mkCanvas(20, 20); const h = headSprite(15, 14, r), g = c.getContext('2d'); g.drawImage(h, 10 - Math.round(h.width / 2), 10 - Math.round(h.height / 2) - 0); if (eyes) { g.fillStyle = '#5fe3d0'; for (const [x, y] of h.eyes) g.fillRect(x + 10 - Math.round(h.width / 2), y + 10 - Math.round(h.height / 2), 2, 2); } return c.toDataURL(); }; full = mk('bone', 1); empty = mk('shade', 0); const c = mkCanvas(9, 9); c.getContext('2d').drawImage(shardSprite(), 0, 0); el('h-shard').src = c.toDataURL(); }
   put('hp', s.health + '/' + S.hp, () => { el('h-hp').innerHTML = Array.from({ length: S.hp }, (_, i) => `<img class="px ${i < s.health ? '' : 'out'}" src="${i < s.health ? full : empty}" alt="">`).join(''); el('h-hp').setAttribute('aria-label', `Health ${s.health} of ${S.hp}`); el('h-hp').classList.toggle('low', s.health === 1); });
   put('soul', Math.round(s.soul) + '/' + S.soul, () => { el('h-soul').style.setProperty('--w', s.soul / S.soul * 100 + '%'); el('h-soul').style.setProperty('--n', S.soul / MENDCOST); el('h-soul').classList.toggle('rdy', s.soul >= MENDCOST); }); put('dry', G.P.dry > 0, v => el('h-soul').classList.toggle('dry', v)); put('sh', s.shards, v => el('h-sh').textContent = v);
@@ -1147,11 +1381,11 @@ function fit() { const w = innerWidth, h = innerHeight; let k = Math.min(w / VW,
 let lastT = 0, acc = 0;
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (now - lastT) / 1000 || 0); lastT = now; pollPad(); Snd.tick(); UI.tick(dt);
-  if (G.mode === 'play' && !G.sim) { if (!UI.open) { acc += dt; let n = 0; while (acc >= TICK && n++ < 6) { tick(TICK); endTick(); acc -= TICK; if (UI.open) { acc = 0; break; } } if (n > 6) acc = 0; } render(UI.open ? 1 : acc / TICK, dt); hud(dt); } else if (!G.sim) { endTick(); paintMenu(Scene.c, dt); }
+  if (G.mode === 'play' && !G.sim) { if (!UI.open || G.co) { acc += dt; let n = 0; while (acc >= TICK && n++ < 6) { tick(TICK); endTick(); acc -= TICK; if (G.mode !== 'play') return; if (UI.open && !G.co) { acc = 0; break; } } if (n > 6) acc = 0; } render(UI.open && !G.co ? 1 : acc / TICK, dt); hud(dt); } else if (!G.sim) { endTick(); paintMenu(Scene.c, dt); }
 }
-addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.mode === 'play' && G.save) { store(); if (!UI.open && !G.P.dead) UI.pause('pause'); } if (Snd.ctx) Snd.ctx.suspend(); } else if (Snd.ctx) Snd.ctx.resume(); });
+addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.mode === 'play' && G.save) { store(); if (!G.co && !UI.open && !G.P.dead) UI.pause('pause'); } if (Snd.ctx) Snd.ctx.suspend(); } else if (Snd.ctx) Snd.ctx.resume(); });
 addEventListener('pagehide', () => { if (G.mode === 'play') store(); }); addEventListener('pointerdown', () => Snd.wake());
-loadSettings(); fit(); initScene(cv); wireUI(); UI.menu(); requestAnimationFrame(frame);
+loadSettings(); fit(); initScene(cv); wireUI(); UI.menu(); bootParty(); requestAnimationFrame(frame);
 
-if (/[?&]dev\b/.test(location.search)) window.BONE = { G, SET, UI, Snd, FX, ROOMS, MOVE, In, tick, endTick, enterRoom, beginPlay, freshSave, repair, buildRoom, newPlayer, updPlayer, award, setFlag, flag, loadSlot, store, refresh, makeFoe, hurtFoe, Scene, render, keyOf, isDown, KEYDEF, DO, drawHero, drawFoe, hurtPlayer, strike, useProp, exportSlot, importSlot, stats, equipBone, wearCharm, notchesLeft, moveBody };
+if (/[?&]dev\b/.test(location.search)) window.BONE = { G, SET, UI, Snd, FX, ROOMS, MOVE, In, tick, endTick, enterRoom, beginPlay, freshSave, repair, buildRoom, newPlayer, updPlayer, award, setFlag, flag, loadSlot, store, refresh, makeFoe, hurtFoe, Scene, render, keyOf, isDown, KEYDEF, DO, drawHero, drawFoe, hurtPlayer, strike, useProp, exportSlot, importSlot, stats, equipBone, wearCharm, notchesLeft, moveBody, Net, Co };
 })();

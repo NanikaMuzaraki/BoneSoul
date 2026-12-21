@@ -3,12 +3,12 @@ import { G, TS, SET, flag } from '../core/state.js';
 import { rnd, clamp, chance } from '../core/util.js';
 import { FOES } from '../data/items.js';
 import { moveBody, floorAhead, sees, solidPx, onSpikes } from '../world/tiles.js';
-import { boxOf, over, hurtPlayer, shoot, quake } from '../systems/combat.js';
+import { boxOf, over, hurtPlayer, shoot, reach } from '../systems/combat.js';
 import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
 import { updGravekeeper } from './gravekeeper.js';
 export function makeFoe(k, x, y, o = {}) {
-  const d = FOES[k]; return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp: d.hp * (o.elite ? 2 : 1), max: d.hp * (o.elite ? 2 : 1), face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: 1, home: { x, y }, soft: k === 'wisp', fly: k === 'wisp', shield: k === 'guard', heavy: k === 'guard' || d.boss, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
+  const d = FOES[k], tough = G.co ? G.co.tough(d.boss) : 1, hp = Math.round(d.hp * (o.elite ? 2 : 1) * tough); return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp, max: hp, tough, face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: 1, home: { x, y }, soft: k === 'wisp', fly: k === 'wisp', shield: k === 'guard', heavy: k === 'guard' || d.boss, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
 }
 const to = (f, st, t) => { f.st = st; f.t = t; };
 export const AI = {
@@ -28,24 +28,28 @@ export const AI = {
   archer(f, P, dt, near) {
     const dx = P.x - f.x, d = Math.abs(dx), see = d < 215 && Math.abs(P.y - f.y) < 90 && sees(f.x, f.y - 14, P.x, P.y - 8);
     if (f.st === 'idle') { f.vx *= .8; if (see) { f.face = Math.sign(dx) || 1; if (d < 42 && f.ground && f.hop <= 0 && floorAhead(f, -f.face, 26)) { f.vx = -f.face * 130; f.vy = -170; f.hop = 1.6; f.t = .45; } else if (f.t <= 0) { to(f, 'aim', .78); Snd.play('bone'); } } }
-    else if (f.st === 'aim') { f.vx *= .8; if (f.t > .22) { f.face = Math.sign(dx) || 1; f.ang = Math.atan2(P.y - 8 - (f.y - 13), dx); } if (f.t <= 0) { shoot({ x: f.x + Math.cos(f.ang) * 9, y: f.y - 13 + Math.sin(f.ang) * 9, vx: Math.cos(f.ang) * 235, vy: Math.sin(f.ang) * 235, art: 'arrow', cut: true }); Snd.play('arrow'); f.vx = -f.face * 40; to(f, 'tired', .5); } }
+    else if (f.st === 'aim') { f.vx *= .8; if (f.t > .22) { f.face = Math.sign(dx) || 1; f.ang = Math.atan2(P.y - 8 - (f.y - 13), dx); } if (f.t <= 0) { shoot('arrow', f.x + Math.cos(f.ang) * 9, f.y - 13 + Math.sin(f.ang) * 9, f.ang); Snd.play('arrow'); f.vx = -f.face * 40; to(f, 'tired', .5); } }
     else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.7, 1.3)); } f.hop = (f.hop || 0) - dt;
   },
   guard(f, P, dt, near) {
     const dx = P.x - f.x, d = Math.abs(dx), lvl = Math.abs(P.y - f.y) < 34, q = f.elite ? .78 : 1, see = d < 150 && lvl;
     if (f.st === 'idle') { const side = Math.sign(dx) || 1; if (see) { if (side !== f.face) { f.turn = (f.turn || 0) + dt; if (f.turn > .42 * q) { f.face = side; f.turn = 0; } } else f.turn = 0; const go = d > 27 && floorAhead(f, f.face, 3) ? 1 : 0; f.vx += (f.face * 34 / q * go - f.vx) * Math.min(1, dt * 6); if (d < 36 && side === f.face && f.t <= 0) { to(f, 'raise', .56 * q); f.n = f.elite ? 2 : 1; Snd.play('warn'); } } else { f.vx += (f.face * 14 - f.vx) * dt * 4; if (f.wall || f.ground && !floorAhead(f, f.face, 3) || Math.abs(f.x - f.home.x) > 60 && Math.sign(f.x - f.home.x) === f.face) f.face *= -1; } }
     else if (f.st === 'raise') { f.vx *= .8; if (f.t <= 0) { to(f, 'swing', .2); f.vx = f.face * 150; if (!floorAhead(f, f.face, 14)) f.vx = 0; Snd.play('heavy'); FX.slash(f.x + f.face * 4, f.y - 12, f.face > 0 ? .2 : Math.PI - .2, 31, 2.6, '#dbe6ee', f.face, .2); } }
-    else if (f.st === 'swing') { f.vx *= .86; if (over({ x: f.face > 0 ? f.x : f.x - 32, y: f.y - 26, w: 32, h: 26 }, boxOf(P))) hurtPlayer(1, f.x); if (f.t <= 0) { if (--f.n > 0) { f.face = Math.sign(dx) || f.face; to(f, 'raise', .3); } else to(f, 'tired', .95 * q); } }
+    else if (f.st === 'swing') { f.vx *= .86; reach({ x: f.face > 0 ? f.x : f.x - 32, y: f.y - 26, w: 32, h: 26 }, 1, f.x); if (f.t <= 0) { if (--f.n > 0) { f.face = Math.sign(dx) || f.face; to(f, 'raise', .3); } else to(f, 'tired', .95 * q); } }
     else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', .35); }
   },
   gravekeeper: updGravekeeper
 };
+const touching = (f, P) => { if (!f.dead && f.touch && !f.asleep && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, boxOf(P)) && f.st !== 'stun' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x); };
+function followFoes(dt) { // a friend runs this room's enemies: move them toward where they were last reported
+  for (const f of G.foes) { f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); if (f.dead || f.tx === undefined) continue; f.tx += f.vx * dt; if (!f.ground) f.ty += f.vy * dt; f.x += (f.tx - f.x) * .35; f.y += (f.ty - f.y) * .4; if (!(f.rise > 0)) touching(f, G.P); }
+}
 export function updFoes(dt) {
-  const P = G.P; for (const f of G.foes) {
+  if (G.co) { if (!G.co.owns()) return followFoes(dt); G.co.scope = 'foe'; } const P = G.P; for (const f of G.foes) {
     if (f.dead && !f.boss) continue; f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); f.hurtT = Math.max(0, f.hurtT - dt); if (f.rise > 0) { f.rise -= dt; if (chance(.5)) FX.burst(f.x + rnd(-8, 8), f.y, 1, '#565562', 60, .4); continue; }
-    if (!f.boss && Math.abs(f.x - G.cam.x - 240) > 420) continue; // far outside the picture: rest
-    if (f.hurtT <= 0 || f.boss) AI[f.k](f, P, dt); if (!f.fly) f.vy = Math.min(330, f.vy + (f.g ?? 900) * dt); if (!f.ghosty) { if (!f.fly && !f.boss && f.ground && f.hurtT > 0 && !floorAhead(f, Math.sign(f.vx), 1)) f.vx = 0; moveBody(f, dt); if (f.x < 12 || f.x > G.room.pw - 12) { f.x = clamp(f.x, 12, G.room.pw - 12); f.wall = f.x < 100 ? -1 : 1; f.vx = 0; } }
+    if (!f.boss && (G.co ? G.co.far(f) : Math.abs(f.x - G.cam.x - 240) > 420)) continue; // far outside the picture: rest
+    if (f.hurtT <= 0 || f.boss) AI[f.k](f, G.co ? G.co.target(f) : P, dt); if (!f.fly) f.vy = Math.min(330, f.vy + (f.g ?? 900) * dt); if (!f.ghosty) { if (!f.fly && !f.boss && f.ground && f.hurtT > 0 && !floorAhead(f, Math.sign(f.vx), 1)) f.vx = 0; moveBody(f, dt); if (f.x < 12 || f.x > G.room.pw - 12) { f.x = clamp(f.x, 12, G.room.pw - 12); f.wall = f.x < 100 ? -1 : 1; f.vx = 0; } }
     if (!f.fly && onSpikes(f)) f.hp = 0; if (f.hp <= 0 && !f.dead) f.dead = true;
-    if (!f.dead && f.touch && !f.asleep && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, boxOf(P)) && f.st !== 'stun' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x);
-  } G.foes = G.foes.filter(f => !f.dead || f.boss);
+    touching(f, P);
+  } G.foes = G.foes.filter(f => !f.dead || f.boss); if (G.co) G.co.scope = null;
 }

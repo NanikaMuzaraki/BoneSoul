@@ -34,4 +34,4 @@ export function heroPose(P, t) {
   if (P.hurt > 0) { q.tilt = -.4; q.lean = -.6; q.jaw = 1; q.a1 = 2.2; q.a2 = 2.4; q.w = -.4; q.back = false; }
   if (P.roll > 0) { q.spin = (1 - P.roll / .27) * Math.PI * 2; q.sit = 1; q.l1 = q.l2 = 1.9; q.k1 = q.k2 = 2; q.a1 = q.a2 = 1; q.w = .4; } return q;
 }
-export function drawHero(c, x, y, P, L, t, alpha = 1) { return drawBones(c, x, y, P.face, L, heroPose(P, t), alpha); }
+export function drawHero(c, x, y, P, L, t, alpha = 1) { const q = heroPose(P, t); if (P.eye && !q.eye) q.eye = P.eye; return drawBones(c, x, y, P.face, L, q, alpha); }

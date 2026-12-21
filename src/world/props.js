@@ -31,7 +31,7 @@ export function spawnThings(r) {
 const take = p => { setFlag('got.' + p.key); p.gone = true; };
 export function useProp(p) {
   switch (p.k) {
-    case 'altar': { const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; if (store()) UI.toast('Rested. Your journey is saved', '#5fe3d0'); else UI.toast('Rested, but this browser would not save', '#ff8b74'); setFlag('altar.' + p.id); break; }
+    case 'altar': { const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); if (G.co) G.co.tell('rest'); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; if (store()) UI.toast('Rested. Your journey is saved', '#5fe3d0'); else UI.toast('Rested, but this browser would not save', '#ff8b74'); setFlag('altar.' + p.id); break; }
     case 'chest': p.open = true; p.use = null; setFlag('got.' + p.key); Snd.play('gate'); FX.burst(p.x, p.y - 10, 16, ['#f0c457', '#fff0a8'], 110, .6); G.P.joy = 1.2; award(...p.give); break;
     case 'lever': pullLever(p); break;
     case 'gate': if (G.save.keys.includes('cryptKey')) { setFlag('door.' + p.door); setDoors(G.room); G.room.dirty = true; p.use = null; Snd.play('gate'); Snd.play('lever'); quake(4); UI.toast('The Yard Key turns', '#f0c457'); store(); } else { Snd.play('no'); UI.toast('Locked. The keyhole is as big as your head', '#ff8b74'); } break;
@@ -45,22 +45,22 @@ export function useProp(p) {
   }
 }
 function pullLever(p) { if (p.on || G.room.fight.size) return; p.on = true; p.use = null; p.hit = false; setFlag('door.' + p.door); Snd.play('lever'); quake(4); FX.burst(p.x, p.y - 10, 8, '#f0c457', 90, .3); if (setDoors(G.room)) { G.room.dirty = true; Snd.play('gate'); } UI.toast(p.door === 'hatch' ? 'Something opens far above' : 'A door grinds open', '#f0c457'); store(); }
+export function breakUrn(p) { p.gone = true; G.felled.add(p.key); Snd.play('bone'); Snd.play('block'); FX.burst(p.x, p.y - 7, 12, ['#6f4d37', '#96704b', '#4a3229'], 110, .5); spill(p.x, p.y - 4, irnd(1, 3)); }
 export function hitProp(p) {
-  if (p.k === 'urn') { p.gone = true; G.felled.add(p.key); Snd.play('bone'); Snd.play('block'); FX.burst(p.x, p.y - 7, 12, ['#6f4d37', '#96704b', '#4a3229'], 110, .5); spill(p.x, p.y - 4, irnd(1, 3)); }
-  else if (p.k === 'cache') { take(p); Snd.play('crit'); FX.burst(p.x, p.y - 7, 16, ['#efe4c6', '#cdbb9b'], 130, .6); spill(p.x, p.y - 6, p.n); } else if (p.k === 'lever') pullLever(p);
+  if (p.k === 'urn') { breakUrn(p); if (G.co) G.co.tell('urn', p.key); } else if (p.k === 'cache') { take(p); Snd.play('crit'); FX.burst(p.x, p.y - 7, 16, ['#efe4c6', '#cdbb9b'], 130, .6); spill(p.x, p.y - 6, p.n); if (G.co) G.co.tell('loot', p.n, p.x, p.y - 6); } else if (p.k === 'lever') pullLever(p);
 }
 export function updProps(dt) {
-  const P = G.P; G.near = null; let best = 26;
+  const P = G.P, party = G.co ? G.co.everyone() : [P], lead = !G.co || G.co.owns(); G.near = null; let best = 26;
   for (const p of G.props) { p.age += dt; if (p.lit) p.lit = Math.max(0, p.lit - dt * .5); if (p.gone && p.k !== 'pedestal') continue; const d = Math.abs(P.x - p.x), lvl = Math.abs(P.y - p.y) < 26;
     if (p.use && lvl && d < best && P.ground && !G.room.fight.size) { best = d; G.near = p; }
     if (p.k === 'hint') p.show = d < 62 && Math.abs(P.y - p.y) < 90 && !(p.t === 'leap' && !has('leap'));
-    if (p.k === 'shards' && d < 10 && Math.abs(P.y - p.y) < 14) { take(p); spill(p.x, p.y, 12); Snd.play('item'); }
+    if (p.k === 'shards' && d < 10 && Math.abs(P.y - p.y) < 14) { take(p); spill(p.x, p.y, 12); if (G.co) G.co.tell('loot', 12, p.x, p.y); Snd.play('item'); }
     if (p.k === 'remains' && d < 14 && Math.abs(P.y - p.y) < 24) { p.gone = true; addShards(p.n); G.save.remains = null; Snd.play('legend'); FX.soul(p.x, p.y - 10, '#d9fff0', 24); UI.toast(`${p.n} Bone Shards returned to you`, '#5fe3d0'); P.joy = 1; store(); }
-    if (p.k === 'ambush' && G.save.keys.includes('cryptKey') && P.x > p.x - 4 && !P.lock) { if (!p.on) { p.on = true; G.room.fight.add(p.door); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('warn'); quake(5); for (const [k, x] of p.foes) G.foes.push(makeFoe(k, px(x), p.y, { rise: .9, key: p.key + k })); } }
-    if (p.k === 'ambush' && p.on && !G.foes.length) { take(p); G.room.fight.clear(); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('win'); store(); }
+    if (p.k === 'ambush' && lead && G.save.keys.includes('cryptKey') && party.some(q => q.x > p.x - 4 && !q.dead) && !P.lock) { if (!p.on) { p.on = true; G.room.fight.add(p.door); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('warn'); quake(5); for (const [k, x] of p.foes) G.foes.push(makeFoe(k, px(x), p.y, { rise: .9, key: p.key + k })); } }
+    if (p.k === 'ambush' && lead && p.on && !G.foes.length) { take(p); G.room.fight.clear(); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('win'); store(); }
   }
   G.props = G.props.filter(p => !p.gone || p.k === 'pedestal');
-  const boss = G.foes.find(f => f.boss); if (boss && boss.asleep && P.x > 9 * TS && !P.dead) startBoss(boss);
+  const boss = G.foes.find(f => f.boss); if (lead && boss && boss.asleep && party.some(q => q.x > 9 * TS && !q.dead)) startBoss(boss);
   for (const m of G.movers) { m.px = m.x; m.x += m.vx * dt; if (m.x > m.b) { m.x = m.b; m.vx = -m.sp; } if (m.x < m.a) { m.x = m.a; m.vx = m.sp; } }
   for (const s of G.picks) { s.px = s.x; s.py = s.y; s.t += dt; const dx = P.x - s.x, dy = P.y - 8 - s.y, d = Math.hypot(dx, dy) || 1, R = wears('magnet') ? 150 : 34; if (s.t > .35 && d < R && !P.dead) { s.fly = true; s.vx += dx / d * 900 * dt; s.vy += dy / d * 900 * dt; s.vx *= .94; s.vy *= .94; s.x += s.vx * dt; s.y += s.vy * dt; } else { s.fly = false; s.vy += 700 * dt; const v = s.vy; moveBody(s, dt); if (s.ground) { s.vx *= .8; if (v > 60) { s.vy = -v * .4; Snd.play('bone'); } } } if (s.t > .25 && d < 12 && !P.dead) { s.got = true; addShards(s.v); Snd.play('clink'); FX.burst(s.x, s.y, 3, '#fffbea', 50, .25); } if (s.t > 25) s.got = true; }
   G.picks = G.picks.filter(s => !s.got);

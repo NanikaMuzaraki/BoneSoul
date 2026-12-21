@@ -5,12 +5,13 @@ import { keyLabel } from '../core/input.js';
 import { esc, clamp } from '../core/util.js';
 import { MENDCOST } from '../player/player.js';
 import { shardSprite } from '../world/propart.js';
+import { Scene } from '../world/scene.js';
 import { UI, hintText } from './ui.js';
 const el = id => document.getElementById(id); const last = {}; let lag = 1;
 const put = (k, v, f) => { if (last[k] !== v) { last[k] = v; f(v); } };
 let full = null, empty = null, t = 0;
 export function hud(dt) {
-  if (G.mode !== 'play' || !G.save) return; t += dt; const s = G.save.player, S = G.st;
+  if (G.mode !== 'play' || !G.save) return; if (G.co) G.co.hud(Scene.cx, Scene.cy); t += dt; const s = G.save.player, S = G.st;
   if (!full) { const mk = (r, eyes) => { const c = mkCanvas(20, 20); const h = headSprite(15, 14, r), g = c.getContext('2d'); g.drawImage(h, 10 - Math.round(h.width / 2), 10 - Math.round(h.height / 2) - 0); if (eyes) { g.fillStyle = '#5fe3d0'; for (const [x, y] of h.eyes) g.fillRect(x + 10 - Math.round(h.width / 2), y + 10 - Math.round(h.height / 2), 2, 2); } return c.toDataURL(); }; full = mk('bone', 1); empty = mk('shade', 0); const c = mkCanvas(9, 9); c.getContext('2d').drawImage(shardSprite(), 0, 0); el('h-shard').src = c.toDataURL(); }
   put('hp', s.health + '/' + S.hp, () => { el('h-hp').innerHTML = Array.from({ length: S.hp }, (_, i) => `<img class="px ${i < s.health ? '' : 'out'}" src="${i < s.health ? full : empty}" alt="">`).join(''); el('h-hp').setAttribute('aria-label', `Health ${s.health} of ${S.hp}`); el('h-hp').classList.toggle('low', s.health === 1); });
   put('soul', Math.round(s.soul) + '/' + S.soul, () => { el('h-soul').style.setProperty('--w', s.soul / S.soul * 100 + '%'); el('h-soul').style.setProperty('--n', S.soul / MENDCOST); el('h-soul').classList.toggle('rdy', s.soul >= MENDCOST); }); put('dry', G.P.dry > 0, v => el('h-soul').classList.toggle('dry', v)); put('sh', s.shards, v => el('h-sh').textContent = v);

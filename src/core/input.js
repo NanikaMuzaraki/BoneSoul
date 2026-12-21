@@ -7,7 +7,7 @@ const down = {}, pad = {}, mouse = {}; let hits = new Set(), held = new Set();
 export const In = { bind: null, onKey: null, onPad: null, lastPad: 0, blocked: () => false };
 export const keyOf = a => SET.keys[a] || KEYDEF[a];
 export const keyLabel = a => keyOf(a).replace(/^Key|^Digit/, '').replace('Arrow', '').replace(/(Shift|Control|Alt)(Left|Right)/, '$1');
-export const isDown = a => !!(down[keyOf(a)] || (ALT[a] && down[ALT[a]]) || pad[a] || mouse[a]);
+export const isDown = a => !In.blocked() && !!(down[keyOf(a)] || (ALT[a] && down[ALT[a]]) || pad[a] || mouse[a]);
 export const wasHit = a => hits.has(a);
 export const endTick = () => { hits.clear(); };
 export const clearInput = () => { for (const o of [down, pad, mouse]) for (const k in o) o[k] = false; hits.clear(); };
