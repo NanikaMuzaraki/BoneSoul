@@ -10,6 +10,8 @@ This file lets you pick the project up on another computer. It is updated after 
 
 Claude's chat history and memory stay on the old computer, so this file replaces them. The full game planner document is not in this repository. Paste it into the new chat if you want Claude to have all of it.
 
+This file is only about Bonesoul. For all three games together (Game Holder, Bonesoul, SlimeBound), see [HANDOFF.md in the GameLists repository](https://github.com/NanikaMuzaraki/GameLists/blob/main/HANDOFF.md).
+
 ## Where the game is now
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time. Version 0.1, the Forgotten Graveyard, can be played from start to finish:
@@ -30,6 +32,8 @@ With 3 or 4 players, the host saw everyone but some guests did not see each othe
 Known limit: a player whose network blocks every other player still cannot join. That would need a TURN relay server.
 
 Two smaller co-op fixes are also in (commit `71bd1e2`): a player who rejoins no longer shows up without a name, and a friend's new weapon or bones now show on your screen.
+
+Still to check: whether leaving a room and quickly joining again is slow. The Game Holder had that problem, and `HANDOFF.md` describes its fix.
 
 ## Next update
 
