@@ -14,7 +14,7 @@ This file is only about Bonesoul. For all three games together (Game Holder, Bon
 
 ## Where the game is now
 
-**The public game is still version 0.1.** Versions 0.2 to 0.5 are built on one computer but **their code is not pushed yet**, so a fresh clone does not contain them. Check `git log` for a commit after this one before starting on anything below.
+**The public game is still version 0.1.** Versions 0.2 to 0.6 are built on one computer but **their code is not pushed yet**, so a fresh clone does not contain them. Check `git log` for a commit after this one before starting on anything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
@@ -23,37 +23,39 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 - **0.3, not pushed:** the Sunken Kingdom. 14 rooms, swimming, three enemies (Drowned Lantern, Coffin Crab, Grave Eel), the boss the Drowned Bellringer, and Grave Cling. Also four bones, two charms, a weapon, a shop, a side quest, a map, and a hidden forest room that needs Grave Cling. It ends at the Warm Door.
 - **0.4, not pushed:** the Ashen Depths. 14 rooms with lava, fire vents and crumbling boards, three enemies (Ash Hound, Walking Kiln, Little Fuse), the boss Orrun, the Last Smith, and Soul Breaker. Also four bones, two charms, a weapon, a shop, a side quest and a map. It ends at the Frosted Door.
 - **0.5, not pushed:** the Frozen Reliquary. 15 rooms with ice, icicles and wind, three enemies (Rime Acolyte, Glass Owl, Hungry Casket), the boss the Abbess of Names, and Abyssal Breath. Also four bones, two charms, a weapon, a shop, a side quest and a map. It ends at the doors of the Soul Cathedral.
+- **0.6, not pushed:** the Soul Cathedral, the last planned region. 14 rooms in two worlds, three enemies (Unsung Voice, Swinging Censer, Two-Hearted Warden), the last boss King Oswin, Soul Shift, and the end of the story. Also four bones, two charms, a weapon, a shop, a side quest and a map.
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Last thing we worked on: version 0.5
+## Last thing we worked on: version 0.6
 
-- Abyssal Breath is up plus the Soul Burst key (`breathe` in `src/player/player.js`). It always melts ice walls (`I` in a room's shape). With 16 Soul Energy it reaches 98 pixels and does 13 damage. Without, it reaches 40 and does 1.
-- Slippery floor is `G`, wind is `N` (`slickAt` and `windAt` in `src/world/tiles.js`). Wind never moves a skeleton that stands still. The Iron Cleats charm stops slipping.
-- The Mouth of the Abyss gives Abyssal Breath, and it is needed to reach the boss.
-- The Abbess's moves are in `src/enemies/abbess.js`. All five bosses share the fight code in `src/enemies/gravekeeper.js` (`BOSSES`).
-- The Frosted Door now opens the ice instead of ending the game.
-- **Travel between Soul Altars (new, not pushed):** rest, then press Interact again to pick any other altar where you have rested. It works in every region and with old saves. The code is `travel` in `src/world/world.js` and in `src/ui/ui.js`. Tested by script: a trip to all 15 altars, and in co-op, where only the skeleton that chooses it travels.
-- Room names on the map no longer cover each other. This changes the map in every region.
-- `NET_V` is 3 for 0.2 to 0.5, because none of them was ever public. If one is published without the next, raise it before publishing the next.
+- Soul Shift is its own key, F, or LB on a gamepad (`soulShift` in `src/player/player.js`). **Mend is now only on LT**, because LB was needed. Each skeleton has its own `shift`: 0 is the living world, 1 the other. Entering a room always puts it back to 0.
+- Gold and violet blocks are `Y` in a room's shape. Enemies are stopped by both. Leave a tile of air between a gold wall and a violet one, or nobody can pass.
+- An enemy or a shot with a `realm` only touches skeletons in the same world (`away` in `src/systems/combat.js`).
+- The Mirror gives Soul Shift, and it is needed to reach the last boss. His moves are in `src/enemies/king.js`.
+- The Soulheart ends the story. Afterwards you can keep exploring, and small lights rise in every room.
+- The cathedral door now opens the last region instead of ending the game.
+- Two of the new rooms first had the same internal names as older ones and silently replaced them. That is fixed, and `tools/bundle.py` now refuses to build when a room, item or person is defined twice.
+- Also new since 0.4 and not pushed: **travel between Soul Altars**. Rest, then press Interact again to pick any other altar where you have rested (`travel` in `src/world/world.js` and `src/ui/ui.js`).
+- `NET_V` is 3 for 0.2 to 0.6, because none of them was ever public. If one is published without the next, raise it before publishing the next.
 
-**Tested by scripts in a real browser:** the whole ice story works, from the door through both people, the locket quest, the font fight, the ice walls, the boss and her reward to the ending. Every new room, exit and item can be reached. The graveyard, forest, sea and ash stories still work. Two linked copies of the game share Abyssal Breath, melted ice, the boss fight, the frozen floor and the reward. In one early co-op run the ice did not melt. The cause was not proven (probably an enemy knocked the skeleton away). It worked in every run after that, 16 of them, and the weak breath now reaches a little further. The game starts both from disk and from a web server, and drawing is as fast as in 0.4.
+**Tested by scripts in a real browser:** the whole cathedral story works, from the door through both people, the paper crown quest, the mirror fight, the gold and violet walls and the king to the ending. Every new room, exit and item can be reached, and the golden walls cannot be passed without Soul Shift. The older rooms are unchanged, and the ash, sea and ice stories and the first bosses still work. Two linked copies of the game share Soul Shift, the king, his worlds, his light and his reward. The game starts both from disk and from a web server, and drawing is as fast as in 0.5.
 
-**Not tested:** nobody has played 0.2, 0.3, 0.4 or 0.5 by hand. Difficulty, the feel of swimming, climbing, slamming and sliding, and sound are unjudged. Co-op 0.3 to 0.5 was only tested with two linked pages on one computer, without the real meeting servers (0.2 did connect through them). In co-op, ash boards, fire vents, icicles and wind run separately on each screen, so they can be slightly out of step. The 0.1 fix for missing players (commit `9ddb786`) still needs a game with friends on different networks. A player whose network blocks everyone else still cannot join without a TURN relay server.
+**Not tested:** nobody has played 0.2 to 0.6 by hand. Difficulty, the feel of the new moves, and sound are unjudged. No real gamepad was used. Co-op 0.3 to 0.6 was only tested with two linked pages on one computer, without the real meeting servers (0.2 did connect through them). In co-op, ash boards, fire vents, icicles and wind run separately on each screen, so they can be slightly out of step. The 0.1 fix for missing players (commit `9ddb786`) still needs a game with friends on different networks. A player whose network blocks everyone else still cannot join without a TURN relay server.
 
-**Boss fairness, measured by script:** every attack of all five bosses can be avoided. The Gravekeeper's jump, his slam in phase two, the Bellringer's leap and Orrun's leap usually need two moves in a row. The Abbess's tightest attacks are her fan of ice at close range and her ice wave, both in phase two. Health is 380, 520, 640, 760 and 880. Nothing was tuned because of this.
+**Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
 ## Next step
 
-1. Play 0.2 to 0.5 and tune them.
+1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built.
 2. Push them.
 3. **Graveyard polish**, skipped so far because it needs answers to the questions below.
-4. **Soul Cathedral**, the next and last planned region, with the ability Soul Shift. Its door is in the room `threshing`.
+4. After that there is no planned region left. Ideas from the plan that are still open: more weapons, relics.
 
 Questions still open:
 
-- Were the five bosses too easy, too hard or about right, alone and with a group?
-- Did jumping, attacking, dashing, swimming, climbing, slamming and sliding on ice feel good?
+- Were the six bosses too easy, too hard or about right, alone and with a group?
+- Did jumping, attacking, dashing, swimming, climbing, slamming, sliding on ice and shifting worlds feel good?
 - Did anything go wrong in multiplayer?
 
 ## Rules for whoever works on this
