@@ -33,6 +33,7 @@ The older run-based game was removed. It is still in the git history at commit `
 - The Mouth of the Abyss gives Abyssal Breath, and it is needed to reach the boss.
 - The Abbess's moves are in `src/enemies/abbess.js`. All five bosses share the fight code in `src/enemies/gravekeeper.js` (`BOSSES`).
 - The Frosted Door now opens the ice instead of ending the game.
+- **Travel between Soul Altars (new, not pushed):** rest, then press Interact again to pick any other altar where you have rested. It works in every region and with old saves. The code is `travel` in `src/world/world.js` and in `src/ui/ui.js`. Tested by script: a trip to all 15 altars, and in co-op, where only the skeleton that chooses it travels.
 - Room names on the map no longer cover each other. This changes the map in every region.
 - `NET_V` is 3 for 0.2 to 0.5, because none of them was ever public. If one is published without the next, raise it before publishing the next.
 
