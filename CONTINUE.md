@@ -14,45 +14,44 @@ This file is only about Bonesoul. For all three games together (Game Holder, Bon
 
 ## Where the game is now
 
-**The public game is still version 0.1.** Version 0.2 is finished on one computer but **its code is not pushed yet**, so a fresh clone does not contain it. Check `git log` for a commit after this one before starting on anything below.
+**The public game is still version 0.1.** Versions 0.2 and 0.3 are built on one computer but **their code is not pushed yet**, so a fresh clone does not contain them. Check `git log` for a commit after this one before starting on anything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
 - **0.1, public:** the Forgotten Graveyard. 15 rooms, four regular enemies, one elite, the Gravekeeper, Soul Leap, a shop, a side quest, three save slots, and online co-op for 2 to 4 players.
-- **0.2, not pushed:** Hollowroot Forest. 13 rooms, the village of Lanternroot, three new enemies (Sporeling, Root Snapper, Grave Moth), the boss Old Briar, and Phantom Dash. Also three bones, two charms, a weapon, a shop, a side quest, a forest map, and two hidden rooms in the graveyard behind veils. It ends at the Drowned Stair.
+- **0.2, not pushed:** Hollowroot Forest. 13 rooms, a village, three enemies, the boss Old Briar, Phantom Dash, and two hidden graveyard rooms behind veils.
+- **0.3, not pushed:** the Sunken Kingdom. 14 rooms, swimming, three enemies (Drowned Lantern, Coffin Crab, Grave Eel), the boss the Drowned Bellringer, and Grave Cling. Also four bones, two charms, a weapon, a shop, a side quest, a map, and a hidden forest room that needs Grave Cling. It ends at the Warm Door.
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Last thing we worked on: version 0.2
+## Last thing we worked on: version 0.3
 
-- Phantom Dash is the tumble key in midair. It passes through veils (`V` in `src/data/rooms.js`).
-- Both bosses share the fight code in `src/enemies/gravekeeper.js` (`BOSSES`). Old Briar's own moves are in `src/enemies/briar.js`.
-- Old saves work. One that already reached the forest door only has to touch the door again.
-- `NET_V` is now 3, so everyone must refresh the page before playing together.
-- `tools/bundle.py` now also works on Windows.
+- Water is `W` in a room's shape. Jump is a swim stroke. The Bellringer's room fills with water at half health (`tide`).
+- Grave Cling is in `src/player/player.js`. The Drowned Choir gives it, and it is needed to reach the boss.
+- The Bellringer's moves are in `src/enemies/ringer.js`. All three bosses share the fight code in `src/enemies/gravekeeper.js` (`BOSSES`).
+- The Drowned Stair's door now opens the sea instead of ending the game.
+- `NET_V` is 3 for both 0.2 and 0.3, because 0.2 was never public. If 0.2 is ever published without 0.3, raise it to 4 before publishing 0.3.
 
-**Tested by scripts in a real browser:** every new room, exit and item can be reached, and the veiled places cannot be reached without the dash. Both bosses can be beaten and leave their reward. An old save opens the forest. Two linked copies of the game share enemies, hits, the boss fight and the reward. The game starts both from disk and from a web server.
+**Tested by scripts in a real browser, on the finished build:** every sea room, exit and item can be reached, and the way to the boss needs Grave Cling. The whole sea story works, from the door through both people, the pearl quest, the choir fight, the boss and his reward to the ending. The graveyard and forest story still works. Two linked copies of the game share clinging, the boss fight, the rising water and the reward. The game starts both from disk and from a web server.
 
-**Not tested:** nobody has played it by hand. Difficulty, jump feel and sound are unjudged. Co-op 0.2 has connected through the real meeting servers, but only between two browsers on one computer, and the 0.1 fix for missing players (commit `9ddb786`) still needs a game with friends on different networks. A player whose network blocks everyone else still cannot join without a TURN relay server.
+**Not tested:** nobody has played 0.2 or 0.3 by hand. Difficulty, jump, swim and climb feel, and sound are unjudged. Co-op 0.3 was only tested with two linked pages on one computer, without the real meeting servers (0.2 did connect through them). The 0.1 fix for missing players (commit `9ddb786`) still needs a game with friends on different networks. A player whose network blocks everyone else still cannot join without a TURN relay server.
 
-**Leaving and quickly rejoining:** it took one to two seconds, both before and after the change, so the Game Holder's slow rejoin did not show up here. Its fix (`clearUserIdentity`) is in `src/net/net.js` anyway, because the old code did reuse the same player id on every visit.
-
-**Boss fairness, measured by script:** every attack of both bosses can be avoided. Old Briar's each need one well-timed move. The Gravekeeper's jump, and his slam in phase two, need two moves in a row, and the slam is hardest to avoid when standing right next to him. Nothing was changed because of this.
+**Boss fairness, measured by script:** every attack of all three bosses can be avoided. The Gravekeeper's jump, his slam in phase two, and the Bellringer's leap usually need two moves in a row. Health is 380, 520 and 640. Nothing was tuned because of this.
 
 ## Next step
 
-1. Play 0.2 and tune it. Old Briar has 520 health against the Gravekeeper's 380.
-2. Push 0.2.
+1. Play 0.2 and 0.3 and tune them.
+2. Push them.
 3. **Graveyard polish**, skipped so far because it needs answers to the questions below.
-4. **Sunken Kingdom**, the next region. Its door is at the Drowned Stair.
+4. **Ashen Depths**, the next region. Its door is the Warm Door.
 
 Questions still open:
 
-- Were the Gravekeeper and Old Briar too easy, too hard or about right, alone and with a group?
-- Did jumping, attacking and dashing feel good?
+- Were the three bosses too easy, too hard or about right, alone and with a group?
+- Did jumping, attacking, dashing, swimming and climbing feel good?
 - Did anything go wrong in multiplayer?
 
-Regions after that: Ashen Depths, Frozen Reliquary, Soul Cathedral. Abilities after that: Grave Cling (wall climbing), Soul Breaker, Abyssal Breath, Soul Shift.
+Regions after that: Frozen Reliquary, Soul Cathedral. Abilities after that: Soul Breaker, Abyssal Breath, Soul Shift.
 
 ## Rules for whoever works on this
 
