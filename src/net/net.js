@@ -1,13 +1,15 @@
 // ---------- rooms: who is here, who leads, and passing messages. Knows nothing about the game (that is net/coop.js) ----------
 // Browsers connect straight to each other through Trystero, which is only loaded when a room is opened.
+// Some home networks refuse a direct link between two players. scale() then passes their messages through a friend both can reach,
+// so everyone still sees everyone. Without it, those two would each be missing from the other's game.
 const TRYSTERO = 'https://esm.sh/trystero@0.27.0'; // pinned: its API changes between versions
-export const PARTY_MAX = 4, NET_V = 1; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const PARTY_MAX = 4, NET_V = 2; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
 export const cleanName = s => String(s || '').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 export const randomId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => CODE_ABC[b % CODE_ABC.length]).join('');
 const blankLead = () => ({ host: '', term: 0, rev: 0, play: '', list: [] }); // list: [player id, seat number], longest standing first
 export const Net = {
-  status: 'off', code: '', me: '', note: '', bad: false, lead: blankLead(), people: new Map(), visit: 0, since: 0, lostAt: 0, room: null, out: {}, leaving: Promise.resolve(),
+  status: 'off', code: '', me: '', note: '', bad: false, lead: blankLead(), people: new Map(), visit: 0, since: 0, asked: 0, lostAt: 0, room: null, out: {}, leaving: Promise.resolve(),
   on: { change() { }, message() { }, joined() { }, left() { }, clock() { }, closed() { }, playing: () => '' }, // filled in by net/coop.js
   get isHost() { return !!this.me && this.lead.host === this.me; },
   seat(id) { const e = this.lead.list.find(q => q[0] === id); return e ? e[1] : 0; },
@@ -16,8 +18,8 @@ export const Net = {
   async enter(code, create, hello) {
     if (this.status !== 'off') return; const v = ++this.visit, live = f => (...a) => { if (v === this.visit) f(...a); }; Object.assign(this, { status: 'joining', code, lead: blankLead(), me: '', hello, lostAt: 0 }); this.people.clear(); this.say('Connecting'); this.timer(true);
     try {
-      await this.leaving; const { joinRoom } = await import(TRYSTERO); if (v !== this.visit) return;
-      const r = this.room = joinRoom({ appId: 'bonesoul-adventure-coop-1', identity: 'none', maxUsers: PARTY_MAX }, code); this.out = {};
+      await this.leaving; const { joinRoom, scale } = await import(TRYSTERO); if (v !== this.visit) return;
+      const r = this.room = joinRoom({ appId: 'bonesoul-adventure-coop-1', identity: 'none', maxUsers: PARTY_MAX, use: [scale()] }, code); this.out = {};
       for (const k of ['hi', 'lead', 'go', 'prog', 'u', 'ev']) { const a = r.makeAction(k); a.onMessage(live((d, c) => this.receive(k, d, c.userId))); this.out[k] = a; }
       r.onUserJoin(live(c => this.met(c.userId)), { replay: true }); r.onUserLeave(live(c => this.gone(c.userId))); r.onError(live(e => this.trouble(e.code)));
       const self = await r.getSelf(); if (v !== this.visit) return; this.me = self.userId; this.status = 'in'; this.since = performance.now();
@@ -33,7 +35,7 @@ export const Net = {
   seats() { const here = [this.me, ...this.people.keys()], L = this.lead.list.filter(q => here.includes(q[0])); for (const id of here) if (!L.some(q => q[0] === id)) { let n = 0; while (L.some(q => q[1] === n)) n++; L.push([id, n]); } return L; },
   receive(k, d, from) {
     if (!d || typeof d !== 'object') return; if (!this.people.has(from)) this.people.set(from, { id: from, name: '' }); const p = this.people.get(from);
-    if (k === 'hi') { const first = !p.name; p.name = cleanName(d.name) || 'Skeleton'; p.v = d.v; p.look = d.look; if (d.v !== NET_V) this.say(`${p.name} has a different version of the game. Everyone should refresh the page`, true); else if (first) this.say(`${p.name} joined`); else this.on.change(); return; }
+    if (k === 'hi') { const first = !p.name; p.name = cleanName(d.name) || 'Skeleton'; p.v = d.v; p.look = d.look; if (this.isHost && this.lead.play && !d.look) this.on.joined(from); if (d.v !== NET_V) this.say(`${p.name} has a different version of the game. Everyone should refresh the page`, true); else if (first) this.say(`${p.name} joined`); else this.on.change(); return; }
     if (k === 'lead') return this.weigh(d, from); this.on.message(k, d, from, p);
   },
   // ---- who leads. A new leader always uses a higher term, so everyone settles on the same one ----
@@ -48,6 +50,7 @@ export const Net = {
   // ---- twenty times a second, also while the tab is hidden (a worker's timer is not slowed down) ----
   beat() {
     this.on.clock(); if (this.status !== 'in' || this.isHost) return; const t = performance.now(), ids = [...this.people.keys()];
+    if (this.lead.play && !this.on.playing() && t - this.asked > 2000) { this.asked = t; this.send('hi', this.hello(), this.lead.host); } // the journey is running but I am not in it: ask again
     if (this.lostAt) { const line = this.lead.list.filter(q => q[0] === this.me || this.people.has(q[0])).map(q => q[0]), n = Math.max(0, line.indexOf(this.me)); if (t - this.lostAt > 800 + n * 2500) { this.claim(); this.say('You lead the party now'); } }
     else if (!this.lead.host) { const w = t - this.since; if (!ids.length ? w > 12000 : w > 15000 && ids.every(i => this.me < i) || w > 22000) { this.claim(); this.say('Nobody answered, so this room is yours now'); } }
   },
