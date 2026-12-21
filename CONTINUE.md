@@ -29,17 +29,7 @@ With 3 or 4 players, the host saw everyone but some guests did not see each othe
 
 Known limit: a player whose network blocks every other player still cannot join. That would need a TURN relay server.
 
-### Two small fixes that are not in the code here yet
-
-These were made and tested on the old computer, but were not pushed when this file was written:
-
-- A player who rejoined could show up with no name.
-- A friend's new weapon or bones did not show on your screen.
-
-Check whether `src/net/coop.js` contains `known: id =>`. If it does, they are already in and you can skip this. If not, make this change and run `python3 tools/bundle.py`:
-
-```diff
-```
+Two smaller co-op fixes are also in (commit `71bd1e2`): a player who rejoins no longer shows up without a name, and a friend's new weapon or bones now show on your screen.
 
 ## Next update
 
