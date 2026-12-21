@@ -150,5 +150,6 @@ for (const n of FXOK) { const f = FX[n]; FX[n] = function (...a) { if (G.co && C
 Object.assign(Net.on, {
   playing: () => G.co ? G.save.wid : '', message: (k, d, from) => Co.message(k, d, from), clock: () => Co.clock(), closed: () => Co.end(),
   joined: id => { if (G.co && Net.isHost) Net.send('go', Co.pack(true), id); },
+  known: id => { const m = Co.mates.get(id); if (m) Co.dress(m); }, // name and gear, also when they change
   left: (id, p) => { const m = Co.mates.get(id); Co.mates.delete(id); if (G.co) { UI.toast(`${p.name || 'A friend'} left`, '#a79d8c'); if (m) FX.smoke(m.x, m.y, 12); } }
 });

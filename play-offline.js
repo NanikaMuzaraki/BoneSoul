@@ -1044,7 +1044,7 @@ const randomId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b =>
 const blankLead = () => ({ host: '', term: 0, rev: 0, play: '', list: [] }); // list: [player id, seat number], longest standing first
 const Net = {
   status: 'off', code: '', me: '', note: '', bad: false, lead: blankLead(), people: new Map(), visit: 0, since: 0, asked: 0, lostAt: 0, room: null, out: {}, leaving: Promise.resolve(),
-  on: { change() { }, message() { }, joined() { }, left() { }, clock() { }, closed() { }, playing: () => '' }, // filled in by net/coop.js
+  on: { change() { }, message() { }, joined() { }, known() { }, left() { }, clock() { }, closed() { }, playing: () => '' }, // filled in by net/coop.js
   get isHost() { return !!this.me && this.lead.host === this.me; },
   seat(id) { const e = this.lead.list.find(q => q[0] === id); return e ? e[1] : 0; },
   say(t, bad = false) { this.note = t; this.bad = bad; this.on.change(); },
@@ -1069,7 +1069,7 @@ const Net = {
   seats() { const here = [this.me, ...this.people.keys()], L = this.lead.list.filter(q => here.includes(q[0])); for (const id of here) if (!L.some(q => q[0] === id)) { let n = 0; while (L.some(q => q[1] === n)) n++; L.push([id, n]); } return L; },
   receive(k, d, from) {
     if (!d || typeof d !== 'object') return; if (!this.people.has(from)) this.people.set(from, { id: from, name: '' }); const p = this.people.get(from);
-    if (k === 'hi') { const first = !p.name; p.name = cleanName(d.name) || 'Skeleton'; p.v = d.v; p.look = d.look; if (this.isHost && this.lead.play && !d.look) this.on.joined(from); if (d.v !== NET_V) this.say(`${p.name} has a different version of the game. Everyone should refresh the page`, true); else if (first) this.say(`${p.name} joined`); else this.on.change(); return; }
+    if (k === 'hi') { const first = !p.name; p.name = cleanName(d.name) || 'Skeleton'; p.v = d.v; p.look = d.look; this.on.known(from); if (this.isHost && this.lead.play && !d.look) this.on.joined(from); if (d.v !== NET_V) this.say(`${p.name} has a different version of the game. Everyone should refresh the page`, true); else if (first) this.say(`${p.name} joined`); else this.on.change(); return; }
     if (k === 'lead') return this.weigh(d, from); this.on.message(k, d, from, p);
   },
   // ---- who leads. A new leader always uses a higher term, so everyone settles on the same one ----
@@ -1226,6 +1226,7 @@ for (const n of FXOK) { const f = FX[n]; FX[n] = function (...a) { if (G.co && C
 Object.assign(Net.on, {
   playing: () => G.co ? G.save.wid : '', message: (k, d, from) => Co.message(k, d, from), clock: () => Co.clock(), closed: () => Co.end(),
   joined: id => { if (G.co && Net.isHost) Net.send('go', Co.pack(true), id); },
+  known: id => { const m = Co.mates.get(id); if (m) Co.dress(m); }, // name and gear, also when they change
   left: (id, p) => { const m = Co.mates.get(id); Co.mates.delete(id); if (G.co) { UI.toast(`${p.name || 'A friend'} left`, '#a79d8c'); if (m) FX.smoke(m.x, m.y, 12); } }
 });
 
