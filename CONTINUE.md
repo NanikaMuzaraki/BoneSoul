@@ -10,20 +10,20 @@ This file lets you pick the project up on another computer. It is updated after 
 
 Claude's chat history and memory stay on the old computer, so this file replaces them. The full game planner document is not in this repository. Paste it into the new chat if you want Claude to have all of it.
 
-This file is only about Bonesoul. For all three games together (Game Holder, Bonesoul, SlimeBound), see [HANDOFF.md in the GameLists repository](https://github.com/NanikaMuzaraki/GameLists/blob/main/HANDOFF.md).
+This file is only about Bonesoul. For all the projects together (Game Holder, Bonesoul, SlimeBound, Harvest Hollow), see [HANDOFF.md in the GameLists repository](https://github.com/NanikaMuzaraki/GameLists/blob/main/HANDOFF.md).
 
 ## Where the game is now
 
-**The public game is still version 0.1.** Versions 0.2 to 0.6 are built on one computer but **their code is not pushed yet**, so a fresh clone does not contain them. Check `git log` for a commit after this one before starting on anything below.
+**The public game is version 0.6.** Versions 0.2 to 0.6 were pushed together on 2026-12-21 (commit `22dc610`), so a fresh clone contains everything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
-- **0.1, public:** the Forgotten Graveyard. 15 rooms, four regular enemies, one elite, the Gravekeeper, Soul Leap, a shop, a side quest, three save slots, and online co-op for 2 to 4 players.
-- **0.2, not pushed:** Hollowroot Forest. 13 rooms, a village, three enemies, the boss Old Briar, Phantom Dash, and two hidden graveyard rooms behind veils.
-- **0.3, not pushed:** the Sunken Kingdom. 14 rooms, swimming, three enemies (Drowned Lantern, Coffin Crab, Grave Eel), the boss the Drowned Bellringer, and Grave Cling. Also four bones, two charms, a weapon, a shop, a side quest, a map, and a hidden forest room that needs Grave Cling. It ends at the Warm Door.
-- **0.4, not pushed:** the Ashen Depths. 14 rooms with lava, fire vents and crumbling boards, three enemies (Ash Hound, Walking Kiln, Little Fuse), the boss Orrun, the Last Smith, and Soul Breaker. Also four bones, two charms, a weapon, a shop, a side quest and a map. It ends at the Frosted Door.
-- **0.5, not pushed:** the Frozen Reliquary. 15 rooms with ice, icicles and wind, three enemies (Rime Acolyte, Glass Owl, Hungry Casket), the boss the Abbess of Names, and Abyssal Breath. Also four bones, two charms, a weapon, a shop, a side quest and a map. It ends at the doors of the Soul Cathedral.
-- **0.6, not pushed:** the Soul Cathedral, the last planned region. 14 rooms in two worlds, three enemies (Unsung Voice, Swinging Censer, Two-Hearted Warden), the last boss King Oswin, Soul Shift, and the end of the story. Also four bones, two charms, a weapon, a shop, a side quest and a map.
+- **0.1:** the Forgotten Graveyard. 15 rooms, four regular enemies, one elite, the Gravekeeper, Soul Leap, a shop, a side quest, three save slots, and online co-op for 2 to 4 players.
+- **0.2:** Hollowroot Forest. 13 rooms, a village, three enemies, the boss Old Briar, Phantom Dash, and two hidden graveyard rooms behind veils.
+- **0.3:** the Sunken Kingdom. 14 rooms, swimming, three enemies (Drowned Lantern, Coffin Crab, Grave Eel), the boss the Drowned Bellringer, and Grave Cling. Also four bones, two charms, a weapon, a shop, a side quest, a map, and a hidden forest room that needs Grave Cling. It ends at the Warm Door.
+- **0.4:** the Ashen Depths. 14 rooms with lava, fire vents and crumbling boards, three enemies (Ash Hound, Walking Kiln, Little Fuse), the boss Orrun, the Last Smith, and Soul Breaker. Also four bones, two charms, a weapon, a shop, a side quest and a map. It ends at the Frosted Door.
+- **0.5:** the Frozen Reliquary. 15 rooms with ice, icicles and wind, three enemies (Rime Acolyte, Glass Owl, Hungry Casket), the boss the Abbess of Names, and Abyssal Breath. Also four bones, two charms, a weapon, a shop, a side quest and a map. It ends at the doors of the Soul Cathedral.
+- **0.6:** the Soul Cathedral, the last planned region. 14 rooms in two worlds, three enemies (Unsung Voice, Swinging Censer, Two-Hearted Warden), the last boss King Oswin, Soul Shift, and the end of the story. Also four bones, two charms, a weapon, a shop, a side quest and a map.
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
@@ -36,8 +36,8 @@ The older run-based game was removed. It is still in the git history at commit `
 - The Soulheart ends the story. Afterwards you can keep exploring, and small lights rise in every room.
 - The cathedral door now opens the last region instead of ending the game.
 - Two of the new rooms first had the same internal names as older ones and silently replaced them. That is fixed, and `tools/bundle.py` now refuses to build when a room, item or person is defined twice.
-- Also new since 0.4 and not pushed: **travel between Soul Altars**. Rest, then press Interact again to pick any other altar where you have rested (`travel` in `src/world/world.js` and `src/ui/ui.js`).
-- `NET_V` is 3 for 0.2 to 0.6, because none of them was ever public. If one is published without the next, raise it before publishing the next.
+- Also new since 0.4: **travel between Soul Altars**. Rest, then press Interact again to pick any other altar where you have rested (`travel` in `src/world/world.js` and `src/ui/ui.js`).
+- `NET_V` is 3 and 0.6 is public with it. Raise it with the next change that stops old and new versions from playing together.
 
 **Tested by scripts in a real browser:** the whole cathedral story works, from the door through both people, the paper crown quest, the mirror fight, the gold and violet walls and the king to the ending. Every new room, exit and item can be reached, and the golden walls cannot be passed without Soul Shift. The older rooms are unchanged, and the ash, sea and ice stories and the first bosses still work. Two linked copies of the game share Soul Shift, the king, his worlds, his light and his reward. The game starts both from disk and from a web server, and drawing is as fast as in 0.5.
 
@@ -47,10 +47,9 @@ The older run-based game was removed. It is still in the git history at commit `
 
 ## Next step
 
-1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built.
-2. Push them.
-3. **Graveyard polish**, skipped so far because it needs answers to the questions below.
-4. After that there is no planned region left. Ideas from the plan that are still open: more weapons, relics.
+1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built, and they are public.
+2. **Graveyard polish**, skipped so far because it needs answers to the questions below.
+3. After that there is no planned region left. Ideas from the plan that are still open: more weapons, relics.
 
 Questions still open:
 
