@@ -14,7 +14,7 @@ This file is only about Bonesoul. For all the projects together (Game Holder, Bo
 
 ## Where the game is now
 
-**The public game is version 0.6.** Versions 0.2 to 0.6 were pushed together on 2026-12-21 (commit `22dc610`), so a fresh clone contains everything below.
+**The public game is version 0.6.** Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
@@ -37,7 +37,7 @@ The older run-based game was removed. It is still in the git history at commit `
 - The cathedral door now opens the last region instead of ending the game.
 - Two of the new rooms first had the same internal names as older ones and silently replaced them. That is fixed, and `tools/bundle.py` now refuses to build when a room, item or person is defined twice.
 - Also new since 0.4: **travel between Soul Altars**. Rest, then press Interact again to pick any other altar where you have rested (`travel` in `src/world/world.js` and `src/ui/ui.js`).
-- `NET_V` is 3 and 0.6 is public with it. Raise it with the next change that stops old and new versions from playing together.
+- `NET_V` is 3, both in 0.5 (public for about an hour) and in 0.6. A page still open on 0.5 can therefore join a 0.6 game, and should be refreshed. Raise it with the next change that stops old and new versions from playing together.
 
 **Tested by scripts in a real browser:** the whole cathedral story works, from the door through both people, the paper crown quest, the mirror fight, the gold and violet walls and the king to the ending. Every new room, exit and item can be reached, and the golden walls cannot be passed without Soul Shift. The older rooms are unchanged, and the ash, sea and ice stories and the first bosses still work. Two linked copies of the game share Soul Shift, the king, his worlds, his light and his reward. The game starts both from disk and from a web server, and drawing is as fast as in 0.5.
 
