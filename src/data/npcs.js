@@ -72,6 +72,21 @@ export const NPCS = {
       { when: () => flag('met.quill'), lines: ['Item: one skeleton, small. Item: browsing. Noted.'] },
       { when: () => true, lines: ['One moment. I am counting. If I stop I have to start again.', 'I keep the inventory. Everything here belongs to a saint. The saints have not complained about the prices.'] }]
   },
+  oriel: {
+    n: 'Oriel', role: 'Lights the last candle', talk: [
+      { when: () => flag('end.soul'), lines: ['Do you hear it? I had forgotten that it was a sound. I thought it was just what quiet was like.', 'I am going to let this candle burn down now. No, do not look like that. It is evening. That is what they are for.'] },
+      { when: () => flag('boss.king'), lines: ['He put his sword down. I heard it from here.', 'Go on. It is only a room. It will not hurt. It never took anybody, you know. It only wanted to know that you got home.'] },
+      { when: () => flag('q.toy.done'), lines: ['He would not let the tailor make it. He said a small king needs a crown that folds.', 'He is not wicked. I want you to know that before you go up there.'] },
+      { when: () => flag('key.toyCrown'), lines: ['Oh. Oh, look at it. I folded that. He asked me to, for the... for a very small prince, who had been ill all winter.', 'You have his way of standing. I did not want to say.', 'Take this coin. It has two sides, and nobody can hit both.'], then: 'giveToy' },
+      { when: () => flag('met.oriel') && !(G.save.quests.toy >= 0), lines: ['If you find a paper crown down there, bring it to me. It is behind a golden wall, at the bottom of the Crossing. I would like to know if it was all real.'], then: 'askToy' },
+      { when: () => flag('met.oriel'), lines: ['East, and down. There is a mirror. Look at the other one in the glass, and then be them.', 'The gold is only gold on this side.'] },
+      { when: () => true, lines: ['You are late. That is all right. Everybody is late. I kept one candle.', 'The Heart did not break. People say it broke. It is waiting. Every evening it counts the souls that came home, and it does not beat again until they are all there.', 'It has been counting for four hundred years. It is always one short.', 'The king stands in front of it and lets nobody by. You will want the mirror first. East, and down.'], then: 'soulQuest' }]
+  },
+  tithe: {
+    n: 'The Tithe Box', role: 'Accepts donations', shop: 1, wares: 'Gifts in return for giving', talk: [
+      { when: () => flag('met.tithe'), lines: ['CLINK. Thank you. That was not you. That was the last one. I am still enjoying it.'] },
+      { when: () => true, lines: ['Hello. I am a box. People put shards in me and felt better.', 'Nobody has felt better in four hundred years. Would you like to?'] }]
+  },
   headstone: { n: 'A small headstone', silent: 1, talk: [{ when: () => true, lines: ['Here lies no one. Do not wake them.', 'The dirt in front of it is fresh, and shaped like you.'] }] },
   mural: { n: 'A faded mural', silent: 1, talk: [{ when: () => true, lines: ['A great blue heart hangs over a city of bone. Little lights rise out of the houses and into it, and little lights fall back down.', 'In the last panel the heart is gray. Someone is running away from it with something small in their arms.'] }] }
 };
@@ -90,5 +105,9 @@ export const SHOPS = { cartographer: [
 ], quill: [
   { id: 'frostMap', kind: 'key', price: 120, n: 'Floor Plan of the Reliquary', d: 'Shows every room that is on the inventory.' },
   { id: 'glassLegs', kind: 'bone', price: 240 }
+], tithe: [
+  { id: 'soulMap', kind: 'key', price: 140, n: 'Order of Service', d: 'Shows every room of the Soul Cathedral that is open to the public.' },
+  { id: 'pilgrimLegs', kind: 'bone', price: 260 },
+  { id: 'sight', kind: 'charm', price: 320 }
 ] };
 export const INTRO = ['Under the earth there was a kingdom called Elarion, and at its center beat the Soulheart.', 'Every soul that left a body went home to it. Every soul came back. Nothing was ever lost.', 'Then, one night, the Soulheart stopped. The souls went out. The kingdom went quiet.', 'That was a long time ago. Nobody is left to wonder about it.', 'So nobody sees the small light that comes on, tonight, in a grave with no name.'];

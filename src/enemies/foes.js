@@ -3,7 +3,7 @@ import { G, TS, SET, flag } from '../core/state.js';
 import { rnd, clamp, chance } from '../core/util.js';
 import { FOES } from '../data/items.js';
 import { moveBody, floorAhead, sees, solidPx, onSpikes } from '../world/tiles.js';
-import { boxOf, over, hurtPlayer, shoot, reach } from '../systems/combat.js';
+import { boxOf, over, hurtPlayer, shoot, reach, away } from '../systems/combat.js';
 import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
 import { updGravekeeper } from './gravekeeper.js';
@@ -11,8 +11,9 @@ import { updBriar } from './briar.js';
 import { updRinger } from './ringer.js';
 import { updSmith } from './smith.js';
 import { updAbbess } from './abbess.js';
+import { updKing } from './king.js';
 export function makeFoe(k, x, y, o = {}) {
-  const d = FOES[k], tough = G.co ? G.co.tough(d.boss) : 1, hp = Math.round(d.hp * (o.elite ? 2 : 1) * tough); return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp, max: hp, tough, face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: k === 'fuse' ? 0 : 1, home: { x, y }, soft: !!d.soft, fly: !!d.fly, shield: k === 'guard', lid: k === 'crab', heavy: d.heavy || d.boss, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
+  const d = FOES[k], tough = G.co ? G.co.tough(d.boss) : 1, hp = Math.round(d.hp * (o.elite ? 2 : 1) * tough); return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp, max: hp, tough, face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: k === 'fuse' ? 0 : 1, home: { x, y }, soft: !!d.soft, fly: !!d.fly, shield: k === 'guard', lid: k === 'crab', heavy: d.heavy || d.boss, realm: d.realm, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
 }
 const to = (f, st, t) => { f.st = st; f.t = t; };
 export const AI = {
@@ -124,9 +125,26 @@ export const AI = {
     else if (f.st === 'bite') { reach({ x: f.face > 0 ? f.x : f.x - 24, y: f.y - 24, w: 24, h: 24 }, 1, f.x); if (f.ground && f.t < .4 || f.t <= 0) { f.vx = 0; to(f, 'tired', 1.15); Snd.play('bonk'); } }
     else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.2, .6)); }
   },
-  gravekeeper: updGravekeeper, briar: updBriar, ringer: updRinger, smith: updSmith, abbess: updAbbess
+  gravekeeper: updGravekeeper, briar: updBriar, ringer: updRinger, smith: updSmith, abbess: updAbbess, king: updKing,
+  chorister(f, P, dt) { // sings from the other world. Its notes come through to this one
+    const dx = P.x - f.x, see = Math.abs(dx) < 180 && Math.abs(P.y - f.y) < 110 && sees(f.x, f.y - 10, P.x, P.y - 8);
+    if (f.st === 'idle' || f.st === 'tired') { const tx = see ? P.x - Math.sign(dx) * 84 : f.home.x + Math.sin(f.age * .6) * 26, ty = (see ? P.y - (f.st === 'tired' ? 4 : 34) : f.home.y) + Math.sin(f.age * 2) * 6; f.vx += clamp((tx - f.x) * 2, -56, 56) * dt * 3 - f.vx * dt * 2.6; f.vy += clamp((ty - f.y) * 3, -60, 60) * dt * 3 - f.vy * dt * 3; if (see) f.face = Math.sign(dx) || 1; if (f.t <= 0) { if (f.st === 'tired') to(f, 'idle', rnd(.4, .9)); else if (see) { to(f, 'aim', .7); Snd.play('magic'); } } }
+    else { f.vx *= .88; f.vy *= .88; f.face = Math.sign(dx) || 1; if (f.t <= 0) { const a = Math.atan2(P.y - 8 - (f.y - 10), dx); for (const k of [-.16, .16]) shoot('note', f.x + f.face * 6, f.y - 10, Math.cos(a + k) * 118, Math.sin(a + k) * 118); Snd.play('talk'); to(f, 'tired', 1.7); } }
+  },
+  censer(f, P, dt) { // swings by, then opens and lets out embers of both worlds
+    const dx = P.x - f.x, see = Math.abs(dx) < 170 && Math.abs(P.y - f.y) < 130 && sees(f.x, f.y - 8, P.x, P.y - 8);
+    if (f.st === 'shiver') { f.vx *= .85; f.vy *= .85; if (f.t <= 0) { const o = f.n = (f.n || 0) ^ 1; for (let i = 0; i < 8; i++) shoot('orb', f.x, f.y - 8, i / 8 * Math.PI * 2 + .2, 72, (i + o) % 2); Snd.play('flare'); to(f, 'tired', 2.1); } }
+    else { const tx = (see ? P.x : f.home.x) + Math.sin(f.age * 1.5) * 46, ty = Math.max(f.home.y - 30, Math.min(f.home.y + 30, see ? P.y - 58 : f.home.y)) - Math.abs(Math.cos(f.age * 1.5)) * 8; f.vx += clamp((tx - f.x) * 2.4, -70, 70) * dt * 3 - f.vx * dt * 2.6; f.vy += clamp((ty - f.y) * 3, -60, 60) * dt * 3 - f.vy * dt * 3; if (see) f.face = Math.sign(dx) || 1; if (see && f.t <= 0) { to(f, 'shiver', .75); Snd.play('charge'); } }
+  },
+  warden(f, P, dt) { // charges with a lance, then steps into the other world
+    const dx = P.x - f.x, d = Math.abs(dx), lvl = Math.abs(P.y - f.y) < 36;
+    if (f.st === 'idle') { const see = d < 165 && lvl; if (see) f.face = Math.sign(dx) || 1; else if (f.wall || f.ground && !floorAhead(f, f.face, 4) || Math.abs(f.x - f.home.x) > 60 && Math.sign(f.x - f.home.x) === f.face) f.face *= -1; f.vx += ((see && d < 60 || !floorAhead(f, f.face, 4) ? 0 : f.face * (see ? 36 : 14)) - f.vx) * Math.min(1, dt * 6); if (see && d < 120 && f.t <= 0) { to(f, 'raise', .6); Snd.play('warn'); } }
+    else if (f.st === 'raise') { f.vx *= .8; if (f.t <= 0) { to(f, 'charge', .42); Snd.play('heavy'); } }
+    else if (f.st === 'charge') { f.vx = floorAhead(f, f.face, 6) ? f.face * 215 : 0; if (chance(.5)) FX.smoke(f.x, f.y, 1, '#4b4f63'); reach({ x: f.face > 0 ? f.x : f.x - 30, y: f.y - 20, w: 30, h: 12 }, 1, f.x); if (f.t <= 0 || f.wall) { f.vx = 0; to(f, 'tired', 1.15); } }
+    else { f.vx *= .85; if (f.t <= 0) { f.realm = f.realm ? 0 : 1; FX.ring(f.x, f.y - 14, 26, f.realm ? '#c08bff' : '#f0c457', .35, 4); Snd.play(f.realm ? 'shiftOut' : 'shiftIn'); to(f, 'idle', rnd(.5, .9)); } }
+  }
 };
-const touching = (f, P) => { if (!f.dead && f.touch && !f.asleep && !(f.k === 'mimic' && !f.awake) && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, boxOf(P)) && f.st !== 'stun' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x); };
+const touching = (f, P) => { if (!f.dead && f.touch && !f.asleep && !(f.k === 'mimic' && !f.awake) && !away(f) && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, boxOf(P)) && f.st !== 'stun' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x); };
 function followFoes(dt) { // a friend runs this room's enemies: move them toward where they were last reported
   for (const f of G.foes) { f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); if (f.dead || f.tx === undefined) continue; f.tx += f.vx * dt; if (!f.ground) f.ty += f.vy * dt; f.x += (f.tx - f.x) * .35; f.y += (f.ty - f.y) * .4; if (!(f.rise > 0)) touching(f, G.P); }
 }

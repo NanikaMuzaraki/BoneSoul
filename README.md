@@ -1,6 +1,6 @@
 # Bonesoul
 
-A side-scrolling adventure about a very small skeleton in a very old kingdom. This is **Prototype 0.5: The Forgotten Graveyard, Hollowroot Forest, the Sunken Kingdom, the Ashen Depths and the Frozen Reliquary**.
+A side-scrolling adventure about a very small skeleton in a very old kingdom. This is **Prototype 0.6: The Forgotten Graveyard, Hollowroot Forest, the Sunken Kingdom, the Ashen Depths, the Frozen Reliquary and the Soul Cathedral**. The story can be played to its end.
 
 Plain HTML, CSS and JavaScript. No build step, and every picture and sound is made by code. Playing alone downloads nothing else.
 
@@ -31,16 +31,25 @@ Browsers connect straight to each other with [Trystero](https://github.com/dmotz
 | Grave Cling (found under the sea) | Hold towards a wall, then jump | Same |
 | Soul Breaker (found in the ash) | S with K in midair | Down with Y |
 | Abyssal Breath (found in the ice) | W with K | Up with Y |
+| Soul Shift (found in the cathedral) | F | LB |
 | Tumble, and Phantom Dash in midair (found in the forest) | Shift | B |
 | Soul Burst (found in the crypts) | K or right mouse button | Y |
-| Mend (hold) | Q | LB or LT |
+| Mend (hold) | Q | LT |
 | Interact | E | RB |
 | Map, Skeleton, Journal | Tab, I, L | Back |
 | Pause | Esc | Start |
 
 Keys can be changed in Settings. S with Space drops through boards. A downward strike bounces off enemies and spikes.
 
-## What is in 0.5
+## What is in 0.6
+
+The Soul Cathedral, through the doors at the end of the ice:
+
+- Fourteen rooms that exist in two worlds. Gold blocks are solid in one, violet blocks in the other
+- Soul Shift: step into the other world and back, also in midair
+- Unsung Voice, Swinging Censer, Two-Hearted Warden, and the last boss, King Oswin, whose gold light burns the living and whose violet light burns souls
+- Four bones, two charms, the Vesper Blade, three memories, two soul fragments, a shop and a side quest
+- The Soulheart, and the end of the story
 
 The Frozen Reliquary, through the Frosted Door:
 
@@ -81,7 +90,7 @@ The Forgotten Graveyard:
 - Soul Altars that heal, save and set where you return. Rest, then press Interact again to travel to any other altar where you have rested. If you die, your shards wait where you fell
 - Three save slots, export and import, map, journal, settings, and Gentle mode
 
-Planned next, and not built yet: the Soul Cathedral, more abilities, more weapons, relics.
+Planned next, and not built yet: more abilities, more weapons, relics.
 
 ## How it is put together
 
@@ -106,7 +115,7 @@ When playing together, each browser runs its own skeleton. A room's enemies are 
 
 ### Adding a room
 
-Add an entry to `src/data/rooms.js`. `at` places it in the world and `size` gives its size, both in tiles. Rooms that touch are connected wherever both have an opening, and the map draws itself. The top of that file explains the shapes. A normal jump clears three tiles, and Soul Leap reaches five. Rooms can be taller than 17 tiles, and the floor is always the last four rows. Rooms outside the graveyard need a `region` (`'forest'`, `'sea'`, `'ash'` or `'frost'`) to appear on the right map. In a shape, `W` is water, `L` lava, `A` ash boards, `C` black glass, `I` ice walls, `G` slippery floor and `N` wind.
+Add an entry to `src/data/rooms.js`. `at` places it in the world and `size` gives its size, both in tiles. Rooms that touch are connected wherever both have an opening, and the map draws itself. The top of that file explains the shapes. A normal jump clears three tiles, and Soul Leap reaches five. Rooms can be taller than 17 tiles, and the floor is always the last four rows. Rooms outside the graveyard need a `region` (`'forest'`, `'sea'`, `'ash'`, `'frost'` or `'soul'`) to appear on the right map. In a shape, `W` is water, `L` lava, `A` ash boards, `C` black glass, `I` ice walls, `G` slippery floor, `N` wind and `Y` the gold and violet blocks. Every room needs its own name in the file. The bundler stops if one is used twice.
 
 ### How movement feels
 

@@ -1,8 +1,8 @@
 // ---------- keyboard, mouse and gamepad, all turned into named actions ----------
 import { SET } from './state.js';
-export const KEYDEF = { left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', jump: 'Space', dodge: 'ShiftLeft', attack: 'KeyJ', special: 'KeyK', mend: 'KeyQ', use: 'KeyE', map: 'Tab', inv: 'KeyI', journal: 'KeyL' };
-export const KEYNAME = { left: 'Move left', right: 'Move right', up: 'Look / strike up', down: 'Down', jump: 'Jump', dodge: 'Tumble', attack: 'Attack (hold to charge)', special: 'Soul Burst', mend: 'Mend (hold)', use: 'Interact', map: 'Map', inv: 'Skeleton', journal: 'Journal' };
-const ALT = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', dodge: 'ShiftRight' }, PAD = { jump: [0], attack: [2], special: [3], dodge: [1, 7], mend: [6, 4], use: [5], map: [8], pause: [9], up: [12], down: [13], left: [14], right: [15] };
+export const KEYDEF = { left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', jump: 'Space', dodge: 'ShiftLeft', attack: 'KeyJ', special: 'KeyK', mend: 'KeyQ', shift: 'KeyF', use: 'KeyE', map: 'Tab', inv: 'KeyI', journal: 'KeyL' };
+export const KEYNAME = { left: 'Move left', right: 'Move right', up: 'Look / strike up', down: 'Down', jump: 'Jump', dodge: 'Tumble', attack: 'Attack (hold to charge)', special: 'Soul Burst', mend: 'Mend (hold)', shift: 'Soul Shift', use: 'Interact', map: 'Map', inv: 'Skeleton', journal: 'Journal' };
+const ALT = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', dodge: 'ShiftRight' }, PAD = { jump: [0], attack: [2], special: [3], dodge: [1, 7], mend: [6], shift: [4], use: [5], map: [8], pause: [9], up: [12], down: [13], left: [14], right: [15] };
 const down = {}, pad = {}, mouse = {}; let hits = new Set(), held = new Set();
 export const In = { bind: null, onKey: null, onPad: null, lastPad: 0, blocked: () => false };
 export const keyOf = a => SET.keys[a] || KEYDEF[a];

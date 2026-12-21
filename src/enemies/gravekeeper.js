@@ -15,7 +15,8 @@ export const BOSSES = {
   briar: { sub: 'The forest grew over him, and he let it', L: 'briarL', R: 'briarR', give: ['bone', 'antlerSkull'], use: 'Take the fallen antler', q: 'forest' },
   ringer: { sub: 'He rang it until the water reached the rope', L: 'ringL', R: 'ringR', give: ['bone', 'anchorArm'], use: 'Take the arm that rang the bell', q: 'sea' },
   smith: { sub: 'There was nothing left to burn but him', L: 'smithL', R: 'smithR', give: ['bone', 'smithRibs'], use: 'Take the ribs that held the fire', q: 'ash' },
-  abbess: { sub: 'She remembers everyone. It is all she does', L: 'abbessL', R: 'abbessR', give: ['bone', 'saintArm'], use: 'Take the arm that wrote the names', q: 'frost' }
+  abbess: { sub: 'She remembers everyone. It is all she does', L: 'abbessL', R: 'abbessR', give: ['bone', 'saintArm'], use: 'Take the arm that wrote the names', q: 'frost' },
+  king: { sub: 'He could not say goodbye', L: 'kingL', R: 'kingR', give: ['bone', 'kingSkull'], use: 'Take the crown he would not put down', q: 'soul' }
 };
 export const relicOf = (id, x, y) => ({ k: 'relic', key: 'relic.' + id, give: BOSSES[id].give, x, y, use: BOSSES[id].use, age: 0 });
 export const FLOOR = 13 * TS, LEFT = 2 * TS + 16, RIGHT = 38 * TS - 16;

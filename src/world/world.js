@@ -15,10 +15,10 @@ import { store } from '../systems/save.js';
 import { UI } from '../ui/ui.js';
 FX.solid = (x, y) => !!G.room && solidPx(x, y);
 export const roomAt = (wx, wy) => Object.keys(ROOMS).find(k => { const [x, y] = ROOMS[k].at, [w, h] = ROOMS[k].size; return wx >= x * TS && wx < (x + w) * TS && wy >= y * TS && wy < (y + h) * TS; });
-export const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy', grove: 'forest', sea: 'deep', ash: 'ember', frost: 'rime' }[r.d.biome]);
+export const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy', grove: 'forest', sea: 'deep', ash: 'ember', frost: 'rime', soul: 'vesper' }[r.d.biome]);
 export function enterRoom(id, x, y) {
-  if (G.co) G.co.entered(id); G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; snapCam(); const s = G.save;
-  if (!s.rooms[id]) { s.rooms[id] = 1; if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGIONS.yard : id === 'rootgate' ? REGIONS.forest : id === 'landing' ? REGIONS.sea : id === 'kilngate' ? REGIONS.ash : id === 'rimegate' ? REGIONS.frost : ''); } Snd.music(songOf(r));
+  if (G.co) G.co.entered(id); G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; P.shift = 0; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; snapCam(); const s = G.save;
+  if (!s.rooms[id]) { s.rooms[id] = 1; if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGIONS.yard : id === 'rootgate' ? REGIONS.forest : id === 'landing' ? REGIONS.sea : id === 'kilngate' ? REGIONS.ash : id === 'rimegate' ? REGIONS.frost : id === 'vestibule' ? REGIONS.soul : ''); } Snd.music(songOf(r));
 }
 const camGoal = () => { const P = G.P, r = G.room, f = G.focus; const x = f ? f.x : P.x + P.face * 26 + P.vx * .16, y = f ? f.y : P.y - 26; return [clamp(x - VW / 2, 0, r.pw - VW), clamp(y - VH / 2, 0, Math.max(0, r.ph - VH))]; };
 export const snapCam = () => { const [x, y] = camGoal(), c = G.cam; c.x = c.px = x; c.y = c.py = y; };

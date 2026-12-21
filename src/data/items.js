@@ -22,7 +22,11 @@ export const BONES = {
   veilSkull: { n: 'Veiled Skull', slot: 'skull', r: 2, st: { hp: 1, soul: 33, spd: -4 }, ramp: 'frost', d: 'It took a vow of silence, and is very proud of telling people so.' },
   prayerSpine: { n: 'Prayer-Bead Spine', slot: 'spine', r: 2, st: { hp: 1, gain: 20, asp: -8 }, ramp: 'gold', d: 'Each bead was worn smooth by someone asking for the same thing.' },
   glassLegs: { n: 'Glass Shins', slot: 'legs', r: 2, st: { spd: 18, frail: 1 }, ramp: 'iron', d: 'Very light. Very fast. Please do not drop them.' },
-  saintArm: { n: "Abbess's Arm", slot: 'arms', r: 3, st: { dmg: 2, burst: 30, asp: 6 }, ramp: 'gold', d: 'It wrote down every name in the kingdom. There is a space left at the bottom of the page.' }
+  saintArm: { n: "Abbess's Arm", slot: 'arms', r: 3, st: { dmg: 2, burst: 30, asp: 6 }, ramp: 'gold', d: 'It wrote down every name in the kingdom. There is a space left at the bottom of the page.' },
+  glassRibs: { n: 'Window-Glass Ribs', slot: 'ribs', r: 2, st: { soul: 50, gain: 15, hp: -1 }, ramp: 'spirit', d: 'Somebody painted a saint across them. The saint is missing a face.' },
+  goldHands: { n: 'Gilded Hands', slot: 'hands', r: 2, st: { dmg: 1, charge: 35, asp: -5 }, ramp: 'gold', d: 'Made for a statue that was only ever meant to point.' },
+  pilgrimLegs: { n: "Pilgrim's Legs", slot: 'legs', r: 2, st: { hp: 1, spd: 8 }, ramp: 'old', d: 'They walked here from very far away, and got as far as the shop.' },
+  kingSkull: { n: "The King's Skull", slot: 'skull', r: 3, st: { hp: 1, dmg: 2, soul: 33 }, ramp: 'gold', d: 'The crown does not come off. He never asked anyone to call him anything but Father.' }
 };
 export const WEAPONS = {
   femur: { n: 'Old Femur', dmg: 5, rate: .3, reach: 23, d: 'The first thing you found. Possibly your own.' },
@@ -30,7 +34,8 @@ export const WEAPONS = {
   sickle: { n: 'Moss Sickle', dmg: 4, rate: .2, reach: 21, d: 'Quick and quiet. It was made for herbs, and it is sorry.' },
   anchor: { n: 'Rusted Anchor', dmg: 12, rate: .62, reach: 31, d: 'It was made to stop a ship. It will also stop other things.' },
   poker: { n: 'Fire Poker', dmg: 6, rate: .3, reach: 33, d: 'For moving things you would rather not stand next to.' },
-  icicle: { n: 'Long Icicle', dmg: 5, rate: .22, reach: 28, d: 'It has not melted in four hundred years. It would be rude to start now.' }
+  icicle: { n: 'Long Icicle', dmg: 5, rate: .22, reach: 28, d: 'It has not melted in four hundred years. It would be rude to start now.' },
+  vesper: { n: 'Vesper Blade', dmg: 8, rate: .32, reach: 34, d: 'It was carried in front of the king at evening. Evening lasted a long time.' }
 };
 export const CHARMS = {
   magnet: { n: 'Bone Magnet', cost: 1, d: 'Bone Shards fly to you from far away.', icon: 'gold' },
@@ -44,7 +49,9 @@ export const CHARMS = {
   coal: { n: 'Warm Coal', cost: 1, d: 'Soul Energy slowly returns while you stand still, up to one mend.', icon: 'dragon' },
   cinder: { n: 'Cinder Cloak', cost: 2, d: 'Soul Breaker hits harder, and much wider.', icon: 'dragon' },
   skate: { n: 'Iron Cleats', cost: 1, d: 'Ice does not make you slip, and the wind has less to hold on to.', icon: 'iron' },
-  lungs: { n: 'Borrowed Lungs', cost: 1, d: 'Abyssal Breath reaches much further, for half the Soul Energy.', icon: 'curse' }
+  lungs: { n: 'Borrowed Lungs', cost: 1, d: 'Abyssal Breath reaches much further, for half the Soul Energy.', icon: 'curse' },
+  twin: { n: 'Two-Sided Coin', cost: 1, d: 'For a moment after a Soul Shift, nothing can hurt you.', icon: 'gold' },
+  sight: { n: 'Second Sight', cost: 2, d: 'Your strikes also reach the other world, for half the damage.', icon: 'curse' }
 };
 export const NOTCHES = 3;
 export const ABILITIES = {
@@ -55,7 +62,8 @@ export const ABILITIES = {
   dash: { n: 'Phantom Dash', key: 'dodge', d: 'In midair, become a thought for a moment. Nothing can touch you, and pale veils let you through.' },
   cling: { n: 'Grave Cling', key: 'jump', d: 'Press toward a wall in midair to hold on. Jump to push away from it, again and again, all the way up.' },
   breaker: { n: 'Soul Breaker', key: 'special', d: 'In midair, fall like a stone. Nothing can touch you on the way down, and black glass breaks where you land.' },
-  breath: { n: 'Abyssal Breath', key: 'special', d: 'Look up, and breathe out what is under the world. Ice melts in front of it. With 16 Soul Energy it goes far, and hurts what it passes through.' }
+  breath: { n: 'Abyssal Breath', key: 'special', d: 'Look up, and breathe out what is under the world. Ice melts in front of it. With 16 Soul Energy it goes far, and hurts what it passes through.' },
+  shift: { n: 'Soul Shift', key: 'shift', d: 'Step into the other world, and back. Gold things are real in this one, and violet things in that one. It works in midair, and costs nothing.' }
 };
 export const MEMORIES = {
   hum: { t: 'A lullaby', d: 'Someone hummed while they put you together. They were not good at it. They did it every night.' },
@@ -72,9 +80,12 @@ export const MEMORIES = {
   chimney: { t: 'The highest chimney', d: 'Two people sat on the edge with their feet in the smoke. One said, "When it stops, take the child and do not look back." The other one looked back.' },
   font: { t: 'The dark water', d: '"It has no lungs," a voice said. "Then it cannot be frightened of drowning," said another. Something very large, very far below, agreed.' },
   names: { t: 'The last page', d: 'A quill scratched for a long time. Then: "And what shall I put for this one?" Nobody answered. The line was left empty.' },
-  window: { t: 'The window', d: 'Someone held you up to colored glass. "That is the Soulheart," they said. "That is where you were supposed to go. I am so sorry. I could not do it."' }
+  window: { t: 'The window', d: 'Someone held you up to colored glass. "That is the Soulheart," they said. "That is where you were supposed to go. I am so sorry. I could not do it."' },
+  mirror: { t: 'The mirror', d: 'Two faces looked out of the glass, a large one and a very small one. "There," said the large one. "Now there are two of you. If they come for one, be the other."' },
+  promise: { t: 'The promise', d: '"Every soul comes home," the crowd said together, as they did every evening. One voice did not say it. It was the voice you know.' },
+  crown: { t: 'The crown', d: 'He took off something heavy and gold and put it on your head. It fell down around your neck. He laughed until he had to sit down. He did not stop looking at you.' }
 };
-export const KEYITEMS = { cryptKey: { n: 'Yard Key', d: 'Opens the big gate of the Keeper\'s Yard.' }, bell: { n: 'Small Brass Bell', d: "It has a name scratched inside: Tam. The Gravekeeper's Apprentice was looking for this." }, map: { n: 'Map of the Forgotten Graveyard', d: 'Drawn by the Cartographer, who has not visited any of it.' }, jar: { n: 'Firefly Jar', d: 'Warm to hold. Old Wick lost it somewhere under the village.' }, rootMap: { n: 'Map of Hollowroot Forest', d: 'Stitched, not drawn. Nettle says paper rots here.' }, pearl: { n: 'The Lamp Pearl', d: 'It gives light under water. Sister Odile has been looking for it since the lights went out.' }, seaMap: { n: 'Chart of the Sunken Kingdom', d: 'A sea chart. The streets were added later, by someone who was upset.' }, whistle: { n: 'Tin Whistle', d: 'Bram blew it at the end of every shift. It is full of ash.' }, ashMap: { n: 'Plan of the Ashen Depths', d: 'Burned at the edges. The edges were not important, Mags says.' }, locket: { n: 'Frozen Locket', d: 'There is a name inside, under the ice. Sexton Pell would know whose.' }, frostMap: { n: 'Floor Plan of the Reliquary', d: 'Quill drew it for the fire inspector. The inspector never came back out.' } };
+export const KEYITEMS = { cryptKey: { n: 'Yard Key', d: 'Opens the big gate of the Keeper\'s Yard.' }, bell: { n: 'Small Brass Bell', d: "It has a name scratched inside: Tam. The Gravekeeper's Apprentice was looking for this." }, map: { n: 'Map of the Forgotten Graveyard', d: 'Drawn by the Cartographer, who has not visited any of it.' }, jar: { n: 'Firefly Jar', d: 'Warm to hold. Old Wick lost it somewhere under the village.' }, rootMap: { n: 'Map of Hollowroot Forest', d: 'Stitched, not drawn. Nettle says paper rots here.' }, pearl: { n: 'The Lamp Pearl', d: 'It gives light under water. Sister Odile has been looking for it since the lights went out.' }, seaMap: { n: 'Chart of the Sunken Kingdom', d: 'A sea chart. The streets were added later, by someone who was upset.' }, whistle: { n: 'Tin Whistle', d: 'Bram blew it at the end of every shift. It is full of ash.' }, ashMap: { n: 'Plan of the Ashen Depths', d: 'Burned at the edges. The edges were not important, Mags says.' }, locket: { n: 'Frozen Locket', d: 'There is a name inside, under the ice. Sexton Pell would know whose.' }, frostMap: { n: 'Floor Plan of the Reliquary', d: 'Quill drew it for the fire inspector. The inspector never came back out.' }, toyCrown: { n: 'Paper Crown', d: 'Gold paint on folded paper, made for a very small head. Oriel folded it.' }, soulMap: { n: 'Order of Service', d: 'It shows where everybody was meant to stand on the last evening.' } };
 export const FOES = {
   crawler: { n: 'Bone Crawler', hp: 14, w: 16, h: 11, shards: 3, d: 'Leftovers that learned to walk. It turns around at ledges, and rushes anything in front of it.', tip: 'Jump over the rush and strike from behind.' },
   wisp: { n: 'Lost Wisp', soft: 1, fly: 1, hp: 9, w: 12, h: 13, shards: 3, d: 'A soul that never found its way back to the Soulheart. It shivers before it dives.', tip: 'Wait for the shiver, step aside.' },
@@ -92,11 +103,15 @@ export const FOES = {
   acolyte: { n: 'Rime Acolyte', hp: 36, w: 12, h: 22, fly: 1, shards: 12, d: 'Still at prayer. The candles went out, so it uses you.', tip: 'It points before it throws. Its three shards leave gaps between them.' },
   owl: { n: 'Glass Owl', hp: 26, w: 16, h: 14, soft: 1, fly: 1, shards: 10, d: 'It watched over the abbey at night. It has been night for a long time.', tip: 'It swoops down and up again. Strike when it hangs still.' },
   mimic: { n: 'Hungry Casket', hp: 60, w: 20, h: 16, heavy: 1, shards: 26, d: 'It held the bones of a saint. It misses them. It would like some more.', tip: 'A real chest does not blink.' },
+  chorister: { n: 'Unsung Voice', hp: 34, w: 12, h: 18, soft: 1, fly: 1, realm: 1, shards: 14, d: 'It was left out of the choir. It has been practicing where nobody can hear.', tip: 'It lives in the other world. Shift to reach it. Its notes hurt in both.' },
+  censer: { n: 'Swinging Censer', hp: 44, w: 14, h: 18, heavy: 1, fly: 1, shards: 14, d: 'It still walks the evening round, without anyone to carry it.', tip: 'Gold embers burn here. Violet embers burn there. Be in the other place.' },
+  warden: { n: 'Two-Hearted Warden', hp: 80, w: 18, h: 30, heavy: 1, realm: 0, shards: 24, d: 'He was told to guard both sides of the door. He took it very seriously.', tip: 'He changes worlds after every charge. Follow him, or wait for him.' },
   gravekeeper: { n: 'The Gravekeeper', hp: 380, w: 26, h: 44, shards: 120, boss: 1, d: 'He buried a kingdom by himself and then stood in front of the door, so that nothing would dig it up again.', tip: 'Jump the waves. When the ground moves, keep walking.' },
   briar: { n: 'Old Briar', hp: 520, w: 28, h: 44, shards: 180, boss: 1, d: 'He kept the forest until the forest kept him. There is still a little of him left, and it is very tired.', tip: 'Let him charge into the wall. Leap over the pale wind, or dash through it.' },
   ringer: { n: 'The Drowned Bellringer', hp: 640, w: 30, h: 46, shards: 240, boss: 1, d: 'He was told to ring until everybody was safe. Nobody came back to tell him to stop.', tip: 'The anchor always comes back. When the water rises, swim over it.' },
   smith: { n: 'Orrun, the Last Smith', hp: 760, w: 32, h: 46, shards: 300, boss: 1, d: 'He was told to keep the fire burning. He ran out of coal, and then out of furniture, and then out of everything else.', tip: 'Do not stand in front of him when he breathes in. Fire comes up between the cracks, never everywhere.' },
-  abbess: { n: 'The Abbess of Names', hp: 880, w: 26, h: 48, shards: 380, boss: 1, d: 'She wrote down everyone who died, so that somebody would remember. When there was nobody left to write down, she began again from the top.', tip: 'When she fades, she is behind you. When the floor freezes, do not run. Jump.' }
+  abbess: { n: 'The Abbess of Names', hp: 880, w: 26, h: 48, shards: 380, boss: 1, d: 'She wrote down everyone who died, so that somebody would remember. When there was nobody left to write down, she began again from the top.', tip: 'When she fades, she is behind you. When the floor freezes, do not run. Jump.' },
+  king: { n: 'King Oswin', hp: 1000, w: 26, h: 50, shards: 600, boss: 1, d: 'One soul was missing on the last evening. He knew which one. He had hidden it himself, in a grave with no name, and he has stood in front of the Heart ever since, so that it could never ask.', tip: 'Gold light only burns the living. Violet light only burns souls. Never be what the light is.' }
 };
 export const QUESTS = {
   gate: { n: 'The way out', steps: ['Look around. Somebody has a lantern.', 'The big gate to the east is locked. The key is somewhere in the crypts below.', 'Open the gate and face the Gravekeeper.', 'Use Soul Leap to climb out of the graveyard.', 'You reached the door to Hollowroot Forest.'], main: 1 },
@@ -108,5 +123,7 @@ export const QUESTS = {
   ash: { n: 'What the fire kept', steps: ['Find someone who still lives in the Ashen Depths.', 'The way down is sealed with black glass. The Silent Anvil, east of the Last Hearth, may teach you to break it.', 'Break the glass beneath the anvil, and follow the Long Flue down.', 'The forge is going out. See what lies beyond it.', 'You reached a door covered in frost.'], main: 1 },
   whistle: { n: 'End of the shift', steps: ["Find Bram's Tin Whistle in the Cold Store, under the black glass in the Last Hearth.", 'Bring the whistle back to Bram.', 'The shift is over.'] },
   frost: { n: 'What the cold kept', steps: ['Find someone who still lives in the Frozen Reliquary.', 'Ice as thick as a door closes the nave. The dark water at the bottom of the Blue Crevasse, east of the cloister, may help.', 'Melt the ice at the top of the crevasse, and cross the Long Nave.', 'The pages have stopped turning. See what lies beyond.', 'You reached the doors of the Soul Cathedral.'], main: 1 },
-  locket: { n: 'One name', steps: ['Find the Frozen Locket in the Quiet Graves, under the black glass in the Processional.', 'Bring the locket back to Sexton Pell.', 'The grave has a name again.'] }
+  locket: { n: 'One name', steps: ['Find the Frozen Locket in the Quiet Graves, under the black glass in the Processional.', 'Bring the locket back to Sexton Pell.', 'The grave has a name again.'] },
+  soul: { n: 'One short', steps: ['Find someone who still keeps the evening in the Soul Cathedral.', 'Oriel spoke of a mirror at the bottom of the Crossing, east of the choir. It shows the other side of things.', 'Pass the golden wall at the top of the Crossing. The way to the throne goes through both worlds.', 'The king has let go. The Heart is behind his throne.', 'You came home. The Soulheart is beating.'], main: 1 },
+  toy: { n: 'Something folded', steps: ['Find the Paper Crown. It is behind a golden wall at the bottom of the Crossing.', 'Bring the crown back to Oriel.', 'Oriel remembers who it was for.'] }
 };

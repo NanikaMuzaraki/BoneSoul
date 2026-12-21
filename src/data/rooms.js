@@ -6,6 +6,7 @@
 //   C slab of black glass: only Soul Breaker opens it (needs an id). What was drawn there before it is what appears when it breaks
 //   I ice wall: only Abyssal Breath melts it (needs an id)   G glazed floor: slippery, give x, the row of the floor, and the width
 //   N wind over an area, with 1 (east) or -1 (west) after the size
+//   Y blocks of one world, with 0 (gold, solid for the living) or 1 (violet, solid after a Soul Shift) after the size. Keep them away from the room's openings, and leave a tile of air between a gold wall and a violet one
 //   V veil: only a Phantom Dash gets through. Keep it one or two tiles wide, with room to land on both sides
 //   S solid  E erase  P thin platform (jump up through, hold down + jump to drop)  K spikes  B cracked wall  D door (needs an id)
 // "sky: 1" leaves the roof open to the night. Every room has a two tile roof, a floor four tiles thick (row 13 in a standard room), and walls. "open" cuts exits into it: L and R, four tiles high, at floor level.
@@ -378,9 +379,80 @@ export const ROOMS = {
   },
   threshing: {
     n: 'Before the Cathedral', region: 'frost', at: [1640, -4], size: [30, 17], open: 'L', biome: 'frost', map: 'X',
-    shape: [['S', 14, 11, 14, 2]],
+    shape: [['S', 14, 11, 14, 2], ['E', 28, 7, 2, 4], ['D', 28, 7, 1, 4, 'cathedral']],
     things: [['candle', 5, 12], ['cache', 9, 12, { n: 90, id: 'cathedral' }], ['candle', 17, 10], ['door', 22, 10, { id: 'cathedral' }], ['candle', 26, 10]]
+  },
+  // ---- the Soul Cathedral ----
+  vestibule: {
+    n: 'The Open Doors', region: 'soul', at: [1670, -6], size: [30, 17], open: 'LR', biome: 'soul', map: 'A',
+    shape: [['S', 18, 11, 6, 2]],
+    things: [['altar', 10, 12, { id: 'vestibule' }], ['candle', 5, 12], ['candle', 15, 12], ['urn', 20, 10], ['urn', 22, 10], ['candle', 26, 12]]
+  },
+  colonnade: {
+    n: 'The Processional of Souls', region: 'soul', at: [1700, -6], size: [60, 17], open: 'LR', biome: 'soul',
+    shape: [['E', 13, 13, 6, 2], ['K', 13, 14, 6], ['S', 25, 11, 6, 2], ['Y', 26, 8, 4, 1, 1], ['P', 35, 10, 4], ['S', 40, 7, 8, 1], ['Y', 40, 2, 1, 5, 0], ['Y', 47, 2, 1, 5, 0], ['E', 52, 13, 4, 4], ['P', 52, 13, 4], ['P', 53, 16, 2], ['C', 52, 13, 4, 1, 'under']],
+    things: [['censer', 16, 7], ['warden', 28, 10], ['chorister', 38, 6], ['censer', 50, 7], ['chest', 44, 6, { give: ['bone', 'glassRibs'], id: 'glassRibs' }], ['hint', 53, 12, { t: 'slam' }], ['candle', 5, 12], ['candle', 11, 12], ['candle', 22, 12], ['candle', 34, 12], ['candle', 57, 12]]
+  },
+  undercroft: {
+    n: 'Where the Candles Are Kept', region: 'soul', at: [1700, 11], size: [60, 17], biome: 'soul', secret: 1,
+    shape: [['E', 52, 0, 4, 2], ['P', 52, 3, 4], ['P', 47, 6, 4], ['P', 52, 9, 4], ['S', 30, 2, 2, 7], ['Y', 30, 9, 2, 4, 0], ['E', 14, 13, 10, 2], ['K', 14, 14, 10], ['Y', 17, 12, 4, 1, 1]],
+    things: [['warden', 42, 12], ['chorister', 19, 7], ['chest', 5, 12, { give: ['bone', 'goldHands'], id: 'goldHands' }], ['memory', 9, 12, { id: 'promise' }], ['cache', 27, 12, { n: 90, id: 'under' }], ['candle', 3, 12], ['candle', 12, 12], ['candle', 35, 12], ['candle', 38, 12], ['candle', 46, 12], ['candle', 57, 12]]
+  },
+  candlehall: {
+    n: 'The Last Candle', region: 'soul', at: [1760, -6], size: [30, 17], open: 'LR', biome: 'soul', map: 'A',
+    shape: [],
+    things: [['altar', 13, 12, { id: 'candlehall' }], ['npc', 8, 12, { npc: 'oriel' }], ['npc', 20, 12, { npc: 'tithe' }], ['candle', 5, 12], ['candle', 11, 12], ['candle', 17, 12], ['candle', 24, 12]]
+  },
+  crossing: {
+    n: 'The Crossing', region: 'soul', at: [1790, -6], size: [30, 34], open: 'R', biome: 'soul',
+    shape: [['E', 0, 9, 2, 4], ['S', 0, 13, 9, 2], ['P', 13, 11, 4], ['S', 21, 13, 9, 2], ['E', 28, 9, 2, 4], ['S', 25, 2, 2, 7], ['Y', 25, 9, 2, 4, 0], ['P', 18, 16, 3], ['S', 11, 18, 6, 1], ['P', 21, 20, 4], ['S', 3, 22, 7, 1], ['P', 12, 25, 4], ['E', 0, 26, 2, 4], ['S', 2, 22, 1, 1], ['Y', 3, 23, 2, 7, 0]],
+    things: [['censer', 15, 8], ['warden', 13, 17], ['chorister', 24, 24], ['hint', 23, 12, { t: 'shift' }], ['shards', 14, 10], ['candle', 5, 12], ['candle', 22, 12], ['candle', 7, 21], ['candle', 8, 29], ['candle', 25, 29]]
+  },
+  toyroom: {
+    n: 'A Very Small Room', region: 'soul', at: [1760, 11], size: [30, 17], open: 'R', biome: 'soul', secret: 1,
+    shape: [['S', 5, 11, 6, 2]],
+    things: [['toyCrown', 8, 10, { id: 'toyCrown' }], ['fragment', 13, 12, { id: 'toyroom' }], ['memory', 17, 12, { id: 'crown' }], ['cache', 4, 12, { n: 60, id: 'toyroom' }], ['candle', 10, 10], ['candle', 22, 12]]
+  },
+  mirror: {
+    n: 'The Mirror', region: 'soul', at: [1820, 11], size: [30, 17], open: 'L', biome: 'soul',
+    shape: [['D', 1, 9, 1, 4, 'mirrorL']],
+    things: [['ambush', 7, 12, { door: 'mirrorL', foes: [['warden', 21], ['censer', 13], ['acolyte', 25]], id: 'mirror' }], ['mirror', 15, 12], ['hint', 21, 12, { t: 'shift' }], ['memory', 27, 12, { id: 'mirror' }], ['candle', 4, 12], ['candle', 10, 12], ['candle', 20, 12]]
+  },
+  twinnave: {
+    n: 'The Nave of Both', region: 'soul', at: [1820, -6], size: [60, 17], open: 'LR', biome: 'soul',
+    shape: [['E', 9, 13, 21, 2], ['K', 9, 14, 21], ['Y', 11, 12, 4, 1, 0], ['Y', 18, 11, 4, 1, 1], ['Y', 25, 11, 3, 1, 0], ['E', 36, 13, 14, 2], ['K', 36, 14, 14], ['Y', 38, 11, 3, 1, 1], ['Y', 44, 11, 3, 1, 0], ['S', 51, 2, 3, 7], ['Y', 51, 9, 1, 4, 0], ['Y', 53, 9, 1, 4, 1]],
+    things: [['censer', 21, 5], ['warden', 33, 12], ['chorister', 42, 6], ['cache', 31, 12, { n: 60, id: 'twinnave' }], ['candle', 5, 12], ['candle', 34, 12], ['candle', 57, 12]]
+  },
+  ascent: {
+    n: 'The Stair That Is Not There', region: 'soul', at: [1880, -23], size: [30, 34], open: 'L', biome: 'soul',
+    shape: [['E', 28, 9, 2, 4], ['E', 12, 0, 5, 2], ['P', 12, 3, 5], ['P', 8, 7, 4], ['S', 20, 13, 10, 2], ['Y', 5, 26, 5, 1, 0], ['Y', 13, 23, 5, 1, 1], ['Y', 20, 20, 5, 1, 0], ['S', 11, 17, 6, 1], ['Y', 3, 14, 5, 1, 1], ['Y', 11, 11, 5, 1, 0]],
+    things: [['warden', 20, 29], ['chorister', 18, 19], ['censer', 8, 20], ['censer', 18, 7], ['shards', 9, 6], ['candle', 5, 29], ['candle', 25, 29], ['candle', 13, 16], ['candle', 25, 12]]
+  },
+  eveningloft: {
+    n: 'Above the Evening', region: 'soul', sky: 1, at: [1880, -40], size: [30, 17], biome: 'soul', secret: 1,
+    shape: [['E', 12, 13, 5, 4], ['P', 12, 13, 5], ['P', 13, 16, 3], ['Y', 6, 10, 4, 1, 0], ['S', 2, 7, 4, 1], ['Y', 19, 10, 4, 1, 1], ['S', 24, 7, 4, 1]],
+    things: [['chorister', 14, 6], ['chest', 26, 6, { give: ['weapon', 'vesper'], id: 'vesper' }], ['fragment', 3, 6, { id: 'loft' }], ['candle', 9, 12], ['candle', 20, 12]]
+  },
+  gallery: {
+    n: 'The Gallery of Kings', region: 'soul', at: [1910, -23], size: [60, 17], open: 'LR', biome: 'soul',
+    shape: [['S', 10, 2, 2, 7], ['Y', 10, 9, 2, 4, 0], ['S', 22, 2, 2, 7], ['Y', 22, 9, 2, 4, 1], ['E', 28, 13, 10, 2], ['K', 28, 14, 10], ['Y', 31, 11, 4, 1, 1], ['S', 43, 2, 3, 7], ['Y', 43, 9, 1, 4, 1], ['Y', 45, 9, 1, 4, 0]],
+    things: [['warden', 17, 12], ['censer', 33, 5], ['chorister', 40, 7], ['warden', 51, 12], ['cache', 41, 12, { n: 70, id: 'gallery' }], ['candle', 6, 12], ['candle', 14, 12], ['candle', 26, 12], ['candle', 48, 12], ['candle', 56, 12]]
+  },
+  lastaltar: {
+    n: 'Outside His Door', region: 'soul', at: [1970, -23], size: [30, 17], open: 'LR', biome: 'soul', map: 'A',
+    shape: [],
+    things: [['altar', 14, 12, { id: 'lastaltar' }], ['candle', 7, 12], ['candle', 10, 12], ['candle', 18, 12], ['candle', 21, 12], ['urn', 4, 12], ['urn', 25, 12]]
+  },
+  throne: {
+    n: 'The Throne of Elarion', region: 'soul', at: [2000, -23], size: [40, 17], open: 'LR', biome: 'soul', map: 'B',
+    shape: [['D', 1, 9, 1, 4, 'kingL'], ['D', 38, 9, 1, 4, 'kingR']],
+    things: [['boss', 28, 12, { id: 'king' }], ['candle', 5, 12], ['candle', 34, 12]]
+  },
+  heartroom: {
+    n: 'The Soulheart', region: 'soul', at: [2040, -23], size: [30, 17], open: 'L', biome: 'soul', map: 'X',
+    shape: [['S', 11, 12, 12, 1]],
+    things: [['soulheart', 17, 11, { id: 'heart' }], ['candle', 5, 12], ['candle', 9, 12], ['candle', 25, 12]]
   }
 };
-export const REGIONS = { yard: 'The Forgotten Graveyard', forest: 'Hollowroot Forest', sea: 'The Sunken Kingdom', ash: 'The Ashen Depths', frost: 'The Frozen Reliquary' };
-export const HINTS = { move: ['{left} {right} to walk'], jump: ['{jump} to jump. Hold it to go higher'], attack: ['{attack} to strike. Hold it for a heavy blow', '{dodge} to tumble through danger'], drop: ['Hold {down} and press {jump} to drop through boards'], leap: ['Press {jump} again in midair'], dash: ['Press {dodge} in midair to dash through the veil'], swim: ['Press {jump} in water to swim up'], cling: ['Press toward a wall in midair to hold on', '{jump} to push away from it and climb'], slam: ['In midair, hold {down} and press {special} to break the glass below'], breath: ['Hold {up} and press {special} to breathe on the ice'] };
+export const REGIONS = { yard: 'The Forgotten Graveyard', forest: 'Hollowroot Forest', sea: 'The Sunken Kingdom', ash: 'The Ashen Depths', frost: 'The Frozen Reliquary', soul: 'The Soul Cathedral' };
+export const HINTS = { move: ['{left} {right} to walk'], jump: ['{jump} to jump. Hold it to go higher'], attack: ['{attack} to strike. Hold it for a heavy blow', '{dodge} to tumble through danger'], drop: ['Hold {down} and press {jump} to drop through boards'], leap: ['Press {jump} again in midair'], dash: ['Press {dodge} in midair to dash through the veil'], swim: ['Press {jump} in water to swim up'], cling: ['Press toward a wall in midair to hold on', '{jump} to push away from it and climb'], slam: ['In midair, hold {down} and press {special} to break the glass below'], breath: ['Hold {up} and press {special} to breathe on the ice'], shift: ['Press {shift} to step into the other world', 'Gold is solid here, violet is solid there'] };
