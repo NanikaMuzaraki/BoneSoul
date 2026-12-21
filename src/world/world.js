@@ -26,12 +26,17 @@ function cross() { // walked, fell or jumped out of the room
   const P = G.P, r = G.room, cy = P.y - P.h / 2; if (P.dead || (P.x >= 0 && P.x < r.pw && cy >= 0 && cy < r.ph)) return; const wx = r.x + P.x, wy = r.y + cy, id = roomAt(wx, wy); if (!id) { P.x = clamp(P.x, 4, r.pw - 4); if (cy < 0) P.vy = Math.max(0, P.vy); if (cy >= r.ph) { P.x = P.safe.x; P.y = P.safe.y; P.vy = 0; } return; }
   const n = ROOMS[id], x = wx - n.at[0] * TS, up = cy < 0; let y = wy + P.h / 2 - n.at[1] * TS; const side = cy >= 0 && cy < r.ph; enterRoom(id, side ? clamp(x, 6, n.size[0] * TS - 6) : x, y); if (up) { P.vy = Math.min(P.vy, -400); P.jumping = false; P.leapt = false; } if (side) P.safe = { x: P.x < 100 ? 8 : G.room.pw - 8, y }; P.inv = Math.max(P.inv, .35); store();
 }
-export const altarSpot = () => { const a = G.save.player.altar; for (const id in ROOMS) for (const [k, x, y, o] of ROOMS[id].things) if (k === 'altar' && o.id === a) return [id, x * TS + 24 + (G.co ? G.co.spot() : 0), (y + 1) * TS]; return ['grave', 5 * TS + 8 + (G.co ? G.co.spot() - 14 : 0), 12 * TS]; };
+export const altarSpot = (a = G.save.player.altar) => { for (const id in ROOMS) for (const [k, x, y, o] of ROOMS[id].things) if (k === 'altar' && o.id === a) return [id, x * TS + 24 + (G.co ? G.co.spot() : 0), (y + 1) * TS]; return ['grave', 5 * TS + 8 + (G.co ? G.co.spot() - 14 : 0), 12 * TS]; };
 export function beginPlay(fresh) { G.felled = new Set(); G.P = newPlayer(0, 0); G.mode = 'play'; G.stop = 0; G.fadeTo = null; G.time = 0; refresh(); const [id, x, y] = altarSpot(); if (!fresh) G.save.player.health = G.st.hp; enterRoom(id, x, y); clearInput(); if (fresh) { G.P.sit = 1; G.P.idle = 9; G.P.lock = 1.2; later(1.3, () => UI.banner('BONESOUL', 'The Forgotten Graveyard')); } }
 export function dieNow() {
   if (G.co) return G.co.down();
   const P = G.P, s = G.save; P.dead = .01; P.atk = null; s.deaths++; if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; G.boss = null; Snd.music('none'); Snd.play('over'); G.stop = .3; FX.bones(P.x, P.y - 8, 16); FX.soul(P.x, P.y - 8, '#83dccb', 20); store(); UI.banner('You came apart', s.remains ? 'Your shards are waiting where you fell' : 'It has happened before', 1);
   G.reborn = 2.4;
+}
+export const canTravel = id => id !== G.save.player.altar && flag('altar.' + id) && altarSpot(id)[0] !== 'grave';
+export function travel(id) { // from the altar you rest at to any other you have rested at
+  const P = G.P, s = G.save; if (!canTravel(id) || P.dead || G.fadeTo || G.room.fight.size || !G.props.some(p => p.k === 'altar' && Math.abs(p.x - P.x) < 48)) return false; P.vx = 0; P.lock = 9; P.inv = 2; P.sit = 1; Snd.play('altar'); FX.soul(P.x, P.y - 8, '#83dccb', 26); FX.ring(P.x, P.y - 12, 40, '#83dccb', .5, 4);
+  G.fadeTo = { t: .45, fn: () => { const [room, x, y] = altarSpot(id); s.player.altar = id; s.player.room = room; enterRoom(room, x, y); P.vx = P.vy = 0; P.lock = .6; P.sit = 1; P.inv = 1.5; const a = G.props.find(p => p.k === 'altar'); if (a) { a.lit = 1; a.use = 'Travel'; } FX.soul(P.x, P.y - 8, '#83dccb', 20); Snd.play('soul'); store(); } }; return true;
 }
 export function rebirth() { const s = G.save; G.felled.clear(); s.player.health = G.st.hp; G.P = newPlayer(0, 0); const [id, x, y] = altarSpot(); enterRoom(id, x, y); G.P.sit = 1; G.P.lock = .7; FX.soul(G.P.x, G.P.y - 6, '#83dccb', 18); Snd.play('altar'); store(); }
 export function tick(dt = TICK) {

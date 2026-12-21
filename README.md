@@ -78,7 +78,7 @@ The Forgotten Graveyard:
 - Six bones for six body slots. Each one helps, most cost something, and all of them show on your skeleton
 - Two weapons, four charms with three notches, three memories, two soul fragments
 - The Gravekeeper's Apprentice, with a side quest, and the Cartographer, with a shop
-- Soul Altars that heal, save and set where you return. If you die, your shards wait where you fell
+- Soul Altars that heal, save and set where you return. Rest, then press Interact again to travel to any other altar where you have rested. If you die, your shards wait where you fell
 - Three save slots, export and import, map, journal, settings, and Gentle mode
 
 Planned next, and not built yet: the Soul Cathedral, more abilities, more weapons, relics.
