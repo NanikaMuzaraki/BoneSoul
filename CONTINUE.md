@@ -33,9 +33,11 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Tested by scripts in a real browser:** every new room, exit and item can be reached, and the veiled places cannot be reached without the dash. Both bosses can be beaten and leave their reward. An old save opens the forest. Two linked copies of the game share enemies, hits, the boss fight and the reward. The game starts both from disk and from a web server.
 
-**Not tested:** nobody has played it by hand. Difficulty, jump feel and sound are unjudged. Co-op 0.2 has not run over the internet, and the 0.1 fix for missing players (commit `9ddb786`) still needs a game with friends on different networks. A player whose network blocks everyone else still cannot join without a TURN relay server.
+**Not tested:** nobody has played it by hand. Difficulty, jump feel and sound are unjudged. Co-op 0.2 has connected through the real meeting servers, but only between two browsers on one computer, and the 0.1 fix for missing players (commit `9ddb786`) still needs a game with friends on different networks. A player whose network blocks everyone else still cannot join without a TURN relay server.
 
-Still to check: whether leaving a room and quickly joining again is slow. The Game Holder had that problem, and `HANDOFF.md` describes its fix.
+**Leaving and quickly rejoining:** it took one to two seconds, both before and after the change, so the Game Holder's slow rejoin did not show up here. Its fix (`clearUserIdentity`) is in `src/net/net.js` anyway, because the old code did reuse the same player id on every visit.
+
+**Boss fairness, measured by script:** every attack of both bosses can be avoided. Old Briar's each need one well-timed move. The Gravekeeper's jump, and his slam in phase two, need two moves in a row, and the slam is hardest to avoid when standing right next to him. Nothing was changed because of this.
 
 ## Next step
 
