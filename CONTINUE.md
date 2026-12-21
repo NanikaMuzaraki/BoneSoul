@@ -14,46 +14,47 @@ This file is only about Bonesoul. For all three games together (Game Holder, Bon
 
 ## Where the game is now
 
-Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time. Version 0.1, the Forgotten Graveyard, can be played from start to finish:
+**The public game is still version 0.1.** Version 0.2 is finished on one computer but **its code is not pushed yet**, so a fresh clone does not contain it. Check `git log` for a commit after this one before starting on anything below.
 
-- 15 connected rooms, four regular enemies, one elite, and a two-phase boss, the Gravekeeper.
-- Beating the Gravekeeper gives Soul Leap (double jump). The game ends at the door to Hollowroot Forest.
-- Bones, weapons, charms, memories, a shop, a side quest, a map, a journal and three save slots.
-- Online co-op for 2 to 4 players with a room code or invite link.
+Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
+
+- **0.1, public:** the Forgotten Graveyard. 15 rooms, four regular enemies, one elite, the Gravekeeper, Soul Leap, a shop, a side quest, three save slots, and online co-op for 2 to 4 players.
+- **0.2, not pushed:** Hollowroot Forest. 13 rooms, the village of Lanternroot, three new enemies (Sporeling, Root Snapper, Grave Moth), the boss Old Briar, and Phantom Dash. Also three bones, two charms, a weapon, a shop, a side quest, a forest map, and two hidden rooms in the graveyard behind veils. It ends at the Drowned Stair.
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Last thing we worked on: missing players in co-op
+## Last thing we worked on: version 0.2
 
-With 3 or 4 players, the host saw everyone but some guests did not see each other. Some home networks block a direct link between two players, and the game needed one between every pair.
+- Phantom Dash is the tumble key in midair. It passes through veils (`V` in `src/data/rooms.js`).
+- Both bosses share the fight code in `src/enemies/gravekeeper.js` (`BOSSES`). Old Briar's own moves are in `src/enemies/briar.js`.
+- Old saves work. One that already reached the forest door only has to touch the door again.
+- `NET_V` is now 3, so everyone must refresh the page before playing together.
+- `tools/bundle.py` now also works on Windows.
 
-**Fixed and live** (commit `9ddb786`). `src/net/net.js` now uses Trystero's `scale()` option, which passes messages through a player both can reach. It was tested with four browser tabs on one computer with some links blocked. It still needs a real game with friends on different networks. Everyone must refresh the page first.
+**Tested by scripts in a real browser:** every new room, exit and item can be reached, and the veiled places cannot be reached without the dash. Both bosses can be beaten and leave their reward. An old save opens the forest. Two linked copies of the game share enemies, hits, the boss fight and the reward. The game starts both from disk and from a web server.
 
-Known limit: a player whose network blocks every other player still cannot join. That would need a TURN relay server.
-
-Two smaller co-op fixes are also in (commit `71bd1e2`): a player who rejoins no longer shows up without a name, and a friend's new weapon or bones now show on your screen.
+**Not tested:** nobody has played it by hand. Difficulty, jump feel and sound are unjudged. Co-op 0.2 has not run over the internet, and the 0.1 fix for missing players (commit `9ddb786`) still needs a game with friends on different networks. A player whose network blocks everyone else still cannot join without a TURN relay server.
 
 Still to check: whether leaving a room and quickly joining again is slow. The Game Holder had that problem, and `HANDOFF.md` describes its fix.
 
-## Next update
+## Next step
 
-Proposed, waiting for a go-ahead:
-
-1. **Graveyard polish.** Tune jumping, fights and the Gravekeeper from what players felt.
-2. **Hollowroot Forest.** About 12 to 15 more vertical rooms with giant mushrooms, roots, poisonous plants and a hidden settlement. Three or four new enemies, a new boss, new bones and charms, a new character and a side quest.
-3. **Phantom Dash.** A fast dash through the air that dodges some attacks, opens forest paths and reveals a few secrets back in the graveyard.
+1. Play 0.2 and tune it. Old Briar has 520 health against the Gravekeeper's 380.
+2. Push 0.2.
+3. **Graveyard polish**, skipped so far because it needs answers to the questions below.
+4. **Sunken Kingdom**, the next region. Its door is at the Drowned Stair.
 
 Questions still open:
 
-- Was the Gravekeeper too easy, too hard or about right with a group?
-- Did jumping and attacking feel good?
-- Did anything else go wrong in multiplayer?
+- Were the Gravekeeper and Old Briar too easy, too hard or about right, alone and with a group?
+- Did jumping, attacking and dashing feel good?
+- Did anything go wrong in multiplayer?
 
-Regions after that: Sunken Kingdom, Ashen Depths, Frozen Reliquary, Soul Cathedral. Abilities after that: Grave Cling (wall climbing, opens the upper forest), Soul Breaker, Abyssal Breath, Soul Shift.
+Regions after that: Ashen Depths, Frozen Reliquary, Soul Cathedral. Abilities after that: Grave Cling (wall climbing), Soul Breaker, Abyssal Breath, Soul Shift.
 
 ## Rules for whoever works on this
 
-- After changing anything in `src/`, run `python3 tools/bundle.py`. It rebuilds `play-offline.js`, which is what runs when `index.html` is opened from disk. Never edit that file by hand. A new module must also be added to the `order` list in the script.
+- After changing anything in `src/`, run `python3 tools/bundle.py` (`python` on Windows). It rebuilds `play-offline.js`, which is what runs when `index.html` is opened from disk. Never edit that file by hand. A new module must also be added to the `order` list in the script.
 - Every new feature must work in co-op. The notes at the top of `src/net/coop.js` explain who runs what.
 - If a change makes old and new versions unable to play together, raise `NET_V` in `src/net/net.js`.
 - Original designs only. Do not copy names or characters from other games. The planner's "Hollow Knight" enemy is called Hollow Guard here for that reason.
