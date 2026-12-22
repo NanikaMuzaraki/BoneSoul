@@ -45,27 +45,31 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## In progress: world expansion Phase 2 (started 2026-12-22), NOT PUSHED YET
+## Last thing built: world expansion Phase 2 (2026-12-22), built and tested, NOT PUSHED YET
 
-Phase 2 is being built one district at a time on the first computer. Nothing from it is on GitHub yet.
+**Four updates are built and tested on the first computer but not pushed:** Phase 2 (this one), Phase 1, world expansion step 1 and the Items update. All four wait for a yes. If this still says NOT PUSHED, check `git status` on the first computer before building anything else.
 
-- **Done and tested:**
-  - **The three skills, in the engine:**
-    - Tide Lung (`lung`): deep water is `['W', x, y, w, h, 'deep']`. Without the skill it floats you back up; with it, holding down dives.
-    - Gale Cloak (`gale`): hold jump while falling to glide. Rising air is shape `U`.
-    - Ember Stride (`ember`): slag is shape `Q`. It burns like lava without the skill, and holds you up with it.
-    - Each skill comes from a `['shrine', x, y, { skill }]`.
-  - **The Tidewrack Docks** (10 rooms, region `docks`): reached through a new hole in the Undermarket floor. The Tide Lung shrine is behind a trial in the Capsized Hull, with an elite Bargeman and two Dockhands. The Black Basin and the Drowned Pier need the Tide Lung. The new enemies are the Dockhand and the Bargeman.
-  - Tests: a Docks test with 10 checks, including the glide, rising air and slag in a test room. The reachability checker reaches 8 of 10 rooms without the Tide Lung and all 10 with it, with no softlocks. The room and placement tests pass.
-  - **The Slagfall Pits** (11 rooms, region `slag`): reached from the Breakwater, or by dropping through the Quenching Pool into the Quench Drop, which has a lift back up. The Ember Stride shrine is under the Furnace Hall trial, with an elite Cinderhulk and two hounds. The Glowing Road east and the Slag Sea need Ember Stride. The new enemies are the Slagling and the Cinderhulk. Ambushes can now take `span: n`, so the fight starts only near the middle; that suits halls you can enter from both sides.
-  - **The Galestep Heights** (10 rooms, region `gale`), plus a 7th Hallowmere room, the Windward Walk. A lever now opens the gate in the Lantern Stair station, and a ladder climbs from the forest's Nest. The Gale Cloak shrine is above the Eyrie trial, with an elite Gustwarden and two Bone Kites. The Updraft needs the cloak; its walls are ice, so Grave Cling cannot climb it. The new enemies are the Bone Kite and the Gustwarden.
-  - Tests: a Slagfall test with 9 checks and a Galestep test with 10 checks, all passing. In the reachability checker, Slagfall's rooms are all reachable without Ember Stride, its last chest needs it, and nothing traps you. In Galestep, the top three rooms need the cloak, and with it every room and chest is reached.
-  - Fixed along the way: the card shown when you learn a skill with no button crashed.
-- **Still to build:** the Hoarfrost Terraces and Saltlantern Bay. The Glowing Road's east side waits for Hoarfrost.
+Phase 2 added 52 mapped rooms in five districts, plus a 7th Hallowmere room, the Windward Walk.
+
+- **The three skills, in the engine:**
+  - Tide Lung (`lung`): deep water is `['W', x, y, w, h, 'deep']`. Without the skill it floats you back up; with it, holding down dives.
+  - Gale Cloak (`gale`): hold jump while falling to glide. Rising air is shape `U`. Other players see the cloak (pose bit 4096).
+  - Ember Stride (`ember`): slag is shape `Q`. It burns like lava without the skill, and holds you up with it.
+  - Each skill comes from a `['shrine', x, y, { skill }]` behind a trial. Ambushes can take `span: n`, so the fight starts when anyone comes within n tiles.
+  - Shafts that need the cloak are walled with ice, so Grave Cling cannot climb them.
+- **The Tidewrack Docks** (10 rooms, `docks`): through a hole in the Undermarket floor. The Tide Lung shrine is behind the Capsized Hull trial. Enemies: Dockhand, Bargeman.
+- **The Slagfall Pits** (11 rooms, `slag`): from the Breakwater or down through the Quenching Pool, with a lift back up. The Ember Stride shrine is under the Furnace Hall trial. Enemies: Slagling, Cinderhulk.
+- **The Galestep Heights** (10 rooms, `gale`): through the gate in the Lantern Stair station (a lever opens it) and the Windward Walk, or by a ladder from the forest's Nest. The Gale Cloak shrine is above the Eyrie trial. Enemies: Bone Kite, Gustwarden.
+- **The Hoarfrost Terraces** (10 rooms, `hoar`, frost look): down a new hole in the crevasse, or east along the Glowing Road with Ember Stride. The deep pool needs the Tide Lung and the spire needs the cloak. Enemy: Skater.
+- **Saltlantern Bay** (11 rooms, `bay`): the Lantern Road (`fdeep`) was stretched west out of Sallowfen onto the Salt Road. Ottoline the Chart Seller sells the harbour chart bundle (every coast map). Tamsin the Lamp Keeper is stuck at the top of the lighthouse (ride the hoist). Freed, she moves into a 4th tomb on the High Street and sells the Beacon Glass. The wreck's chest needs the Tide Lung.
+- **Items:** 11 relics (10 in chests, 1 in Tamsin's shop), 4 trinkets, 5 memories, 5 maps (Linnet sells four at 70 each). The trinket `windchime` was renamed so it does not clash with the charm Glass Chime.
+- **Small changes to old rooms:** the Undermarket floor, the Quenching Pool, the Nest (ladder up), the stair station (lever), the crevasse (hole), the Lantern Road (stretched west) and the High Street (Tamsin's tomb).
+
+**Tests that passed, all on the final code:** a live test for each district (Docks 10 checks, Slagfall 9, Galestep 10, Hoarfrost 7, Bay 6), the Phase 1 test (19), the item test and district test with updated counts (29 chest relics, 15 trinkets, 172 mapped rooms plus 7 in town), the save test, all 180 rooms load and run, every thing stands on a floor, and reachability with the jump capped at 85% for every district, old and new, with no softlocks. Each district's skill locks exactly the rooms and chests it should. Co-op over the real servers: the four older tests plus a new one where a skill taken at a shrine reaches the other player, the other player sees the glide, and a trial started by one player starts for both.
+
+**Not tested:** nobody has played Phase 2 by hand, so the feel of gliding, diving and slag, and the trial difficulty, are unjudged.
 
 ## Before that: world expansion Phase 1 (2026-12-22), built and tested, NOT PUSHED YET
-
-**Three updates are built and tested on the first computer but not pushed:** this one, world expansion step 1, and the Items update (both described below). All three wait for a yes. If this still says NOT PUSHED, check `git status` on the first computer before building anything else. None of the three is on GitHub yet.
 
 The phases are listed in `EXPANSION.md`. Phase 1 built:
 
@@ -93,7 +97,7 @@ The phases are listed in `EXPANSION.md`. Phase 1 built:
   - Reachability, with the jump capped at 85%: every new room reached and nothing you can get stuck in. The checker now handles swimming, the stair, levers and carts.
   - Every enemy and prop stands on a floor.
   - 127/127 rooms, the item test, the district test, the save test, and all four co-op tests over the real servers. The new co-op test covers a rescue shared between players, the stair and its lever shared, and the Pickwight and its thrown pick seen by the other player.
-- **Note:** the old reachability note about Rows of the Unnamed still stands. The test counts in my scratch tests were updated for the new chests: 19 relics and 11 trinkets from chests.
+- **Note:** the old reachability note about Rows of the Unnamed still stands.
 
 ## Before that: world expansion step 1 (2026-12-22), built and tested, NOT PUSHED YET
 
@@ -118,7 +122,7 @@ The plan (28 area maps, 320 mapped rooms, three tiers, story, skills, hidden bos
   - 99/99 rooms, the item test, the save test, and co-op over the real servers (maps, Quill, Act Two, split districts, friend pins, a shared chest, and a bulb hit from the second player)
 - **Note:** the reachability check flags 8 cells in Rows of the Unnamed (an old graveyard room) as hard to leave without Soul Leap when the jump is capped at 85%. It was not changed. It may be the checker's simple model, but it's worth a look in play.
 
-## Last thing built: the Items update (2026-12-22), built and tested, NOT PUSHED YET
+## Before that: the Items update (2026-12-22), built and tested, NOT PUSHED YET
 
 The code is on the first computer only, waiting for a yes to push. If this line still says NOT PUSHED, check `git status` on the first computer before building anything else.
 
@@ -165,7 +169,8 @@ Still not tested: friends on really different networks, the other five bosses in
 
 1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built, and they are public.
 2. **Graveyard polish**, skipped so far because it needs answers to the questions below.
-3. The world expansion: Phase 2 next (see `EXPANSION.md`). That means the Tidewrack Docks, the Galestep Heights, the Slagfall Pits, the Hoarfrost Terraces and Saltlantern Bay, with the skills Tide Lung, Gale Cloak and Ember Stride. Open the Galestep gate in the Lantern Stair station then. Also tune item prices and upgrade costs after playing.
+3. Push the four built updates once approved.
+4. The world expansion: Phase 3 next, the City of Bone (see `EXPANSION.md`). Also tune item prices and upgrade costs after playing.
 
 Questions still open:
 
