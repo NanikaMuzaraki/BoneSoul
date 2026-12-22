@@ -45,9 +45,28 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing built: smoother animation (2026-12-22), built and tested, NOT PUSHED YET
+## Last thing built: shops you walk into, and backstories (2026-12-22), built and tested, NOT PUSHED YET
 
-**Only this update is unpushed.** It is on the first computer and waits for a yes. The four updates below (Phase 2, Phase 1, step 1 and Items) were pushed on 2026-12-22 in commit `f7814d6`, so they are live. If this still says NOT PUSHED, check `git status` on the first computer before building anything else.
+**Unpushed on the first computer:** this, the animation update below, and the start of Phase 3 (see "In progress"). All wait for a yes. The four updates further down are live in `f7814d6`.
+
+- **Doors and interiors:** `['entry', x, y, { to, at, sign, n }]` is a door with a sign; Interact fades you into room `to` at tile `at` (`goThrough` in `src/world/props.js`). Inside, the door has `out: 1`. A Hallowmere tomb with `to` and `at` becomes a door once its owner lives there. Interiors are 30 by 17 rooms with `biome: 'inside'` and `showOnMap: false`, ids starting `ih`. Furniture is `['decor', x, y, { d }]`.
+- **15 interiors:** Hob's Forge and Penny's Curios (the graveyard lantern), the Map Room (the Ossuary), Nettle's, Barnaby's, Mags's and Quill's shops and the Vestry (one per town, each with Mister Penny in a corner), the Chart House (the harbour), the homes of Brindle, Hesper, Tamsin and Linnet (their tombs), Wendel's Hut (the Quarry Mouth) and Moll's Boathouse (the Long Wharf).
+- **Two new traders:** Wendel the Pedlar and Old Moll, with four relics (Road Boots, Tally Charm, Tarred Cord, Salt Jar). There are now 39 relics in all.
+- **Backstories:** every person has `story` lines (`STORIES` at the end of `src/data/npcs.js`). After any talk a menu offers the wares, "Who are you?" and "Goodbye" (`choose` in `src/ui/ui.js`).
+- **Tests that passed:** a new shops test (going in and out, the menu, a backstory, the forge, a dark tomb shut and a lit one open, both new traders, all 15 interiors drawing), and every older test with its people moved indoors: Phase 1, the five districts, items, the district test, saves, the room and placement checks, and all five co-op tests.
+
+## In progress: world expansion Phase 3, the City of Bone (started 2026-12-22), NOT PUSHED YET
+
+Engine only so far. No city rooms exist yet.
+
+- **The Lantern Hook** (`hook`): hold jump in the air near a `['hook', x, y]` lantern to catch it, lean to pump the swing, let go to fly (`HOOKR`, `HOOKPUMP`, `HOOKHOP`, `hookNear`, `unhook` in `src/player/player.js`). It refills Soul Leap and dash. Friends see the rope (pose bit 8192). A full swing throws you about 7 tiles up and 15 across.
+- **Seven enemies** with AI and art: Gate Warder, Linkboy, Cantor, Bell Wraith, Cogwheel, Tinker and Vaultkeeper.
+- **The `citadel` look** (pale bone and gold), and the `proving` fight door.
+- **Plan:** the Ossein Gate box is to be extended down to y -23 so the first room sits on Outside His Door, with an `act2ossein` hatch in that room's ceiling. Then the Ward, the Choir and the Gearwork (both need the hook), and the Strongvaults. My scratch reachability checker now models the hook.
+
+## Before that: smoother animation (2026-12-22), built and tested, NOT PUSHED YET
+
+Unpushed, with the shops update above. The four updates below were pushed in `f7814d6`.
 
 Drawing only: no hit box, timing, control or save changed, and nothing new is sent in co-op.
 
@@ -178,7 +197,8 @@ Still not tested: friends on really different networks, the other five bosses in
 
 1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built, and they are public.
 2. **Graveyard polish**, skipped so far because it needs answers to the questions below.
-3. Push the animation update once approved, then play and tune how it feels.
+3. Push the animation and shops updates once approved, then play and tune how they feel.
+4. Finish Phase 3 (see In progress).
 4. The world expansion: Phase 3 next, the City of Bone (see `EXPANSION.md`). Also tune item prices and upgrade costs after playing.
 
 Questions still open:
