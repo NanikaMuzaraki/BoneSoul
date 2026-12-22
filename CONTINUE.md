@@ -65,7 +65,8 @@ Asked for by the user: keep journeys online with only a username and a password,
   - Deleting the account needs the right password and removes everything, while local journeys stay.
   - No errors, the modules mode loads, and the wardrobe test still passes.
 - **Checked against the real project, without making an account:** the database turns away a request that is not signed in (403), and password sign-in is switched on (a made-up user gets "invalid credentials"). Google allows calls from the website and from disk.
-- **Not tested:** a real account on the real Firebase (it needs the owner's OK, because it creates an account), two real computers, and phones.
+- **Tested live on 2026-12-22, on the public site with the real Firebase:** the owner created a test account in the game. A journey was uploaded, deleted from the browser, downloaded back and played, with no errors. Test accounts the owner made can be deleted in the game (Delete my account) or in the Firebase console. In the console, delete the user under Authentication, and its `players/<UID>` document in Firestore, which holds the saves.
+- **Not tested:** two real computers, the altar upload on the live site, and phones.
 
 ## Before that: the Wardrobe (2026-12-22), pushed in `f58778e`
 
