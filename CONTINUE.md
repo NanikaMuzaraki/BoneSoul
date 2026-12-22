@@ -45,9 +45,30 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## In progress: the world expansion, step 1 (started 2026-12-22, NOT PUSHED)
+## Last thing built: world expansion step 1 (2026-12-22), built and tested, NOT PUSHED YET
 
-Plan: grow from 87 rooms to 320 mapped rooms in 28 area maps across three tiers (Lower Outer Wilds, Upper Citadel Stack above the Soul Cathedral, Coastal Archipelago to the west), one district at a time. The table of all 28 areas is `src/data/areas.js`. Step 1, being built: acts (`actState`, act-gated doors and rooms; Act 2 starts when King Oswin falls), area maps with a Quill that sketches visited rooms when you rest, a zoomable and pannable map, a camera that pulls back in big rooms (Settings, Camera: Close, Auto, Far), the big Mossback enemy (armored front, open back, a weak bulb the sling hits), and the first district, the Mossmere Grottos (rooms 88 to 98, under the Well of Boards). If this note is still here, check `git status` on the first computer.
+Neither this nor the Items update below is pushed yet. Both wait for a yes. If this still says NOT PUSHED, check `git status` on the first computer before building anything else.
+
+The plan (28 area maps, 320 mapped rooms, three tiers, story, skills, hidden bosses, five endings) is in `EXPANSION.md`, and the data for every area is in `src/data/areas.js`. Step 1 built:
+
+- **Acts:** `actState` in the save. Act 2 starts when King Oswin falls (`boss.king`), and Act 3 starts on the `act.3` flag (not used yet). Rooms can have `act: 2`, and door ids starting with `act2` or `act3` open in that act. Shared in co-op through the flags.
+- **Area maps and the Quill:** `unlockedAreaMaps`, `hasQuill` and `discoveredRooms` in the save. The first six regions draw themselves as before. New areas need their map, and the Quill sketches walked rooms when you rest (or at once with Settings, Map sync).
+- **The map:** area or world view, zoom, drag, and pins for altars (ringed if you can travel), the forge, the stall, chests (can be hidden), bosses, doors, act seals and friends. Code in `src/ui/map.js`.
+- **Camera:** pulls back in rooms big enough to hold the wider view, never past an edge. Settings, Camera: Close, Auto (1.4x) or Far (1.7x). All 87 old rooms stay at 480 by 270. You can look up or down by holding Up or Down, and the camera leads you on long falls.
+- **Lifts** (`mover` with `up`) and **sling targets** (`target` with `door`).
+- **The Mossback:** shell in front and on top, soft back (the flail reaches it), and a bulb over its head that only a thrown bone hits, which knocks it over. Old Mossback is the elite in its den.
+- **The Mossmere Grottos** (rooms 88 to 98, region `moss`, biome `moss`), under the Well of Boards (drop through its new boards):
+  - 11 mapped rooms plus Old Mossback's Den, which stays off the map
+  - a 3-screen shaft with a lift, a 3-screen root bridge, and a hidden Moth Loft
+  - the Sealed Hollow, which opens in Act Two
+  - Linnet the Wandering Surveyor at the Lantern Pool
+  - 3 chests (Lichen Locket, Brass Thimble, Mossglass Bead), Grotto Moss, Hob's Grotto Lantern recipe, and Mister Penny buying moss
+- **Save schema 2:** older saves get the new fields and keep everything. The repair limits went up from 400 to 6000 rooms and flags, and from 50 to 200 keys, so big saves are not cut.
+- **Tests that passed:**
+  - reachability with the jump capped at 85% (every Mossmere room reached and no traps, in all four cases)
+  - the district test: 20 checks covering maps, the Quill, acts, chests, relic stacking, weaving, the Mossback, the flail, the sling, the target, the lift, the camera, saves and export/import
+  - 99/99 rooms, the item test, the save test, and co-op over the real servers (maps, Quill, Act Two, split districts, friend pins, a shared chest, and a bulb hit from the second player)
+- **Note:** the reachability check flags 8 cells in Rows of the Unnamed (an old graveyard room) as hard to leave without Soul Leap when the jump is capped at 85%. It was not changed. It may be the checker's simple model, but it's worth a look in play.
 
 ## Last thing built: the Items update (2026-12-22), built and tested, NOT PUSHED YET
 
@@ -96,7 +117,7 @@ Still not tested: friends on really different networks, the other five bosses in
 
 1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built, and they are public.
 2. **Graveyard polish**, skipped so far because it needs answers to the questions below.
-3. After that there is no planned region left. Ideas from the plan that are still open: more abilities. Also tune item prices and upgrade costs after playing.
+3. The world expansion, one district at a time (see `EXPANSION.md`). Waiting on the user: whether the hub becomes a city of the dead (Hallowmere, proposed in `EXPANSION.md`), and whether it is a 29th map or replaces a planned district. Then build it or the Marrow Quarry next. Also tune item prices and upgrade costs after playing.
 
 Questions still open:
 
