@@ -45,9 +45,20 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing built: world expansion Phase 2 (2026-12-22), built and tested, NOT PUSHED YET
+## Last thing built: smoother animation (2026-12-22), built and tested, NOT PUSHED YET
 
-**Four updates are built and tested on the first computer but not pushed:** Phase 2 (this one), Phase 1, world expansion step 1 and the Items update. All four wait for a yes. If this still says NOT PUSHED, check `git status` on the first computer before building anything else.
+**Five updates are built and tested on the first computer but not pushed:** this one, Phase 2, Phase 1, world expansion step 1 and the Items update. All five wait for a yes. If this still says NOT PUSHED, check `git status` on the first computer before building anything else.
+
+Drawing only: no hit box, timing, control or save changed, and nothing new is sent in co-op.
+
+- **Skeletons** (you and every friend), in `animate` in `src/player/art.js`: each skeleton keeps its own drawn pose (`P._anim`) and eases every joint toward the pose it should have, quickly during attacks, dashes and hits, gently otherwise. Turning round is a quick flip. The skull and the weapon on the back lag behind jumps, landings and sudden stops, then spring back. Fast falls stretch the bones a little.
+- **Every enemy and boss**, in `motion` in `src/enemies/art.js` (bosses at half strength): a crouch and quiver while winding up an attack, a snap forward when it strikes, a slump when tired, a squash and knock-back when hit, a quick flip when turning, fliers leaning into their speed, walkers stepping, and slow breathing while standing.
+- **Deaths:** a fallen enemy flashes, topples (or drops, if it flew) and fades over half a second (`dyingDraw` in `src/world/scene.js`). It is only a picture; the enemy leaves play at once as before.
+- **The world:** taller grass is drawn live (`r.sway`, `drawSway`), so it sways in the wind and parts around anyone walking through. Doors slam shut and slide open with easing, levers swing, chests jump when opened, and the screen shake is a softer wobble.
+- **Tests that passed:** a new animation check (turn flip, skull after landing, wind-up, hit, death, live grass), all district tests, Phase 1, items, the district test, saves, all 180 rooms with 297 enemies drawing with no errors, and all five co-op tests over the real servers.
+- **Not judged:** how it feels in play. If something looks too floaty, the blend speeds are the numbers 40 and 15 in `animate`, and the enemy amounts are in `motion`.
+
+## Before that: world expansion Phase 2 (2026-12-22), built and tested, NOT PUSHED YET
 
 Phase 2 added 52 mapped rooms in five districts, plus a 7th Hallowmere room, the Windward Walk.
 
@@ -169,7 +180,7 @@ Still not tested: friends on really different networks, the other five bosses in
 
 1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built, and they are public.
 2. **Graveyard polish**, skipped so far because it needs answers to the questions below.
-3. Push the four built updates once approved.
+3. Push the five built updates once approved, then play and tune the animation feel.
 4. The world expansion: Phase 3 next, the City of Bone (see `EXPANSION.md`). Also tune item prices and upgrade costs after playing.
 
 Questions still open:
