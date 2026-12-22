@@ -14,7 +14,7 @@ This file is only about Bonesoul. For all the projects together (Game Holder, Bo
 
 ## Where the game is now
 
-**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). **Phase 5, the last part of the world expansion, is built and tested but NOT pushed yet** (see the next section): the public game does not have it. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
+**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). **and Phase 5, the last part of the world expansion, with the story pass** (pushed in `25ef08e`). All 320 mapped rooms are built. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
@@ -45,9 +45,7 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing we worked on: world expansion Phase 5 (2026-12-22), NOT pushed yet
-
-The game code for Phase 5 is only on the computer it was built on until it is pushed. Before pushing, check `git status`: the changes are in `src/` (a new file `src/enemies/hidden.js` and 16 changed files), `tools/bundle.py`, `play-offline.js`, `README.md` and `EXPANSION.md`.
+## Last thing we worked on: world expansion Phase 5 (2026-12-22), pushed in `25ef08e`
 
 All 320 mapped rooms in the 28 area maps are now built. The 34 new rooms were made by a script and sit at the end of `src/data/rooms.js`, under the Phase 5 header.
 
@@ -78,7 +76,9 @@ All 320 mapped rooms in the 28 area maps are now built. The 34 new rooms were ma
 - Reachability per district: Inkwell 11/11 and Rootdeep 12/12 with Truesight (Your Page and the Mother's den stay shut without it), the Undertow 10/10. The Summit reached 9/10: the Crown Room's far door stays shut until the Provost falls, so `smcrown` is reached after the fight, which the Phase 5 test covers.
 - Every older test (depth, city, ossgate, items, moss, phase1, saves, anim, shops, docks, bay, gale, hoar, slag, rooms, things, phase4), with counts raised (63 chest relics, 320 mapped rooms, 60 chests, 10 bosses, 9 races). The two secret boss rooms are now off the map like other inner rooms. All nine co-op tests pass.
 
-**Not tested:** nobody has played Phase 5 by hand. The new bosses' difficulty (health 1100, 1200, 1300 and 1500) and the race pars are guesses. The live site has not been checked, because nothing is pushed.
+**Live check after pushing:** GitHub Pages had the new version about 70 seconds after the push. All 41 game files on the live site matched the commit byte for byte. The Phase 5, story, Phase 4, items, moss and city tests passed on that live copy (87 checks), and the real page over https loaded in module mode with 350 rooms and no page errors.
+
+**Not tested:** nobody has played Phase 5 by hand. The new bosses' difficulty (health 1100, 1200, 1300 and 1500) and the race pars are guesses. 
 
 ## Before that: the Depth update and world expansion Phase 4 (2026-12-22), pushed in `af80fb8`
 
@@ -300,7 +300,7 @@ Still not tested: friends on really different networks, the other five bosses in
 2. **Graveyard polish**, skipped so far because it needs answers to the questions below.
 3. Play the animation, shops and Ossein Gate updates and tune how they feel.
 4. Play the City of Bone, Phase 4 and Phase 5 and tune them, including race pars and the four new bosses. Also tune item prices and upgrade costs after playing.
-5. Push Phase 5 once approved, then check the live site matches. The world expansion plan in `EXPANSION.md` is then complete.
+5. The world expansion plan in `EXPANSION.md` is complete. What is left is playing and tuning (rough length, untested: 5 to 8 hours to the first ending, 25 to 35 hours for everything).
 
 Questions still open:
 
