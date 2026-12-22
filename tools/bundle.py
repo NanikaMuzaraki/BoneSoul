@@ -30,5 +30,5 @@ with open(root / 'play-offline.js', 'w', encoding='utf-8', newline='\n') as f:  
     f.write(bundle)
 # version.txt: the web page reads it fresh every time and asks for play-offline.js?v=<this>, so players get a new version as soon as it is pushed
 with open(root / 'version.txt', 'w', encoding='utf-8', newline='\n') as f:
-    f.write(hashlib.sha1(bundle.encode('utf-8')).hexdigest()[:12] + '\n')
+    f.write(hashlib.sha1((bundle + (root / 'styles/main.css').read_text(encoding='utf-8')).encode('utf-8')).hexdigest()[:12] + '\n')  # the stylesheet counts too: run this after changing it
 print('play-offline.js written from', len(order), 'modules')

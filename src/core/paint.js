@@ -1,6 +1,12 @@
 import { clamp, lerp } from './util.js';
 // ---------- pixel-art painter: shaded volumes quantised to small colour ramps ----------
-export const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+// Pictures are painted once and kept in graphics memory. A browser can throw that memory away (the graphics driver restarts, the computer
+// sleeps, Opera GX's limiters), which leaves them all blank. When that happens everything kept is forgotten, so it is painted again
+let _lostT = 0; const _artLost = [];
+export const whenArtLost = f => { _artLost.push(f); };
+export const artLost = () => { clearTimeout(_lostT); _lostT = setTimeout(() => { for (const o of [_glow, _spr]) for (const k in o) delete o[k]; for (const f of _artLost) f(); }, 120); };
+export const watchArt = c => { c.addEventListener('contextlost', artLost); c.addEventListener('contextrestored', artLost); return c; };
+export const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return watchArt(c); };
 export const hexRGB = h => { h = h.slice(1); if (h.length === 3) h = h.replace(/./g, '$&$&'); const n = parseInt(h, 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 
 // ramps run dark -> light

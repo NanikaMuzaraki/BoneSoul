@@ -1,7 +1,7 @@
 // ---------- painting a room once: ground by distance to open air, backdrops, and the dressing on top ----------
 import { TS, VW, VH, flag } from '../core/state.js';
 import { rng, makeNoise, clamp, lerp, TAU } from '../core/util.js';
-import { mkCanvas, hexRGB, RAMP, INK } from '../core/paint.js';
+import { mkCanvas, hexRGB, RAMP, INK, whenArtLost } from '../core/paint.js';
 import { SOLID, PLAT, SPIKE, CRACK, SLAB, LAVA, ICE, AIR, SLAG } from './tiles.js';
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], dith = (x, y) => BAYER[(y & 3) * 4 + (x & 3)] / 16 - .47;
 // ramps run from the dark inside of the earth to its lit edge
@@ -25,7 +25,7 @@ export const BIOME = {
   frost: { rock: ['#0c101a', '#161f30', '#243249', '#3a5270', '#5c7c9c', '#98bcd4'], top: ['#3f5f7c', '#7aa2bd', '#bedcea', '#f4fdff'], back: ['#141d2e', '#1b2840', '#253652'], sky: ['#0b1222', '#15233f', '#243f64', '#447096', '#92c0d8'], amb: '#aebfde', lamp: '#ffd08a', fog: '#a9c8de' },
   soul: { rock: ['#0e0b18', '#1a1529', '#2a2340', '#43385f', '#69598c', '#a898ca'], top: ['#5a4420', '#8f6a2c', '#cfa14a', '#fff0a8'], back: ['#1a1430', '#231b3e', '#2f2550'], sky: ['#0d091b', '#1b1333', '#342358', '#67478f', '#d0a4d8'], amb: '#bcb0de', lamp: '#ffe0a8', fog: '#9d86c9' }
 };
-const _back = {};
+const _back = {}; whenArtLost(() => { for (const k in _back) delete _back[k]; });
 export function backdrop(biome) { // three slow layers behind the room, painted once per biome
   if (_back[biome]) return _back[biome]; const B = BIOME[biome], N = makeNoise(77), W = 760, H = VH + 6, L = [];
   const layer = f => { const c = mkCanvas(W, H), g = c.getContext('2d'), im = g.createImageData(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = f(x, y); if (!v) continue; const [r, gg, b] = hexRGB(v), i = (y * W + x) * 4; im.data[i] = r; im.data[i + 1] = gg; im.data[i + 2] = b; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); return [c, g]; };

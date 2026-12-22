@@ -6,7 +6,8 @@
 <title>Bonesoul</title>
 <meta name="description" content="A side-scrolling adventure about a very small skeleton in a very old kingdom.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23efe4c6' d='M3 2h10v2h1v6h-2v3H4v-3H2V4h1z'/%3E%3Cpath fill='%23120f1a' d='M4 6h3v3H4zM9 6h3v3H9zM6 11h1v2H6zM9 11h1v2H9z'/%3E%3Cpath fill='%235fe3d0' d='M5 7h1v1H5zM10 7h1v1h-1z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles/main.css">
+<meta name="color-scheme" content="dark">
+<style>html { background: #0b0a13; } body > #stage:not(.ready) { visibility: hidden; }</style>
 </head>
 <body>
 <div id="stage">
@@ -26,9 +27,12 @@
 <noscript>Bonesoul needs JavaScript.</noscript>
 <script>
 // The game is one file, play-offline.js (made by tools/bundle.py). On the web, version.txt is read fresh every time and names the current build, so
-// a browser never keeps running an old copy after an update. Add ?modules to the address to run the separate files in src/ instead, while working on it
+// a browser never keeps running an old copy after an update. The stylesheet gets the same number, so new menus never wear an old look. Add ?modules to the address to run the separate files in src/ instead, while working on it
 (function () {
-  var add = function (src, mod) { var s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; document.body.appendChild(s); };
+  var add = function (src, mod) { // the look first, then the game
+    var l = document.createElement('link'), go = function () { if (!go) return; go = null; document.getElementById('stage').className = 'ready'; var s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; document.body.appendChild(s); };
+    l.rel = 'stylesheet'; l.href = 'styles/main.css' + (src.split('?')[1] ? '?' + src.split('?')[1] : ''); l.onload = l.onerror = function () { if (go) go(); }; document.head.appendChild(l);
+  };
   if (location.protocol === 'file:') return add('play-offline.js');
   if (/[?&]modules\b/.test(location.search)) return add('src/main.js', true);
   fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })

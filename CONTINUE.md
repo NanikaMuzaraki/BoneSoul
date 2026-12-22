@@ -29,7 +29,7 @@ The older run-based game was removed. It is still in the git history at commit `
 
 ## Tidier menus, and pictures that went missing in Opera (2026-12-22)
 
-**Not pushed yet: the game code for this is only on the computer where it was made.** Asked for by the user: the main menu and the Escape menu looked messy, and some pictures were missing in Opera (they also use Opera GX).
+Pushed 2026-12-22. Asked for by the user: the main menu and the Escape menu looked messy, and some pictures were missing in Opera (they also use Opera GX).
 
 - **Missing pictures.** The art is painted once and kept in graphics memory. When a browser drops that memory (a graphics driver restart, for example), the kept pictures stayed blank for good. This happened in Chrome, Opera and Opera GX alike. `watchArt`, `artLost` and `whenArtLost` in `src/core/paint.js` now forget everything kept and paint it again. **Any new place that keeps a canvas outside `memo` must clear it in `whenArtLost`.** This is a likely cause of what the user saw, but they have not confirmed it.
 - **Stylesheet.** `styles/main.css` is now loaded with the same `?v=` as the game, and counts towards `version.txt`, so an old look cannot mix with new menus. **Run `tools/bundle.py` after changing the CSS too.**

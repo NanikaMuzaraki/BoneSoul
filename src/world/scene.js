@@ -1,6 +1,6 @@
 // ---------- one frame. Reads the simulation, never changes it ----------
 import { G, VW, VH, TS, SET } from '../core/state.js';
-import { mkCanvas, drawGlow, glow, blit, RAMP, INK } from '../core/paint.js';
+import { mkCanvas, drawGlow, glow, blit, RAMP, INK, watchArt, whenArtLost } from '../core/paint.js';
 import { lerp, clamp, TAU, makeNoise } from '../core/util.js';
 import { FX } from '../core/fx.js';
 import { paintRoom, backdrop, BIOME } from './terrain.js';
@@ -13,7 +13,7 @@ export const Scene = { cv: null, c: null, light: null, lc: null, white: null, wc
 let glows = [], lamps = [], off = [0, 0];
 export const shine = (x, y, col, r, a = 1) => glows.push(x, y, col, r, a);
 export const lampAt = (x, y, r, col) => lamps.push(x, y, r, col);
-export function initScene(cv) { Scene.cv = cv; cv.width = VW; cv.height = VH; Scene.c = cv.getContext('2d'); Scene.c.imageSmoothingEnabled = false; Scene.light = mkCanvas(VW / 2, VH / 2); Scene.lc = Scene.light.getContext('2d'); Scene.white = mkCanvas(160, 120); Scene.wc = Scene.white.getContext('2d'); const f = Scene.fog = mkCanvas(512, 64), g = f.getContext('2d'), N = makeNoise(3), im = g.createImageData(512, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 512; x++) { const b = x / 512, n = lerp(N(x / 46, y / 15), N((x - 512) / 46, y / 15), b), v = clamp((n - .4) * 2.4, 0, 1) * Math.sin(y / 63 * Math.PI); const i = (y * 512 + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(v * 5) / 5 * 120; } g.putImageData(im, 0, 0); }
+export function initScene(cv) { if (!Scene.cv) { watchArt(cv); whenArtLost(() => { Scene.id = null; vig = null; initScene(cv); }); } Scene.cv = cv; cv.width = VW; cv.height = VH; Scene.c = cv.getContext('2d'); Scene.c.imageSmoothingEnabled = false; Scene.light = mkCanvas(VW / 2, VH / 2); Scene.lc = Scene.light.getContext('2d'); Scene.white = mkCanvas(160, 120); Scene.wc = Scene.white.getContext('2d'); const f = Scene.fog = mkCanvas(512, 64), g = f.getContext('2d'), N = makeNoise(3), im = g.createImageData(512, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 512; x++) { const b = x / 512, n = lerp(N(x / 46, y / 15), N((x - 512) / 46, y / 15), b), v = clamp((n - .4) * 2.4, 0, 1) * Math.sin(y / 63 * Math.PI); const i = (y * 512 + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = Math.round(v * 5) / 5 * 120; } g.putImageData(im, 0, 0); }
 function flashDraw(c, f, x, y, t, faint) { // the whole enemy turns white for a moment, or shows only faintly from the other world
   const w = Scene.wc; w.setTransform(1, 0, 0, 1, 0, 0); w.globalCompositeOperation = 'source-over'; w.clearRect(0, 0, 160, 120); w.save(); w.translate(80 - Math.round(x), 100 - Math.round(y)); const n = glows.length; drawFoe(w, f, x, y, t); glows.length = n; w.restore(); w.globalCompositeOperation = 'source-atop'; w.fillStyle = faint ? f.realm ? '#c08bff66' : '#f0c45766' : '#fffbea'; w.fillRect(0, 0, 160, 120); c.globalAlpha = faint || 1; c.drawImage(Scene.white, Math.round(x) - 80, Math.round(y) - 100); c.globalAlpha = 1;
 }
