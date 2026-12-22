@@ -1811,5 +1811,43 @@ Object.assign(ROOMS, {
     things: [["boss", 28, 12, {"id": "nameless"}], ["nameend", 10, 12], ["entry", 4, 12, {"to": "grave", "at": [12, 12], "out": 1}]]
   }
 });
+// ---------- side roads through the first regions and the outer wilds. Each one leaves the main road, does something of its own, and comes back to it further on ----------
+Object.assign(ROOMS, {
+  skybough: { // over the Thornway: bounce from cap to cap through the tops of the trees. High road: the crown. Low road: quicker, over thorns
+    n: 'The Road of Boughs', region: 'forest', at: [430, -8], size: [90, 17], biome: 'grove',
+    shape: [['S', 15, 2, 2, 7], ['V', 15, 9, 2, 4], ['E', 22, 13, 14, 2], ['K', 22, 14, 14], ['S', 27, 13, 3, 2], ['P', 33, 7, 5], ['P', 42, 5, 4], ['S', 49, 5, 7, 1], ['S', 40, 11, 5, 2], ['E', 50, 13, 16, 2], ['K', 50, 14, 16], ['S', 56, 13, 3, 2], ['P', 62, 7, 4], ['S', 69, 9, 4, 4]],
+    things: [['glow', 11, 12], ['cap', 28, 12], ['cap', 57, 12], ['moth', 38, 9], ['moth', 47, 8], ['chest', 53, 4, { give: ['wear', 'hat.leafcrown'], id: 'leafcrown' }], ['glow', 50, 4], ['cache', 64, 6, { n: 40, id: 'bough' }], ['snapper', 42, 10], ['glow', 38, 12], ['glow', 71, 8], ['hint', 13, 12, { t: 'dash' }], ['glow', 86, 12]]
+  },
+  keeldrop: { // under the galleries: the keel of a ship as long as a street. A dry stair down one side, and a drowned hold down the other
+    n: 'The Long Keel', region: 'sea', at: [720, 34], size: [60, 41], biome: 'sea',
+    shape: [['S', 14, 14, 2, 23], ['S', 20, 9, 12, 1], ['P', 17, 12, 3], ['W', 16, 17, 42, 20], ['S', 24, 22, 8, 1], ['S', 40, 19, 3, 12], ['S', 48, 27, 8, 1], ['S', 28, 30, 7, 1], ['S', 2, 14, 5, 1], ['P', 10, 17, 4], ['P', 5, 20, 4], ['P', 10, 23, 4], ['P', 5, 26, 4], ['P', 10, 29, 4], ['P', 5, 32, 4], ['P', 9, 35, 3], ['P', 7, 11, 3], ['P', 10, 14, 4]],
+    things: [['orb', 22, 8], ['orb', 4, 13], ['jelly', 28, 26], ['eel', 36, 20], ['eel', 50, 23], ['jelly', 46, 32], ['orb', 52, 26], ['cache', 31, 29, { n: 60, id: 'keel' }], ['chest', 53, 36, { give: ['wear', 'hat.barnacle'], id: 'barnacle' }], ['orb', 56, 36], ['orb', 30, 21], ['orb', 11, 36]]
+  },
+  cinderflue: { // over the hearth and the bellows: the smoke went this way. Everything underfoot is ash
+    n: 'The Cinder Flues', region: 'ash', at: [990, -36], size: [90, 17], biome: 'ash',
+    shape: [['L', 10, 13, 18, 2], ['A', 12, 11, 3], ['A', 17, 9, 3], ['A', 22, 10, 3], ['S', 32, 10, 5, 3], ['L', 41, 13, 25, 2], ['A', 43, 10, 3], ['A', 48, 8, 3], ['A', 53, 6, 3], ['S', 58, 4, 5, 1], ['A', 54, 11, 3], ['A', 59, 10, 3], ['P', 70, 10, 3]],
+    things: [['brazier', 5, 12], ['vent', 30, 12], ['fuse', 34, 9], ['brazier', 39, 12], ['chest', 61, 3, { give: ['wear', 'hat.chimneypot'], id: 'chimneypot' }], ['hound', 71, 12], ['cache', 71, 9, { n: 50, id: 'flues' }], ['brazier', 68, 12], ['brazier', 88, 12]]
+  },
+  underread: { // under the hall of names: the ones nobody came to read
+    n: 'The Names Nobody Read', region: 'frost', at: [1510, 13], size: [90, 17], biome: 'frost',
+    shape: [['S', 14, 2, 2, 7], ['I', 14, 9, 2, 4, 'unread'], ['G', 18, 13, 12], ['E', 30, 13, 5, 2], ['K', 30, 14, 5], ['G', 35, 13, 10], ['S', 45, 10, 4, 3], ['E', 49, 13, 8, 2], ['K', 49, 14, 8], ['P', 52, 9, 3], ['P', 47, 6, 3], ['S', 37, 5, 8, 1], ['S', 60, 2, 2, 6], ['F', 60, 8, 2]],
+    things: [['headstone', 6, 12], ['headstone', 10, 12], ['hint', 12, 12, { t: 'breath' }], ['icicle', 24, 2], ['acolyte', 26, 9], ['icicle', 40, 6], ['candle', 46, 9], ['headstone', 40, 4], ['chest', 43, 4, { give: ['wear', 'eye.frostfire'], id: 'frostfire' }], ['candle', 38, 4], ['mimic', 67, 12], ['headstone', 70, 12], ['headstone', 73, 12], ['candle', 64, 12], ['cache', 72, 12, { n: 60, id: 'unread' }]]
+  },
+  longdrop: { // from the High Ridge to the landing: fall past the ledges, or let the wind carry you back up
+    n: 'The Long Breath', region: 'gale', at: [380, -98], size: [40, 46], biome: 'gale',
+    shape: [['U', 22, 5, 9, 37], ['P', 9, 7, 3], ['P', 15, 9, 3], ['P', 9, 12, 3], ['S', 2, 15, 7, 1], ['P', 13, 18, 4], ['P', 6, 21, 4], ['P', 13, 24, 4], ['S', 2, 27, 6, 1], ['P', 13, 30, 4], ['P', 7, 33, 4], ['P', 13, 36, 4], ['P', 8, 39, 4], ['S', 34, 12, 4, 1], ['S', 34, 26, 4, 1]],
+    things: [['lamp', 4, 14], ['kite', 20, 20], ['kite', 30, 32], ['chest', 36, 11, { give: ['wear', 'back.kitetail'], id: 'kitetail' }], ['cache', 36, 25, { n: 50, id: 'longdrop' }], ['lamp', 4, 26], ['lamp', 10, 41], ['lamp', 34, 41]]
+  },
+  longmelt: { // under the summit: the only warm thing in the terraces ran down here once
+    n: 'The Long Melt', region: 'hoar', at: [1580, 64], size: [30, 45], open: 'L', biome: 'frost',
+    shape: [['S', 5, 12, 8, 1], ['P', 16, 15, 4], ['S', 21, 18, 7, 1], ['G', 21, 18, 7], ['P', 15, 21, 4], ['S', 2, 24, 9, 1], ['G', 2, 24, 9], ['P', 13, 27, 4], ['S', 19, 30, 9, 1], ['P', 13, 33, 4], ['P', 7, 36, 4], ['P', 13, 38, 4]],
+    things: [['candle', 11, 11], ['icicle', 24, 2], ['owl', 14, 18], ['cache', 26, 17, { n: 40, id: 'melt' }], ['candle', 4, 23], ['skater', 24, 29], ['candle', 26, 29], ['candle', 26, 40]]
+  },
+  underice: { // under the bell garden: the font froze from the top down, and this is what was below it
+    n: 'Under the Ice', region: 'hoar', at: [1460, 92], size: [120, 17], open: 'R', biome: 'frost',
+    shape: [['G', 26, 13, 14], ['E', 40, 13, 5, 2], ['K', 40, 14, 5], ['G', 45, 13, 11], ['S', 56, 11, 5, 2], ['E', 61, 13, 14, 3], ['W', 61, 13, 14, 3], ['P', 64, 10, 3], ['P', 69, 7, 3], ['S', 59, 5, 7, 1], ['S', 75, 10, 4, 3], ['G', 79, 13, 14], ['E', 93, 13, 5, 2], ['K', 93, 14, 5], ['S', 84, 2, 5, 6], ['F', 84, 8, 5]],
+    things: [['candle', 5, 12], ['skater', 32, 12], ['icicle', 42, 2], ['acolyte', 50, 8], ['chest', 61, 4, { give: ['wear', 'hat.icicles'], id: 'icicles' }], ['candle', 63, 4], ['candle', 58, 10], ['skater', 82, 12], ['icicle', 95, 2], ['candle', 102, 12], ['mimic', 108, 12], ['cache', 113, 12, { n: 50, id: 'underice' }]]
+  }
+});
 export const REGIONS = { yard: 'The Forgotten Graveyard', forest: 'Hollowroot Forest', sea: 'The Sunken Kingdom', ash: 'The Ashen Depths', frost: 'The Frozen Reliquary', soul: 'The Soul Cathedral' };
 export const HINTS = { move: ['{left} {right} to walk'], jump: ['{jump} to jump'], hold: ['Hold {jump} to jump higher and further'], tap: ['Tap {jump} for a short hop'], attack: ['{attack} to strike. Hold it for a heavy blow', '{dodge} to tumble through danger'], drop: ['Hold {down} and press {jump} to drop through boards'], leap: ['Press {jump} again in midair'], dash: ['Press {dodge} in midair to dash through the veil'], swim: ['Press {jump} in water to swim up'], cling: ['Press toward a wall in midair to hold on', '{jump} to push away from it and climb'], slam: ['In midair, hold {down} and press {special} to break the glass below'], breath: ['Hold {up} and press {special} to breathe on the ice'], shift: ['Press {shift} to step into the other world', 'Gold is solid here, violet is solid there'] };

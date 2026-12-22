@@ -1,4 +1,4 @@
-// ---------- the wardrobe: looks only, never stats. Free, bought with Bone Shards, or earned by a boss (boss) or an ending (end) ----------
+// ---------- the wardrobe: looks only, never stats. Free, bought with Bone Shards, earned by a boss (boss) or an ending (end), found in a chest (find) or given for lighting waylights (lights) ----------
 // Pieces are drawn in src/player/art.js (drawHat, drawBack). Cloth colours are [dark, middle, light].
 export const CLOTH = {
   night: { n: 'Night', c: ['#232338', '#3b3b5c', '#5c5c8a'] },
@@ -21,12 +21,17 @@ export const HATS = {
   helm: { n: "Smith's Helm", d: 'Orrun hammered it out of a bell. It still rings when you nod.', boss: 'smith' },
   circlet: { n: 'Rime Circlet', d: 'The Abbess wrote your name on it in frost.', boss: 'abbess' },
   crown: { n: 'Paper Crown', d: 'Lighter than the real one, and much kinder.', boss: 'king' },
+  leafcrown: { n: 'Leaf Crown', d: 'The tops of the trees fit you very well.', find: 'in the tops of Hollowroot Forest' },
+  barnacle: { n: 'Barnacle Cap', d: 'They were here first. You are the one being worn.', find: 'in a drowned hold' },
+  chimneypot: { n: 'Chimney Pot', d: 'It smokes a little when you think.', find: 'where the smoke went' },
+  icicles: { n: 'Icicle Crown', d: 'Do not nod at anyone you like.', find: 'under the ice' },
   halo: { n: 'Soul Halo', d: 'Given by the Heart, to whoever woke it.', end: 'soul' },
 };
 export const BACKS = {
   scarf: { n: 'Long Scarf', d: 'For windy graveyards.', cloth: 1 },
   cape: { n: 'Travelling Cape', d: 'Every hero has one. Now you are every hero.', cloth: 1, price: 120 },
   lantern: { n: 'Back Lantern', d: 'A lamp on a pole, for the long walks between altars.', price: 150 },
+  kitetail: { n: 'Kite Tail', d: 'Someone let go of the string. You did not.', find: 'where the wind is longest' },
   moth: { n: 'Moth Wings', d: 'They do not fly. They flutter, which is nearly as good.', boss: 'mother' },
   wings: { n: 'Bone Wings', d: 'You found out whose grave it was. These were in it.', boss: 'nameless' },
 };
@@ -38,6 +43,9 @@ export const EYES = {
   ice: { n: 'Ice', c: '#9fd8ff', price: 40 },
   blood: { n: 'Blood', c: '#ff4a4a', price: 60 },
   void: { n: 'Void', c: '#7a6cff', price: 80 },
+  frostfire: { n: 'Frostfire', c: '#c9f4ff', find: 'among names nobody read' },
+  dawn: { n: 'Dawn', c: '#ffb45e', lights: 10 },
+  beacon: { n: 'Beacon', c: '#fff6c8', lights: 30 },
 };
 export const WEAR_KINDS = { hat: HATS, back: BACKS, eye: EYES };
 export const WEAR_BOSS = { gravekeeper: 'the Gravekeeper', briar: 'Old Briar', ringer: 'the Drowned Bellringer', smith: 'Orrun, the Last Smith', abbess: 'the Abbess of Names', king: 'King Oswin', mother: 'the Root Mother', nameless: 'the Nameless' };

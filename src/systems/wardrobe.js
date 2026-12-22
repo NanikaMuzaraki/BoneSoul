@@ -3,6 +3,7 @@
 import { G, flag } from '../core/state.js';
 import { CLOTH, WEAR_KINDS } from '../data/cosmetics.js';
 import { store } from './save.js';
+import { lightsLit } from './leads.js';
 const WKEY = 'bonesoul.adventure.wear', COLS = ['hatCol', 'backCol'];
 const pickOf = (T, v, d) => typeof v === 'string' && Object.hasOwn(T, v) ? v : d;
 // anything from storage or from a friend passes through here, so only known pieces are ever drawn
@@ -15,8 +16,8 @@ export const wearLook = w => { const c = cleanWear(w); return { hat: c.hat, back
 export const wearNow = () => cleanWear(Wear);
 // free, bought, or earned in this journey (then kept for good)
 export function wearOwns(kind, id) {
-  const it = WEAR_KINDS[kind] && WEAR_KINDS[kind][id]; if (!it) return false; if (!it.price && !it.boss && !it.end) return true; const k = kind + '.' + id; if (Wear.owned.includes(k)) return true;
-  if (G.save && (it.boss && flag('boss.' + it.boss) || it.end && flag('end.' + it.end))) { Wear.owned.push(k); keepWear(); return true; } return false;
+  const it = WEAR_KINDS[kind] && WEAR_KINDS[kind][id]; if (!it) return false; if (!it.price && !it.boss && !it.end && !it.find && !it.lights) return true; const k = kind + '.' + id; if (Wear.owned.includes(k)) return true;
+  if (G.save && (it.boss && flag('boss.' + it.boss) || it.end && flag('end.' + it.end) || it.find && flag('found.' + id) || it.lights && lightsLit() >= it.lights)) { Wear.owned.push(k); keepWear(); return true; } return false;
 }
 export function putOn(kind, id) { // the same piece again takes it off. Eyes always have a colour
   if (!WEAR_KINDS[kind]) return false; if (kind !== 'eye' && (!id || Wear[kind] === id)) { Wear[kind] = ''; keepWear(); return true; } if (!wearOwns(kind, id)) return false; Wear[kind] = id; keepWear(); return true;

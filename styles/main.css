@@ -75,3 +75,4 @@ table.areas th { color: #a99fb8; font-weight: normal; }
 .btn.buy { color: #f0c457; } .btn.buy:disabled { color: var(--dim); }
 #screen[data-k=slots] .list, #screen[data-k=slots] .note { margin-bottom: 12px; }
 .popup { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(11, 10, 19, .78); } .pop { width: min(540px, 92vw); max-height: 90vh; overflow-y: auto; background: var(--slab); border: 1px solid var(--line); padding: 22px 26px; text-align: left; } .pop h3 { margin: 0 0 10px; } .pop ul { margin: 0 0 18px 20px; padding: 0; } .pop li { font-size: 15px; line-height: 1.45; color: #cdc3ad; } .pop li + li { margin-top: 7px; } .pop b { color: var(--bone); }
+.row.lead.can b { color: #7dff9a; } .row.lead:not(.can) b { color: #a79d8c; }

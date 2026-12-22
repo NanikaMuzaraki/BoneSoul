@@ -1,5 +1,6 @@
 // ---------- room grids, doors and collision ----------
 import { ROOMS } from '../data/rooms.js';
+import '../data/ways.js';
 import { G, TS, flag } from '../core/state.js';
 import { clamp } from '../core/util.js';
 export const AIR = 0, SOLID = 1, PLAT = 2, SPIKE = 3, CRACK = 4, DOOR = 5, SKY = 6, VEIL = 7, SLAB = 8, LAVA = 9, ICE = 10, GOLD = 11, VIOLET = 12, SLAG = 13, FANG = 14; // SLAG burns like lava, but Ember Stride walks on top of it // SKY blocks like a wall but is never drawn. VEIL lets only a Phantom Dash through
@@ -27,7 +28,7 @@ export function buildRoom(id) {
   }
   const r = { id, d, W, H, g, doors, cracks, veils, water, lava, ash, glaze, wind, twin, slag, draft, tide: 0, x: d.at[0] * TS, y: d.at[1] * TS, pw: W * TS, ph: H * TS, fight: new Set() }; setDoors(r, true); return r;
 }
-export const doorShut = (r, id) => FIGHT_DOORS.includes(id) ? r.fight.has(id) : /^act\d/.test(id) ? (G.save.actState || 1) < +id[3] : !flag('door.' + id); // act2..., act3...: open from that act on
+export const doorShut = (r, id) => FIGHT_DOORS.includes(id) ? r.fight.has(id) : /^act\d/.test(id) ? (G.save.actState || 1) < +id[3] : id.startsWith('way.') && r.fight.size ? true : !flag('door.' + id); // act2..., act3...: open from that act on
 export function setDoors(r, now = false) { // writes doors into the grid
   let changed = false; for (const o of r.doors) { const s = doorShut(r, o.id); if (s === o.shut) continue; o.shut = s; o.t = now ? 1 : 0; changed = true; let n = 0; for (let j = o.y; j < o.y + o.h; j++) for (let i = o.x; i < o.x + o.w; i++, n++) r.g[j * r.W + i] = s ? DOOR : o.u[n]; } return changed;
 }

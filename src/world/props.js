@@ -10,12 +10,15 @@ import { startBoss, relicOf, BOSSES } from '../enemies/gravekeeper.js';
 import { setDoors, solidPx, moveBody, updAsh, groundBelow, blocks } from './tiles.js';
 import { spill, quake, over, boxOf, hurtPlayer } from '../systems/combat.js';
 import { refillAir } from '../player/player.js';
-import { award, quest, addShards, wears, has, refresh, sketch, unsketched, actNow } from '../systems/progress.js';
+import { award, quest, addShards, addMat, wears, has, refresh, sketch, unsketched, actNow } from '../systems/progress.js';
 import { store } from '../systems/save.js';
 import { UI } from '../ui/ui.js';
 import { ride, enterRoom } from './world.js';
 import { SHRINE } from './propart.js';
 import { Cloud } from '../net/cloud.js';
+import { wayName } from '../data/ways.js';
+import { areaOf } from '../data/areas.js';
+import { GUESTS, bossCount, lightsOf, nearestSecret, visitorAt } from '../systems/leads.js';
 const px = t => t * TS + 8, py = t => (t + 1) * TS;
 export function spawnThings(r) {
   G.props = []; G.foes = []; G.movers = []; G.picks = []; G.shots = []; G.boss = null;
@@ -37,6 +40,7 @@ export function spawnThings(r) {
     if (k === 'lastcrown') p.use = flag('boss.provost') ? 'Take the crown' : null; if (k === 'tidegate') p.use = 'Open the tide'; if (k === 'nameend') p.use = flag('boss.nameless') ? 'Say your name' : null; // the three endings of Act Three
     if (k === 'racestart') p.use = 'Ring the shrine bell'; // a shrine race: ring the bell, then reach the far stone before par
     if (k === 'citylamp') { p.lit = flag('citylamp.' + o.id); if (!p.lit) p.use = 'Light the lamp'; } // one of the eight lost lamps of the city
+    if (k === 'waylight') { p.on = flag('waylight.' + r.id); p.guest = visitorAt(r.id); p.use = !p.on ? 'Light the lamp' : p.guest ? 'Talk' : null; }
     if (k === 'chest') { p.open = once; if (!once) p.use = 'Open'; } if (k === 'altar') p.use = 'Rest'; if (k === 'lever') { p.on = flag('door.' + o.door); p.hit = !p.on; if (!p.on) p.use = 'Pull'; } if (k === 'target') { p.on = flag('door.' + o.door); p.hit = !p.on; } // a target only something thrown can hit
     if (o.npc) p.use = NPCS[o.npc].silent ? 'Look closer' : 'Talk'; if (k === 'gate' && !flag('door.' + o.door)) p.use = 'Open the gate'; if (k === 'door' && !flag('door.' + (o.id || 'forest'))) p.use = o.id === 'cathedral' ? 'Listen at the door' : 'Touch the door'; if (k === 'choir' && !has('cling')) p.use = 'Sing the last note'; if (k === 'anvil' && !has('breaker')) p.use = 'Strike the anvil'; if (k === 'mirror' && !has('shift')) p.use = 'Touch the glass'; if (k === 'soulheart') p.use = flag('end.soul') ? 'Listen' : 'Come home'; if (k === 'font' && !has('breath')) p.use = 'Breathe in'; if (k === 'icicle') { p.home = y; p.vy = 0; p.st = 0; p.w = 0; } if (k === 'loom' && !has('dash')) p.use = 'Touch the threads'; if (k === 'shrine' && !has(o.skill)) p.use = { lung: 'Breathe the black water', gale: 'Take up the cloak', ember: 'Step into the embers', hook: 'Take down the hook' }[o.skill]; if (['memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(k)) p.use = 'Take'; if (k === 'pedestal' && !once) p.use = 'Take the key';
     if (k === 'cache') p.hit = true; if (k === 'stair') p.use = 'Ride the Lantern Stair'; G.props.push(p);
@@ -81,6 +85,7 @@ export function useProp(p) {
     case 'nameend': G.white = 1; Snd.play('win'); FX.ring(p.x, p.y - 30, 150, '#d9fff0', 1.2, 9); setFlag('end.noname'); store(); UI.ending('noname'); break;
     case 'racestart': { G.race = { id: p.id, par: p.par, t0: G.time, room: G.room.id }; p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 20, 30, '#9fe8ff', .5, 3); UI.toast(`Run! Reach the far stone in ${p.par} seconds`, '#9fe8ff'); break; }
     case 'remember': if (G.co) UI.toast('Remembering is done alone. Leave the party first', '#c08bff'); else UI.remember(); break;
+    case 'waylight': lightWay(p); break;
     case 'citylamp': { p.use = null; p.lit = 1; setFlag('citylamp.' + p.id); const n = CITYLAMPS.filter(i => flag('citylamp.' + i)).length; Snd.play('altar'); FX.ring(p.x, p.y - 38, 50, '#ffd08a', .7, 4); FX.burst(p.x, p.y - 38, 14, ['#ffd08a', '#fff0c0'], 90, .5); UI.toast(n + ' of 8 city lamps ' + (n === 1 ? 'is' : 'are') + ' lit', '#ffd08a'); if (n >= CITYLAMPS.length && !flag('lamps.all')) { setFlag('lamps.all'); setFlag('door.ninthdoor'); UI.toast('All eight lamps burn. High in the Strongvaults, something wakes', '#ffb45e'); quake(4); } store(); break; }
     case 'shrine': p.use = null; G.white = .9; Snd.play('altar'); FX.ring(p.x, p.y - 20, 70, SHRINE[p.skill], .8, 6); award('ability', p.skill); store(); break;
     case 'loom': p.use = null; G.white = .9; award('ability', 'dash'); quest('forest', 2); store(); break;
@@ -98,7 +103,14 @@ function goThrough(p) { // a fade, and you are on the other side of the door
   const P = G.P; if (!p.to || G.fadeTo || P.dead || G.room.fight.size) return; P.vx = 0; P.lock = 9; Snd.play('gate'); if (G.co) G.co.scope = null;
   G.fadeTo = { t: .35, fn: () => { enterRoom(p.to, p.at[0] * TS + 8, (p.at[1] + 1) * TS); P.vx = P.vy = 0; P.lock = .25; P.inv = Math.max(P.inv, .5); P.face = p.face || P.face; Snd.play('step'); } };
 }
-function pullLever(p) { if (p.on || G.room.fight.size) return; p.on = true; p.use = null; p.hit = false; setFlag('door.' + p.door); Snd.play('lever'); quake(4); FX.burst(p.x, p.y - 10, 8, '#f0c457', 90, .3); if (setDoors(G.room)) { G.room.dirty = true; Snd.play('gate'); } UI.toast(p.door === 'hatch' ? 'Something opens far above' : p.door === 'loomHatch' ? 'The boards to the village swing open' : p.door === 'stairDoor' ? 'The bar lifts. Hallowmere is through the doors' : p.door === 'culvert' ? 'The grate swings open onto the old graves' : p.door === 'galeGate' ? 'The gate to the Galestep swings open, and the wind comes in' : 'A door grinds open', '#f0c457'); store(); }
+function lightWay(p) { // a light at the top of a climb. It shows where to go next, draws the rooms around it, and brings someone in later on
+  const s = G.save, id = G.room.id, a = areaOf(G.room.d);
+  if (p.on) { if (!p.guest) return; p.guest = 0; p.use = null; setFlag('guest.' + id); const n = Object.keys(s.flags).filter(k => k.startsWith('guest.')).length; UI.toast('\u201c' + GUESTS[(n * 7 + id.length) % GUESTS.length] + '\u201d', '#d9fff0'); spill(p.x, p.y - 8, 20); if (G.co) G.co.tell('loot', 20, p.x, p.y - 8); if (n % 3 === 0) addMat('ember', 1); else addMat('dust', 2); s.player.health = G.st.hp; FX.soul(p.x, p.y - 12, '#d9fff0', 18); Snd.play('item'); store(); return; }
+  p.on = 1; p.use = null; setFlag('waylight.' + id, bossCount() + 1); Snd.play('altar'); FX.ring(p.x, p.y - 20, 70, '#ffe2a0', .8, 5); FX.burst(p.x, p.y - 20, 16, ['#ffd08a', '#fff0c0'], 90, .6); spill(p.x, p.y - 8, 15); if (G.co) G.co.tell('loot', 15, p.x, p.y - 8);
+  const all = lightsOf(a.id), n = all.filter(l => flag('waylight.' + l[0])).length, tip = nearestSecret(id); UI.toast(`Waylight ${n} of ${all.length} in ${a.n}`, '#ffd08a'); if (tip) later(1.6, () => UI.toast(tip, '#ffe2a0'));
+  if (n === all.length && !flag('waylights.' + a.id)) { setFlag('waylights.' + a.id); later(3, () => { addMat('ember', 2); UI.toast(`Every waylight burns in ${a.n}`, '#ffb45e'); }); } store();
+}
+function pullLever(p) { if (p.on || G.room.fight.size) return; p.on = true; p.use = null; p.hit = false; setFlag('door.' + p.door); Snd.play('lever'); quake(4); FX.burst(p.x, p.y - 10, 8, '#f0c457', 90, .3); if (setDoors(G.room)) { G.room.dirty = true; Snd.play('gate'); } UI.toast(p.door === 'hatch' ? 'Something opens far above' : p.door === 'loomHatch' ? 'The boards to the village swing open' : p.door === 'stairDoor' ? 'The bar lifts. Hallowmere is through the doors' : p.door === 'culvert' ? 'The grate swings open onto the old graves' : p.door === 'galeGate' ? 'The gate to the Galestep swings open, and the wind comes in' : wayName(p.door) ? `A way opens between ${wayName(p.door)[0]} and ${wayName(p.door)[1]}` : 'A door grinds open', '#f0c457'); store(); }
 export function breakUrn(p) { p.gone = true; G.felled.add(p.key); Snd.play('bone'); Snd.play('block'); FX.burst(p.x, p.y - 7, 12, ['#6f4d37', '#96704b', '#4a3229'], 110, .5); spill(p.x, p.y - 4, irnd(1, 3)); }
 export function hitProp(p) {
   if (p.k === 'urn') { breakUrn(p); if (G.co) G.co.tell('urn', p.key); } else if (p.k === 'cache') { take(p); Snd.play('crit'); FX.burst(p.x, p.y - 7, 16, ['#efe4c6', '#cdbb9b'], 130, .6); spill(p.x, p.y - 6, p.n); if (G.co) G.co.tell('loot', p.n, p.x, p.y - 6); } else if (p.k === 'lever' || p.k === 'target') pullLever(p);

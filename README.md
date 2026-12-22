@@ -168,7 +168,9 @@ The world is growing to 28 area maps in three tiers. [EXPANSION.md](EXPANSION.md
 **The Depth update:**
 
 - **Bestiary** and **Progress** tabs in the pause screen. The Bestiary shows every boss and enemy you have beaten, where it lives and what it leaves behind. Progress shows how much of the whole journey you have done, area by area, with your own numbers.
-- **The Journal** lists the people you have met.
+- **The Journal** lists the people you have met, and places to go back to: what stood in your way, and what you can open now.
+- **Waylights** stand at the top of climbs. Light one for a hint about what is near, and come back later: someone may be sitting under it.
+- **Barred ways** open from the far side with a lever, and join rooms that were a long walk apart.
 - **People notice things:** wear their old relic, beat a boss they feared, light the city lamps, and they say something about it once.
 - **Boss Remembrance:** at the remembrance stones in Hallowmere and the Lantern Market, fight any beaten boss again, or a harder version. Your best times are kept, and the first win gives Soul Embers. Falling in a memory costs nothing.
 - **Emotes:** 1 to 4 wave, cheer, sit and laugh. Friends in co-op see them.
@@ -230,6 +232,10 @@ All 320 mapped rooms in the 28 area maps are now built. The whole story, with sp
 The simulation runs at a fixed 60 updates a second and never depends on drawing. Only the current room is simulated.
 
 When playing together, each browser runs its own skeleton. A room's enemies are run by whoever has been in it longest, and the others in that room follow. The top of `src/net/coop.js` explains the rest.
+
+### Adding a route or a waylight
+
+Both are one line each in `src/data/ways.js`. The notes at the top of the file explain the columns and the styles.
 
 ### Adding a room
 

@@ -2903,8 +2903,147 @@ Object.assign(ROOMS, {
     things: [["boss", 28, 12, {"id": "nameless"}], ["nameend", 10, 12], ["entry", 4, 12, {"to": "grave", "at": [12, 12], "out": 1}]]
   }
 });
+// ---------- side roads through the first regions and the outer wilds. Each one leaves the main road, does something of its own, and comes back to it further on ----------
+Object.assign(ROOMS, {
+  skybough: { // over the Thornway: bounce from cap to cap through the tops of the trees. High road: the crown. Low road: quicker, over thorns
+    n: 'The Road of Boughs', region: 'forest', at: [430, -8], size: [90, 17], biome: 'grove',
+    shape: [['S', 15, 2, 2, 7], ['V', 15, 9, 2, 4], ['E', 22, 13, 14, 2], ['K', 22, 14, 14], ['S', 27, 13, 3, 2], ['P', 33, 7, 5], ['P', 42, 5, 4], ['S', 49, 5, 7, 1], ['S', 40, 11, 5, 2], ['E', 50, 13, 16, 2], ['K', 50, 14, 16], ['S', 56, 13, 3, 2], ['P', 62, 7, 4], ['S', 69, 9, 4, 4]],
+    things: [['glow', 11, 12], ['cap', 28, 12], ['cap', 57, 12], ['moth', 38, 9], ['moth', 47, 8], ['chest', 53, 4, { give: ['wear', 'hat.leafcrown'], id: 'leafcrown' }], ['glow', 50, 4], ['cache', 64, 6, { n: 40, id: 'bough' }], ['snapper', 42, 10], ['glow', 38, 12], ['glow', 71, 8], ['hint', 13, 12, { t: 'dash' }], ['glow', 86, 12]]
+  },
+  keeldrop: { // under the galleries: the keel of a ship as long as a street. A dry stair down one side, and a drowned hold down the other
+    n: 'The Long Keel', region: 'sea', at: [720, 34], size: [60, 41], biome: 'sea',
+    shape: [['S', 14, 14, 2, 23], ['S', 20, 9, 12, 1], ['P', 17, 12, 3], ['W', 16, 17, 42, 20], ['S', 24, 22, 8, 1], ['S', 40, 19, 3, 12], ['S', 48, 27, 8, 1], ['S', 28, 30, 7, 1], ['S', 2, 14, 5, 1], ['P', 10, 17, 4], ['P', 5, 20, 4], ['P', 10, 23, 4], ['P', 5, 26, 4], ['P', 10, 29, 4], ['P', 5, 32, 4], ['P', 9, 35, 3], ['P', 7, 11, 3], ['P', 10, 14, 4]],
+    things: [['orb', 22, 8], ['orb', 4, 13], ['jelly', 28, 26], ['eel', 36, 20], ['eel', 50, 23], ['jelly', 46, 32], ['orb', 52, 26], ['cache', 31, 29, { n: 60, id: 'keel' }], ['chest', 53, 36, { give: ['wear', 'hat.barnacle'], id: 'barnacle' }], ['orb', 56, 36], ['orb', 30, 21], ['orb', 11, 36]]
+  },
+  cinderflue: { // over the hearth and the bellows: the smoke went this way. Everything underfoot is ash
+    n: 'The Cinder Flues', region: 'ash', at: [990, -36], size: [90, 17], biome: 'ash',
+    shape: [['L', 10, 13, 18, 2], ['A', 12, 11, 3], ['A', 17, 9, 3], ['A', 22, 10, 3], ['S', 32, 10, 5, 3], ['L', 41, 13, 25, 2], ['A', 43, 10, 3], ['A', 48, 8, 3], ['A', 53, 6, 3], ['S', 58, 4, 5, 1], ['A', 54, 11, 3], ['A', 59, 10, 3], ['P', 70, 10, 3]],
+    things: [['brazier', 5, 12], ['vent', 30, 12], ['fuse', 34, 9], ['brazier', 39, 12], ['chest', 61, 3, { give: ['wear', 'hat.chimneypot'], id: 'chimneypot' }], ['hound', 71, 12], ['cache', 71, 9, { n: 50, id: 'flues' }], ['brazier', 68, 12], ['brazier', 88, 12]]
+  },
+  underread: { // under the hall of names: the ones nobody came to read
+    n: 'The Names Nobody Read', region: 'frost', at: [1510, 13], size: [90, 17], biome: 'frost',
+    shape: [['S', 14, 2, 2, 7], ['I', 14, 9, 2, 4, 'unread'], ['G', 18, 13, 12], ['E', 30, 13, 5, 2], ['K', 30, 14, 5], ['G', 35, 13, 10], ['S', 45, 10, 4, 3], ['E', 49, 13, 8, 2], ['K', 49, 14, 8], ['P', 52, 9, 3], ['P', 47, 6, 3], ['S', 37, 5, 8, 1], ['S', 60, 2, 2, 6], ['F', 60, 8, 2]],
+    things: [['headstone', 6, 12], ['headstone', 10, 12], ['hint', 12, 12, { t: 'breath' }], ['icicle', 24, 2], ['acolyte', 26, 9], ['icicle', 40, 6], ['candle', 46, 9], ['headstone', 40, 4], ['chest', 43, 4, { give: ['wear', 'eye.frostfire'], id: 'frostfire' }], ['candle', 38, 4], ['mimic', 67, 12], ['headstone', 70, 12], ['headstone', 73, 12], ['candle', 64, 12], ['cache', 72, 12, { n: 60, id: 'unread' }]]
+  },
+  longdrop: { // from the High Ridge to the landing: fall past the ledges, or let the wind carry you back up
+    n: 'The Long Breath', region: 'gale', at: [380, -98], size: [40, 46], biome: 'gale',
+    shape: [['U', 22, 5, 9, 37], ['P', 9, 7, 3], ['P', 15, 9, 3], ['P', 9, 12, 3], ['S', 2, 15, 7, 1], ['P', 13, 18, 4], ['P', 6, 21, 4], ['P', 13, 24, 4], ['S', 2, 27, 6, 1], ['P', 13, 30, 4], ['P', 7, 33, 4], ['P', 13, 36, 4], ['P', 8, 39, 4], ['S', 34, 12, 4, 1], ['S', 34, 26, 4, 1]],
+    things: [['lamp', 4, 14], ['kite', 20, 20], ['kite', 30, 32], ['chest', 36, 11, { give: ['wear', 'back.kitetail'], id: 'kitetail' }], ['cache', 36, 25, { n: 50, id: 'longdrop' }], ['lamp', 4, 26], ['lamp', 10, 41], ['lamp', 34, 41]]
+  },
+  longmelt: { // under the summit: the only warm thing in the terraces ran down here once
+    n: 'The Long Melt', region: 'hoar', at: [1580, 64], size: [30, 45], open: 'L', biome: 'frost',
+    shape: [['S', 5, 12, 8, 1], ['P', 16, 15, 4], ['S', 21, 18, 7, 1], ['G', 21, 18, 7], ['P', 15, 21, 4], ['S', 2, 24, 9, 1], ['G', 2, 24, 9], ['P', 13, 27, 4], ['S', 19, 30, 9, 1], ['P', 13, 33, 4], ['P', 7, 36, 4], ['P', 13, 38, 4]],
+    things: [['candle', 11, 11], ['icicle', 24, 2], ['owl', 14, 18], ['cache', 26, 17, { n: 40, id: 'melt' }], ['candle', 4, 23], ['skater', 24, 29], ['candle', 26, 29], ['candle', 26, 40]]
+  },
+  underice: { // under the bell garden: the font froze from the top down, and this is what was below it
+    n: 'Under the Ice', region: 'hoar', at: [1460, 92], size: [120, 17], open: 'R', biome: 'frost',
+    shape: [['G', 26, 13, 14], ['E', 40, 13, 5, 2], ['K', 40, 14, 5], ['G', 45, 13, 11], ['S', 56, 11, 5, 2], ['E', 61, 13, 14, 3], ['W', 61, 13, 14, 3], ['P', 64, 10, 3], ['P', 69, 7, 3], ['S', 59, 5, 7, 1], ['S', 75, 10, 4, 3], ['G', 79, 13, 14], ['E', 93, 13, 5, 2], ['K', 93, 14, 5], ['S', 84, 2, 5, 6], ['F', 84, 8, 5]],
+    things: [['candle', 5, 12], ['skater', 32, 12], ['icicle', 42, 2], ['acolyte', 50, 8], ['chest', 61, 4, { give: ['wear', 'hat.icicles'], id: 'icicles' }], ['candle', 63, 4], ['candle', 58, 10], ['skater', 82, 12], ['icicle', 95, 2], ['candle', 102, 12], ['mimic', 108, 12], ['cache', 113, 12, { n: 50, id: 'underice' }]]
+  }
+});
 const REGIONS = { yard: 'The Forgotten Graveyard', forest: 'Hollowroot Forest', sea: 'The Sunken Kingdom', ash: 'The Ashen Depths', frost: 'The Frozen Reliquary', soul: 'The Soul Cathedral' };
 const HINTS = { move: ['{left} {right} to walk'], jump: ['{jump} to jump'], hold: ['Hold {jump} to jump higher and further'], tap: ['Tap {jump} for a short hop'], attack: ['{attack} to strike. Hold it for a heavy blow', '{dodge} to tumble through danger'], drop: ['Hold {down} and press {jump} to drop through boards'], leap: ['Press {jump} again in midair'], dash: ['Press {dodge} in midair to dash through the veil'], swim: ['Press {jump} in water to swim up'], cling: ['Press toward a wall in midair to hold on', '{jump} to push away from it and climb'], slam: ['In midair, hold {down} and press {special} to break the glass below'], breath: ['Hold {up} and press {special} to breathe on the ice'], shift: ['Press {shift} to step into the other world', 'Gold is solid here, violet is solid there'] };
+
+// ===== data/ways.js =====
+// ---------- ways between rooms, and waylights: what turns a row of rooms into a place worth exploring ----------
+// Both are written here in one line each and added to the rooms they belong to when the game loads.
+// WAYS: a climb between a room and the one under it (or a gap between two side by side) that starts barred. The lever stands on the far side,
+// so the first walk is a journey and every later one has a choice. [id, upper or left room, lower or right room, column in the lower room, style, lever room, lever x, lever row]
+//   styles: steps, ash (boards that fall away), twin (gold and violet, needs Soul Shift), chute (two walls to kick up between, needs Grave Cling), lift, swim, sink (from deep water into a dry room: no boards, you cannot drop through them under water), wind (rising air), bare (the room has its own way up), side
+// LIGHTS: waylights. One stands in every room that would otherwise only be passed through, at the top of a climb. [room, column, row the climb starts from, style, row of the light if it stands on something that is already there]
+const WAYS = [
+  ['heights', 'hmhigh', 'canopy', 17, 'steps', 'hmhigh', 21],
+  ['bough', 'skybough', 'antlers', 21, 'steps', 'skybough', 76],
+  ['boughfoot', 'skybough', 'thornway', 4, 'steps'],
+  ['nest', 'crown', 'nest', 6, 'side', 'nest', 3],
+  ['bazaar', 'market', 'undermarket', 36, 'swim', 'undermarket', 44],
+  ['keel', 'galleries', 'keeldrop', 23, 'steps', 'keeldrop', 27, 8],
+  ['keelfoot', 'keeldrop', 'dlanding', 5, 'steps'],
+  ['store', 'coldstore', 'cellar', 9, 'side', 'cellar', 9],
+  ['flues', 'chimneys', 'cinderflue', 9, 'side'],
+  ['fluefall', 'cinderflue', 'bellows', 54, 'ash', 'cinderflue', 78],
+  ['counted', 'graves', 'store', 9, 'side', 'store', 16],
+  ['unread', 'tower', 'underread', 26, 'side'],
+  ['vigil', 'vigil', 'underread', 83, 'steps', 'underread', 77],
+  ['candles', 'undercroft', 'toyroom', 9, 'side', 'toyroom', 19],
+  ['evening', 'otrial', 'eveningloft', 23, 'twin', 'otrial', 17],
+  ['dig', 'sealedhollow', 'qworks', 9, 'side', 'sealedhollow', 18],
+  ['spoil', 'qcut', 'qslide', 43, 'steps', 'qslide', 51],
+  ['deep', 'sdrop', 'sdeep', 8, 'ash', 'sdeep', 16],
+  ['beacon', 'bbeacon', 'bshore', 41, 'bare', 'bbeacon', 46],
+  ['longdrop', 'gridge', 'longdrop', 12, 'steps'],
+  ['longfoot', 'longdrop', 'glanding', 6, 'steps', 'longdrop', 18],
+  ['melt', 'hsummit', 'longmelt', 8, 'chute'],
+  ['ice', 'hcloister', 'underice', 17, 'steps', 'underice', 10],
+  ['watch', 'otrial', 'owatch', 32, 'steps', 'owatch', 36],
+  ['shrinelift', 'olift', 'oshrine', 30, 'bare', 'oshrine', 20],
+  ['vigillamp', 'wvigil', 'wlanding', 23, 'bare', 'wvigil', 18],
+  ['choirfall', 'cbelfry', 'cchapel', 12, 'chute', 'cbelfry', 28],
+  ['press', 'gpress', 'cbelfry', 8, 'lift', 'gpress', 63],
+  ['loft', 'gloft', 'gboiler', 24, 'lift', 'gloft', 20],
+  ['names', 'vnames', 'vstacks', 40, 'steps', 'vnames', 56],
+  ['taper', 'hwwest', 'hwwell', 12, 'ash', 'hwwell', 18],
+  ['wax', 'hwtrial', 'hwvault', 10, 'steps', 'hwvault', 16],
+  ['tap', 'rdeast', 'rdtap', 12, 'steps', 'rdtap', 18],
+  ['shelf', 'rfwest', 'rfshelf', 31, 'chute', 'rfshelf', 38],
+  ['keep', 'bwtower', 'bwkeep', 33, 'chute', 'bwtower', 28],
+  ['wrack', 'skwest', 'skrace', 9, 'bare', 'skwest', 74],
+  ['ledger', 'ikeast', 'vnames', 14, 'twin', 'ikeast', 20],
+  ['folio', 'ikshrine', 'iktrial', 20, 'steps', 'ikshrine', 18],
+  ['belfryfall', 'stloft', 'strace', 13, 'steps', 'stloft', 41],
+  ['crownbell', 'smbell', 'smeast', 39, 'twin', 'smbell', 14],
+  ['tidefall', 'utfloor', 'utdrop', 26, 'sink', 'utdrop', 22]
+];
+const LIGHTS = [
+  ['shaft', 20, 0, '', 9], ['processional', 32, 13, 'chute'], ['dripcave', 20, 0, '', 9],
+  ['sunkenstep', 11, 0, '', 9], ['qlift', 14, 43, 'steps'], ['qslide', 46, 0, '', 6],
+  ['freeds', 30, 0, '', 11], ['fhollow', 10, 0, '', 13], ['fdeep', 70, 13, 'cap'],
+  ['dsunk', 20, 0, '', 9], ['sflow', 55, 13, 'ash'], ['sdrop', 16, 56, 'ash'],
+  ['gwind', 7, 13, 'wind'], ['gbridge', 35, 0, '', 10], ['hterrace', 40, 13, 'chute'],
+  ['hcrevfoot', 25, 0, '', 15], ['hcloister', 38, 13, 'chute'], ['hspire', 10, 41, 'chute'],
+  ['bdunes', 38, 13, 'steps'], ['blight', 16, 47, 'steps'], ['oclimb', 8, 0, '', 12],
+  ['ostreet', 47, 13, 'steps'], ['ohook', 3, 13, 'steps'], ['wbridge', 54, 13, 'chute'],
+  ['cnave', 3, 13, 'twin'], ['cwest', 30, 13, 'chute'], ['cshaft', 10, 64, 'steps'],
+  ['gwest', 30, 13, 'lift'], ['gpress', 3, 13, 'lift'], ['gwshaft', 3, 64, 'steps'],
+  ['gcrown', 17, 13, 'steps'], ['vwest', 30, 13, 'twin'], ['vshaft', 10, 64, 'steps'],
+  ['hwbridge', 5, 13, 'steps'], ['hwdeep', 44, 13, 'steps'], ['rdlow', 11, 13, 'cap'],
+  ['stdive', 15, 30, 'steps'], ['stnave', 30, 13, 'steps'], ['stlow', 64, 13, 'steps'],
+  ['rfgarden', 34, 13, 'steps'], ['rfdeep', 9, 13, 'steps'], ['bwwall', 5, 13, 'steps'],
+  ['skgap', 5, 13, 'steps'], ['skcave', 25, 13, 'steps'], ['ikshrine', 7, 13, 'steps'],
+  ['iklift', 18, 0, '', 46], ['smwest', 27, 13, 'twin'], ['smhall', 32, 13, 'chute'],
+  ['smstair', 3, 13, 'steps'], ['utfloor', 35, 13, 'steps'], ['utlow', 29, 13, 'steps']
+];
+const wayName = id => { const w = WAYS.find(q => 'way.' + q[0] === id); return w && [ROOMS[w[1]].n, ROOMS[w[2]].n]; };
+const floorOf = R => R.size[1] - 4;
+for (const [id, a, b, c, style, room, lx, ly] of WAYS) {
+  const A = ROOMS[a], B = ROOMS[b], key = 'way.' + id, bar = !!room;
+  if (style === 'side') { // c: the row, in the left room, where the gap starts. Four tiles high
+    const y = c + A.at[1] - B.at[1], W = A.size[0]; A.shape.push(['E', W - 2, c, 2, 4]); B.shape.push(['E', 0, y, 2, 4]); if (bar) { A.shape.push(['D', W - 2, c, 1, 4, key]); B.shape.push(['D', 1, y, 1, 4, key]); }
+  } else {
+    const x = c + B.at[0] - A.at[0], F = floorOf(A); let d = floorOf(B); // d: the first ground under the gap
+    for (const [k, X, Y, w = 1] of B.shape) if ((k === 'S' || k === 'P') && Y > 4 && Y < d && X < c + 4 && X + w > c) d = Y;
+    const wet = style === 'swim' || style === 'sink'; A.shape.push(['E', x, F, 4, 4]); if (!wet) A.shape.push(['P', x, F, 4], ['P', x, F + 2, 4]); else A.shape.push(['W', x, F, 4, 4, ...(style === 'sink' ? ['deep'] : [])]); B.shape.push(['E', c, 0, 4, 2]);
+    if (bar) { A.shape.push(['D', x, F, 4, 1, key]); B.shape.push(['D', c, 0, 4, 1, key]); }
+    if (style === 'swim') B.shape.push(['W', c, 0, 4, 2]);
+    else if (style === 'chute') B.shape.push(['S', c - 1, 2, 1, d - 6], ['S', c + 4, 2, 1, d - 6], ['P', c, 1, 4]);
+    else if (style === 'lift') { B.shape.push(['P', c, 1, 4]); B.things.push(['mover', c, d - 1, { w: 3, up: d - 4, sp: 60 }]); }
+    else if (style !== 'wind') { const k = style === 'ash' ? 'A' : 'P'; B.shape.push(['P', c, 1, 4]); // 1, 4, 7 and 10 from the top: three tiles apart, one jump each
+      if (style === 'twin') { for (let y = 7, i = 0; y < d - 1; y += 3, i++) B.shape.push(['Y', i % 2 ? c - 3 : c + 3, y, 3, 1, i % 2]); B.shape.push(['P', c, 4, 3]); }
+      else for (let y = 4, i = 0; y < d - 1; y += 3, i++) B.shape.push([k, i % 2 ? c + 2 : c - 1, y, 3]); }
+  }
+  if (bar) { const R = ROOMS[room]; R.things.push(['lever', lx, ly ?? floorOf(R) - 1, { door: key }]); }
+}
+for (const [id, x, F, style, top] of LIGHTS) {
+  const R = ROOMS[id]; if (top !== undefined) { R.things.push(['waylight', x, top]); continue; }
+  const S = R.shape, up = style === 'cap' ? 7 : 9;
+  if (style === 'steps' || style === 'ash') { const k = style === 'ash' ? 'A' : 'P'; S.push([k, x, F - 3, 3], [k, x + 3, F - 6, 3]); }
+  if (style === 'twin') S.push(['Y', x, F - 3, 3, 1, 0], ['Y', x + 3, F - 6, 2, 1, 1]);
+  if (style === 'chute') S.push(['S', x + 1, F - 10, 1, 7], ['S', x + 6, F - 8, 1, 5]);
+  if (style === 'lift') R.things.push(['mover', x + 2, F - 1, { w: 3, up: 8, sp: 55 }]);
+  if (style === 'cap') R.things.push(['cap', x + 3, F - 1]);
+  if (style === 'wind') S.push(['U', x + 1, F - 11, 4, 11]);
+  S.push(['S', x + 6, F - up, 5, 1]); R.things.push(['waylight', x + 8, F - up - 1]);
+}
 
 // ===== data/areas.js =====
 // ---------- the 28 area maps, in three tiers. Each room's "region" names the area it is drawn on ----------
@@ -2951,7 +3090,7 @@ const areaOf = R => AREA[R.region || 'yard'];
 const onMap = R => R.showOnMap !== false;
 
 // ===== data/cosmetics.js =====
-// ---------- the wardrobe: looks only, never stats. Free, bought with Bone Shards, or earned by a boss (boss) or an ending (end) ----------
+// ---------- the wardrobe: looks only, never stats. Free, bought with Bone Shards, earned by a boss (boss) or an ending (end), found in a chest (find) or given for lighting waylights (lights) ----------
 // Pieces are drawn in src/player/art.js (drawHat, drawBack). Cloth colours are [dark, middle, light].
 const CLOTH = {
   night: { n: 'Night', c: ['#232338', '#3b3b5c', '#5c5c8a'] },
@@ -2974,12 +3113,17 @@ const HATS = {
   helm: { n: "Smith's Helm", d: 'Orrun hammered it out of a bell. It still rings when you nod.', boss: 'smith' },
   circlet: { n: 'Rime Circlet', d: 'The Abbess wrote your name on it in frost.', boss: 'abbess' },
   crown: { n: 'Paper Crown', d: 'Lighter than the real one, and much kinder.', boss: 'king' },
+  leafcrown: { n: 'Leaf Crown', d: 'The tops of the trees fit you very well.', find: 'in the tops of Hollowroot Forest' },
+  barnacle: { n: 'Barnacle Cap', d: 'They were here first. You are the one being worn.', find: 'in a drowned hold' },
+  chimneypot: { n: 'Chimney Pot', d: 'It smokes a little when you think.', find: 'where the smoke went' },
+  icicles: { n: 'Icicle Crown', d: 'Do not nod at anyone you like.', find: 'under the ice' },
   halo: { n: 'Soul Halo', d: 'Given by the Heart, to whoever woke it.', end: 'soul' },
 };
 const BACKS = {
   scarf: { n: 'Long Scarf', d: 'For windy graveyards.', cloth: 1 },
   cape: { n: 'Travelling Cape', d: 'Every hero has one. Now you are every hero.', cloth: 1, price: 120 },
   lantern: { n: 'Back Lantern', d: 'A lamp on a pole, for the long walks between altars.', price: 150 },
+  kitetail: { n: 'Kite Tail', d: 'Someone let go of the string. You did not.', find: 'where the wind is longest' },
   moth: { n: 'Moth Wings', d: 'They do not fly. They flutter, which is nearly as good.', boss: 'mother' },
   wings: { n: 'Bone Wings', d: 'You found out whose grave it was. These were in it.', boss: 'nameless' },
 };
@@ -2991,6 +3135,9 @@ const EYES = {
   ice: { n: 'Ice', c: '#9fd8ff', price: 40 },
   blood: { n: 'Blood', c: '#ff4a4a', price: 60 },
   void: { n: 'Void', c: '#7a6cff', price: 80 },
+  frostfire: { n: 'Frostfire', c: '#c9f4ff', find: 'among names nobody read' },
+  dawn: { n: 'Dawn', c: '#ffb45e', lights: 10 },
+  beacon: { n: 'Beacon', c: '#fff6c8', lights: 30 },
 };
 const WEAR_KINDS = { hat: HATS, back: BACKS, eye: EYES };
 const WEAR_BOSS = { gravekeeper: 'the Gravekeeper', briar: 'Old Briar', ringer: 'the Drowned Bellringer', smith: 'Orrun, the Last Smith', abbess: 'the Abbess of Names', king: 'King Oswin', mother: 'the Root Mother', nameless: 'the Nameless' };
@@ -3022,7 +3169,7 @@ function buildRoom(id) {
   }
   const r = { id, d, W, H, g, doors, cracks, veils, water, lava, ash, glaze, wind, twin, slag, draft, tide: 0, x: d.at[0] * TS, y: d.at[1] * TS, pw: W * TS, ph: H * TS, fight: new Set() }; setDoors(r, true); return r;
 }
-const doorShut = (r, id) => FIGHT_DOORS.includes(id) ? r.fight.has(id) : /^act\d/.test(id) ? (G.save.actState || 1) < +id[3] : !flag('door.' + id); // act2..., act3...: open from that act on
+const doorShut = (r, id) => FIGHT_DOORS.includes(id) ? r.fight.has(id) : /^act\d/.test(id) ? (G.save.actState || 1) < +id[3] : id.startsWith('way.') && r.fight.size ? true : !flag('door.' + id); // act2..., act3...: open from that act on
 function setDoors(r, now = false) { // writes doors into the grid
   let changed = false; for (const o of r.doors) { const s = doorShut(r, o.id); if (s === o.shut) continue; o.shut = s; o.t = now ? 1 : 0; changed = true; let n = 0; for (let j = o.y; j < o.y + o.h; j++) for (let i = o.x; i < o.x + o.w; i++, n++) r.g[j * r.W + i] = s ? DOOR : o.u[n]; } return changed;
 }
@@ -3116,8 +3263,8 @@ const wearLook = w => { const c = cleanWear(w); return { hat: c.hat, back: c.bac
 const wearNow = () => cleanWear(Wear);
 // free, bought, or earned in this journey (then kept for good)
 function wearOwns(kind, id) {
-  const it = WEAR_KINDS[kind] && WEAR_KINDS[kind][id]; if (!it) return false; if (!it.price && !it.boss && !it.end) return true; const k = kind + '.' + id; if (Wear.owned.includes(k)) return true;
-  if (G.save && (it.boss && flag('boss.' + it.boss) || it.end && flag('end.' + it.end))) { Wear.owned.push(k); keepWear(); return true; } return false;
+  const it = WEAR_KINDS[kind] && WEAR_KINDS[kind][id]; if (!it) return false; if (!it.price && !it.boss && !it.end && !it.find && !it.lights) return true; const k = kind + '.' + id; if (Wear.owned.includes(k)) return true;
+  if (G.save && (it.boss && flag('boss.' + it.boss) || it.end && flag('end.' + it.end) || it.find && flag('found.' + id) || it.lights && lightsLit() >= it.lights)) { Wear.owned.push(k); keepWear(); return true; } return false;
 }
 function putOn(kind, id) { // the same piece again takes it off. Eyes always have a colour
   if (!WEAR_KINDS[kind]) return false; if (kind !== 'eye' && (!id || Wear[kind] === id)) { Wear[kind] = ''; keepWear(); return true; } if (!wearOwns(kind, id)) return false; Wear[kind] = id; keepWear(); return true;
@@ -3202,6 +3349,41 @@ const Cloud = {
 };
 Cloud.load();
 
+// ===== systems/leads.js =====
+// ---------- leads: what the player has seen and could not get past. The journal lists them and the map marks them ----------
+const LEAD = { // shape: [what it is, the skill that opens it]. Nothing here names a hidden wall
+  V: ['A pale veil', 'dash'], C: ['A floor of black glass', 'breaker'], I: ['A wall of ice', 'breath'], B: ['A cracked wall', ''], D: ['A barred way', 'way']
+};
+const wayDoor = k => typeof k === 'string' && k.startsWith('way.');
+// everything still in the way in one room: { k, x, y, n: what, can: the player can open it now }
+function leadsIn(id) {
+  const L = [], seen = new Set(), s = G.save; for (const [k, x, y, w = 1, h = 1, key] of ROOMS[id].shape || []) {
+    const T = LEAD[k]; if (!T || k === 'D' && !wayDoor(key) || seen.has(k + (key || ''))) continue; const skill = T[1];
+    if (k === 'V' ? s.abilities.includes('dash') : flag((k === 'D' ? 'door.' : 'wall.') + key)) continue; seen.add(k + (key || ''));
+    L.push({ k, x: x + w / 2, y: y + h / 2, n: T[0], lever: k === 'D' && ROOMS[id].things.some(t => t[0] === 'lever' && t[3].door === key), can: k === 'B' || k !== 'D' && s.abilities.includes(skill) });
+  } return L;
+}
+function leads() { // the newest chances first: what can be opened now, then what is still closed
+  const out = []; for (const id of Object.keys(G.save.rooms)) if (ROOMS[id]) for (const q of leadsIn(id)) out.push({ ...q, id, room: ROOMS[id].n, area: areaOf(ROOMS[id]).n }); return out.sort((a, b) => b.can - a.can);
+}
+const leadsFor = skill => { const k = { dash: 'V', breaker: 'C', breath: 'I' }[skill]; return k ? Object.keys(G.save.rooms).filter(id => ROOMS[id] && (ROOMS[id].shape || []).some(q => q[0] === k && (k === 'V' || !flag('wall.' + q[5])))) : []; };
+// ---------- waylights ----------
+const lightsLit = () => LIGHTS.filter(l => flag('waylight.' + l[0])).length;
+const lightsOf = area => LIGHTS.filter(l => (ROOMS[l[0]].region || 'yard') === area);
+const bossCount = () => Object.keys(G.save.flags).filter(k => k.startsWith('boss.') && G.save.flags[k]).length;
+// a light draws someone in once another boss has fallen since it was lit
+const visitorAt = id => flag('waylight.' + id) && !flag('guest.' + id) && bossCount() >= G.save.flags['waylight.' + id];
+function nearestSecret(from) { // the closest unopened chest, or way that is still barred, for a waylight to point at
+  const R = ROOMS[from], a = R.region || 'yard', mid = q => [q.at[0] + q.size[0] / 2, q.at[1] + q.size[1] / 2], [x, y] = mid(R); let best = null, bd = 1e9;
+  for (const id in ROOMS) { const q = ROOMS[id]; if (id === from || (q.region || 'yard') !== a || q.showOnMap === false || (q.act || 1) > (G.save.actState || 1) || G.save.rooms[id]) continue; const chest = q.things.some(t => ['chest', 'cache', 'memory', 'fragment'].includes(t[0])); const [u, v] = mid(q), d = Math.hypot(u - x, v - y) - (chest ? 40 : 0); if (d < bd) { bd = d; best = [q, u - x, v - y, chest]; } }
+  if (!best) return ''; const [q, u, v, chest] = best, side = Math.abs(u) > 12 ? (u > 0 ? 'east' : 'west') : '', up = Math.abs(v) > 8 ? (v > 0 ? 'below' : 'above') : ''; return `Something ${chest ? 'glints' : 'waits'} ${[up, side && (up ? 'to the ' : 'further ') + side].filter(Boolean).join(', ') || 'close by'}`;
+}
+const GUESTS = [
+  'I saw it from three rooms away. I had stopped looking for lights.', 'I was going to turn back here. Then there was a lamp.', 'Did you climb all the way up there for a stranger? Take this.', 'My brother went ahead. If he passed your light, he is all right.',
+  'I have walked by this spot for years. It never had a corner before.', 'You can sit under it and hear nothing at all. It is lovely.', 'The big one fell, and the road went quiet. So I came to see it.', 'I counted your lights on the way. I lost count, happily.',
+  'I keep the moths company. They say thank you.', 'I found this on the road. It is yours, I think. Most things are, lately.'
+];
+
 // ===== systems/progress.js =====
 // ---------- what the player owns and what it adds up to ----------
 function stats() {
@@ -3234,11 +3416,13 @@ const notchesLeft = () => NOTCHES - G.save.worn.reduce((a, c) => a + CHARMS[c].c
 function equipBone(id) { const s = BONES[id].slot, e = G.save.equipment; if (e[s] === id) delete e[s]; else e[s] = id; refresh(); store(); }
 function wearCharm(id) { const w = G.save.worn; if (w.includes(id)) w.splice(w.indexOf(id), 1); else if (CHARMS[id].cost <= notchesLeft()) w.push(id); else return false; refresh(); store(); return true; }
 function award(kind, id, quiet) { // everything permanent passes through here, and is saved at once
+  if (kind === 'wear') { const [w, k] = id.split('.'), it = WEAR_KINDS[w][k]; setFlag('found.' + k); wearOwns(w, k); UI.banner(it.n, 'Yours to wear, in the Wardrobe'); Snd.play('legend'); if (G.P) G.P.joy = 1.1; store(); return; } // looks only
   const s = G.save, L = { bone: s.bones, charm: s.charms, weapon: s.weapons, ability: s.abilities, memory: s.memories, key: s.keys, relic: s.relics, trinket: s.trinkets }[kind]; if (kind === 'trinket' && s.sold.includes(id)) return; if (L && L.includes(id)) return; if (L) L.push(id);
   const T = { bone: BONES, charm: CHARMS, weapon: WEAPONS, ability: ABILITIES, key: KEYITEMS, relic: RELICS, trinket: TRINKETS }[kind]; if (kind === 'key') setFlag('key.' + id);
   if (kind === 'fragment') { s.fragments++; refresh(); if (s.fragments % 2 === 0) s.player.health = G.st.hp; if (!quiet) UI.got('fragment', { n: s.fragments % 2 ? 'Soul Fragment' : 'Your soul is whole again', d: s.fragments % 2 ? 'Half of something. Find the other half to gain one health.' : 'Two halves close around each other. You have one more health.' }); }
   else if (kind === 'memory') { if (!quiet) UI.got('memory', { n: MEMORIES[id].t, d: MEMORIES[id].d }); }
   else if (!quiet) UI.got(kind, T[id], id);
+  if (kind === 'ability') { const n = leadsFor(id).length; if (n) later(2.5, () => UI.toast(`${ABILITIES[id].n}: ${n} ${n === 1 ? 'place' : 'places'} you have seen can be opened now. See your journal`, '#5fe3d0')); }
   Snd.play(kind === 'ability' ? 'evolve' : 'legend'); if (G.P) G.P.joy = 1.1; refresh(); store();
 }
 function quest(id, step) { const q = G.save.quests; if ((q[id] ?? -1) >= step) return; q[id] = step; UI.toast(step ? 'Journal updated' : 'Added to your journal', '#5fe3d0'); }
@@ -3366,6 +3550,10 @@ function drawHat(c, k, C, T) {
   else if (k === 'helm') { inked(c, -7, -12, 14, 4, '#6e7383'); inked(c, -5, -14, 10, 2, '#8f95a3'); box(c, -7, -9, 14, 1, '#454a58'); box(c, -4, -11, 1, 1, '#c9ccd6'); box(c, 3, -11, 1, 1, '#c9ccd6'); box(c, -1, -15, 2, 1, Math.sin(T * 4) > 0 ? '#ff9f5a' : '#c0602a'); }
   else if (k === 'circlet') { box(c, -7, -10, 14, 2, INK); box(c, -6, -10, 12, 1, '#a9e5ff'); for (const [x, h] of [[-5, 2], [-1, 4], [4, 2]]) { box(c, x - 1, -10 - h - 1, 3, h + 1, INK); box(c, x, -10 - h, 1, h, '#e6f4ff'); } }
   else if (k === 'crown') { inked(c, -6, -13, 12, 3, '#efe4c6'); for (const [x, h] of [[-6, 2], [-1, 3], [4, 2]]) inked(c, x, -13 - h, 2, h, '#efe4c6'); box(c, -4, -12, 7, 1, '#c9a36a'); }
+  else if (k === 'leafcrown') { box(c, -7, -11, 14, 3, INK); box(c, -6, -10, 12, 1, '#5a3d24'); for (const [x, y, q] of [[-7, -13, 0], [-4, -15, 1], [0, -14, 0], [3, -15, 1], [6, -13, 0]]) { box(c, x - 1, y - 1, 4, 5, INK); box(c, x, y, 2, 3, q ? '#8fbf5a' : '#5d8a3a'); box(c, x + 1, y, 1, 1, '#d6ec9a'); } }
+  else if (k === 'barnacle') { inked(c, -6, -13, 12, 4, '#3f5f63'); inked(c, -4, -15, 7, 2, '#527a7c'); for (const [x, y] of [[-5, -12], [0, -14], [4, -12], [-1, -11]]) { box(c, x, y, 2, 2, '#dfe6d8'); box(c, x, y, 1, 1, '#59727a'); } }
+  else if (k === 'chimneypot') { inked(c, -5, -18, 9, 8, '#a2552a'); inked(c, -6, -19, 11, 2, '#c97a45'); box(c, -4, -16, 1, 5, '#d98a4a'); for (let i = 0; i < 3; i++) { const f = (T * .6 + i / 3) % 1; c.globalAlpha = 1 - f; box(c, -1 + Math.sin(T * 2 + i * 2) * 2 * f, -21 - f * 9, 2 + Math.round(f * 2), 2, '#a7a0a8'); } c.globalAlpha = 1; }
+  else if (k === 'icicles') { box(c, -7, -12, 14, 4, INK); box(c, -6, -11, 12, 2, '#9fd8ff'); for (const [x, h] of [[-6, 3], [-3, 6], [0, 4], [3, 7], [5, 3]]) { box(c, x - 1, -12 - h, 3, h + 1, INK); box(c, x, -11 - h, 1, h, '#f4fdff'); } }
   else if (k === 'halo') { const y = -18 + Math.round(Math.sin(T * 2.2)); box(c, -5, y, 10, 1, '#fff0a8'); box(c, -6, y + 1, 1, 1, '#f0c457'); box(c, 5, y + 1, 1, 1, '#f0c457'); box(c, -5, y + 2, 10, 1, '#c99a2e'); }
 }
 // behind the body: (sx, sy) is the neck, hy the hips
@@ -3373,6 +3561,7 @@ function drawWorn(c, L, sx, sy, hy, q) {
   const k = L.back, C = L.backC, T = q.t || 0, X = Math.round(sx), Y = Math.round(sy);
   if (k === 'scarf') { const P = []; for (let i = 0; i < 9; i++) P.push([X - 4 - i * 1.4, Y + Math.sin(T * 8 - i * .8) * (.3 + i * .2) + i * (.75 - q.lean * .6)]); for (const [x, y] of P) box(c, x - 1, y - 1, 4, 4, INK); P.forEach(([x, y], i) => box(c, x, y, 2, 2, i % 3 === 2 ? C[0] : C[1])); }
   else if (k === 'cape') { const n = Math.max(8, Math.round(hy - sy + 7)); for (let j = 0; j <= n; j++) { const f = j / n, w = Math.sin(T * 5 - j * .5) * f, a = Math.round(X - 4 - f * (6 + q.lean * 6) + w), b = Math.round(X + 2 - f * (2 + q.lean * 4)); box(c, a - 1, Y + j, b - a + 2, 1, INK); box(c, a, Y + j, b - a, 1, j === n ? C[0] : f < .2 ? C[2] : C[1]); } }
+  else if (k === 'kitetail') { const P = []; for (let i = 0; i < 12; i++) P.push([X - 3 - i * 1.5, Y + 2 + Math.sin(T * 6 - i * .7) * (.4 + i * .28) - i * (.25 + q.lean * .5)]); for (const [x, y] of P) box(c, x, y, 2, 1, INK); for (const i of [3, 6, 9]) { const [x, y] = P[i]; inked(c, x - 1, y - 2, 3, 2, i % 2 ? '#c4504a' : '#e0bd4c'); inked(c, x - 1, y + 1, 3, 2, i % 2 ? '#e0bd4c' : '#3fa3a0'); } }
   else if (k === 'lantern') { const tx = X - 7, ty = Y - 12, s = Math.round(Math.sin(T * 3) * 1.5); for (let i = 0; i <= 12; i++) box(c, Math.round(X - 1 + (tx - X + 1) * i / 12), Math.round(Y + 4 + (ty - Y - 4) * i / 12), 1, 1, '#6b4a2a'); box(c, tx + s, ty + 1, 1, 2, INK); inked(c, tx - 1 + s, ty + 3, 3, 4, '#ffcf6a'); box(c, tx + s, ty + 4, 1, 2, '#fff0a8'); }
   else if (k === 'moth') { const f = (Math.sin(T * 7) + 1) / 2, up = Math.round(6 + f * 3); for (let j = 0; j <= up + 2; j++) { const w = Math.round(3 + (j < up * .45 ? j * 1.6 : (up + 2 - j) * 1.1)), y = Y - up + j; box(c, X - 3 - w, y - 1, w + 2, 3, INK); } for (let j = 0; j <= up + 2; j++) { const w = Math.round(3 + (j < up * .45 ? j * 1.6 : (up + 2 - j) * 1.1)), y = Y - up + j; box(c, X - 2 - w, y, w, 1, '#b9a27c'); if (j === Math.round(up * .45)) box(c, X - w, y, 2, 1, '#5fe3d0'); } for (let j = 0; j < 6; j++) { box(c, X - 8 + j, Y + 2 + j, 7 - j, 2, INK); box(c, X - 7 + j, Y + 2 + j, 6 - j, 1, '#8a7558'); } }
   else if (k === 'wings') { const f = Math.sin(T * 2.5) * 1.5, R = RAMP.bone, ex = X - 9, ey = Y - 7 + f; limb(c, X - 1, Y + 1, ex, ey, 1, R); for (const [dx, dy] of [[-6, 3], [-5, 8], [-3, 12]]) limb(c, ex, ey, ex + dx, ey + dy - f * .5, .6, R); }
@@ -4342,6 +4531,11 @@ function drawProp(c, p, x, y, t) {
     case 'nameend': { const on = flag('boss.nameless'); c.globalAlpha = on ? 1 : .3; c.fillStyle = RAMP.rock[1]; c.fillRect(x - 8, y - 20, 16, 20); c.fillStyle = RAMP.rock[2]; c.fillRect(x - 7, y - 22, 14, 2); c.globalAlpha = 1; if (on) shine(x, y - 14, '#d9fff0', 30 + Math.sin(t * 2) * 4, .6); break; } // a plain stone, waiting for a name
     case 'racestart': { const s = memo('racestart', () => { const q = new Paint(22, 34), R = RAMP.rock; q.rect(2, 30, 18, 4, R[0]); q.rect(4, 8, 3, 23, R[2]); q.rect(15, 8, 3, 23, R[1]); q.rect(2, 5, 18, 4, R[2]); q.rect(4, 3, 14, 2, R[3]); q.poly([[8, 10], [14, 10], [15, 20], [7, 20]], (a, b) => b < 14 ? RAMP.gold[3] : RAMP.gold[2]); q.rect(10, 20, 2, 2, RAMP.iron[2]); return q.outline().done(11, 33); }); const sw = p.lit ? Math.sin(p.age * 18) * Math.max(0, p.lit) : 0; c.save(); c.translate(x, y + 1); c.rotate(0); blit(c, s, 0, 0); c.restore(); if (sw) { c.fillStyle = '#ffe0a8'; c.fillRect(Math.round(x - 1 + sw * 3), y - 12, 2, 2); } shine(x, y - 18, '#9fe8ff', 18, .3 + (G.race && G.race.id === p.id ? .4 : 0)); break; } // a shrine bell between two stones: ring it to start a race
     case 'racegoal': { const s = memo('racegoal', () => { const q = new Paint(16, 30), R = RAMP.rock; q.rect(2, 4, 12, 26, R[1]); q.rect(3, 2, 10, 2, R[2]); q.rect(3, 5, 2, 24, R[2]); q.rect(0, 27, 16, 3, R[0]); q.line(7, 10, 9, 14, '#9fe8ff'); q.line(9, 14, 7, 18, '#9fe8ff'); q.line(9, 14, 12, 16, '#9fe8ff'); q.line(8, 12, 5, 14, '#9fe8ff'); q.rect(7, 8, 2, 2, '#9fe8ff'); return q.outline().done(8, 29); }); blit(c, s, x, y + 1); const on = G.race && G.race.id === p.id; shine(x, y - 16, on ? '#ffd08a' : '#9fe8ff', on ? 28 + Math.sin(t * 8) * 4 : 14, on ? .8 : .3); break; } // the far stone of a shrine race, carved with a runner
+    case 'waylight': { // a lamp of old bone. Lit, it warms the whole room; later, someone may be sitting under it
+      blit(c, memo('waylight', () => { const q = new Paint(18, 34); q.cap(9, 32, 9, 15, 1.4, RAMP.bone); q.rect(4, 31, 11, 2, RAMP.bone[1]); q.rect(4, 4, 10, 10, RAMP.bone[2]); q.rect(5, 5, 8, 8, '#1c1820'); q.rect(3, 2, 12, 2, RAMP.bone[3]); q.rect(3, 14, 12, 2, RAMP.bone[1]); q.px(9, 1, RAMP.bone[4]); return q.outline().done(9, 33); }), x, y);
+      if (p.on) { const f = .92 + Math.sin(t * 6 + p.x) * .05; c.fillStyle = '#ffb45e'; c.fillRect(x - 3, y - 26, 6, 6); c.fillStyle = '#fff0c0'; c.fillRect(x - 1, y - 25, 3, 4); shine(x, y - 23, '#ffd08a', 46 * f, .6); lampAt(x, y - 23, 190 * f, '#ffe2b0'); }
+      else { c.globalAlpha = .35 + Math.sin(t * 2.4 + p.x) * .25; c.fillStyle = '#ffd08a'; c.fillRect(x - 1, y - 24, 2, 3); c.globalAlpha = 1; shine(x, y - 23, '#ffd08a', 12, .3); }
+      if (p.guest) { const b = Math.sin(t * 1.6) * 1.5, X = x + 15, Y = Math.round(y - 9 + b); c.globalAlpha = .85; blit(c, memo('wayguest', () => { const q = new Paint(16, 18); q.blob(8, 7, 5.5, 5.5, RAMP.bone); q.rect(3, 8, 10, 7, RAMP.bone[3]); for (const i of [3, 7, 11]) q.rect(i, 15, 2, 2, RAMP.bone[2]); q.rect(5, 6, 2, 3, INK); q.rect(9, 6, 2, 3, INK); return q.outline().done(8, 9); }), X, Y); c.globalAlpha = 1; shine(X, Y, '#d9fff0', 20, .5); } break; }
     case 'citylamp': { const s = memo('clamp', () => { const q = new Paint(18, 52); q.cap(9, 50, 9, 14, 1.6, RAMP.gold); q.rect(5, 49, 9, 2, RAMP.gold[1]); q.rect(4, 3, 11, 11, RAMP.gold[2]); q.rect(5, 4, 9, 9, '#ffe7b0'); q.rect(3, 1, 13, 2, RAMP.gold[3]); q.rect(3, 14, 13, 2, RAMP.gold[1]); q.px(9, 0, RAMP.gold[4]); return q.outline().done(9, 51); }); blit(c, s, x, y); if (p.lit) { const f = .9 + Math.sin(t * 7 + p.x) * .05; shine(x, y - 42, '#ffd08a', 40 * f, .65); lampAt(x, y - 42, 140 * f, '#ffd9a0'); } else { c.fillStyle = '#1c1820'; c.fillRect(x - 4, y - 47, 9, 9); c.fillStyle = 'rgba(255,180,94,' + (.25 + Math.sin(t * 2 + p.x) * .15).toFixed(2) + ')'; c.fillRect(x - 1, y - 41, 3, 2); } break; }
     case 'lamp': { const s = memo('lamp', () => { const q = new Paint(16, 48); q.cap(8, 46, 8, 14, 1.2, RAMP.iron); q.rect(5, 45, 7, 2, RAMP.iron[1]); q.rect(5, 4, 7, 9, '#ffe0a8'); q.rect(6, 5, 5, 7, '#ffc27a'); q.rect(4, 2, 9, 2, RAMP.iron[2]); q.rect(4, 13, 9, 2, RAMP.iron[1]); q.px(8, 1, RAMP.iron[3]); return q.outline().done(8, 47); }); blit(c, s, x, y); const f = .85 + Math.sin(t * 9 + p.x) * .05 + Math.sin(t * 23 + p.x) * .04; shine(x, y - 38, '#ffb45e', 34 * f, .55); lampAt(x, y - 36, 118 * f, '#ffc98c'); break; }
     case 'orb': { const s = memo('orb', () => { const q = new Paint(20, 34); q.cap(10, 32, 10, 16, 1.4, RAMP.iron); q.rect(5, 31, 11, 2, RAMP.iron[1]); q.cap(10, 17, 4, 11, 1.3, RAMP.iron, 1); q.cap(10, 17, 16, 11, 1.3, RAMP.iron, 1); q.blob(10, 9, 6, 6, ['#5398c1', '#91cde2', '#e0f8ff', '#ffffff']); return q.outline().done(10, 33); }); blit(c, s, x, y); const f = .9 + Math.sin(t * 1.3 + p.x) * .1; shine(x, y - 24, '#91cde2', 36 * f, .55); lampAt(x, y - 24, 118 * f, '#b4e2f4'); break; }
@@ -5030,6 +5224,7 @@ function spawnThings(r) {
     if (k === 'lastcrown') p.use = flag('boss.provost') ? 'Take the crown' : null; if (k === 'tidegate') p.use = 'Open the tide'; if (k === 'nameend') p.use = flag('boss.nameless') ? 'Say your name' : null; // the three endings of Act Three
     if (k === 'racestart') p.use = 'Ring the shrine bell'; // a shrine race: ring the bell, then reach the far stone before par
     if (k === 'citylamp') { p.lit = flag('citylamp.' + o.id); if (!p.lit) p.use = 'Light the lamp'; } // one of the eight lost lamps of the city
+    if (k === 'waylight') { p.on = flag('waylight.' + r.id); p.guest = visitorAt(r.id); p.use = !p.on ? 'Light the lamp' : p.guest ? 'Talk' : null; }
     if (k === 'chest') { p.open = once; if (!once) p.use = 'Open'; } if (k === 'altar') p.use = 'Rest'; if (k === 'lever') { p.on = flag('door.' + o.door); p.hit = !p.on; if (!p.on) p.use = 'Pull'; } if (k === 'target') { p.on = flag('door.' + o.door); p.hit = !p.on; } // a target only something thrown can hit
     if (o.npc) p.use = NPCS[o.npc].silent ? 'Look closer' : 'Talk'; if (k === 'gate' && !flag('door.' + o.door)) p.use = 'Open the gate'; if (k === 'door' && !flag('door.' + (o.id || 'forest'))) p.use = o.id === 'cathedral' ? 'Listen at the door' : 'Touch the door'; if (k === 'choir' && !has('cling')) p.use = 'Sing the last note'; if (k === 'anvil' && !has('breaker')) p.use = 'Strike the anvil'; if (k === 'mirror' && !has('shift')) p.use = 'Touch the glass'; if (k === 'soulheart') p.use = flag('end.soul') ? 'Listen' : 'Come home'; if (k === 'font' && !has('breath')) p.use = 'Breathe in'; if (k === 'icicle') { p.home = y; p.vy = 0; p.st = 0; p.w = 0; } if (k === 'loom' && !has('dash')) p.use = 'Touch the threads'; if (k === 'shrine' && !has(o.skill)) p.use = { lung: 'Breathe the black water', gale: 'Take up the cloak', ember: 'Step into the embers', hook: 'Take down the hook' }[o.skill]; if (['memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(k)) p.use = 'Take'; if (k === 'pedestal' && !once) p.use = 'Take the key';
     if (k === 'cache') p.hit = true; if (k === 'stair') p.use = 'Ride the Lantern Stair'; G.props.push(p);
@@ -5074,6 +5269,7 @@ function useProp(p) {
     case 'nameend': G.white = 1; Snd.play('win'); FX.ring(p.x, p.y - 30, 150, '#d9fff0', 1.2, 9); setFlag('end.noname'); store(); UI.ending('noname'); break;
     case 'racestart': { G.race = { id: p.id, par: p.par, t0: G.time, room: G.room.id }; p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 20, 30, '#9fe8ff', .5, 3); UI.toast(`Run! Reach the far stone in ${p.par} seconds`, '#9fe8ff'); break; }
     case 'remember': if (G.co) UI.toast('Remembering is done alone. Leave the party first', '#c08bff'); else UI.remember(); break;
+    case 'waylight': lightWay(p); break;
     case 'citylamp': { p.use = null; p.lit = 1; setFlag('citylamp.' + p.id); const n = CITYLAMPS.filter(i => flag('citylamp.' + i)).length; Snd.play('altar'); FX.ring(p.x, p.y - 38, 50, '#ffd08a', .7, 4); FX.burst(p.x, p.y - 38, 14, ['#ffd08a', '#fff0c0'], 90, .5); UI.toast(n + ' of 8 city lamps ' + (n === 1 ? 'is' : 'are') + ' lit', '#ffd08a'); if (n >= CITYLAMPS.length && !flag('lamps.all')) { setFlag('lamps.all'); setFlag('door.ninthdoor'); UI.toast('All eight lamps burn. High in the Strongvaults, something wakes', '#ffb45e'); quake(4); } store(); break; }
     case 'shrine': p.use = null; G.white = .9; Snd.play('altar'); FX.ring(p.x, p.y - 20, 70, SHRINE[p.skill], .8, 6); award('ability', p.skill); store(); break;
     case 'loom': p.use = null; G.white = .9; award('ability', 'dash'); quest('forest', 2); store(); break;
@@ -5091,7 +5287,14 @@ function goThrough(p) { // a fade, and you are on the other side of the door
   const P = G.P; if (!p.to || G.fadeTo || P.dead || G.room.fight.size) return; P.vx = 0; P.lock = 9; Snd.play('gate'); if (G.co) G.co.scope = null;
   G.fadeTo = { t: .35, fn: () => { enterRoom(p.to, p.at[0] * TS + 8, (p.at[1] + 1) * TS); P.vx = P.vy = 0; P.lock = .25; P.inv = Math.max(P.inv, .5); P.face = p.face || P.face; Snd.play('step'); } };
 }
-function pullLever(p) { if (p.on || G.room.fight.size) return; p.on = true; p.use = null; p.hit = false; setFlag('door.' + p.door); Snd.play('lever'); quake(4); FX.burst(p.x, p.y - 10, 8, '#f0c457', 90, .3); if (setDoors(G.room)) { G.room.dirty = true; Snd.play('gate'); } UI.toast(p.door === 'hatch' ? 'Something opens far above' : p.door === 'loomHatch' ? 'The boards to the village swing open' : p.door === 'stairDoor' ? 'The bar lifts. Hallowmere is through the doors' : p.door === 'culvert' ? 'The grate swings open onto the old graves' : p.door === 'galeGate' ? 'The gate to the Galestep swings open, and the wind comes in' : 'A door grinds open', '#f0c457'); store(); }
+function lightWay(p) { // a light at the top of a climb. It shows where to go next, draws the rooms around it, and brings someone in later on
+  const s = G.save, id = G.room.id, a = areaOf(G.room.d);
+  if (p.on) { if (!p.guest) return; p.guest = 0; p.use = null; setFlag('guest.' + id); const n = Object.keys(s.flags).filter(k => k.startsWith('guest.')).length; UI.toast('\u201c' + GUESTS[(n * 7 + id.length) % GUESTS.length] + '\u201d', '#d9fff0'); spill(p.x, p.y - 8, 20); if (G.co) G.co.tell('loot', 20, p.x, p.y - 8); if (n % 3 === 0) addMat('ember', 1); else addMat('dust', 2); s.player.health = G.st.hp; FX.soul(p.x, p.y - 12, '#d9fff0', 18); Snd.play('item'); store(); return; }
+  p.on = 1; p.use = null; setFlag('waylight.' + id, bossCount() + 1); Snd.play('altar'); FX.ring(p.x, p.y - 20, 70, '#ffe2a0', .8, 5); FX.burst(p.x, p.y - 20, 16, ['#ffd08a', '#fff0c0'], 90, .6); spill(p.x, p.y - 8, 15); if (G.co) G.co.tell('loot', 15, p.x, p.y - 8);
+  const all = lightsOf(a.id), n = all.filter(l => flag('waylight.' + l[0])).length, tip = nearestSecret(id); UI.toast(`Waylight ${n} of ${all.length} in ${a.n}`, '#ffd08a'); if (tip) later(1.6, () => UI.toast(tip, '#ffe2a0'));
+  if (n === all.length && !flag('waylights.' + a.id)) { setFlag('waylights.' + a.id); later(3, () => { addMat('ember', 2); UI.toast(`Every waylight burns in ${a.n}`, '#ffb45e'); }); } store();
+}
+function pullLever(p) { if (p.on || G.room.fight.size) return; p.on = true; p.use = null; p.hit = false; setFlag('door.' + p.door); Snd.play('lever'); quake(4); FX.burst(p.x, p.y - 10, 8, '#f0c457', 90, .3); if (setDoors(G.room)) { G.room.dirty = true; Snd.play('gate'); } UI.toast(p.door === 'hatch' ? 'Something opens far above' : p.door === 'loomHatch' ? 'The boards to the village swing open' : p.door === 'stairDoor' ? 'The bar lifts. Hallowmere is through the doors' : p.door === 'culvert' ? 'The grate swings open onto the old graves' : p.door === 'galeGate' ? 'The gate to the Galestep swings open, and the wind comes in' : wayName(p.door) ? `A way opens between ${wayName(p.door)[0]} and ${wayName(p.door)[1]}` : 'A door grinds open', '#f0c457'); store(); }
 function breakUrn(p) { p.gone = true; G.felled.add(p.key); Snd.play('bone'); Snd.play('block'); FX.burst(p.x, p.y - 7, 12, ['#6f4d37', '#96704b', '#4a3229'], 110, .5); spill(p.x, p.y - 4, irnd(1, 3)); }
 function hitProp(p) {
   if (p.k === 'urn') { breakUrn(p); if (G.co) G.co.tell('urn', p.key); } else if (p.k === 'cache') { take(p); Snd.play('crit'); FX.burst(p.x, p.y - 7, 16, ['#efe4c6', '#cdbb9b'], 130, .6); spill(p.x, p.y - 6, p.n); if (G.co) G.co.tell('loot', p.n, p.x, p.y - 6); } else if (p.k === 'lever' || p.k === 'target') pullLever(p);
@@ -5228,7 +5431,7 @@ function tick(dt = TICK) {
 // so everyone still sees everyone. Without it, those two would each be missing from the other's game.
 const TRYSTERO = 'https://esm.sh/trystero@0.27.0'; // pinned: its API changes between versions
 const APP = 'bonesoul-adventure-coop-1';
-const PARTY_MAX = 4, NET_V = 5; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const PARTY_MAX = 4, NET_V = 6; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
 const cleanName = s => String(s || '').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 const randomId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => CODE_ABC[b % CODE_ABC.length]).join('');
@@ -5404,7 +5607,7 @@ const Co = {
   catchUp() { // what changed may be right here
     const r = G.room; this.doors(); for (const k of r.cracks) if (!k.gone && flag('wall.' + k.id)) { breakCrack(r, k); r.dirty = true; Snd.play('boom'); FX.smoke((k.x + k.w / 2) * TS, (k.y + k.h) * TS, 20, '#565562'); }
     for (const [k, x, y, w = 1, h = 1, key] of r.d.shape || []) if (k === 'H' && flag('wall.' + key) && r.g[y * r.W + x] !== AIR) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) r.g[j * r.W + i] = AIR; r.dirty = true; Snd.play('clink'); } // a hidden wall a friend rang open
-    for (const p of G.props) { if (p.key && flag('got.' + p.key)) { if (p.k === 'chest') { p.open = true; p.use = null; } else { p.gone = true; p.use = null; } } if (p.k === 'lever' && !p.on && flag('door.' + p.door)) { p.on = true; p.use = null; p.hit = false; } if (p.k === 'gate' && flag('door.' + p.door)) p.use = null; if (p.k === 'leap' && G.save.abilities.includes('leap')) p.gone = true; if (p.k === 'loom' && G.save.abilities.includes('dash')) p.use = null; if (p.k === 'choir' && G.save.abilities.includes('cling')) p.use = null; if (p.k === 'anvil' && G.save.abilities.includes('breaker')) p.use = null; if (p.k === 'mirror' && G.save.abilities.includes('shift')) p.use = null; if (p.k === 'font' && G.save.abilities.includes('breath')) p.use = null; if (p.k === 'door' && flag('door.' + (p.id || 'forest'))) p.use = null; }
+    for (const p of G.props) { if (p.key && flag('got.' + p.key)) { if (p.k === 'chest') { p.open = true; p.use = null; } else { p.gone = true; p.use = null; } } if (p.k === 'lever' && !p.on && flag('door.' + p.door)) { p.on = true; p.use = null; p.hit = false; } if (p.k === 'waylight' && !p.on && flag('waylight.' + r.id)) { p.on = 1; p.use = null; } if (p.k === 'gate' && flag('door.' + p.door)) p.use = null; if (p.k === 'leap' && G.save.abilities.includes('leap')) p.gone = true; if (p.k === 'loom' && G.save.abilities.includes('dash')) p.use = null; if (p.k === 'choir' && G.save.abilities.includes('cling')) p.use = null; if (p.k === 'anvil' && G.save.abilities.includes('breaker')) p.use = null; if (p.k === 'mirror' && G.save.abilities.includes('shift')) p.use = null; if (p.k === 'font' && G.save.abilities.includes('breath')) p.use = null; if (p.k === 'door' && flag('door.' + (p.id || 'forest'))) p.use = null; }
   },
   // item cards would cover the screen while the others play on, so finds are announced instead
   found(kind, it, id) { if (kind === 'ability') return this.learned(id); UI.banner(it.n, kind === 'memory' ? 'A memory. Read it in your journal' : kind === 'fragment' ? it.d : 'For the whole party'); if (['bone', 'weapon', 'charm'].includes(kind)) this.tip(); },
@@ -5494,8 +5697,11 @@ function drawMap(c) {
       if (k === 'npc') { if (o.npc === 'smith') box(x, y - 1, '#ff9a52'); else if (o.npc === 'collector') box(x, y - 1, '#f0c457'); else dot(x, y - 1, '#ad78cc'); }
       if (k === 'boss' && !flag('boss.' + o.id)) dot(x, y - 2, '#ff8b74', 6); if (k === 'stair') box(x, y - 2, flag('stair.' + o.id) ? '#9fd0ff' : '#4a5a70'); if (k === 'chest' && MAPV.chests && G.save.keys.includes('pinChests') && !flag('got.' + id + '.chest.' + o.id)) box(x, y - 1, '#d9c9a3'); }
     for (const q of R.shape) if (q[0] === 'D' && !FIGHT.includes(q[5]) && !(/^act\d/.test(q[5]) ? (s.actState || 1) >= +q[5][3] : flag('door.' + q[5]))) dot(q[1] + q[3] / 2, q[2] + q[4] / 2, /^act\d/.test(q[5]) ? '#9fd0ff' : '#f0c457', 4);
+    for (const q of leadsIn(id)) if (q.k !== 'D') dot(q.x, q.y, q.can ? '#7dff9a' : '#8a7f95', 4); // something in the way: green once you can open it
+    for (const [k, x, y] of R.things) if (k === 'waylight') { const lit = flag('waylight.' + id); if (lit && visitorAt(id)) dot(x, y - 1, '#d9fff0', 5); else box(x, y - 1, lit ? '#ffd08a' : '#5a4d3a'); }
     if (s.remains && s.remains.room === id) dot(s.remains.x / TS, s.remains.y / TS - .8, '#fffbea', 5);
-    if (G.co) for (const m of G.co.mates.values()) if (m.on && m.room === id) dot(m.x / TS, m.y / TS - .8, m.eye); if (here && G.P) { dot(G.P.x / TS, G.P.y / TS - .8, '#fffbea', 8); dot(G.P.x / TS, G.P.y / TS - .8, '#5fe3d0', 6); } // you: ringed in white, so a friend in the same colour never looks like you if (!tiny && how === 2) names[here ? 'unshift' : 'push']([R.n, X + W / 2, Y, H, here]);
+    if (G.co) for (const m of G.co.mates.values()) if (m.on && m.room === id) dot(m.x / TS, m.y / TS - .8, m.eye); if (here && G.P) { dot(G.P.x / TS, G.P.y / TS - .8, '#fffbea', 8); dot(G.P.x / TS, G.P.y / TS - .8, '#5fe3d0', 6); } // you: ringed in white, so a friend in the same colour never looks like you
+    if (!tiny && how === 2) names[here ? 'unshift' : 'push']([R.n, X + W / 2, Y, H, here]);
   }
   if (G.co) for (const m of G.co.mates.values()) if (m.on && m.room && ROOMS[m.room] && !ids.includes(m.room) && (world || (ROOMS[m.room].region || 'yard') === reg)) { const R = ROOMS[m.room], X = ox + R.at[0] * Z + m.x / TS * Z, Y = oy + R.at[1] * Z + m.y / TS * Z; g.fillStyle = m.eye; g.beginPath(); g.arc(X, Y, 5, 0, 7); g.fill(); } // a friend in a room you cannot see yet still shows
   const used = []; g.textAlign = 'center'; const label = (n, x, y, h, here, col) => { const w = g.measureText(n).width / 2 + 3, X = clamp(x, w, c.width - w), at = [y - 3, y + h + 12, y - 17, y + h + 26, y - 31, y + h + 40, y - 45].find(Y => Y > 28 && Y < c.height - 3 && !used.some(u => Math.abs(u[0] - X) < u[2] + w && Math.abs(u[1] - Y) < 13)); if (!at) return; used.push([X, at, w]); g.fillStyle = col || (here ? '#efe4c6' : '#a79d8c'); g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = '#120f1a'; g.strokeText(n, X, at); g.fillText(n, X, at); };
@@ -5569,7 +5775,7 @@ const UI = {
     const s = G.save, have = s.player.shards, none = kind => `<button class="pick ${Wear[kind] ? '' : 'on'}" data-a="wearPick" data-k="${kind}" data-id=""><canvas class="px" data-icon="wear:${kind}." width="64" height="64"></canvas><span>Nothing</span></button>`;
     const picks = (kind, T) => Object.entries(T).map(([id, it]) => { const ic = `<canvas class="px" data-icon="wear:${kind}.${id}" width="64" height="64"></canvas>`, tip = esc(it.d || it.n);
       if (wearOwns(kind, id)) return `<button class="pick ${Wear[kind] === id ? 'on' : ''}" data-a="wearPick" data-k="${kind}" data-id="${id}" title="${tip}">${ic}<span>${esc(it.n)}</span></button>`;
-      const poor = have < (it.price || 0); return `<div class="pick lock" title="${tip}">${ic}<span>${esc(it.n)}</span>${it.price ? btn('wearBuy', `${it.price} shards`, 'sm buy', `data-k="${kind}" data-id="${id}" ${poor ? 'disabled' : ''}`) : `<small>${it.boss ? 'Beat ' + esc(WEAR_BOSS[it.boss]) : 'Restart the Heart'}</small>`}</div>`; }).join('');
+      const poor = have < (it.price || 0); return `<div class="pick lock" title="${tip}">${ic}<span>${esc(it.n)}</span>${it.price ? btn('wearBuy', `${it.price} shards`, 'sm buy', `data-k="${kind}" data-id="${id}" ${poor ? 'disabled' : ''}`) : `<small>${it.boss ? 'Beat ' + esc(WEAR_BOSS[it.boss]) : it.find ? 'Hidden ' + esc(it.find) : it.lights ? `Light ${it.lights} waylights (${lightsLit()})` : 'Restart the Heart'}</small>`}</div>`; }).join('');
     const dyes = which => `<div class="swatches">${Object.entries(CLOTH).map(([id, c]) => `<button class="swatch ${Wear[which] === id ? 'on' : ''}" data-a="wearDye" data-k="${which}" data-id="${id}" title="${c.n}" aria-label="${c.n}" style="background:${c.c[1]}"></button>`).join('')}</div>`;
     return `<div class="inv wearing"><div><canvas class="px" id="doll" width="72" height="76"></canvas><p class="purse"><b>${have}</b> Bone Shards to spend</p><p class="note">Looks only: nothing here changes how you fight. You keep your outfit in every journey, and friends see it.</p>${G.co ? '<p class="note">In a party your eyes show your seat colour, so everyone can tell you apart.</p>' : ''}</div><div><h3>Hats</h3><div class="picks">${none('hat')}${picks('hat', HATS)}</div><h3>Hat colour <small>for the cap, the top hat and the flower</small></h3>${dyes('hatCol')}</div><div><h3>On your back</h3><div class="picks">${none('back')}${picks('back', BACKS)}</div><h3>Cloth colour <small>for the scarf and the cape</small></h3>${dyes('backCol')}<h3>Eyes</h3><div class="picks">${picks('eye', EYES)}</div></div></div>`;
   },
@@ -5582,13 +5788,16 @@ const UI = {
   collector() { const s = G.save, L = s.trinkets; this.show('collector', `<section class="panel"><header><h2>Mister Penny's stall</h2><div><span class="purse">${s.player.shards} Bone Shards</span>${btn('close', 'Leave')}</div></header><div class="body">${s.mats.moss ? `<div class="list"><div class="row"><canvas class="px ic" data-icon="mat:moss" width="64" height="64"></canvas><div><b>Grotto Moss <small>(${s.mats.moss})</small></b><p>He pays ${MOSS_PRICE} shards a handful. He says it is for his pillow.</p></div>${btn('sellMoss', `Sell all for ${s.mats.moss * MOSS_PRICE}`, 'pri sm')}</div></div>` : ''}${L.length ? `<div class="list">${L.map(k => `<div class="row"><canvas class="px ic" data-icon="trinket:${k}" width="64" height="64"></canvas><div><b>${esc(TRINKETS[k].n)}</b><p>${esc(TRINKETS[k].d)}</p></div>${btn('sell', `Sell for ${TRINKETS[k].price}`, 'pri sm', `data-id="${k}"`)}</div>`).join('')}</div>` : '<p class="note">Nothing to sell yet. Small lost things hide all over the kingdom.</p>'}<p class="note">${s.sold.length} of ${Object.keys(TRINKETS).length} sold to him so far.</p></div></section>`); this.icons(); },
   t_map() { const s = G.save, here = areaHere(), list = AREAS.filter(a => Object.keys(ROOMS).some(id => (ROOMS[id].region || 'yard') === a.id && showsAs(id)) || a.id === (G.room && G.room.d.region)), A = AREA[here];
     const tip = MAPV.view === 'world' ? 'Scroll or use the + and − buttons to zoom, and drag to look around.' : !A.sketch ? (s.keys.includes(A.map) ? 'Faint rooms are ones you have only heard about.' : 'You remember where you have been. Someone nearby may sell a map of the rest.') : !mapOwned(A.id) ? `Rooms here go on a map only once you own it. ${/^Found/.test(A.src) ? 'It is ' + A.src[0].toLowerCase() + A.src.slice(1) + '.' : A.src + ' sells it.'}` : s.hasQuill ? `Faint rooms are on the map but not yet walked. Your Quill sketches what you have seen whenever you rest${SET.mapSync ? ', and at once with Map sync on' : ''}.` : 'Faint rooms are on the map but not yet walked. Without a Quill, nothing you see is added.';
-    return `<div class="mapbar">${btn('mapView', MAPV.view === 'world' ? 'This area' : 'Whole world', 'sm')}${MAPV.view === 'area' ? `<select id="maparea" aria-label="Area">${list.map(a => `<option value="${a.id}" ${a.id === here ? 'selected' : ''}>${esc(a.n)}</option>`).join('')}</select>` : ''}${btn('mapZoom', '−', 'sm', 'data-id="-1" aria-label="Zoom out"')}${btn('mapZoom', '+', 'sm', 'data-id="1" aria-label="Zoom in"')}${btn('mapCenter', 'Center', 'sm')}${s.keys.includes('pinChests') ? `<label class="opt mini"><input type="checkbox" id="mapchests" ${MAPV.chests ? 'checked' : ''}> Chests</label>` : '<span class="note">Chest pins: Linnet sells them</span>'}${s.hasQuill ? '<span class="quill">Quill</span>' : ''}</div><canvas id="bigmap" class="px" width="1136" height="400"></canvas><p class="legend"><span><i class="you" style="--c:#5fe3d0"></i>You</span><span><i style="--c:#ffc27a"></i>Altar (ringed: you can travel there)</span><span><i style="--c:#ad78cc"></i>Person</span><span><i class="sq" style="--c:#ff9a52"></i>Forge</span><span><i class="sq" style="--c:#f0c457"></i>Stall</span><span><i class="sq" style="--c:#d9c9a3"></i>Chest</span><span><i class="sq" style="--c:#9fd0ff"></i>Lantern Stair</span><span><i style="--c:#ff8b74"></i>Boss</span><span><i style="--c:#f0c457"></i>Locked door</span><span><i style="--c:#9fd0ff"></i>Sealed until a later act</span><span><i style="--c:#fffbea"></i>Your lost shards</span>${G.co ? ' <span><i style="--c:#a79d8c"></i>Friends, each in their own colour</span>' : ''}</p><p class="note">${tip}</p>`; },
-  t_journal() { const s = G.save; return `<div class="cols"><div><h3>Quests</h3>${Object.entries(s.quests).map(([k, v]) => QUESTS[k] ? `<div class="row ${v >= QUESTS[k].steps.length - 1 ? 'done' : ''}"><div><b>${QUESTS[k].n}</b><p>${esc(QUESTS[k].steps[clamp(v, 0, 9)])}</p></div></div>` : '').join('')}<h3>Memories <small>${s.memories.length} of ${Object.keys(MEMORIES).length}</small></h3>${s.memories.map(m => `<div class="row"><canvas class="px ic" data-icon="memory:${m}" width="64" height="64"></canvas><div><b>${MEMORIES[m].t}</b><p>${esc(MEMORIES[m].d)}</p></div></div>`).join('') || '<p class="note">None yet. They glow violet.</p>'}</div><div><h3>People <small>${Object.keys(NPCS).filter(k => !NPCS[k].silent && !k.startsWith('kiosk') && flag('met.' + k)).length} met</small></h3>${Object.keys(NPCS).filter(k => !NPCS[k].silent && !k.startsWith('kiosk') && flag('met.' + k)).map(k => `<div class="row"><div><b>${esc(NPCS[k].n)}</b>${HOMES[k] && HOMES[k]() ? ' <small>lives in town now</small>' : ''}<p>${esc(NPCS[k].role || '')}${NPCS[k].story ? (flag('story.' + k) ? '. You know their story' : '. Ask them who they are') : ''}</p></div></div>`).join('') || '<p class="note">Nobody yet.</p>'}</div></div>`; },
+    return `<div class="mapbar">${btn('mapView', MAPV.view === 'world' ? 'This area' : 'Whole world', 'sm')}${MAPV.view === 'area' ? `<select id="maparea" aria-label="Area">${list.map(a => `<option value="${a.id}" ${a.id === here ? 'selected' : ''}>${esc(a.n)}</option>`).join('')}</select>` : ''}${btn('mapZoom', '−', 'sm', 'data-id="-1" aria-label="Zoom out"')}${btn('mapZoom', '+', 'sm', 'data-id="1" aria-label="Zoom in"')}${btn('mapCenter', 'Center', 'sm')}${s.keys.includes('pinChests') ? `<label class="opt mini"><input type="checkbox" id="mapchests" ${MAPV.chests ? 'checked' : ''}> Chests</label>` : '<span class="note">Chest pins: Linnet sells them</span>'}${s.hasQuill ? '<span class="quill">Quill</span>' : ''}</div><canvas id="bigmap" class="px" width="1136" height="400"></canvas><p class="legend"><span><i class="you" style="--c:#5fe3d0"></i>You</span><span><i style="--c:#ffc27a"></i>Altar (ringed: you can travel there)</span><span><i style="--c:#ad78cc"></i>Person</span><span><i class="sq" style="--c:#ff9a52"></i>Forge</span><span><i class="sq" style="--c:#f0c457"></i>Stall</span><span><i class="sq" style="--c:#d9c9a3"></i>Chest</span><span><i class="sq" style="--c:#9fd0ff"></i>Lantern Stair</span><span><i style="--c:#ff8b74"></i>Boss</span><span><i style="--c:#f0c457"></i>Locked door</span><span><i style="--c:#9fd0ff"></i>Sealed until a later act</span><span><i style="--c:#7dff9a"></i>You can open this now</span><span><i style="--c:#8a7f95"></i>In your way for now</span><span><i class="sq" style="--c:#ffd08a"></i>Waylight</span><span><i style="--c:#d9fff0"></i>Your lost shards, or a visitor</span>${G.co ? ' <span><i style="--c:#a79d8c"></i>Friends, each in their own colour</span>' : ''}</p><p class="note">${tip}</p>`; },
+  leadList() { // what you have seen and could not get past yet
+    const L = leads(), g = Object.keys(G.save.rooms).filter(id => ROOMS[id] && visitorAt(id)); if (!L.length && !g.length) return ''; const by = new Map(); for (const q of L) { const k = q.id + q.k; if (!by.has(k)) by.set(k, q); } const all = [...by.values()], show = all.slice(0, 14);
+    return `<h3>Places to go back to <small>${all.length + g.length}</small></h3>${g.map(id => `<div class="row"><div><b>Someone is at your waylight</b><p>${esc(ROOMS[id].n)}</p></div></div>`).join('')}${show.map(q => `<div class="row lead ${q.can ? 'can' : ''}"><div><b>${q.n}</b> <small>${q.can ? 'you can open this now' : q.lever ? 'there is a lever in this room' : q.k === 'D' ? 'opens from the other side' : 'not yet'}</small><p>${esc(q.room)}, ${esc(q.area)}</p></div></div>`).join('')}${all.length > show.length ? `<p class="note">And ${all.length - show.length} more. The map marks them all.</p>` : ''}`; },
+  t_journal() { const s = G.save; return `<div class="cols"><div><h3>Quests</h3>${Object.entries(s.quests).map(([k, v]) => QUESTS[k] ? `<div class="row ${v >= QUESTS[k].steps.length - 1 ? 'done' : ''}"><div><b>${QUESTS[k].n}</b><p>${esc(QUESTS[k].steps[clamp(v, 0, 9)])}</p></div></div>` : '').join('')}${this.leadList()}<h3>Memories <small>${s.memories.length} of ${Object.keys(MEMORIES).length}</small></h3>${s.memories.map(m => `<div class="row"><canvas class="px ic" data-icon="memory:${m}" width="64" height="64"></canvas><div><b>${MEMORIES[m].t}</b><p>${esc(MEMORIES[m].d)}</p></div></div>`).join('') || '<p class="note">None yet. They glow violet.</p>'}</div><div><h3>People <small>${Object.keys(NPCS).filter(k => !NPCS[k].silent && !k.startsWith('kiosk') && flag('met.' + k)).length} met</small></h3>${Object.keys(NPCS).filter(k => !NPCS[k].silent && !k.startsWith('kiosk') && flag('met.' + k)).map(k => `<div class="row"><div><b>${esc(NPCS[k].n)}</b>${HOMES[k] && HOMES[k]() ? ' <small>lives in town now</small>' : ''}<p>${esc(NPCS[k].role || '')}${NPCS[k].story ? (flag('story.' + k) ? '. You know their story' : '. Ask them who they are') : ''}</p></div></div>`).join('') || '<p class="note">Nobody yet.</p>'}</div></div>`; },
   t_beasts() { const s = G.save, where = k => { const g = new Set(); for (const r of Object.values(ROOMS)) if (r.things.some(t => t[0] === k || (t[0] === 'boss' && t[3].id === k) || (t[0] === 'ambush' && t[3].foes.some(q => q[0] === k)))) g.add(r.region || 'yard'); return [...g].map(x => AREA[x] ? AREA[x].n : REGIONS[x] || x).join(', '); }, B = Object.keys(BOSSROOM), L = Object.keys(FOES).filter(k => !B.includes(k)), known = k => s.foes[k] || (B.includes(k) && flag('boss.' + k));
     const row = k => { const f = FOES[k], n = s.foes[k] || 0; return known(k) ? `<div class="row"><canvas class="px beast" data-foe="${k}" width="64" height="56"></canvas><div><b>${esc(f.n)}</b> <small>beaten ${n} ${n === 1 ? 'time' : 'times'}</small><p>${esc(f.d)}</p><p class="up">${esc(f.tip || '')}</p><p class="note">Lives in: ${esc(where(k) || 'nowhere you have been')}. Leaves ${f.shards || 0} shards and Grave Dust${B.includes(k) ? ', and a great deal more' : ', and Soul Embers when elite'}.${B.includes(k) ? (s.best[k] ? ` Remembered in ${s.best[k]} s${s.bestHard[k] ? `, harder in ${s.bestHard[k]} s` : ''}.` : ' Not remembered yet.') : ''}</p></div></div>` : '<div class="row unk"><div><b>Unknown</b><p>Defeat it to learn about it.</p></div></div>'; };
     return `<div class="cols"><div><h3>Bosses <small>${B.filter(known).length} of ${B.length}</small></h3>${B.map(row).join('')}<p class="note">Beaten bosses can be fought again at a remembrance stone, in Hallowmere and in the Lantern Market.</p></div><div><h3>The dead <small>${L.filter(known).length} of ${L.length}</small></h3>${L.map(row).join('')}</div></div>`; },
   t_done() { const s = G.save, R = Object.entries(ROOMS).filter(([, r]) => r.showOnMap !== false), all = k => R.flatMap(([id, r]) => r.things.filter(t => t[0] === k).map(t => `got.${id}.${k}.${(t[3] && t[3].id) || t[1]}`)), got = L => L.filter(f => flag(f)).length, B = Object.keys(BOSSROOM), H = Object.keys(HOMES), C = all('chest'), K = all('cache'), S = R.filter(([, r]) => r.secret), M = AREAS.filter(a => a.map), RC = R.flatMap(([, r]) => r.things.filter(t => t[0] === 'racestart').map(t => [t[3].id, t[3].n]));
-    const rows = [['Rooms explored', R.filter(([id]) => s.rooms[id]).length, R.length], ['Chests opened', got(C), C.length], ['Bone caches broken', got(K), K.length], ['Secret rooms found', S.filter(([id]) => s.rooms[id]).length, S.length], ['Area maps', M.filter(a => mapOwned(a.id)).length, M.length], ['Skills', s.abilities.filter(a => ABILITIES[a]).length, Object.keys(ABILITIES).length], ['Relics', s.relics.length, Object.keys(RELICS).length], ['Bones', s.bones.length, Object.keys(BONES).length], ['Charms', s.charms.length, Object.keys(CHARMS).length], ['Weapons', s.weapons.length, Object.keys(WEAPONS).length], ['Memories', s.memories.length, Object.keys(MEMORIES).length], ['Bosses beaten', B.filter(b => flag('boss.' + b)).length, B.length], ['People found', H.filter(k => HOMES[k]()).length, H.length], ['City lamps lit', CITYLAMPS.filter(i => flag('citylamp.' + i)).length, CITYLAMPS.length], ['Enemies known', Object.keys(FOES).filter(k => s.foes[k]).length, Object.keys(FOES).length], ['Shrine races won', RC.filter(([i]) => flag('race.' + i)).length, RC.length], ['Endings seen', ['soul', 'crown', 'tide', 'noname', 'linnet'].filter(k => flag('end.' + k)).length, 5]];
+    const rows = [['Rooms explored', R.filter(([id]) => s.rooms[id]).length, R.length], ['Chests opened', got(C), C.length], ['Bone caches broken', got(K), K.length], ['Secret rooms found', S.filter(([id]) => s.rooms[id]).length, S.length], ['Area maps', M.filter(a => mapOwned(a.id)).length, M.length], ['Skills', s.abilities.filter(a => ABILITIES[a]).length, Object.keys(ABILITIES).length], ['Relics', s.relics.length, Object.keys(RELICS).length], ['Bones', s.bones.length, Object.keys(BONES).length], ['Charms', s.charms.length, Object.keys(CHARMS).length], ['Weapons', s.weapons.length, Object.keys(WEAPONS).length], ['Memories', s.memories.length, Object.keys(MEMORIES).length], ['Bosses beaten', B.filter(b => flag('boss.' + b)).length, B.length], ['People found', H.filter(k => HOMES[k]()).length, H.length], ['Waylights lit', lightsLit(), LIGHTS.length], ['City lamps lit', CITYLAMPS.filter(i => flag('citylamp.' + i)).length, CITYLAMPS.length], ['Enemies known', Object.keys(FOES).filter(k => s.foes[k]).length, Object.keys(FOES).length], ['Shrine races won', RC.filter(([i]) => flag('race.' + i)).length, RC.length], ['Endings seen', ['soul', 'crown', 'tide', 'noname', 'linnet'].filter(k => flag('end.' + k)).length, 5]];
     const pct = Math.floor(100 * rows.reduce((a, [, x, y]) => a + Math.min(1, x / Math.max(1, y)), 0) / rows.length), hm = Math.floor(s.played / 3600) + ' h ' + Math.floor(s.played / 60 % 60) + ' min', st = s.stats || {};
     const areas = AREAS.map(a => { const r = R.filter(([, q]) => (q.region || 'yard') === a.id); if (!r.length) return ''; const ids = new Set(r.map(([id]) => id)), c = C.filter(f => ids.has(f.split('.')[1])), sec = r.filter(([, q]) => q.secret); return `<tr><td>${esc(a.n)}${mapOwned(a.id) ? '' : ' <small>no map</small>'}</td><td>${r.filter(([id]) => s.rooms[id]).length} / ${r.length}</td><td>${got(c)} / ${c.length}</td><td>${sec.filter(([id]) => s.rooms[id]).length} / ${sec.length}</td></tr>`; }).join('');
     return `<div class="cols"><div><h3>The whole journey <small>${pct}%</small></h3><div class="list">${rows.map(([n, x, y]) => `<div class="row ${x >= y ? 'done' : ''}"><div><b>${n}</b> <small>${x} of ${y}</small><div class="bar"><i style="width:${Math.round(100 * Math.min(1, x / Math.max(1, y)))}%"></i></div></div></div>`).join('')}</div><h3>Your numbers</h3><p class="note">Played ${hm}. Enemies beaten: ${st.kills || 0}. Bosses beaten: ${st.bosses || 0}. Came apart: ${s.deaths} ${s.deaths === 1 ? 'time' : 'times'}. Raised by friends: ${st.revives || 0}. Chests opened: ${st.chests || 0}. Fights remembered: ${st.rematches || 0}.${s.best.rush ? ` Boss Rush: ${s.best.rushN} bosses in ${s.best.rush} s.` : ''}${Object.keys(s.races || {}).length ? ' Best shrine races: ' + RC.filter(([i]) => s.races[i]).map(([i, n]) => `${esc(n)} ${s.races[i]} s`).join(', ') + '.' : ''}</p></div><div><h3>Area by area</h3><table class="areas"><tr><th>Area</th><th>Rooms</th><th>Chests</th><th>Secrets</th></tr>${areas}</table></div></div>`; },

@@ -29,7 +29,7 @@ The older run-based game was removed. It is still in the git history at commit `
 
 ## Rooms with a reason (2026-12-22)
 
-**Not pushed yet: the game code for this is only on the computer where it was made.** Players said the levels were too linear and rooms had no purpose. Measured first: 17 of 28 areas had no loop at all, and 51 rooms had nothing in them but a way through. Now every area has at least one.
+Pushed 2026-12-22. Players said the levels were too linear and rooms had no purpose. Measured first: 17 of 28 areas had no loop at all, and 51 rooms had nothing in them but a way through. Now every area has at least one.
 
 - **Routes between rooms** (`WAYS` in `src/data/ways.js`, one line each): 41 climbs and gaps in the style of their area (crumbling ash, two-world blocks, walls to kick up between, lifts, swims). Most start barred and open with a lever on the far side. They shut during fights.
 - **Seven new rooms** at the end of `src/data/rooms.js`, each a side road that returns to the main road: `skybough`, `keeldrop`, `cinderflue`, `underread`, `longdrop`, `longmelt`, `underice`. 357 rooms in all. Six hold a new Wardrobe look (`find` in `cosmetics.js`).
