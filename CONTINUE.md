@@ -45,7 +45,11 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing we worked on: joining a journey already under way (2026-12-22), pushed in `fd1f7a2`
+## Last thing we worked on: instant turning (2026-12-22), pushed in `c429859`
+
+A player found the quick flip through edge-on on every turn distracting. Skeletons (`animate` in `src/player/art.js`) and enemies (`motion` in `src/enemies/art.js`) now mirror at once. The rest of the smoother animation is unchanged. The animation test checks the instant turn; it and the depth, Phase 5 and Phase 5 co-op tests pass. Live check: all 41 files matched, the animation test passed on the live copy, and the real page loaded with no errors.
+
+## Before that: joining a journey already under way (2026-12-22), pushed in `fd1f7a2`
 
 Players joining mid-game from the Game Holder list (for example during a boss fight) sometimes never got in, or got in far from everyone, and the host had to restart. The fix is in `src/net/coop.js`. Pushed and live: the site had it about 70 seconds after the push, all 41 files matched, and the join tests passed on the live copy.
 
@@ -191,7 +195,7 @@ Pushed with the shops update and the Ossein Gate. The four updates below were pu
 
 Drawing only: no hit box, timing, control or save changed, and nothing new is sent in co-op.
 
-- **Skeletons** (you and every friend), in `animate` in `src/player/art.js`: each skeleton keeps its own drawn pose (`P._anim`) and eases every joint toward the pose it should have, quickly during attacks, dashes and hits, gently otherwise. Turning round is a quick flip. The skull and the weapon on the back lag behind jumps, landings and sudden stops, then spring back. Fast falls stretch the bones a little.
+- **Skeletons** (you and every friend), in `animate` in `src/player/art.js`: each skeleton keeps its own drawn pose (`P._anim`) and eases every joint toward the pose it should have, quickly during attacks, dashes and hits, gently otherwise. Turning round was a quick flip; it is instant again since `c429859`. The skull and the weapon on the back lag behind jumps, landings and sudden stops, then spring back. Fast falls stretch the bones a little.
 - **Every enemy and boss**, in `motion` in `src/enemies/art.js` (bosses at half strength): a crouch and quiver while winding up an attack, a snap forward when it strikes, a slump when tired, a squash and knock-back when hit, a quick flip when turning, fliers leaning into their speed, walkers stepping, and slow breathing while standing.
 - **Deaths:** a fallen enemy flashes, topples (or drops, if it flew) and fades over half a second (`dyingDraw` in `src/world/scene.js`). It is only a picture; the enemy leaves play at once as before.
 - **The world:** taller grass is drawn live (`r.sway`, `drawSway`), so it sways in the wind and parts around anyone walking through. Doors slam shut and slide open with easing, levers swing, chests jump when opened, and the screen shake is a softer wobble.
