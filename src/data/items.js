@@ -333,3 +333,39 @@ Object.assign(MEMORIES, {
   fort: { t: 'Hold the wall', d: 'A line of soldiers on a sea wall, shields up, as a grey wave the size of a mountain comes in. The captain does not tell them to run. Nobody runs.' },
   isles: { t: 'The wreckers\' fire', d: 'A fire on a little island, lit to bring ships home. A ship sees it, and turns, and comes in safely. The fire keeper waves until it is gone.' }
 });
+
+// ---------- phase 5: the Inkwell Galleries, the Summit Crown, the Undertow, the hidden bosses and the last endings ----------
+Object.assign(ABILITIES, {
+  truesight: { n: 'Truesight Bell', key: 'use', d: 'A small bell that rings true. Ring it where the stone sounds hollow, and hidden walls stop pretending. Some things that sleep will hear it too.' }
+});
+Object.assign(KEYITEMS, {
+  inkMap: { n: 'Map of the Inkwell Galleries', d: 'Copied out by hand from a map that was itself copied out by hand. Somewhere along the way a whole room was left out. It has been added in the margin.' },
+  crownMap: { n: 'Map of the Summit Crown', d: 'Gold leaf on black paper. At the very top, a small lamp is drawn, and under it: THE LAST ONE.' }
+});
+Object.assign(RELICS, {
+  quillpen: { n: "Archivist's Quill", st: { reach: 6 }, icon: 'shade', d: 'It wrote down a hundred thousand lives. Your arm seems to reach a little further, as if it has more to write.' },
+  blotter: { n: 'Ink Blotter', st: { gain: 12 }, icon: 'shade', d: 'It soaked up every mistake in the Galleries for a thousand years. It soaks up soul just as well.' },
+  gildleaf: { n: 'Gold Leaf', st: { soul: 12 }, icon: 'gold', d: 'Peeled from the summit walls. It is thinner than a thought, and it holds a surprising amount.' },
+  aurelring: { n: "Lamplighter's Signet", st: { dmg: 1 }, icon: 'gold', d: 'Every Lamplighter had one. This one was never worn. Its owner refused the pole.' },
+  tidebell: { n: 'Tide Bell', st: { burst: 12 }, icon: 'frost', d: 'It rings by itself when the tide turns. Down here, the tide is always turning.' },
+  drownedlamp: { n: 'Drowned Lamp', st: { hp: 1 }, icon: 'spirit', d: 'A lamp carrier held it up until the very last moment. It is still held up, a little, by something.' },
+  rootheart: { n: 'Heart of the Root Mother', st: { hp: 1 }, icon: 'leaf', d: 'It beats very slowly, once a day. It is in no hurry. It has never been in a hurry.' },
+  ninthwick: { n: 'The Ninth Wick', st: { soul: 15 }, icon: 'gold', d: 'The last lamp of the Lamplighters, kept burning for nine hundred years by one who would not let it go out.' },
+  provostchain: { n: "Provost's Chain", st: { charge: 15 }, icon: 'gold', d: 'The chain of office. It is very heavy. The Provost wore it every day, and never once complained, out loud.' },
+  truename: { n: 'Your Name', st: { gain: 15 }, icon: 'bone', d: 'A short name. It fits.' }
+});
+Object.assign(FOES, {
+  inkblot: { n: 'Inkblot', like: 'jelly', hp: 24, w: 14, h: 14, soft: 1, fly: 1, shards: 8, d: 'A drop of ink that fell on the wrong page and blotted out a life. It has been looking for another ever since.', tip: 'It trembles before it splashes. Hit it, then step away.' },
+  scrivener: { n: 'Scrivener', like: 'acolyte', hp: 26, w: 12, h: 22, fly: 1, shards: 9, d: 'A clerk who copied the record. It floats a little above the floor, the way clerks do when nobody is watching.', tip: 'It points before it throws three nibs. Close in while it writes.' },
+  aureate: { n: 'Aureate', like: 'warder', hp: 38, w: 12, h: 26, shards: 11, d: 'A Lamplighter of the summit, all gold and no face. It still asks for your name, and it still does not like the answer.', tip: 'It swings its pole wide. Step in after.' },
+  drownling: { n: 'Drownling', like: 'eel', hp: 24, w: 16, h: 9, soft: 1, fly: 1, shards: 8, d: 'A soul that fell from the city and sank. It is not angry. It only wants to hold on to someone.', tip: 'It lines up, then darts. Move off its line.' },
+  mother: { n: 'The Root Mother', hp: 1100, w: 40, h: 40, shards: 700, boss: 1, d: 'Everything in the Rootdeep grew from her. She has been asleep since the Heart stopped, and she does not like being woken.', tip: 'Roots come up where you stand. Keep moving, and hit her when she lifts her head to breathe.' },
+  ninth: { n: 'The Ninth Lamplighter', hp: 1200, w: 26, h: 52, shards: 760, boss: 1, d: 'There were eight lamps for the eight districts, and one more that nobody spoke of. Its keeper never put it down.', tip: 'The lantern swings wide and the fire follows it. When the keeper fades, look behind you.' },
+  provost: { n: 'Provost Aurel', hp: 1300, w: 28, h: 54, shards: 850, boss: 1, d: 'The last Lamplighter, and the one who decided. He kept the light for the city, and told himself it was the same as keeping it for everyone.', tip: 'Gold falls in lines. Stand between them. When he raises the crown, get away from the middle.' },
+  nameless: { n: 'The Nameless', hp: 1500, w: 22, h: 44, shards: 1000, boss: 1, d: 'The soul King Oswin hid, in a grave with no name. It has had a very long time to forget who it was. It looks a lot like you.', tip: 'It fights the way every boss fought. You have seen all of it before.' }
+});
+Object.assign(MEMORIES, {
+  record: { t: 'The record', d: 'A great book on a lectern, and a clerk turning the pages. On one page there is a small drawing of a skeleton, and a line through the name. The line is very neat.' },
+  lastlamp: { t: 'The last lamp', d: 'A Lamplighter at the top of the city, holding up a lamp in the wind. Down below, a long line of small lights waits on the stair. The Lamplighter does not lower the lamp.' },
+  longtide: { t: 'The long tide', d: 'Souls falling from the city like snow, down into the sea. The sea takes them gently. Far below, they are still holding hands.' }
+});

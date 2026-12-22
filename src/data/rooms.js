@@ -16,7 +16,7 @@ export const ROOMS = {
   grave: {
     n: 'A Grave With No Name', sky: 1, at: [0, 17], size: [30, 17], open: 'R', biome: 'yard', map: 'S',
     shape: [['S', 2, 12, 6, 1], ['S', 14, 11, 4, 2], ['S', 22, 10, 3, 3], ['E', 22, 0, 3, 2]],
-    things: [['start', 5, 11], ['headstone', 3, 11, { npc: 'headstone' }], ['tree', 10, 12], ['urn', 16, 10], ['hint', 9, 12, { t: 'move' }], ['hint', 19, 12, { t: 'jump' }], ['lamp', 27, 12]]
+    things: [['start', 5, 11], ['headstone', 3, 11, { npc: 'headstone' }], ['tree', 10, 12], ['urn', 16, 10], ['hint', 9, 12, { t: 'move' }], ['hint', 19, 12, { t: 'jump' }], ['lamp', 27, 12], ['gravebell', 12, 12]]
   },
   path: {
     n: 'The Broken Path', at: [30, 17], size: [60, 17], open: 'LR', biome: 'yard',
@@ -1224,12 +1224,12 @@ Object.assign(ROOMS, {
   },
   vcrown: {
     n: "The Provost's Gallery", region: 'strongvault', act: 2, at: [1820, -475], size: [60, 17], open: 'LR', biome: 'citadel',
-    shape: [["E", 14, 13, 20, 2], ["K", 14, 14, 20]],
+    shape: [["E", 14, 13, 20, 2], ["K", 14, 14, 20], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4], ["B", 40, 0, 4, 1, "inkhatch"]], // a cracked hatch up to the Inkwell Galleries
     things: [["hook", 18, 7], ["hook", 24, 7], ["hook", 29, 7], ["memory", 52, 12, {"id": "vaultnames"}], ["citylamp", 44, 12, {"id": "v2"}], ["lamp", 5, 12], ["lamp", 38, 12], ["lamp", 57, 12]]
   },
   vnames: {
     n: "The Vault of Names", region: 'strongvault', act: 2, at: [1880, -475], size: [70, 17], open: 'L', biome: 'citadel',
-    shape: [],
+    shape: [["E", 68, 9, 2, 4], ["D", 68, 9, 1, 4, "ninthdoor"]], // the great sealed door: the eight city lamps open it
     things: [["plaque", 40, 12, {"npc": "eightnote"}], ["vaultkeeper", 26, 12], ["chest", 62, 12, {"give": ["relic", "provostseal"], "id": "rprovost"}], ["lamp", 6, 12], ["lamp", 34, 12], ["lamp", 48, 12], ["lamp", 66, 12]]
   },
   ihtallow: {
@@ -1415,8 +1415,8 @@ Object.assign(ROOMS, {
   },
   rdsecret: {
     n: "The Rootwarden's Store", region: 'rootdeep', act: 2, at: [360, 157], size: [40, 17], open: 'R', biome: 'grove', secret: 1,
-    shape: [],
-    things: [["chest", 14, 12, {"give": ["key", "rootdeepMap"], "id": "rootdeepmap"}], ["chest", 24, 12, {"give": ["relic", "rootring"], "id": "rrootring"}], ["decor", 32, 12, {"d": "barrel"}], ["lamp", 6, 12]]
+    shape: [["H", 0, 9, 2, 4, "motherwall"]],
+    things: [["truebell", 4, 12, {"wall": "motherwall"}], ["chest", 14, 12, {"give": ["key", "rootdeepMap"], "id": "rootdeepmap"}], ["chest", 24, 12, {"give": ["relic", "rootring"], "id": "rrootring"}], ["decor", 32, 12, {"d": "barrel"}], ["lamp", 6, 12]]
   },
   rdlow: {
     n: "The Grub Tunnels", region: 'rootdeep', act: 2, at: [480, 157], size: [80, 17], open: 'LR', biome: 'grove',
@@ -1520,7 +1520,7 @@ Object.assign(ROOMS, {
   },
   rfdeep: {
     n: "The Drowned Garden", region: 'reef', act: 2, at: [-840, 68], size: [70, 17], open: 'LR', biome: 'bay',
-    shape: [["E", 30, 0, 4, 2], ["P", 30, 1, 4], ["P", 30, 3, 4], ["P", 30, 5, 4], ["P", 30, 7, 4], ["P", 30, 9, 4], ["P", 30, 11, 4], ["W", 2, 2, 66, 11, "deep"]],
+    shape: [["E", 30, 0, 4, 2], ["P", 30, 1, 4], ["P", 30, 3, 4], ["P", 30, 5, 4], ["P", 30, 7, 4], ["P", 30, 9, 4], ["P", 30, 11, 4], ["W", 2, 2, 66, 11, "deep"], ["E", 44, 13, 4, 4], ["W", 44, 13, 4, 4, "deep"], ["D", 44, 15, 4, 1, "act3deep"]],
     things: [["glassjelly", 20, 8], ["glassjelly", 50, 8], ["eel", 36, 10], ["lamp", 6, 12], ["lamp", 64, 12]]
   },
   rfrace: {
@@ -1632,6 +1632,179 @@ Object.assign(ROOMS, {
     n: "Old Wren's Hoard", region: 'shellwrack', act: 2, at: [-1350, 30], size: [40, 17], open: 'R', biome: 'bay', secret: 1,
     shape: [],
     things: [["cache", 14, 12, {"n": 120, "id": "hoardcache"}], ["decor", 22, 12, {"d": "barrel"}], ["decor", 28, 12, {"d": "shelf"}], ["lamp", 6, 12], ["lamp", 34, 12]]
+  }
+});
+// ---------- phase 5: the Inkwell Galleries (240 to 250), the Summit Crown (251 to 260), the Undertow (311 to 320), and the rooms of the hidden bosses ----------
+Object.assign(ROOMS, {
+  ikentry: {
+    n: "The Reading Room", region: 'inkwell', act: 2, at: [1840, -492], size: [40, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 20, 13, 4, 4], ["P", 20, 14, 4], ["P", 20, 16, 4], ["S", 28, 11, 6, 2]],
+    things: [["altar", 30, 10, {"id": "inkwell"}], ["plaque", 6, 12, {"npc": "inknote"}], ["decor", 12, 12, {"d": "shelf"}], ["candle", 36, 12], ["lamp", 16, 12]]
+  },
+  ikwest: {
+    n: "The Long Stacks", region: 'inkwell', act: 2, at: [1780, -492], size: [60, 17], open: 'R', biome: 'citadel',
+    shape: [["B", 0, 9, 2, 4, "inkwall"], ["S", 30, 10, 6, 1]],
+    things: [["inkblot", 20, 8], ["scrivener", 44, 8], ["decor", 10, 12, {"d": "shelf"}], ["decor", 52, 12, {"d": "shelf"}], ["cache", 32, 9, {"n": 50, "id": "stackcache"}], ["lamp", 6, 12], ["lamp", 26, 12], ["lamp", 56, 12]]
+  },
+  iksecret: {
+    n: "The Restricted Shelf", region: 'inkwell', act: 2, at: [1740, -492], size: [40, 17], open: 'R', biome: 'citadel', secret: 1,
+    shape: [],
+    things: [["chest", 14, 12, {"give": ["key", "inkMap"], "id": "inkmap"}], ["chest", 24, 12, {"give": ["relic", "quillpen"], "id": "rquillpen"}], ["decor", 32, 12, {"d": "shelf"}], ["lamp", 6, 12]]
+  },
+  ikeast: {
+    n: "The Index", region: 'inkwell', act: 2, at: [1880, -492], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 40, 0, 4, 2], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4]],
+    things: [["npc", 12, 12, {"npc": "odo"}], ["decor", 20, 12, {"d": "table"}], ["inkblot", 30, 8], ["scrivener", 52, 8], ["lamp", 6, 12], ["lamp", 26, 12], ["lamp", 56, 12]]
+  },
+  iktrial: {
+    n: "The Copying Hall", region: 'inkwell', act: 2, at: [1940, -492], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 68, 9, 1, 4, "proving"]],
+    things: [["ambush", 35, 12, {"door": "proving", "span": 10, "free": 1, "id": "inktrial", "foes": [["scrivener", 32, 1], ["inkblot", 40], ["cantor", 36]]}], ["lamp", 6, 12], ["lamp", 35, 12], ["lamp", 64, 12]]
+  },
+  ikbind: {
+    n: "The Bindery", region: 'inkwell', act: 2, at: [2010, -492], size: [50, 17], open: 'L', biome: 'citadel',
+    shape: [["S", 30, 10, 6, 1]],
+    things: [["chest", 42, 12, {"give": ["relic", "blotter"], "id": "rblotter"}], ["cache", 32, 9, {"n": 60, "id": "bindcache"}], ["inkblot", 20, 8], ["decor", 12, 12, {"d": "table"}], ["lamp", 6, 12], ["lamp", 46, 12]]
+  },
+  ikupper: {
+    n: "The Gallery of Faces", region: 'inkwell', act: 2, at: [1880, -509], size: [60, 17], open: 'R', biome: 'citadel',
+    shape: [["E", 40, 13, 4, 4], ["P", 40, 14, 4], ["P", 40, 16, 4], ["E", 10, 0, 4, 2], ["P", 10, 1, 4], ["P", 10, 3, 4], ["P", 10, 5, 4], ["P", 10, 7, 4], ["P", 10, 9, 4], ["P", 10, 11, 4], ["H", 0, 9, 2, 4, "pagewall"]],
+    things: [["truebell", 4, 12, {"wall": "pagewall"}], ["inkblot", 28, 8], ["scrivener", 50, 8], ["lamp", 20, 12], ["lamp", 34, 12], ["lamp", 56, 12]]
+  },
+  ikshrine: {
+    n: "The Bell Alcove", region: 'inkwell', act: 2, at: [1940, -509], size: [50, 17], open: 'L', biome: 'citadel',
+    shape: [["S", 28, 11, 8, 2]],
+    things: [["shrine", 32, 10, {"skill": "truesight"}], ["scrivener", 18, 8], ["lamp", 6, 12], ["lamp", 44, 12]]
+  },
+  ikpage: {
+    n: "Your Page", region: 'inkwell', act: 2, at: [1820, -509], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [],
+    things: [["yourpage", 30, 12], ["candle", 24, 12], ["candle", 36, 12], ["lamp", 6, 12], ["lamp", 54, 12]]
+  },
+  ikarchive: {
+    n: "The Margin Run", region: 'inkwell', act: 2, at: [1750, -509], size: [70, 17], open: 'R', biome: 'citadel',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 54, 11, 3, 2]],
+    things: [["racestart", 5, 12, {"id": "inkwell", "par": 12, "n": "The Margin Run"}], ["racegoal", 65, 12, {"id": "inkwell"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 60, 12]]
+  },
+  iklift: {
+    n: "The Last Lift", region: 'inkwell', act: 2, at: [1880, -560], size: [30, 51], biome: 'citadel',
+    shape: [["E", 10, 47, 4, 4], ["P", 10, 48, 4], ["P", 10, 50, 4], ["E", 10, 0, 4, 2], ["D", 10, 0, 4, 1, "act3summit"], ["P", 10, 1, 4], ["P", 10, 3, 4], ["P", 10, 5, 4]],
+    things: [["mover", 16, 46, {"w": 4, "up": 40, "sp": 70}], ["scrivener", 22, 24], ["lamp", 24, 46]]
+  },
+  smlift: {
+    n: "The Last Landing", region: 'crown', act: 3, at: [1870, -577], size: [40, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 20, 13, 4, 4], ["P", 20, 14, 4], ["P", 20, 16, 4], ["S", 30, 11, 6, 2]],
+    things: [["altar", 32, 10, {"id": "crown"}], ["npc", 8, 12, {"npc": "kioskS"}], ["plaque", 14, 12, {"npc": "summitnote"}], ["lamp", 4, 12], ["lamp", 26, 12]]
+  },
+  smwest: {
+    n: "The Gilded Walk", region: 'crown', act: 3, at: [1800, -577], size: [70, 17], open: 'R', biome: 'citadel',
+    shape: [["E", 50, 0, 4, 2], ["P", 50, 1, 4], ["P", 50, 3, 4], ["P", 50, 5, 4], ["P", 50, 7, 4], ["P", 50, 9, 4], ["P", 50, 11, 4], ["B", 0, 9, 2, 4, "summitwall"]],
+    things: [["aureate", 24, 12], ["bellwraith", 38, 6], ["aureate", 60, 12], ["lamp", 8, 12], ["lamp", 32, 12], ["lamp", 64, 12]]
+  },
+  smsecret: {
+    n: "The Gilder's Room", region: 'crown', act: 3, at: [1760, -577], size: [40, 17], open: 'R', biome: 'citadel', secret: 1,
+    shape: [],
+    things: [["chest", 20, 12, {"give": ["relic", "gildleaf"], "id": "rgildleaf"}], ["cache", 30, 12, {"n": 80, "id": "gildcache"}], ["lamp", 6, 12]]
+  },
+  smeast: {
+    n: "The Lantern Terrace", region: 'crown', act: 3, at: [1910, -577], size: [70, 17], open: 'L', biome: 'citadel',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["S", 58, 11, 8, 2]],
+    things: [["ambush", 35, 12, {"door": "proving", "span": 10, "free": 1, "id": "summittrial", "foes": [["aureate", 32, 1], ["aureate", 40], ["bellwraith", 36]]}], ["chest", 62, 10, {"give": ["relic", "aurelring"], "id": "raurelring"}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 50, 12]]
+  },
+  smhall: {
+    n: "The Hall of Lamps", region: 'crown', act: 3, at: [1800, -594], size: [70, 17], open: 'R', biome: 'citadel',
+    shape: [["E", 12, 13, 20, 2], ["K", 12, 14, 20], ["E", 50, 13, 4, 4], ["P", 50, 14, 4], ["P", 50, 16, 4]],
+    things: [["hook", 16, 7], ["hook", 22, 7], ["hook", 27, 7], ["aureate", 60, 12], ["lamp", 5, 12], ["lamp", 40, 12], ["lamp", 64, 12]]
+  },
+  smrace: {
+    n: "The Summit Run", region: 'crown', act: 3, at: [1870, -594], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 54, 11, 3, 2], ["E", 30, 0, 4, 2], ["P", 30, 1, 4], ["P", 30, 3, 4], ["P", 30, 5, 4], ["P", 30, 7, 4], ["P", 30, 9, 4], ["P", 30, 11, 4]],
+    things: [["racestart", 5, 12, {"id": "summit", "par": 12, "n": "The Summit Run"}], ["racegoal", 65, 12, {"id": "summit"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 60, 12]]
+  },
+  smbell: {
+    n: "The Last Watch", region: 'crown', act: 3, at: [1940, -594], size: [40, 17], open: 'L', biome: 'citadel',
+    shape: [["S", 28, 11, 8, 2]],
+    things: [["npc", 14, 12, {"npc": "sable"}], ["memory", 32, 10, {"id": "lastlamp"}], ["lamp", 6, 12], ["lamp", 22, 12]]
+  },
+  smstair: {
+    n: "The Gold Stair", region: 'crown', act: 3, at: [1860, -611], size: [60, 17], open: 'R', biome: 'citadel',
+    shape: [["E", 40, 13, 4, 4], ["P", 40, 14, 4], ["P", 40, 16, 4], ["S", 14, 10, 6, 1]],
+    things: [["aureate", 24, 12], ["aureate", 50, 12], ["bellwraith", 32, 6], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 56, 12]]
+  },
+  smthrone: {
+    n: "The Crown Room", region: 'crown', act: 3, at: [1920, -611], size: [40, 17], open: 'LR', biome: 'citadel', map: 'B',
+    shape: [["D", 1, 9, 1, 4, "provostL"], ["D", 38, 9, 1, 4, "provostR"]],
+    things: [["boss", 28, 12, {"id": "provost"}], ["candle", 5, 12], ["candle", 34, 12]]
+  },
+  smcrown: {
+    n: "The Last Lamp", region: 'crown', act: 3, at: [1960, -611], size: [30, 17], open: 'L', biome: 'citadel',
+    shape: [],
+    things: [["lastcrown", 18, 12], ["lamp", 6, 12], ["lamp", 26, 12]]
+  },
+  utshaft: {
+    n: "The Long Fall", region: 'undertow', act: 3, at: [-810, 85], size: [30, 47], open: 'R', biome: 'sea',
+    shape: [["E", 14, 0, 4, 2], ["W", 2, 0, 26, 43, "deep"]],
+    things: [["drownling", 14, 20], ["plaque", 20, 42, {"npc": "undernote"}], ["lamp", 6, 42]]
+  },
+  utgate: {
+    n: "The Drowned Steps", region: 'undertow', act: 3, at: [-780, 115], size: [60, 17], open: 'L', biome: 'sea',
+    shape: [["E", 40, 13, 4, 4], ["P", 40, 14, 4], ["P", 40, 16, 4], ["W", 2, 2, 56, 11, "deep"], ["S", 46, 11, 6, 2]],
+    things: [["altar", 48, 10, {"id": "undertow"}], ["npc", 26, 12, {"npc": "merrow"}], ["lamp", 8, 12], ["lamp", 34, 12]]
+  },
+  utfloor: {
+    n: "The Sunken Road", region: 'undertow', act: 3, at: [-800, 132], size: [80, 17], open: 'L', biome: 'sea',
+    shape: [["E", 60, 0, 4, 2], ["P", 60, 1, 4], ["P", 60, 3, 4], ["P", 60, 5, 4], ["P", 60, 7, 4], ["P", 60, 9, 4], ["P", 60, 11, 4], ["W", 2, 2, 76, 11, "deep"]],
+    things: [["drownling", 30, 10], ["bellfish", 48, 10], ["drownling", 70, 8], ["lamp", 8, 12], ["lamp", 40, 12]]
+  },
+  uttrial: {
+    n: "The Drowning Hall", region: 'undertow', act: 3, at: [-880, 132], size: [80, 17], open: 'LR', biome: 'sea',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 78, 9, 1, 4, "proving"], ["W", 2, 2, 76, 11, "deep"]],
+    things: [["ambush", 40, 12, {"door": "proving", "span": 10, "free": 1, "id": "tidetrial", "foes": [["drownling", 36, 1], ["drownling", 44], ["bellfish", 40]]}], ["lamp", 8, 12], ["lamp", 40, 12], ["lamp", 72, 12]]
+  },
+  utwest: {
+    n: "The Low Arch", region: 'undertow', act: 3, at: [-960, 132], size: [80, 17], open: 'R', biome: 'sea',
+    shape: [["E", 20, 13, 4, 4], ["P", 20, 14, 4], ["P", 20, 16, 4], ["W", 2, 2, 76, 11, "deep"], ["S", 56, 11, 8, 2]],
+    things: [["chest", 60, 10, {"give": ["relic", "tidebell"], "id": "rtidebell"}], ["glassjelly", 40, 8], ["cache", 72, 12, {"n": 70, "id": "archcache"}], ["lamp", 8, 12], ["lamp", 46, 12]]
+  },
+  utlow: {
+    n: "The Pull", region: 'undertow', act: 3, at: [-960, 149], size: [80, 17], open: 'R', biome: 'sea',
+    shape: [["E", 20, 0, 4, 2], ["P", 20, 1, 4], ["P", 20, 3, 4], ["P", 20, 5, 4], ["P", 20, 7, 4], ["P", 20, 9, 4], ["P", 20, 11, 4], ["W", 2, 2, 76, 11, "deep"], ["B", 0, 9, 2, 4, "tidewall"]],
+    things: [["glassjelly", 40, 8], ["drownling", 60, 10], ["hermit", 50, 12], ["lamp", 8, 12], ["lamp", 70, 12]]
+  },
+  utsecret: {
+    n: "The Last Lamp Carrier", region: 'undertow', act: 3, at: [-1000, 149], size: [40, 17], open: 'R', biome: 'sea', secret: 1,
+    shape: [["W", 2, 2, 36, 11, "deep"]],
+    things: [["chest", 20, 12, {"give": ["relic", "drownedlamp"], "id": "rdrownedlamp"}], ["lamp", 8, 12], ["lamp", 30, 12]]
+  },
+  utrace: {
+    n: "The Air Pocket", region: 'undertow', act: 3, at: [-880, 149], size: [80, 17], open: 'LR', biome: 'sea',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 64, 11, 3, 2]],
+    things: [["racestart", 5, 12, {"id": "undertow", "par": 14, "n": "The Air Pocket Run"}], ["racegoal", 75, 12, {"id": "undertow"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 70, 12]]
+  },
+  utdrop: {
+    n: "The Edge of the Deep", region: 'undertow', act: 3, at: [-800, 149], size: [60, 17], open: 'L', biome: 'sea',
+    shape: [["E", 30, 13, 4, 4], ["P", 30, 14, 4], ["P", 30, 16, 4], ["W", 2, 2, 56, 11, "deep"], ["S", 44, 11, 8, 2]],
+    things: [["memory", 48, 10, {"id": "longtide"}], ["drownling", 20, 10], ["lamp", 8, 12], ["lamp", 40, 12]]
+  },
+  utbottom: {
+    n: "The Bottom of the Sea", region: 'undertow', act: 3, at: [-820, 166], size: [60, 24], biome: 'sea',
+    shape: [["E", 50, 0, 4, 2], ["W", 2, 0, 56, 20, "deep"]],
+    things: [["tidegate", 30, 19], ["drownling", 14, 12], ["lamp", 8, 19], ["lamp", 44, 19]]
+  },
+  motherden: {
+    n: "The Mother Root", region: 'rootdeep', act: 2, at: [320, 157], size: [40, 17], open: 'R', biome: 'grove', map: 'B', showOnMap: false,
+    shape: [["D", 38, 9, 1, 4, "motherL"]],
+    things: [["boss", 14, 12, {"id": "mother"}], ["truebell", 30, 12, {"wake": "mother"}]]
+  },
+  ninthvault: {
+    n: "The Ninth Vault", region: 'strongvault', act: 2, at: [1950, -475], size: [40, 17], open: 'L', biome: 'citadel', map: 'B', showOnMap: false,
+    shape: [["D", 1, 9, 1, 4, "ninthL"]],
+    things: [["boss", 28, 12, {"id": "ninth"}], ["candle", 5, 12], ["candle", 34, 12]]
+  },
+  namegrave: {
+    n: "Under the Grave", region: 'yard', at: [2300, 360], size: [40, 17], biome: 'soul', showOnMap: false,
+    shape: [],
+    things: [["boss", 28, 12, {"id": "nameless"}], ["nameend", 10, 12], ["entry", 4, 12, {"to": "grave", "at": [12, 12], "out": 1}]]
   }
 });
 export const REGIONS = { yard: 'The Forgotten Graveyard', forest: 'Hollowroot Forest', sea: 'The Sunken Kingdom', ash: 'The Ashen Depths', frost: 'The Frozen Reliquary', soul: 'The Soul Cathedral' };

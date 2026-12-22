@@ -12,6 +12,7 @@ import { updRinger } from './ringer.js';
 import { updSmith } from './smith.js';
 import { updAbbess } from './abbess.js';
 import { updKing } from './king.js';
+import { updMother, updNinth, updProvost, updNameless } from './hidden.js';
 export function makeFoe(k, x, y, o = {}) {
   const d = FOES[k], L = d.like || k, tough = G.co ? G.co.tough(d.boss) : 1, hp = Math.round(d.hp * (o.elite ? 2 : 1) * tough); return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp, max: hp, tough, face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: L === 'fuse' ? 0 : 1, home: { x, y }, soft: !!d.soft, fly: !!d.fly, shield: L === 'guard', shell: k === 'mossback', node: k === 'mossback', lid: L === 'crab', heavy: d.heavy || d.boss, realm: d.realm, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
 }
@@ -256,7 +257,7 @@ export const AI = {
     else if (f.st === 'bite') { reach({ x: f.face > 0 ? f.x : f.x - 24, y: f.y - 24, w: 24, h: 24 }, 1, f.x); if (f.ground && f.t < .4 || f.t <= 0) { f.vx = 0; to(f, 'tired', 1.15); Snd.play('bonk'); } }
     else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.2, .6)); }
   },
-  gravekeeper: updGravekeeper, briar: updBriar, ringer: updRinger, smith: updSmith, abbess: updAbbess, king: updKing,
+  gravekeeper: updGravekeeper, briar: updBriar, ringer: updRinger, smith: updSmith, abbess: updAbbess, king: updKing, mother: updMother, ninth: updNinth, provost: updProvost, nameless: updNameless,
   chorister(f, P, dt) { // sings from the other world. Its notes come through to this one
     const dx = P.x - f.x, see = Math.abs(dx) < 180 && Math.abs(P.y - f.y) < 110 && sees(f.x, f.y - 10, P.x, P.y - 8);
     if (f.st === 'idle' || f.st === 'tired') { const tx = see ? P.x - Math.sign(dx) * 84 : f.home.x + Math.sin(f.age * .6) * 26, ty = (see ? P.y - (f.st === 'tired' ? 4 : 34) : f.home.y) + Math.sin(f.age * 2) * 6; f.vx += clamp((tx - f.x) * 2, -56, 56) * dt * 3 - f.vx * dt * 2.6; f.vy += clamp((ty - f.y) * 3, -60, 60) * dt * 3 - f.vy * dt * 3; if (see) f.face = Math.sign(dx) || 1; if (f.t <= 0) { if (f.st === 'tired') to(f, 'idle', rnd(.4, .9)); else if (see) { to(f, 'aim', .7); Snd.play('magic'); } } }

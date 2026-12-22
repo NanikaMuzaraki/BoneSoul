@@ -13,7 +13,7 @@ export function stats() {
 }
 export const refresh = () => { G.st = stats(); const p = G.save.player; p.health = Math.min(p.health, G.st.hp); p.soul = Math.min(p.soul, G.st.soul); syncWorld(); };
 // ---------- acts, area maps and the Quill ----------
-// The act only ever goes up: 2 once King Oswin is laid to rest, 3 once the act.3 flag is set (the summit, still to be built)
+// The act only ever goes up: 2 once King Oswin is laid to rest, 3 once the act.3 flag is set (reading your page in the Inkwell Galleries)
 export const actNow = () => Math.max(G.save.actState || 1, flag('boss.king') ? 2 : 1, flag('act.3') ? 3 : 1);
 export function syncWorld() { // keeps the act, the maps and the Quill in step with what is owned. Safe to call any time
   const s = G.save; if (!s || !s.unlockedAreaMaps) return; const was = s.actState || 1; s.actState = actNow();

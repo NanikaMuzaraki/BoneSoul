@@ -410,3 +410,49 @@ Object.assign(REACT, {
   hask: [{ id: 'medal', when: () => rxOwns('brinemedal'), lines: ['That is a Brinewall Medal. You found one of mine. I must have dropped it in the last flood.', 'Keep it. You have earned it, getting this far. Do not tell the garrison.'] }],
   maren: [{ id: 'bell', when: () => rxOwns('drownedbell'), lines: ['You brought one up! A drowned bell! That makes five.', 'Ring it now and then. It has been quiet for a very long time.'] }]
 });
+// ---------- phase 5: the Inkwell Galleries, the Summit Crown and the Undertow ----------
+Object.assign(NPCS, {
+  odo: { n: 'Odo, the Archivist', role: 'Keeps the record', talk: [
+    { when: () => flag('act.3'), lines: ['You read your page. I know. The ink moved. It has not moved in nine hundred years.', 'Go up, or go down. The Provost is at the top of the city, and the drowned are at the bottom of the sea. I cannot tell you which. I only write things down.'] },
+    { when: () => flag('met.odo'), lines: ['Every soul has a page here. Yours is somewhere past the bell alcove, behind a wall that is only pretending to be a wall.'] },
+    { when: () => true, lines: ['Quiet, please. This is a library. Well. It is a record. A library you are allowed to leave.', 'Every soul who ever lived in Elarion has a page in the Galleries. Who they were, what they did, and whether they were let in.', 'There is a bell in the alcove past the gallery of faces. It shows what is hidden. I would ring it, but I am frightened of what I would find.'] }] },
+  sable: { n: 'Sable, the Lamplighter', role: 'Refused the pole', talk: [
+    { when: () => flag('boss.provost'), lines: ['He is gone, then. The crown is on the floor where he dropped it. Somebody will have to decide what to do with it.', 'I would not. But I am not you.'] },
+    { when: () => flag('met.sable'), lines: ['The Provost is in the Crown Room, past the stair. He knows you are coming. He has known for a long time.'] },
+    { when: () => true, lines: ['You climbed all the way up here? Then you have seen the city. All of it. And the line on the stair.', 'I was meant to be a Lamplighter. They gave me a pole and a ring and told me which souls to carry. I gave the pole back.', 'I have been sitting at the top of the city ever since, being disapproved of. It is very restful.'] }] },
+  merrow: { n: 'Merrow, the Drowned Carrier', role: 'Waits at the bottom of the sea', talk: [
+    { when: () => flag('met.merrow'), lines: ['They are all down here. Every soul that fell. They are not cold, and they are not frightened. They are only waiting for somebody to say they can go.'] },
+    { when: () => true, lines: ['Oh. A dry one. Well, damp one. How did you get all the way down here?', 'I carried lamps on the harbour wall. When the city stopped taking souls, they fell, and we tried to catch them. We could not catch them all. Then we could not catch any.', 'At the very bottom there is a place where the tide goes out and never comes back. If somebody opened it, everyone down here could go home. Everyone. The city too.'] }] },
+  kioskS: { n: 'A map kiosk', role: 'Sells the map of the Summit Crown', shop: 1, wares: 'the maps', talk: [{ when: () => true, lines: ['A gold kiosk at the top of the world. The card says: MAPS OF THE SUMMIT. FOR LAMPLIGHTERS ONLY. Somebody has crossed out the last two words.'] }] },
+  inknote: { n: 'A brass plate', silent: 1, talk: [{ when: () => true, lines: ['THE INKWELL GALLERIES. Every soul, recorded. Every record, kept.', 'Under it, very small: Every mistake, kept too.'] }] },
+  summitnote: { n: 'A gilded sign', silent: 1, talk: [{ when: () => true, lines: ['THE SUMMIT CROWN. Seat of the Provost. Souls past this point by invitation.', 'Nobody has been invited for nine hundred years.'] }] },
+  undernote: { n: 'A sunken stone', silent: 1, talk: [{ when: () => true, lines: ['Letters cut deep, so the sea could not wear them away: HERE THE LOST WAIT.', 'Someone has scratched underneath: not for much longer.'] }] },
+  gravenote: { n: 'The grave', silent: 1, talk: [{ when: () => true, lines: ['A grave with no name. You woke up in it.', 'If you listen very closely, it sounds hollow.'] }] }
+});
+Object.assign(SHOPS, { kioskS: [{ id: 'crownMap', kind: 'key', price: 120, n: 'Map of the Summit Crown', d: 'Every room at the top of the city.' }] });
+Object.assign(CITYSTORIES, {
+  odo: ['I was the hundredth archivist of the Galleries. The other ninety-nine are in the record. I have written my own page twice, and torn it out twice.', 'I wrote the line through your name. It was a very neat line. I have been sorry about it for nine hundred years.'],
+  sable: ['I was the ninth child of a Lamplighter, and so I was meant to be one. I learned the vow, and the pole, and how to say no to souls.', 'On the day I was meant to say it, I looked at the soul in front of me, and I could not. So I said yes, and handed back the pole, and climbed up here to wait for somebody to say yes back.'],
+  merrow: ['I carried lamps on the harbour wall, one carrier to the next, all the way out to sea. I was near the end of the line.', 'When the water came, I held my lamp up as high as I could, for as long as I could. I am still holding it. My arm is very tired.']
+});
+for (const k of ['odo', 'sable', 'merrow']) NPCS[k].story = CITYSTORIES[k];
+// what people say as the last of the story unfolds: hints towards the Galleries and the hidden bosses, and what they make of it afterwards
+for (const [k, L] of Object.entries({
+  iva: [
+    { id: 'hatch', when: () => flag('boss.king') && !G.save.rooms.ikentry, lines: ['There is a hatch in the ceiling of the Provost\'s Gallery. It was already cracked the day I left the Vaults.', 'Above it are the Galleries, where the record is kept. Every soul has a page up there. I wrote a great many of them.'] },
+    { id: 'provost', when: () => rxBeat('provost'), lines: ['The Provost is gone? Then nobody is taking names any more.', 'I do not know what to do with my hands.'] }],
+  burl: [
+    { id: 'wall', when: () => G.save.abilities.includes('truesight') && !rxBeat('mother'), lines: ['You carry a bell that shows what is hidden? Then ring it in the secret room down here. One of its walls is not a wall.', 'Something sleeps behind it. Every root in the deep grows towards her.'] },
+    { id: 'mother', when: () => rxBeat('mother'), lines: ['She is quiet again. Not asleep. Quiet.', 'The roots have stopped reaching. I think they found what they were reaching for.'] }],
+  tallow: [{ id: 'ninth', when: () => rxBeat('ninth'), lines: ['The ninth lamp. My mother told me about it when I was small, to frighten me. A Lamplighter who would not put down the light, not even to sleep.', 'I am glad it can rest. I am glad it was you.'] }],
+  sable: [{ id: 'ninth', when: () => rxBeat('ninth'), lines: ['The Ninth Lamplighter. They kept the lamp nobody spoke of, so the Provost would always have one more light than anyone else.', 'I was the ninth child. That pole was meant for me. Thank you for putting it down.'] }],
+  crier: [{ id: 'provost', when: () => rxBeat('provost'), lines: ['HEAR YE! The Provost has been... ahem. The Provost is no longer in office! By order of nobody at all!', 'I do not know who to report this to. How wonderful.'] }],
+  sorrel: [
+    { id: 'act3', when: () => flag('act.3'), lines: ['The line on the stair moved this morning. Only one step.', 'Nobody in it can remember the last time it moved at all.'] },
+    { id: 'name', when: () => rxBeat('nameless'), lines: ['You look different. Not taller. More finished. Did you find your name?', 'Do not tell me. Some things a soul should keep.'] }],
+  surveyor: [{ id: 'act3', when: () => flag('act.3'), lines: ['The top of the city and the bottom of the sea, both open at once?', 'I will need more paper. A great deal more paper.'] }],
+  joss: [{ id: 'name', when: () => rxBeat('nameless'), lines: ['One of my candles went out by itself this morning. Not blown out. Finished.', 'I think somebody came home.'] }],
+  odo: [
+    { id: 'blank', when: () => flag('act.3') && !rxBeat('nameless'), lines: ['There is one page in the Galleries with nothing on it at all. No name, no line. Only a little drawing of a grave. The grave you woke in.', 'If you go back to it with the bell, go alone, and bring everything you remember. All of it.'] },
+    { id: 'name', when: () => rxBeat('nameless'), lines: ['I rubbed out the line. It was much harder than writing it.', 'Good lines are always hard to rub out. That is how you know they were good.'] }]
+})) (REACT[k] ||= []).push(...L);

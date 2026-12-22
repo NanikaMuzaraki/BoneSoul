@@ -27,15 +27,15 @@ export const AREAS = [
   { id: 'bellchoir', n: 'The Choir of Hollow Bells', tier: 2, act: 2, nos: [207, 217], box: [1670, -305, 2070, -220], map: 'choirMap', src: 'A map kiosk by the lift', chests: 2, sketch: 1, built: 1 },
   { id: 'gearwork', n: 'The Gearwork Marrow', tier: 2, act: 2, nos: [218, 228], box: [1670, -390, 2070, -305], map: 'gearMap', src: 'A map kiosk by the lift', chests: 2, sketch: 1, built: 1 },
   { id: 'strongvault', n: 'The High Strongvaults', tier: 2, act: 2, nos: [229, 239], box: [1670, -475, 2070, -390], map: 'vaultMap', src: 'A map kiosk by the lift', chests: 3, sketch: 1, built: 1 },
-  { id: 'inkwell', n: 'The Inkwell Galleries', tier: 2, act: 2, nos: [240, 250], box: [1670, -560, 2070, -475], map: 'inkMap', src: 'Found behind a hidden passage', chests: 2, sketch: 1 },
-  { id: 'crown', n: 'The Summit Crown', tier: 2, act: 3, nos: [251, 260], box: [1750, -650, 1990, -560], map: 'crownMap', src: 'A map kiosk at the last lift', chests: 2, sketch: 1 },
+  { id: 'inkwell', n: 'The Inkwell Galleries', tier: 2, act: 2, nos: [240, 250], box: [1670, -560, 2070, -475], map: 'inkMap', src: 'Found behind a hidden passage', chests: 3, sketch: 1, built: 1 },
+  { id: 'crown', n: 'The Summit Crown', tier: 2, act: 3, nos: [251, 260], box: [1750, -650, 1990, -560], map: 'crownMap', src: 'A map kiosk at the last lift', chests: 2, sketch: 1, built: 1 },
   // the coast, out past Sallowfen to the west
   { id: 'bay', n: 'Saltlantern Bay', tier: 3, act: 1, nos: [261, 271], box: [-710, 0, -340, 75], map: 'coastMaps', src: 'The harbour chart bundle, sold at the bay', chests: 3, sketch: 1, built: 1 },
   { id: 'steeples', n: 'The Drowned Steeples', tier: 3, act: 2, nos: [272, 281], box: [-710, 75, -340, 160], map: 'coastMaps', src: 'The harbour chart bundle', chests: 3, sketch: 1, built: 1 },
   { id: 'reef', n: 'The Glasscoral Reef', tier: 3, act: 2, nos: [282, 291], box: [-1080, 30, -710, 115], map: 'coastMaps', src: 'The harbour chart bundle', chests: 3, sketch: 1, built: 1 },
   { id: 'brine', n: 'Fort Brinewall', tier: 3, act: 2, nos: [292, 301], box: [-1080, -65, -710, 30], map: 'coastMaps', src: 'The harbour chart bundle', chests: 3, sketch: 1, built: 1 },
   { id: 'shellwrack', n: 'The Shellwrack Isles', tier: 3, act: 2, nos: [302, 310], box: [-1450, -25, -1080, 75], map: 'coastMaps', src: 'The harbour chart bundle', chests: 2, sketch: 1, built: 1 },
-  { id: 'undertow', n: 'The Undertow', tier: 3, act: 3, nos: [311, 320], box: [-1080, 115, -710, 270], map: 'coastMaps', src: 'The harbour chart bundle', chests: 2, sketch: 1 }
+  { id: 'undertow', n: 'The Undertow', tier: 3, act: 3, nos: [311, 320], box: [-1080, 115, -710, 270], foot: [-810, 85, -780, 132], map: 'coastMaps', src: 'The harbour chart bundle', chests: 2, sketch: 1, built: 1 }
 ];
 export const AREA = Object.fromEntries(AREAS.map(a => [a.id, a]));
 export const areaOf = R => AREA[R.region || 'yard'];

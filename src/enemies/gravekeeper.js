@@ -17,7 +17,11 @@ export const BOSSES = {
   ringer: { sub: 'He rang it until the water reached the rope', L: 'ringL', R: 'ringR', give: ['bone', 'anchorArm'], use: 'Take the arm that rang the bell', q: 'sea' },
   smith: { sub: 'There was nothing left to burn but him', L: 'smithL', R: 'smithR', give: ['bone', 'smithRibs'], use: 'Take the ribs that held the fire', q: 'ash' },
   abbess: { sub: 'She remembers everyone. It is all she does', L: 'abbessL', R: 'abbessR', give: ['bone', 'saintArm'], use: 'Take the arm that wrote the names', q: 'frost' },
-  king: { sub: 'He could not say goodbye', L: 'kingL', R: 'kingR', give: ['bone', 'kingSkull'], use: 'Take the crown he would not put down', q: 'soul' }
+  king: { sub: 'He could not say goodbye', L: 'kingL', R: 'kingR', give: ['bone', 'kingSkull'], use: 'Take the crown he would not put down', q: 'soul' },
+  mother: { sub: 'Everything down here grew from her', L: 'motherL', R: 'motherR', give: ['relic', 'rootheart'], use: 'Take the heart she grew', bell: 1 }, // hidden: wakes only to the Truesight Bell
+  ninth: { sub: 'The lamp nobody spoke of', L: 'ninthL', R: 'ninthR', give: ['relic', 'ninthwick'], use: 'Take the last wick' }, // hidden: behind the door the eight lamps open
+  provost: { sub: 'He decided who stayed lit', L: 'provostL', R: 'provostR', give: ['relic', 'provostchain'], use: 'Take the chain of office' },
+  nameless: { sub: 'It has forgotten everything but you', L: 'nameL', R: 'nameR', give: ['relic', 'truename'], use: 'Take back your name' } // hidden: under the grave, in Act Three, with every memory
 };
 export const relicOf = (id, x, y) => ({ k: 'relic', key: 'relic.' + id, give: BOSSES[id].give, x, y, use: BOSSES[id].use, age: 0 });
 export const FLOOR = 13 * TS, LEFT = 2 * TS + 16, RIGHT = 38 * TS - 16;

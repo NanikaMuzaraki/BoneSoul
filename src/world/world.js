@@ -38,7 +38,7 @@ function cross() { // walked, fell or jumped out of the room
 }
 export const altarSpot = (a = G.save.player.altar) => { for (const id in ROOMS) for (const [k, x, y, o] of ROOMS[id].things) if (k === 'altar' && o.id === a) return [id, x * TS + 24 + (G.co ? G.co.spot() : 0), (y + 1) * TS]; return ['grave', 5 * TS + 8 + (G.co ? G.co.spot() - 14 : 0), 12 * TS]; };
 // ---------- Boss Remembrance: fight a beaten boss again from a remembrance stone. Nothing is lost if you fall ----------
-export const BOSSROOM = { gravekeeper: 'arena', briar: 'court', ringer: 'bellhall', smith: 'forge', abbess: 'lectern', king: 'throne' };
+export const BOSSROOM = { gravekeeper: 'arena', briar: 'court', ringer: 'bellhall', smith: 'forge', abbess: 'lectern', king: 'throne', mother: 'motherden', ninth: 'ninthvault', provost: 'smthrone', nameless: 'namegrave' };
 export function remember(id, hard) {
   const P = G.P; if (!BOSSROOM[id] || !flag('boss.' + id) || G.co || P.dead || G.fadeTo || G.room.fight.size) return false;
   G.rematch = { id, hard: !!hard, back: { room: G.room.id, x: P.x, y: P.y }, t0: 0 }; P.vx = 0; P.lock = 9; Snd.play('altar'); FX.soul(P.x, P.y - 8, '#c08bff', 26);

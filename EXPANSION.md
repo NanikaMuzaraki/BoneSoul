@@ -11,7 +11,8 @@ The plan for growing Bonesoul from 87 rooms to 320 mapped rooms in 28 area maps,
   - **Phase 2:** the Tidewrack Docks (Tide Lung), the Slagfall Pits (Ember Stride), the Galestep Heights (Gale Cloak), the Hoarfrost Terraces and Saltlantern Bay: 52 rooms, plus the Windward Walk as a 7th Hallowmere room
   - **Phase 3:** the City of Bone. The Ossein Gate (Lantern Hook), the Lamplighters' Ward, the Choir of Hollow Bells, the Gearwork Marrow and the High Strongvaults: 57 rooms, 4 houses, the eight lost city lamps and three people who move to Wickstreet
   - **Phase 4:** the Lantern Hollows, the Rootdeep, the Drowned Steeples, the Glasscoral Reef, Fort Brinewall and the Shellwrack Isles: 60 rooms, six new people, six new enemies and a shrine race in each district
-- **Next, Phase 5:** the Inkwell Galleries, the Summit Crown, the Undertow and the hidden bosses.
+  - **Phase 5:** the Inkwell Galleries (Truesight), the Summit Crown and the Undertow: 31 rooms, Act Three, the four hidden bosses (the Root Mother, the Ninth Lamplighter, Provost Aurel, the Nameless) and all five endings
+- **The expansion is done:** all 320 mapped rooms in 28 area maps are built.
 
 | Phase | Districts | New rooms | Ends with |
 |---|---|---|---|
@@ -20,7 +21,7 @@ The plan for growing Bonesoul from 87 rooms to 320 mapped rooms in 28 area maps,
 | 2 (done) | Tidewrack Docks, Galestep Heights, Slagfall Pits, Hoarfrost Terraces, Saltlantern Bay | 52 | Three new skills and all of Act One |
 | 3 (done) | Ossein Gate, Lamplighters' Ward, Choir of Hollow Bells, Gearwork Marrow, High Strongvaults | 57 | The City of Bone |
 | 4 (done) | Lantern Hollows, Rootdeep, Drowned Steeples, Glasscoral Reef, Fort Brinewall, Shellwrack Isles | 60 | The hidden underground and the archipelago |
-| 5 | Inkwell Galleries, Summit Crown, Undertow, the hidden bosses | 31 | All five endings |
+| 5 (done) | Inkwell Galleries, Summit Crown, Undertow, the hidden bosses | 31 | All five endings |
 
 ## Hallowmere, the city of the dead (built in Phase 1)
 
@@ -131,7 +132,7 @@ Rooms 1 to 87 are the first six regions and keep their places. In the grid colum
 | 18 | The Choir of Hollow Bells | Upper Citadel Stack | 2 | 207 to 217 | 1670, -305 to 2070, -220 | A map kiosk by the lift | 2 |
 | 19 | The Gearwork Marrow | Upper Citadel Stack | 2 | 218 to 228 | 1670, -390 to 2070, -305 | A map kiosk by the lift | 2 |
 | 20 | The High Strongvaults | Upper Citadel Stack | 2 | 229 to 239 | 1670, -475 to 2070, -390 | A map kiosk by the lift | 3 |
-| 21 | The Inkwell Galleries (hidden) | Upper Citadel Stack | 2 | 240 to 250 | 1670, -560 to 2070, -475 | Behind a hidden passage | 2 |
+| 21 | The Inkwell Galleries (hidden) | Upper Citadel Stack | 2 | 240 to 250 | 1670, -560 to 2070, -475 | Behind a hidden passage | 3 |
 | 22 | The Summit Crown | Upper Citadel Stack | 3 | 251 to 260 | 1750, -650 to 1990, -560 | A map kiosk at the last lift | 2 |
 | 23 | Saltlantern Bay | Coastal Archipelago | 1 | 261 to 271 | -710, 0 to -340, 75 | The harbour chart bundle | 3 |
 | 24 | The Drowned Steeples | Coastal Archipelago | 2 | 272 to 281 | -710, 75 to -340, 160 | The harbour chart bundle | 3 |
@@ -140,7 +141,7 @@ Rooms 1 to 87 are the first six regions and keep their places. In the grid colum
 | 27 | The Shellwrack Isles | Coastal Archipelago | 2 | 302 to 310 | -1450, -25 to -1080, 75 | The harbour chart bundle | 2 |
 | 28 | The Undertow | Coastal Archipelago | 3 | 311 to 320 | -1080, 115 to -710, 270 | The harbour chart bundle | 2 |
 
-Altogether that's 320 mapped rooms and 57 new chests. Boss arenas, dream rooms and inner rooms are extra and stay off the map (`showOnMap: false`).
+Altogether that's 320 mapped rooms and 60 new chests. Boss arenas, dream rooms and inner rooms are extra and stay off the map (`showOnMap: false`).
 
 ## Rules for every new district
 

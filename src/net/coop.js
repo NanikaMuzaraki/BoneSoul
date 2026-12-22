@@ -9,7 +9,7 @@ import { Snd } from '../core/audio.js';
 import { keyLabel } from '../core/input.js';
 import { ROOMS } from '../data/rooms.js';
 import { BONES, CHARMS, WEAPONS, ABILITIES, MEMORIES, KEYITEMS, QUESTS, FOES, SLOTS, RELICS, TRINKETS } from '../data/items.js';
-import { setDoors, breakCrack, boxHits, onSpikes, moveBody } from '../world/tiles.js';
+import { AIR, setDoors, breakCrack, boxHits, onSpikes, moveBody } from '../world/tiles.js';
 import { makeFoe } from '../enemies/foes.js';
 import { wakeShow, BOSSES } from '../enemies/gravekeeper.js';
 import { hurtFoe, hurtPlayer, fellFoe, over, boxOf, spill, SHOTS, quake } from '../systems/combat.js';
@@ -132,6 +132,7 @@ export const Co = {
   },
   catchUp() { // what changed may be right here
     const r = G.room; this.doors(); for (const k of r.cracks) if (!k.gone && flag('wall.' + k.id)) { breakCrack(r, k); r.dirty = true; Snd.play('boom'); FX.smoke((k.x + k.w / 2) * TS, (k.y + k.h) * TS, 20, '#565562'); }
+    for (const [k, x, y, w = 1, h = 1, key] of r.d.shape || []) if (k === 'H' && flag('wall.' + key) && r.g[y * r.W + x] !== AIR) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) r.g[j * r.W + i] = AIR; r.dirty = true; Snd.play('clink'); } // a hidden wall a friend rang open
     for (const p of G.props) { if (p.key && flag('got.' + p.key)) { if (p.k === 'chest') { p.open = true; p.use = null; } else { p.gone = true; p.use = null; } } if (p.k === 'lever' && !p.on && flag('door.' + p.door)) { p.on = true; p.use = null; p.hit = false; } if (p.k === 'gate' && flag('door.' + p.door)) p.use = null; if (p.k === 'leap' && G.save.abilities.includes('leap')) p.gone = true; if (p.k === 'loom' && G.save.abilities.includes('dash')) p.use = null; if (p.k === 'choir' && G.save.abilities.includes('cling')) p.use = null; if (p.k === 'anvil' && G.save.abilities.includes('breaker')) p.use = null; if (p.k === 'mirror' && G.save.abilities.includes('shift')) p.use = null; if (p.k === 'font' && G.save.abilities.includes('breath')) p.use = null; if (p.k === 'door' && flag('door.' + (p.id || 'forest'))) p.use = null; }
   },
   // item cards would cover the screen while the others play on, so finds are announced instead

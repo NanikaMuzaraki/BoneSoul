@@ -3,14 +3,14 @@ import { G, TS, flag, setFlag, later } from '../core/state.js';
 import { clamp, rnd, irnd, chance } from '../core/util.js';
 import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
-import { FOES } from '../data/items.js';
+import { FOES, MEMORIES } from '../data/items.js';
 import { NPCS, HOMES } from '../data/npcs.js';
 import { makeFoe } from '../enemies/foes.js';
 import { startBoss, relicOf, BOSSES } from '../enemies/gravekeeper.js';
 import { setDoors, solidPx, moveBody, updAsh, groundBelow, blocks } from './tiles.js';
 import { spill, quake, over, boxOf, hurtPlayer } from '../systems/combat.js';
 import { refillAir } from '../player/player.js';
-import { award, quest, addShards, wears, has, refresh, sketch, unsketched } from '../systems/progress.js';
+import { award, quest, addShards, wears, has, refresh, sketch, unsketched, actNow } from '../systems/progress.js';
 import { store } from '../systems/save.js';
 import { UI } from '../ui/ui.js';
 import { ride, enterRoom } from './world.js';
@@ -29,6 +29,10 @@ export function spawnThings(r) {
     if (k === 'hook') { p.hy = y - 10; let top = Math.floor((y - 10) / TS) - 1; while (top > 0 && !blocks(r.g[top * r.W + tx])) top--; p.top = (top + 1) * TS; } // a lantern on a chain, hanging from the ceiling above it
     if (k === 'entry') p.use = o.out ? 'Go outside' : 'Go inside'; if (k === 'tomb' && o.to && HOMES[o.home]()) p.use = 'Go inside'; // doors into the small rooms where people live and trade
     if (k === 'remember') p.use = 'Remember a fight'; // Boss Remembrance
+    if (k === 'truebell') p.use = has('truesight') && !flag(o.wall ? 'wall.' + o.wall : 'rung.' + o.wake) ? 'Ring the Truesight Bell' : null; // rings a hidden wall open, or wakes something
+    if (k === 'gravebell') p.use = has('truesight') && actNow() >= 3 ? 'Ring the Truesight Bell' : null; // under the first grave, the Nameless
+    if (k === 'yourpage') p.use = flag('act.3') ? 'Read your page again' : 'Read your page';
+    if (k === 'lastcrown') p.use = flag('boss.provost') ? 'Take the crown' : null; if (k === 'tidegate') p.use = 'Open the tide'; if (k === 'nameend') p.use = flag('boss.nameless') ? 'Say your name' : null; // the three endings of Act Three
     if (k === 'racestart') p.use = 'Ring the shrine bell'; // a shrine race: ring the bell, then reach the far stone before par
     if (k === 'citylamp') { p.lit = flag('citylamp.' + o.id); if (!p.lit) p.use = 'Light the lamp'; } // one of the eight lost lamps of the city
     if (k === 'chest') { p.open = once; if (!once) p.use = 'Open'; } if (k === 'altar') p.use = 'Rest'; if (k === 'lever') { p.on = flag('door.' + o.door); p.hit = !p.on; if (!p.on) p.use = 'Pull'; } if (k === 'target') { p.on = flag('door.' + o.door); p.hit = !p.on; } // a target only something thrown can hit
@@ -68,9 +72,14 @@ export function useProp(p) {
     case 'anvil': p.use = null; G.white = .9; Snd.play('forge'); quake(7); award('ability', 'breaker'); quest('ash', 2); store(); break;
     case 'choir': p.use = null; G.white = .9; award('ability', 'cling'); quest('sea', 2); store(); break;
     case 'relic': take(p); G.white = .5; award(...p.give); break;
+    case 'truebell': { p.use = null; Snd.play('altar'); Snd.play('clink'); FX.ring(p.x, p.y - 16, 90, '#e6f4ff', .8, 6); FX.soul(p.x, p.y - 16, '#e6f4ff', 16); if (p.wall) { setFlag('wall.' + p.wall); for (const [k, x, y, w = 1, h = 1, key] of G.room.d.shape) if (k === 'H' && key === p.wall) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) G.room.g[j * G.room.W + i] = 0; G.room.dirty = true; UI.toast('The wall was only pretending', '#e6f4ff'); } else { setFlag('rung.' + p.wake); quake(5); UI.toast('Something vast stirs in the dark', '#b9e08a'); } store(); break; }
+    case 'gravebell': { const n = G.save.memories.filter(m => MEMORIES[m]).length, all = Object.keys(MEMORIES).length; Snd.play('altar'); FX.ring(p.x, p.y - 16, 90, '#d9fff0', .8, 6); if (G.co) { UI.toast('The grave listens only to one bell at a time. Leave the party first', '#d9fff0'); break; } if (n < all) { UI.toast(`Something under the grave stirs, and forgets. ${n} of ${all} memories`, '#d9fff0'); break; } G.P.lock = 9; G.fadeTo = { t: .9, fn: () => { enterRoom('namegrave', 6 * TS, 13 * TS - 1); G.P.vx = 0; G.P.lock = .6; UI.banner('Under the grave', 'You have been here before', 1); } }; break; }
+    case 'yourpage': { award('memory', 'record'); if (!flag('act.3')) { setFlag('act.3'); refresh(); } UI.toast('The ink moves. The line through your name is gone', '#c08bff'); store(); break; }
+    case 'lastcrown': case 'tidegate': { if (!p.armed) { p.armed = 1; UI.toast(p.k === 'lastcrown' ? 'Take it, and the wilds go dim. Press again to take the crown' : 'Open it, and the city goes dark. Press again to open the tide', '#ffd08a'); later(4, () => { p.armed = 0; }); break; } const e = p.k === 'lastcrown' ? 'crown' : 'tide'; G.white = 1; Snd.play('win'); FX.ring(p.x, p.y - 30, 150, '#fff0a8', 1.2, 9); setFlag('end.' + e); store(); UI.ending(e); break; }
+    case 'nameend': G.white = 1; Snd.play('win'); FX.ring(p.x, p.y - 30, 150, '#d9fff0', 1.2, 9); setFlag('end.noname'); store(); UI.ending('noname'); break;
     case 'racestart': { G.race = { id: p.id, par: p.par, t0: G.time, room: G.room.id }; p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 20, 30, '#9fe8ff', .5, 3); UI.toast(`Run! Reach the far stone in ${p.par} seconds`, '#9fe8ff'); break; }
     case 'remember': if (G.co) UI.toast('Remembering is done alone. Leave the party first', '#c08bff'); else UI.remember(); break;
-    case 'citylamp': { p.use = null; p.lit = 1; setFlag('citylamp.' + p.id); const n = CITYLAMPS.filter(i => flag('citylamp.' + i)).length; Snd.play('altar'); FX.ring(p.x, p.y - 38, 50, '#ffd08a', .7, 4); FX.burst(p.x, p.y - 38, 14, ['#ffd08a', '#fff0c0'], 90, .5); UI.toast(n + ' of 8 city lamps ' + (n === 1 ? 'is' : 'are') + ' lit', '#ffd08a'); if (n >= CITYLAMPS.length && !flag('lamps.all')) { setFlag('lamps.all'); UI.toast('All eight lamps burn. High in the Strongvaults, something wakes', '#ffb45e'); quake(4); } store(); break; }
+    case 'citylamp': { p.use = null; p.lit = 1; setFlag('citylamp.' + p.id); const n = CITYLAMPS.filter(i => flag('citylamp.' + i)).length; Snd.play('altar'); FX.ring(p.x, p.y - 38, 50, '#ffd08a', .7, 4); FX.burst(p.x, p.y - 38, 14, ['#ffd08a', '#fff0c0'], 90, .5); UI.toast(n + ' of 8 city lamps ' + (n === 1 ? 'is' : 'are') + ' lit', '#ffd08a'); if (n >= CITYLAMPS.length && !flag('lamps.all')) { setFlag('lamps.all'); setFlag('door.ninthdoor'); UI.toast('All eight lamps burn. High in the Strongvaults, something wakes', '#ffb45e'); quake(4); } store(); break; }
     case 'shrine': p.use = null; G.white = .9; Snd.play('altar'); FX.ring(p.x, p.y - 20, 70, SHRINE[p.skill], .8, 6); award('ability', p.skill); store(); break;
     case 'loom': p.use = null; G.white = .9; award('ability', 'dash'); quest('forest', 2); store(); break;
     case 'pedestal': setFlag('got.' + p.key); p.gone = true; p.use = null; award('key', 'cryptKey'); award('ability', 'burst'); G.save.player.soul = Math.max(G.save.player.soul, 66); quest('gate', 2); break;
@@ -116,7 +125,7 @@ export function updProps(dt) {
   if (G.room.ash.length) { const a = updAsh(G.room, party, dt); if (a) { Snd.play('dig'); FX.smoke((a.x + a.w / 2) * TS, a.y * TS + 6, 10, '#756a62'); FX.burst((a.x + a.w / 2) * TS, a.y * TS + 4, 10, ['#756a62', '#b3a596', '#ff9f5a'], 60, .6); } }
   if (G.room.d.tide) { const b = G.boss, want = b && b.k === 'ringer' && b.turned && !b.dead ? 5 : 0, r = G.room; r.tide += clamp(want - r.tide, -dt * 2.2, dt * 2.2); r.water = r.tide > .05 ? [{ x: 2, y: 13 - r.tide, w: r.W - 4, h: r.tide }] : []; } // the boss lets the sea in
   if (G.room.d.rime) { const b = G.boss; G.room.glaze = b && b.k === 'abbess' && b.turned && !b.dead ? [{ x: 2, y: 13, w: G.room.W - 4 }] : []; } // the floor freezes over halfway through
-  const boss = G.foes.find(f => f.boss); if (lead && boss && boss.asleep && party.some(q => q.x > 9 * TS && !q.dead)) startBoss(boss);
+  const boss = G.foes.find(f => f.boss); if (lead && boss && boss.asleep && party.some(q => q.x > 9 * TS && !q.dead) && (!BOSSES[boss.k].bell || flag('rung.' + boss.k) || G.rematch)) startBoss(boss); // a hidden boss with bell sleeps until the Truesight Bell rings
   for (const m of G.movers) { m.px = m.x; m.py = m.y; if (m.lift) { if (m.wait > 0) { m.wait -= dt; continue; } m.y += m.vy * dt; if (m.y < m.ya) { m.y = m.ya; m.vy = m.sp; m.wait = 1.4; } if (m.y > m.yb) { m.y = m.yb; m.vy = -m.sp; m.wait = 1.4; } continue; } m.x += m.vx * dt; if (m.x > m.b) { m.x = m.b; m.vx = -m.sp; } if (m.x < m.a) { m.x = m.a; m.vx = m.sp; } }
   for (const s of G.picks) { s.px = s.x; s.py = s.y; s.t += dt; const dx = P.x - s.x, dy = P.y - 8 - s.y, d = Math.hypot(dx, dy) || 1, R = wears('magnet') ? 150 : 34; if (s.t > .35 && d < R && !P.dead) { s.fly = true; s.vx += dx / d * 900 * dt; s.vy += dy / d * 900 * dt; s.vx *= .94; s.vy *= .94; s.x += s.vx * dt; s.y += s.vy * dt; } else { s.fly = false; s.vy += 700 * dt; const v = s.vy; moveBody(s, dt); if (s.ground) { s.vx *= .8; if (v > 60) { s.vy = -v * .4; Snd.play('bone'); } } } if (s.t > .25 && d < 12 && !P.dead) { s.got = true; addShards(s.v); Snd.play('clink'); FX.burst(s.x, s.y, 3, '#fffbea', 50, .25); } if (s.t > 25) s.got = true; }
   G.picks = G.picks.filter(s => !s.got);

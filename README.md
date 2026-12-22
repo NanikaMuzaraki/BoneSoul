@@ -135,7 +135,7 @@ The world is growing to 28 area maps in three tiers. [EXPANSION.md](EXPANSION.md
 - **Lantern Hook:** taken down at its shrine inside the gate. Hold Jump near a hanging lantern to catch it, lean to swing higher, and let go to fly. Letting go also gives you back your air jump.
 - **The Lamplighters' Ward,** at the top of the Great Lift: 12 rooms. It has a market with Mother Tallow's inn, the Snuffed Wick, and Ossian the Crier. Wickstreet has three empty houses. There are also lanes, a dry canal, the Hall of Poles trial, and the Empty Belfry, where the Gale Cloak rides the wind up to its treasure. A tower lift leads up to the Choir.
 - **The Choir of Hollow Bells,** **the Gearwork Marrow** and **the High Strongvaults,** stacked above the Ward: 11 rooms each. Each has a map kiosk and an altar where you arrive, a spike run you can only cross with the Lantern Hook, a trial, a lift shaft to its upper rooms and a secret room. Brother Tollan, Fennick the Tinker and Iva the Clerk are lost in them. Find them and they move to Wickstreet and open shops.
-- **Eight lost city lamps,** two in each district. Light them all and something wakes in the Strongvaults (the Ninth Lamplighter, coming in Phase 5).
+- **Eight lost city lamps,** two in each district. Light them all and something wakes in the Strongvaults (the Ninth Lamplighter, a hidden boss).
 - **New enemies:** warders, linkboys, cantors, bell wraiths, cogwheels, tinkers and vault keepers.
 - **New relics:** 16 in all, from chests and from the Ward's new shops.
 
@@ -159,7 +159,23 @@ The world is growing to 28 area maps in three tiers. [EXPANSION.md](EXPANSION.md
 - **Shrine races,** one in each district: ring the shrine bell and reach the far stone before par. Beating par the first time gives 2 Soul Embers. Your best times are on the Progress page.
 - **New enemies:** wicklings, burrowers, bellfish, glass jellies, Brinewall guards and shell hermits.
 
-Next is Phase 5: the Inkwell Galleries, the Summit Crown, the Undertow and the hidden bosses.
+**Phase 5, the last districts, the hidden bosses and the endings (Act Two and Act Three):**
+
+- **The Inkwell Galleries** (11 rooms): break the cracked hatch in the ceiling of the Provost's Gallery. Odo the Archivist keeps the record in the Index. The Bell Alcove gives **Truesight**: ring a Truesight Bell and a wall that was only pretending opens.
+- **Your Page:** behind a hidden wall in the Inkwell is the page with your own name on it. Reading it begins **Act Three**, and the Last Lift starts to run.
+- **The Summit Crown** (10 rooms, Act Three): ride the Last Lift up. Sable the Lamplighter keeps the Last Watch, and the kiosk at the Last Landing sells the map. **Provost Aurel** waits in the Crown Room.
+- **The Undertow** (10 rooms, Act Three): dive through the hole at the bottom of the Glasscoral Reef. Merrow the Drowned Carrier waits on the Drowned Steps.
+- Each district has an altar, a trial, a secret room, a memory and a shrine race. 10 new relics, and four new enemies: inkblots, scriveners, aureates and drownlings.
+- **The hidden bosses:**
+  - **The Root Mother,** behind a hidden wall in the Rootdeep. She sleeps until you ring the Truesight Bell beside her.
+  - **The Ninth Lamplighter,** behind the great door in the Vault of Names, which opens when all eight city lamps burn.
+  - **The Nameless,** under the first grave. Ring the Truesight Bell there in Act Three, alone, with every memory.
+  - All four can be fought again at the remembrance stones.
+- **Five endings:** the Soul ending; **The Crown** (take the crown after the Provost); **The Long Tide** (open the tide at the bottom of the Undertow); the secret ending **No Name** (after the Nameless); and **Linnet's Map**, added to any ending once every area map is fully drawn. The Progress page counts the endings you have seen.
+- **Co-op:** a hidden wall, Act Three and a beaten boss count for the whole party. An ending is your own, and the Nameless only answers someone alone.
+- **Fix:** a cracked wall on the edge of a room now stays open after a reload. Before, it could turn back into rock.
+
+All 320 mapped rooms in the 28 area maps are now built. The whole story, with spoilers, is in `STORY.md`.
 
 ## How it is put together
 
