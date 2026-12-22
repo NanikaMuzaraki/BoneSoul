@@ -1,0 +1,43 @@
+// ---------- the wardrobe: looks only, never stats. Free, bought with Bone Shards, or earned by a boss (boss) or an ending (end) ----------
+// Pieces are drawn in src/player/art.js (drawHat, drawBack). Cloth colours are [dark, middle, light].
+export const CLOTH = {
+  night: { n: 'Night', c: ['#232338', '#3b3b5c', '#5c5c8a'] },
+  moss: { n: 'Moss', c: ['#28452a', '#3f6b3a', '#6b9c52'] },
+  ember: { n: 'Ember', c: ['#5e1f24', '#8f2d3c', '#c4504a'] },
+  linen: { n: 'Linen', c: ['#8a7a5c', '#c9b993', '#efe4c6'] },
+  plum: { n: 'Plum', c: ['#3b2142', '#59377f', '#8a5cab'] },
+  rust: { n: 'Rust', c: ['#5c2f14', '#a2552a', '#d98a4a'] },
+  tide: { n: 'Tide', c: ['#123a42', '#1f6670', '#3fa3a0'] },
+  mustard: { n: 'Mustard', c: ['#6b5418', '#b08a2a', '#e0bd4c'] },
+};
+export const HATS = {
+  cap: { n: 'Woolly Cap', d: 'Knitted by someone who never felt the cold.', cloth: 1 },
+  flower: { n: 'Grave Flower', d: 'It grew there while you were sleeping.', cloth: 1 },
+  tophat: { n: "Gravedigger's Top Hat", d: 'Tall enough to be seen over the headstones.', cloth: 1, price: 60 },
+  wick: { n: 'Candle Wick', d: 'A little light of your own. It never burns down.', price: 90 },
+  hood: { n: "Gravekeeper's Hood", d: 'He would want you to have it. Probably.', boss: 'gravekeeper' },
+  sporecap: { n: 'Sporecap', d: 'Old Briar grew it, and now it grows on you.', boss: 'briar' },
+  tricorn: { n: 'Drowned Tricorn', d: 'Still wet. It always will be.', boss: 'ringer' },
+  helm: { n: "Smith's Helm", d: 'Orrun hammered it out of a bell. It still rings when you nod.', boss: 'smith' },
+  circlet: { n: 'Rime Circlet', d: 'The Abbess wrote your name on it in frost.', boss: 'abbess' },
+  crown: { n: 'Paper Crown', d: 'Lighter than the real one, and much kinder.', boss: 'king' },
+  halo: { n: 'Soul Halo', d: 'Given by the Heart, to whoever woke it.', end: 'soul' },
+};
+export const BACKS = {
+  scarf: { n: 'Long Scarf', d: 'For windy graveyards.', cloth: 1 },
+  cape: { n: 'Travelling Cape', d: 'Every hero has one. Now you are every hero.', cloth: 1, price: 120 },
+  lantern: { n: 'Back Lantern', d: 'A lamp on a pole, for the long walks between altars.', price: 150 },
+  moth: { n: 'Moth Wings', d: 'They do not fly. They flutter, which is nearly as good.', boss: 'mother' },
+  wings: { n: 'Bone Wings', d: 'You found out whose grave it was. These were in it.', boss: 'nameless' },
+};
+export const EYES = {
+  soul: { n: 'Soul', c: '#5fe3d0' },
+  gold: { n: 'Gold', c: '#f0c457' },
+  rose: { n: 'Rose', c: '#ff7aa8' },
+  moss: { n: 'Moss', c: '#8fe36a', price: 40 },
+  ice: { n: 'Ice', c: '#9fd8ff', price: 40 },
+  blood: { n: 'Blood', c: '#ff4a4a', price: 60 },
+  void: { n: 'Void', c: '#7a6cff', price: 80 },
+};
+export const WEAR_KINDS = { hat: HATS, back: BACKS, eye: EYES };
+export const WEAR_BOSS = { gravekeeper: 'the Gravekeeper', briar: 'Old Briar', ringer: 'the Drowned Bellringer', smith: 'Orrun, the Last Smith', abbess: 'the Abbess of Names', king: 'King Oswin', mother: 'the Root Mother', nameless: 'the Nameless' };

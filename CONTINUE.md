@@ -14,7 +14,7 @@ This file is only about Bonesoul. For all the projects together (Game Holder, Bo
 
 ## Where the game is now
 
-**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). **Phase 5, the last part of the world expansion, with the story pass** (pushed in `25ef08e`), **and the enemy respawn timer with Boss Rush** (pushed in `b3c649b`). All 320 mapped rooms are built. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
+**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). **Phase 5, the last part of the world expansion, with the story pass** (pushed in `25ef08e`), **and the enemy respawn timer with Boss Rush** (pushed in `b3c649b`), **and the Wardrobe** (pushed 2026-12-22, in the commit after `3a55882`). All 320 mapped rooms are built. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
@@ -37,7 +37,7 @@ The older run-based game was removed. It is still in the git history at commit `
 - The cathedral door now opens the last region instead of ending the game.
 - Two of the new rooms first had the same internal names as older ones and silently replaced them. That is fixed, and `tools/bundle.py` now refuses to build when a room, item or person is defined twice.
 - Also new since 0.4: **travel between Soul Altars**. Rest, then press Interact again to pick any other altar where you have rested (`travel` in `src/world/world.js` and `src/ui/ui.js`).
-- `NET_V` is 3, both in 0.5 (public for about an hour) and in 0.6. A page still open on 0.5 can therefore join a 0.6 game, and should be refreshed. Raise it with the next change that stops old and new versions from playing together.
+- `NET_V` was 3 in 0.5 and 0.6, and is 4 since the Items update. Raise it with the next change that stops old and new versions from playing together.
 
 **Tested by scripts in a real browser:** the whole cathedral story works, from the door through both people, the paper crown quest, the mirror fight, the gold and violet walls and the king to the ending. Every new room, exit and item can be reached, and the golden walls cannot be passed without Soul Shift. The older rooms are unchanged, and the ash, sea and ice stories and the first bosses still work. Two linked copies of the game share Soul Shift, the king, his worlds, his light and his reward. The game starts both from disk and from a web server, and drawing is as fast as in 0.5.
 
@@ -45,7 +45,21 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing we worked on: updates reach players at once (2026-12-22), NOT pushed yet (`index.html`, `tools/bundle.py`, `version.txt`, `README.md` are changed here only)
+## Last thing we worked on: the Wardrobe (2026-12-22), pushed
+
+Cosmetics, as asked for by the user. Looks only: nothing in it changes a stat. Files: `src/data/cosmetics.js` and `src/systems/wardrobe.js` (both new), `src/player/art.js`, `src/ui/ui.js`, `src/ui/title.js`, `src/world/scene.js`, `src/net/coop.js`, `styles/main.css`, `tools/bundle.py`, `play-offline.js`, `version.txt` and `README.md`.
+
+- **The Wardrobe tab** in Pause, after Skeleton (`t_wear` in `src/ui/ui.js`): 11 hats, 5 things worn on the back, 7 eye colours, and 8 cloth colours for the hat and for the scarf or cape.
+  - Free: Woolly Cap, Grave Flower, Long Scarf, and the Soul, Gold and Rose eyes.
+  - Bone Shards: Gravedigger's Top Hat (60), Candle Wick (90), Travelling Cape (120), Back Lantern (150), and Moss, Ice (40), Blood (60) and Void (80) eyes.
+  - Earned by a boss: Gravekeeper's Hood, Sporecap (Old Briar), Drowned Tricorn (Bellringer), Smith's Helm (Orrun), Rime Circlet (Abbess), Paper Crown (King Oswin), Moth Wings (Root Mother), Bone Wings (the Nameless). The Soul Halo comes with the Soul ending (`end.soul`).
+- **The outfit belongs to the player, not to a journey.** It is kept in the browser under `bonesoul.adventure.wear`, beside the name, so it is worn in every slot, in co-op and on the main menu skeleton. Pieces bought or earned stay owned for good (`Wear.owned`). Buying spends the shards of the journey you are in. Moving a journey to another computer does not move the outfit.
+- **Drawing:** `drawHat` and `drawWorn` in `src/player/art.js`, in the skeleton's own frame, so hats tilt with the skull and capes lean when running. `lookOf(save, wear)` adds the outfit to the look. Poses now carry the time (`q.t`) so capes, scarves, flames and wings move.
+- **Co-op:** the outfit travels in the `hi` message (`look.wear`) and is sent again when it changes. `cleanWear` drops anything unknown from a friend. Older pages simply ignore it and draw a plain friend, so `NET_V` was not raised. In a party your eyes still show your seat colour, so friends can tell you apart; your chosen eye colour shows when playing alone.
+- **Tested by scripts in a real browser:** putting pieces on and off, locked pieces refused, too few shards refused, buying (shards taken, no second purchase), a boss flag unlocking a piece for good, junk outfits cleaned, colours, clicking the real Wardrobe buttons, every piece drawn in play with no errors, and the outfit kept after a reload. Every hat, back piece and eye colour was looked at standing and running. Co-op over the real meeting servers, two browsers on one computer: each saw the other's outfit, a change showed up for the friend within seconds, and a friend without an outfit or with a broken one is drawn plain.
+- **Not tested:** by hand, on a phone, or with three or four players. Prices are first guesses.
+
+## Before that: updates reach players at once (2026-12-22), pushed in `3a55882`
 
 Players still saw the old flattened turn after `c429859` went live. GitHub Pages lets browsers keep each file for 10 minutes (`max-age=600`), and the web page loaded about 40 separate module files, so a player could run an old copy, or a mix of old and new files, after an update.
 

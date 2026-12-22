@@ -19,6 +19,7 @@ import { beginPlay, enterRoom, tick } from '../world/world.js';
 import { breakUrn } from '../world/props.js';
 import { newPlayer } from '../player/player.js';
 import { lookOf, PLAIN } from '../player/art.js';
+import { cleanWear, wearNow } from '../systems/wardrobe.js';
 import { UI } from '../ui/ui.js';
 import { Net, NET_V, cleanName, randomId } from './net.js';
 export const SEATCOL = ['#5fe3d0', '#f0c457', '#cfa3f0', '#ff8b74'];
@@ -32,7 +33,7 @@ export const partySave = () => loadSlot(COOP).save;
 export const Co = {
   mates: new Map(), offered: new Map(), ev: [], scope: null, rank: 1, last: '', sent: 0, progAt: 0, shotId: 0,
   // ---------- starting ----------
-  hello: () => ({ v: NET_V, name: myName, look: G.co && G.save ? { equipment: G.save.equipment } : 0 }),
+  hello: () => ({ v: NET_V, name: myName, look: G.co && G.save ? { equipment: G.save.equipment, wear: wearNow() } : 0 }),
   lead(cont) { // the leader starts a new shared journey or continues the last one
     if (!Net.isHost || G.co) return; let s = cont ? partySave() : null; if (!s) { eraseSlot(COOP); s = freshSave(); } if (!s.wid) s.wid = randomId(12); this.begin(s, !s.rooms.path && !cont); Net.change({ play: s.wid }); Net.send('go', this.pack(false)); },
   pack(late) { return { wid: G.save.wid, prog: this.prog(), altar: G.save.player.altar, late }; },
@@ -44,7 +45,7 @@ export const Co = {
   end() { if (!G.co) return; store(); G.co = null; this.hudWas = ''; this.scope = null; this.mates.clear(); this.names(); document.getElementById('h-party').innerHTML = ''; UI.menu(); },
   // ---------- the others ----------
   mate(id) { let m = this.mates.get(id); if (!m) { m = Object.assign(newPlayer(0, 0), { id, room: '', rank: 99, tx: 0, ty: 0, seen: nowMs(), hp: 5, max: 5, bones: PLAIN, on: false }); this.mates.set(id, m); this.dress(m); } return m; },
-  dress(m) { const p = Net.people.get(m.id), e = p && p.look && p.look.equipment, q = { weapon: 'femur' }; if (e && typeof e === 'object') { for (const s in SLOTS) if (Object.hasOwn(BONES, e[s] || '')) q[s] = e[s]; if (Object.hasOwn(WEAPONS, e.weapon || '')) q.weapon = e.weapon; } m.bones = lookOf({ equipment: q }); m.name = p ? p.name : ''; m.eye = SEATCOL[Net.seat(m.id)]; },
+  dress(m) { const p = Net.people.get(m.id), e = p && p.look && p.look.equipment, q = { weapon: 'femur' }; if (e && typeof e === 'object') { for (const s in SLOTS) if (Object.hasOwn(BONES, e[s] || '')) q[s] = e[s]; if (Object.hasOwn(WEAPONS, e.weapon || '')) q.weapon = e.weapon; } m.bones = lookOf({ equipment: q }, cleanWear(p && p.look && p.look.wear)); m.name = p ? p.name : ''; m.eye = SEATCOL[Net.seat(m.id)]; },
   here() { return G.room ? [...this.mates.values()].filter(m => m.on && m.room === G.room.id && nowMs() - m.seen < 4000) : []; },
   alive() { return this.here().filter(m => !m.dead); },
   everyone() { return [G.P, ...this.here()]; },
@@ -64,7 +65,7 @@ export const Co = {
   clock() { // called twenty times a second by Net
     if (!G.co) return; if (document.hidden && G.mode === 'play') for (let i = 0; i < 3; i++) tick(STEP); if (!G.co || !G.room) return;
     const now = JSON.stringify(this.prog()); if (now !== this.last || Net.isHost && nowMs() - this.progAt > 5000) { this.last = now; this.progAt = nowMs(); Net.send('prog', { wid: G.save.wid, p: this.prog() }); }
-    const look = JSON.stringify(G.save.equipment); if (look !== this.wore) { this.wore = look; Net.send('hi', this.hello()); }
+    const look = JSON.stringify([G.save.equipment, wearNow()]); if (look !== this.wore) { this.wore = look; Net.send('hi', this.hello()); }
     if (Net.isHost && Net.lead.play) for (const id of Net.people.keys()) { const m = this.mates.get(id), t = nowMs(); if ((!m || !m.on || t - m.seen > 6000) && t - (this.offered.get(id) || 0) > 3000) { this.offered.set(id, t); Net.send('go', this.pack(true), id); } } // someone in the room but not in the journey: let them in again, in case the first one was lost
     if (!Net.people.size) { this.ev = []; return; } const u = { r: G.room.id, k: this.rank, p: this.pose() }, near = this.here().length; if (near && this.ev.length) u.e = this.ev; if (near && this.owns()) u.w = this.snapshot(); this.ev = []; Net.send('u', u);
   },

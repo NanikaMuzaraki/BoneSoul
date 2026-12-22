@@ -19,6 +19,10 @@ Main menu, **Play together**. Open a room and send the code or the invite link (
 
 Browsers connect straight to each other with [Trystero](https://github.com/dmotz/trystero), loaded only when you open or join a room. Some networks block such connections.
 
+## The Wardrobe
+
+Pause, **Wardrobe**: hats, something for your back (a scarf, a cape, a lantern or wings) and the colour of your eyes. It is only for looks. Some pieces are free, some cost Bone Shards, and some are given by a boss. Your outfit stays yours in every journey and on the main menu, and friends see it when you play together. In a party your eyes show your seat colour instead, so everyone can tell you apart.
+
 ## Controls
 
 | Action | Key | Gamepad |
@@ -192,7 +196,7 @@ All 320 mapped rooms in the 28 area maps are now built. The whole story, with sp
     src/world           room grids and collision, props, moving between rooms, terrain painting, drawing a frame
     src/player          movement and combat (player.js), the drawn skeleton (art.js)
     src/enemies         enemy behaviour, the bosses, enemy art
-    src/systems         damage, progress and equipment, saves
+    src/systems         damage, progress and equipment, saves, the wardrobe (wardrobe.js; its pieces are in data/cosmetics.js)
     src/net             rooms and messages (net.js, `NET_V` 4), playing together (coop.js), sending a journey to another computer (send.js)
     src/ui              menus, HUD, map, title picture
     tools/bundle.py     makes play-offline.js
