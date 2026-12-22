@@ -57,7 +57,11 @@ Phase 2 is being built one district at a time on the first computer. Nothing fro
     - Each skill comes from a `['shrine', x, y, { skill }]`.
   - **The Tidewrack Docks** (10 rooms, region `docks`): reached through a new hole in the Undermarket floor. The Tide Lung shrine is behind a trial in the Capsized Hull, with an elite Bargeman and two Dockhands. The Black Basin and the Drowned Pier need the Tide Lung. The new enemies are the Dockhand and the Bargeman.
   - Tests: a Docks test with 10 checks, including the glide, rising air and slag in a test room. The reachability checker reaches 8 of 10 rooms without the Tide Lung and all 10 with it, with no softlocks. The room and placement tests pass.
-- **Still to build:** the Slagfall Pits (Ember Stride), the Galestep Heights (Gale Cloak, opening the gate in the Lantern Stair station), the Hoarfrost Terraces and Saltlantern Bay. The Breakwater's east side waits for Slagfall.
+  - **The Slagfall Pits** (11 rooms, region `slag`): reached from the Breakwater, or by dropping through the Quenching Pool into the Quench Drop, which has a lift back up. The Ember Stride shrine is under the Furnace Hall trial, with an elite Cinderhulk and two hounds. The Glowing Road east and the Slag Sea need Ember Stride. The new enemies are the Slagling and the Cinderhulk. Ambushes can now take `span: n`, so the fight starts only near the middle; that suits halls you can enter from both sides.
+  - **The Galestep Heights** (10 rooms, region `gale`), plus a 7th Hallowmere room, the Windward Walk. A lever now opens the gate in the Lantern Stair station, and a ladder climbs from the forest's Nest. The Gale Cloak shrine is above the Eyrie trial, with an elite Gustwarden and two Bone Kites. The Updraft needs the cloak; its walls are ice, so Grave Cling cannot climb it. The new enemies are the Bone Kite and the Gustwarden.
+  - Tests: a Slagfall test with 9 checks and a Galestep test with 10 checks, all passing. In the reachability checker, Slagfall's rooms are all reachable without Ember Stride, its last chest needs it, and nothing traps you. In Galestep, the top three rooms need the cloak, and with it every room and chest is reached.
+  - Fixed along the way: the card shown when you learn a skill with no button crashed.
+- **Still to build:** the Hoarfrost Terraces and Saltlantern Bay. The Glowing Road's east side waits for Hoarfrost.
 
 ## Before that: world expansion Phase 1 (2026-12-22), built and tested, NOT PUSHED YET
 
