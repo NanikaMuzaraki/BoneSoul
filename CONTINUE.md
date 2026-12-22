@@ -45,9 +45,7 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing built: save options (2026-12-22): NOT PUSHED YET
-
-The game code for this is on the first computer only, until the owner says to push it. If `src/net/send.js` is missing after a pull, it has not been pushed.
+## Last thing built: save options (2026-12-22), pushed and live
 
 - **Your journeys:** a filled slot has **Move** instead of Export: Download a file (`.bonesoul`), Send to another computer, or Copy as text. An empty slot's **Import** offers Load a file, Receive from another computer, or Paste text.
 - **Play together:** when no room is open, the screen shows **Your shared journey** with Move and Replace (or Bring one in), so shared journeys can be moved too. Before, they could not.

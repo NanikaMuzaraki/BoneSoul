@@ -5,7 +5,7 @@ Rules it relies on: names at the top of a module are unique across the game, and
 import re, pathlib, collections
 root = pathlib.Path(__file__).resolve().parent.parent
 order = """core/util core/paint core/state core/input core/audio core/fx data/items data/npcs data/rooms world/tiles systems/save systems/progress systems/combat
-player/art player/player enemies/gravekeeper enemies/briar enemies/ringer enemies/smith enemies/abbess enemies/king enemies/foes world/terrain world/propart world/scene enemies/art world/props world/world net/net net/coop ui/map ui/ui ui/hud ui/title main""".split()
+player/art player/player enemies/gravekeeper enemies/briar enemies/ringer enemies/smith enemies/abbess enemies/king enemies/foes world/terrain world/propart world/scene enemies/art world/props world/world net/net net/coop net/send ui/map ui/ui ui/hud ui/title main""".split()
 found = {p.relative_to(root / 'src').with_suffix('').as_posix() for p in (root / 'src').rglob('*.js')}
 assert found == set(order), f'update the order list in tools/bundle.py: {found ^ set(order)}'
 out, seen = [], collections.defaultdict(list)

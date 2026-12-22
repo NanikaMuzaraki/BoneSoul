@@ -15,7 +15,7 @@ Main menu, **Play together**. Open a room and send the code or the invite link (
 - Enemies have half again as much health per extra player, and the Gravekeeper seven tenths. When someone wakes him, the whole party is brought to the fight.
 - If you fall, a friend can stand next to you for two and a half seconds to put you back together. Alone, you wake at your altar as usual, and your shards wait where you fell.
 - The game does not pause. If the leader leaves, someone else leads.
-- A shared journey has its own save, apart from the three slots.
+- A shared journey has its own save, apart from the three slots. It can be moved like any other journey from the Play together screen, when no room is open.
 
 Browsers connect straight to each other with [Trystero](https://github.com/dmotz/trystero), loaded only when you open or join a room. Some networks block such connections.
 
@@ -88,7 +88,8 @@ The Forgotten Graveyard:
 - Two weapons, four charms with three notches, three memories, two soul fragments
 - The Gravekeeper's Apprentice, with a side quest, and the Cartographer, with a shop
 - Soul Altars that heal, save and set where you return. Rest, then press Interact again to travel to any other altar where you have rested. If you die, your shards wait where you fell
-- Three save slots, export and import, map, journal, settings, and Gentle mode
+- Three save slots, map, journal, settings, and Gentle mode
+- Move a journey to another computer: download it as a file, send it with a six character code while both computers have the game open, or copy it as text. Import takes any of the three. Whatever an import replaces is kept as the slot's backup
 
 Planned next, and not built yet: more abilities, more weapons, relics.
 
@@ -102,7 +103,7 @@ Planned next, and not built yet: more abilities, more weapons, relics.
     src/player          movement and combat (player.js), the drawn skeleton (art.js)
     src/enemies         enemy behaviour, the bosses, enemy art
     src/systems         damage, progress and equipment, saves
-    src/net             rooms and messages (net.js), playing together (coop.js)
+    src/net             rooms and messages (net.js), playing together (coop.js), sending a journey to another computer (send.js)
     src/ui              menus, HUD, map, title picture
     tools/bundle.py     makes play-offline.js
     play-offline.js     generated copy for opening the page from disk

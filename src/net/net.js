@@ -2,7 +2,7 @@
 // Browsers connect straight to each other through Trystero, which is only loaded when a room is opened.
 // Some home networks refuse a direct link between two players. scale() then passes their messages through a friend both can reach,
 // so everyone still sees everyone. Without it, those two would each be missing from the other's game.
-const TRYSTERO = 'https://esm.sh/trystero@0.27.0'; // pinned: its API changes between versions
+export const TRYSTERO = 'https://esm.sh/trystero@0.27.0'; // pinned: its API changes between versions
 const APP = 'bonesoul-adventure-coop-1';
 export const PARTY_MAX = 4, NET_V = 3; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
