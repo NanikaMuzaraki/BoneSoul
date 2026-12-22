@@ -19,6 +19,28 @@ Main menu, **Play together**. Open a room and send the code or the invite link (
 
 Browsers connect straight to each other with [Trystero](https://github.com/dmotz/trystero), loaded only when you open or join a room. Some networks block such connections.
 
+## Cloud saves
+
+Load game, then **Cloud saves**: create an account with only a username and a password (no email), then upload a journey and download it on any other computer. Resting at an altar uploads it too. There is no email, so a forgotten password cannot be reset. The cloud keeps only the username and the journeys you upload, and **Delete my account** removes both. Journeys on your computer are never removed by it.
+
+It uses the Firebase project `bonesouls` (config in `src/net/cloud.js`, talked to with plain `fetch`). Its Firestore rules must stay like this, so that each player can only touch their own saves:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /players/{uid}/slots/{slot} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && slot in ['0', '1', '2', 'coop']
+        && request.resource.data.keys().hasOnly(['save', 'at', 'v'])
+        && request.resource.data.save is string
+        && request.resource.data.save.size() < 900000;
+    }
+  }
+}
+```
+
 ## The Wardrobe
 
 Pause, **Wardrobe**: hats, something for your back (a scarf, a cape, a lantern or wings) and the colour of your eyes. It is only for looks. Some pieces are free, some cost Bone Shards, and some are given by a boss. Your outfit stays yours in every journey and on the main menu, and friends see it when you play together. In a party your eyes show your seat colour instead, so everyone can tell you apart.
@@ -197,7 +219,7 @@ All 320 mapped rooms in the 28 area maps are now built. The whole story, with sp
     src/player          movement and combat (player.js), the drawn skeleton (art.js)
     src/enemies         enemy behaviour, the bosses, enemy art
     src/systems         damage, progress and equipment, saves, the wardrobe (wardrobe.js; its pieces are in data/cosmetics.js)
-    src/net             rooms and messages (net.js, `NET_V` 4), playing together (coop.js), sending a journey to another computer (send.js)
+    src/net             rooms and messages (net.js, `NET_V` 4), playing together (coop.js), sending a journey to another computer (send.js), cloud saves (cloud.js)
     src/ui              menus, HUD, map, title picture
     tools/bundle.py     makes play-offline.js
     play-offline.js     generated: the whole game in one file, which is what runs

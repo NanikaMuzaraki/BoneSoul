@@ -15,6 +15,7 @@ import { store } from '../systems/save.js';
 import { UI } from '../ui/ui.js';
 import { ride, enterRoom } from './world.js';
 import { SHRINE } from './propart.js';
+import { Cloud } from '../net/cloud.js';
 const px = t => t * TS + 8, py = t => (t + 1) * TS;
 export function spawnThings(r) {
   G.props = []; G.foes = []; G.movers = []; G.picks = []; G.shots = []; G.boss = null;
@@ -52,7 +53,7 @@ const take = p => { setFlag('got.' + p.key); p.gone = true; };
 export const CITYLAMPS = ['w1', 'w2', 'c1', 'c2', 'g1', 'g2', 'v1', 'v2']; // two hidden in each district of the city; all eight wake the Ninth Lamplighter (Phase 5)
 export function useProp(p) {
   switch (p.k) {
-    case 'altar': { if (p.use === 'Travel') { UI.travel(); break; } const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); if (G.co) G.co.tell('rest'); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; const drew = sketch(true); if (store()) UI.toast('Rested. Your journey is saved', '#5fe3d0'); if (drew) UI.toast(`Your Quill sketched ${drew} room${drew > 1 ? 's' : ''} onto your maps`, '#d9c9a3'); else if (!G.save.hasQuill && unsketched()) UI.toast('Without a Quill, nothing new goes onto your maps', '#a79d8c'); else UI.toast('Rested, but this browser would not save', '#ff8b74'); setFlag('altar.' + p.id); if (UI.altars().length > 1) p.use = 'Travel'; break; }
+    case 'altar': { if (p.use === 'Travel') { UI.travel(); break; } const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); if (G.co) G.co.tell('rest'); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; const drew = sketch(true); if (store()) { UI.toast('Rested. Your journey is saved', '#5fe3d0'); Cloud.rested().then(t => { if (t) UI.toast(t, t.length < 30 ? '#5fe3d0' : '#d9c9a3'); }); } else UI.toast('Rested, but this browser would not save', '#ff8b74'); if (drew) UI.toast(`Your Quill sketched ${drew} room${drew > 1 ? 's' : ''} onto your maps`, '#d9c9a3'); else if (!G.save.hasQuill && unsketched()) UI.toast('Without a Quill, nothing new goes onto your maps', '#a79d8c'); setFlag('altar.' + p.id); if (UI.altars().length > 1) p.use = 'Travel'; break; }
     case 'chest': p.open = true; p.use = null; setFlag('got.' + p.key); G.save.stats.chests++; Snd.play('gate'); FX.burst(p.x, p.y - 10, 16, ['#f0c457', '#fff0a8'], 110, .6); G.P.joy = 1.2; award(...p.give); break;
     case 'entry': case 'tomb': goThrough(p); break;
     case 'lever': pullLever(p); break;

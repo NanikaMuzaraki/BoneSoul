@@ -3085,7 +3085,8 @@ function store() { if (!G.save || G.sim) return false; G.save.at = Date.now(); t
 const eraseSlot = i => { try { localStorage.removeItem(KEY(i)); localStorage.removeItem(KEY(i) + '.backup'); } catch (e) { } };
 const lastSlot = () => { let b = -1, t = -1; for (let i = 0; i < SLOT_COUNT; i++) { const s = loadSlot(i).save; if (s && s.at > t) { t = s.at; b = i; } } return b; };
 const exportSlot = i => { const s = loadSlot(i).save; return s ? btoa(unescape(encodeURIComponent(JSON.stringify(s)))) : ''; };
-function importSlot(i, text) { const s = repair(JSON.parse(decodeURIComponent(escape(atob(String(text).trim()))))), old = read(KEY(i)); if (old) localStorage.setItem(KEY(i) + '.backup', old); localStorage.setItem(KEY(i), JSON.stringify(s)); } // the save it replaces is kept as the backup
+const unpack = text => repair(JSON.parse(decodeURIComponent(escape(atob(String(text).trim()))))); // exported text back into a checked journey
+function importSlot(i, text) { const s = unpack(text), old = read(KEY(i)); if (old) localStorage.setItem(KEY(i) + '.backup', old); localStorage.setItem(KEY(i), JSON.stringify(s)); } // the save it replaces is kept as the backup
 function loadSettings() { try { const d = JSON.parse(read(SKEY)); if (isObj(d)) for (const k in DEFAULT_SET) if (typeof d[k] === typeof DEFAULT_SET[k]) SET[k] = d[k]; for (const k in SET.keys) if (typeof SET.keys[k] !== 'string') delete SET.keys[k]; } catch (e) { } }
 const storeSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(SET)); } catch (e) { } };
 
@@ -3115,6 +3116,80 @@ function buyWear(kind, id) {
   const it = WEAR_KINDS[kind] && WEAR_KINDS[kind][id], p = G.save && G.save.player; if (!it || !it.price || !p || wearOwns(kind, id) || p.shards < it.price) return false;
   p.shards -= it.price; Wear.owned.push(kind + '.' + id); Wear[kind] = id; keepWear(); store(); return true;
 }
+
+// ===== net/cloud.js =====
+// ---------- cloud saves: a username and a password, no email ----------
+// Firebase project "bonesouls", spoken to directly with fetch, so nothing extra is downloaded. Firebase sign-in needs an email
+// address, so the username becomes a made-up one (name@bonesouls.firebaseapp.com) that never receives mail. Each player can only read
+// and write players/<their id>/slots/<0, 1, 2 or coop>: the database rules check that (they are copied in README.md).
+// The web config below is public by design: it names the project, and the rules do the protecting.
+const FB = { key: 'AIzaSyCF-EhgPLMqfdh0qQJ28RZOE7wRHJpWS04', project: 'bonesouls', domain: 'bonesouls.firebaseapp.com' };
+const CKEY = 'bonesoul.adventure.cloud', CLOUD_V = 1, CLOUD_MAX = 900000, AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
+const FSDB = `https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/players/`;
+const CLOUD_SLOTS = ['0', '1', '2', 'coop'];
+const cloudName = n => String(n || '').trim().toLowerCase(), nameOk = n => /^[a-z0-9_-]{3,20}$/.test(n);
+const slotOf = id => id === 'coop' ? 'coop' : +id;
+const WHY = {
+  EMAIL_EXISTS: 'That username is taken. Choose another one, or sign in if it is yours.',
+  INVALID_LOGIN_CREDENTIALS: 'Wrong username or password.', EMAIL_NOT_FOUND: 'Wrong username or password.', INVALID_PASSWORD: 'Wrong username or password.',
+  USER_DISABLED: 'This account has been switched off.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many tries. Wait a few minutes, then try again.',
+  WEAK_PASSWORD: 'Use a longer password.', OPERATION_NOT_ALLOWED: 'Cloud saves are switched off at the moment.',
+  CREDENTIAL_TOO_OLD_LOGIN_AGAIN: 'Sign in again, then try once more.', PERMISSION_DENIED: 'The cloud refused that. Sign out, sign in again and try once more.',
+  RESOURCE_EXHAUSTED: 'The cloud is too busy today. Try again tomorrow.', QUOTA_EXCEEDED: 'The cloud is too busy today. Try again tomorrow.'
+};
+const fail = (t, code = '') => { const e = new Error(t); e.cloud = true; e.code = code; throw e; };
+const post = b => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+async function call(url, opt) {
+  let r; try { r = await fetch(url, opt); } catch (e) { fail(navigator.onLine === false ? 'You are offline. Cloud saves need the internet.' : 'Could not reach the cloud. Check your connection and try again.', 'NET'); }
+  let d = null; try { d = await r.json(); } catch (e) { /* an empty answer */ }
+  if (r.ok) return d || {};
+  const m = String(d && d.error && d.error.message || ''), code = (m.match(/^[A-Z_]+(?=$|[\s:])/) || [d && d.error && d.error.status || String(r.status)])[0];
+  fail(WHY[code] || `The cloud could not do that (${code}). Try again later.`, code);
+}
+const Cloud = {
+  name: '', uid: '', refresh: '', token: '', until: 0, known: {},
+  get on() { return !!this.uid; },
+  load() { try { const d = JSON.parse(localStorage.getItem(CKEY)); if (d && typeof d.uid === 'string' && typeof d.refresh === 'string' && nameOk(d.name)) Object.assign(this, { name: d.name, uid: d.uid, refresh: d.refresh, known: d.known && typeof d.known === 'object' ? d.known : {} }); } catch (e) { } },
+  keep() { try { if (this.uid) localStorage.setItem(CKEY, JSON.stringify({ name: this.name, uid: this.uid, refresh: this.refresh, known: this.known })); else localStorage.removeItem(CKEY); } catch (e) { } },
+  // make = true creates the account. Throws with a sentence a player can read
+  async enter(name, pass, make) {
+    name = cloudName(name); pass = String(pass || ''); if (!nameOk(name)) fail('A username has 3 to 20 letters, numbers, - or _.'); if (pass.length < 8) fail('A password has at least 8 characters.');
+    const d = await call(AUTH + (make ? 'signUp' : 'signInWithPassword') + '?key=' + FB.key, post({ email: `${name}@${FB.domain}`, password: pass, returnSecureToken: true }));
+    if (d.localId !== this.uid) this.known = {}; Object.assign(this, { name, uid: d.localId, refresh: d.refreshToken, token: d.idToken, until: Date.now() + (+d.expiresIn - 60) * 1000 }); this.keep();
+  },
+  out() { Object.assign(this, { name: '', uid: '', refresh: '', token: '', until: 0, known: {} }); this.keep(); },
+  async auth() { // a fresh sign-in token; they last an hour
+    if (!this.uid) fail('Sign in first.'); if (this.token && Date.now() < this.until) return this.token;
+    let d; try { d = await call('https://securetoken.googleapis.com/v1/token?key=' + FB.key, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(this.refresh) }); }
+    catch (e) { if (e.code !== 'NET') { this.out(); fail('You were signed out. Sign in again.', 'OUT'); } throw e; }
+    Object.assign(this, { token: d.id_token, refresh: d.refresh_token, until: Date.now() + (+d.expires_in - 60) * 1000 }); this.keep(); return this.token;
+  },
+  async db(path, method = 'GET', body) { const t = await this.auth(); return call(FSDB + this.uid + '/slots' + path, { method, headers: { Authorization: 'Bearer ' + t, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }); },
+  // what the cloud holds: { '0': { text, at, save }, ... }. A copy that cannot be read is left out
+  async list() {
+    const d = await this.db('?pageSize=10'), L = {};
+    for (const doc of d.documents || []) { const id = String(doc.name).split('/').pop(), f = doc.fields || {}; if (!CLOUD_SLOTS.includes(id) || !f.save || typeof f.save.stringValue !== 'string') continue; try { L[id] = { text: f.save.stringValue, at: +(f.at && f.at.integerValue) || 0, save: unpack(f.save.stringValue) }; } catch (e) { } }
+    return L;
+  },
+  async up(id) {
+    id = String(id); const s = loadSlot(slotOf(id)).save, text = s && exportSlot(slotOf(id)); if (!text) fail('This journey cannot be read.'); if (text.length >= CLOUD_MAX) fail('This journey is too big for the cloud.');
+    await this.db('/' + id, 'PATCH', { fields: { save: { stringValue: text }, at: { integerValue: String(Math.round(s.at)) }, v: { integerValue: String(CLOUD_V) } } }); this.known[id] = Math.round(s.at); this.keep();
+  },
+  down(id, copy) { id = String(id); importSlot(slotOf(id), copy.text); this.known[id] = copy.at; this.keep(); }, // the journey it replaces is kept as the backup
+  async remove(pass) { // asks for the password again, then deletes every cloud copy and the account
+    await this.enter(this.name, pass, false); const L = await this.db('?pageSize=10');
+    for (const doc of L.documents || []) { const id = String(doc.name).split('/').pop(); if (CLOUD_SLOTS.includes(id)) await this.db('/' + id, 'DELETE'); }
+    await call(AUTH + 'delete?key=' + FB.key, post({ idToken: await this.auth() })); this.out();
+  },
+  // after resting at an altar. Uploads only when the cloud has no copy of this slot, or holds the copy this computer last sent or
+  // fetched, so a journey played further on another computer is never overwritten. Returns a line to show, or ''
+  async rested() {
+    if (!this.on || G.co || G.sim || !Number.isInteger(G.slot)) return ''; const id = String(G.slot);
+    try { const L = await this.list(), c = L[id]; if (c && c.at !== this.known[id] && c.at !== Math.round(G.save.at)) return 'The cloud has a different copy of this journey, so it was not uploaded. Choose in Load game, Cloud saves.'; await this.up(id); return 'Saved in the cloud too'; }
+    catch (e) { return e.code === 'NET' ? '' : e.cloud ? e.message : ''; }
+  }
+};
+Cloud.load();
 
 // ===== systems/progress.js =====
 // ---------- what the player owns and what it adds up to ----------
@@ -4953,7 +5028,7 @@ const take = p => { setFlag('got.' + p.key); p.gone = true; };
 const CITYLAMPS = ['w1', 'w2', 'c1', 'c2', 'g1', 'g2', 'v1', 'v2']; // two hidden in each district of the city; all eight wake the Ninth Lamplighter (Phase 5)
 function useProp(p) {
   switch (p.k) {
-    case 'altar': { if (p.use === 'Travel') { UI.travel(); break; } const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); if (G.co) G.co.tell('rest'); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; const drew = sketch(true); if (store()) UI.toast('Rested. Your journey is saved', '#5fe3d0'); if (drew) UI.toast(`Your Quill sketched ${drew} room${drew > 1 ? 's' : ''} onto your maps`, '#d9c9a3'); else if (!G.save.hasQuill && unsketched()) UI.toast('Without a Quill, nothing new goes onto your maps', '#a79d8c'); else UI.toast('Rested, but this browser would not save', '#ff8b74'); setFlag('altar.' + p.id); if (UI.altars().length > 1) p.use = 'Travel'; break; }
+    case 'altar': { if (p.use === 'Travel') { UI.travel(); break; } const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); if (G.co) G.co.tell('rest'); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; const drew = sketch(true); if (store()) { UI.toast('Rested. Your journey is saved', '#5fe3d0'); Cloud.rested().then(t => { if (t) UI.toast(t, t.length < 30 ? '#5fe3d0' : '#d9c9a3'); }); } else UI.toast('Rested, but this browser would not save', '#ff8b74'); if (drew) UI.toast(`Your Quill sketched ${drew} room${drew > 1 ? 's' : ''} onto your maps`, '#d9c9a3'); else if (!G.save.hasQuill && unsketched()) UI.toast('Without a Quill, nothing new goes onto your maps', '#a79d8c'); setFlag('altar.' + p.id); if (UI.altars().length > 1) p.use = 'Travel'; break; }
     case 'chest': p.open = true; p.use = null; setFlag('got.' + p.key); G.save.stats.chests++; Snd.play('gate'); FX.burst(p.x, p.y - 10, 16, ['#f0c457', '#fff0a8'], 110, .6); G.P.joy = 1.2; award(...p.give); break;
     case 'entry': case 'tomb': goThrough(p); break;
     case 'lever': pullLever(p); break;
@@ -5440,7 +5515,7 @@ const UI = {
   menu() { G.mode = 'menu'; G.save = null; G.P = null; G.room = null; G.later.length = 0; this.queue = []; this.back = null; Snd.music('menu'); $('#hud').hidden = true; const l = lastSlot(), s = l >= 0 ? loadSlot(l).save : null;
     this.show('menu', `<div class="menu"><h1 class="title">Bonesoul</h1><p class="tag">A very small skeleton, in a very old kingdom.</p><nav>${s ? btn('continue', `Continue <small>${slotLine(s)}</small>`, 'm', 'data-first') : ''}${btn('new', 'New game', 'm')}${btn('party', 'Play together', 'm')}${btn('slots', 'Load game', 'm')}${btn('settings', 'Settings', 'm')}${btn('credits', 'Credits', 'm')}</nav><p class="note foot">Prototype 0.6</p></div>`); },
   slots(mode = 'load', note = '') { const L = []; for (let i = 0; i < SLOT_COUNT; i++) { const { save: s, note: n, broken } = loadSlot(i); L.push(`<div class="row"><canvas class="px pv" data-look="${i}" width="44" height="40"></canvas><div><b>Slot ${i + 1}</b><p>${s ? slotLine(s) : broken ? '<span class="dn">Damaged</span>' : 'Empty'}</p>${n ? `<p class="dn">${esc(n)}</p>` : ''}</div><div class="acts">${mode === 'new' ? btn('start', s ? 'Start over here' : 'Start here', s ? 'sm' : 'pri sm', `data-i="${i}"`) : s ? btn('load', 'Play', 'pri sm', `data-i="${i}"`) + btn('move', 'Move', 'sm', `data-i="${i}"`) + btn('erase', 'Delete', 'sm bad', `data-i="${i}"`) : btn('import', 'Import', 'sm', `data-i="${i}"`)}</div></div>`); }
-    this.show('slots', `<section class="panel"><header><h2>${mode === 'new' ? 'Where should this journey be kept?' : 'Your journeys'}</h2>${btn('menu', 'Back')}</header><div class="body"><div class="list">${L.join('')}</div><p class="note" id="slotnote">${esc(note) || 'Journeys are kept in this browser. Use Move to take one to another computer or keep a copy.'}</p><div id="io"></div></div></section>`); document.querySelectorAll('[data-look]').forEach(c => { const s = loadSlot(+c.dataset.look).save, g = c.getContext('2d'); drawBones(g, 20, 37, 1, s ? lookOf(s) : PLAIN, restPose(0), s ? 1 : .2); }); },
+    this.show('slots', `<section class="panel"><header><h2>${mode === 'new' ? 'Where should this journey be kept?' : 'Your journeys'}</h2>${btn('menu', 'Back')}</header><div class="body"><div class="list">${L.join('')}</div><p class="note" id="slotnote">${esc(note) || 'Journeys are kept in this browser. Use Move to take one to another computer or keep a copy, or Cloud saves to keep them online.'}</p>${mode === 'new' ? '' : `<div class="acts">${btn('cloud', Cloud.on ? `Cloud saves <small>${esc(Cloud.name)}</small>` : 'Cloud saves', 'sm')}</div>`}<div id="io"></div></div></section>`); document.querySelectorAll('[data-look]').forEach(c => { const s = loadSlot(+c.dataset.look).save, g = c.getContext('2d'); drawBones(g, 20, 37, 1, s ? lookOf(s) : PLAIN, restPose(0), s ? 1 : .2); }); },
   credits() { this.show('credits', `<section class="panel slim"><header><h2>Credits</h2>${btn('menu', 'Back')}</header><div class="body"><p>Bonesoul is written in plain JavaScript. Every picture is drawn by code, and every sound is made by code while you play. Nothing is downloaded.</p><p>Designed by you. Built with Claude.</p></div></section>`); },
   intro(i = 0) { if (i >= INTRO.length) { this.close(); beginPlay(true); $('#hud').hidden = false; store(); return; } this.introI = i; Snd.music('crypt'); this.show('intro', `<div class="intro"><p>${esc(INTRO[i])}</p>${btn('introNext', i === INTRO.length - 1 ? 'Wake up' : 'Next', 'pri')}${btn('introSkip', 'Skip')}</div>`); },
   play(i, s) { G.slot = i; G.save = s; this.close(); beginPlay(false); $('#hud').hidden = false; },
@@ -5534,6 +5609,12 @@ const DO = {
   fileOut: d => { const t = exportSlot(sid(d.i)); if (!t) return ioSay('This journey cannot be read.', true); const a = document.createElement('a'), u = URL.createObjectURL(new Blob([t], { type: 'text/plain' })); a.href = u; a.download = `bonesoul-${d.i === 'coop' ? 'shared' : 'slot' + (+d.i + 1)}-${new Date().toISOString().slice(0, 10)}.bonesoul`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); ioSay('Downloaded. On the other computer, choose Import, then Load a file.'); },
   sendOut: d => { const t = exportSlot(sid(d.i)); if (!t) return ioSay('This journey cannot be read.', true); io(`<h3>Send ${slotName(d.i)}</h3><p>On the other computer, open Bonesoul, choose Import on an empty slot (or Bring one in, for a shared journey), then Receive, and type this code:</p><p><b class="code" id="sendcode"></b></p>${btn('sendStop', 'Cancel', 'sm')}`); $('#sendcode').textContent = Send.give(t, { wait: 'Waiting for the other computer. This page must stay open.', say: ioSay, done: () => ioSay('Sent. It is on the other computer now, and still here too.') }); },
   sendStop: () => { Send.stop(); ioSay('Cancelled.'); },
+  cloud: () => cloudView(), cloudView: () => cloudView(), cloudIn: () => cloudGo(false), cloudMake: () => cloudGo(true),
+  cloudOut: () => { Cloud.out(); UI.slots('load'); cloudView('Signed out. The journeys on this computer are untouched.'); },
+  cloudUp: d => cloudAct(async () => { const id = d.i, here = loadSlot(sid(id)).save, up = cloudCopies && cloudCopies[id]; if (!here) return null; const other = up && up.save.created !== here.created; if (up && (other || up.at > here.at) && !armed(d, other ? 'That is another journey. Replace it?' : 'The cloud one is newer. Replace it?')) return null; await Cloud.up(id); return `Uploaded ${slotName(id)}.`; }),
+  cloudDown: d => cloudAct(async () => { const id = d.i, here = loadSlot(sid(id)).save, up = cloudCopies && cloudCopies[id]; if (!up) return null; if (here && !armed(d, 'Replace the one here?')) return null; Cloud.down(id, up); return `Downloaded into ${slotName(id)}.${here ? ' The one that was here is kept as a backup.' : ''}`; }),
+  cloudDel: () => { io(`<h3>Delete your account</h3><p>This deletes the account ${esc(Cloud.name)} and every journey in the cloud. The journeys on this computer stay. Type your password to confirm:</p><div class="acts"><input id="cdpass" type="password" maxlength="128" placeholder="Password" autocomplete="current-password">${btn('cloudDelGo', 'Delete for good', 'sm bad')}${btn('cloudView', 'Keep it', 'sm')}</div>`); $('#cdpass').focus(); },
+  cloudDelGo: d => cloudAct(async () => { const p = $('#cdpass').value; if (!p) { ioSay('Type your password first.', true); return null; } if (!armed(d, 'Really delete?')) return null; await Cloud.remove(p); return 'Your account and its cloud saves are deleted.'; }),
   import: d => io(`<h3>${d.i === 'coop' && partySave() ? 'Replace your shared journey' : 'Bring a journey into ' + slotName(d.i)}</h3>${d.i === 'coop' && partySave() ? '<p>The one here now is kept as a backup.</p>' : ''}<div class="acts">${btn('fileIn', 'Load a file', 'pri sm', `data-i="${d.i}"`)}${btn('sendIn', 'Receive from another computer', 'sm', `data-i="${d.i}"`)}${btn('paste', 'Paste text', 'sm', `data-i="${d.i}"`)}</div>`),
   paste: d => { io(`<h3>Paste into ${slotName(d.i)}</h3><textarea rows="4" placeholder="Paste the exported text here"></textarea>${btn('importGo', 'Import', 'pri', `data-i="${d.i}"`)}`); $('#io textarea').focus(); },
   importGo: d => { try { importSlot(sid(d.i), $('#io textarea').value); kept(d.i, 'Imported.'); } catch (e) { ioSay('That text is not a Bonesoul journey. Copy all of it and try again.', true); } },
@@ -5563,11 +5644,27 @@ const DO = {
 // moving journeys: d.i is a slot number, or 'coop' for the shared journey
 const sid = i => i === 'coop' ? 'coop' : +i, slotName = i => i === 'coop' ? 'your shared journey' : `slot ${+i + 1}`, cap = t => t[0].toUpperCase() + t.slice(1);
 const io = h => { const e = $('#io'); if (e) e.innerHTML = h + '<p class="note" id="ionote" role="status"></p>'; }, ioSay = (t, bad) => { const e = $('#ionote'); if (e) { e.textContent = t; e.className = bad ? 'dn' : 'note'; } };
+// cloud saves (src/net/cloud.js). The panel opens in the journeys screen
+let cloudCopies = null, cloudBusy = false; const cloudWhen = t => t ? new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
+async function cloudView(t = '', bad = false) {
+  if (!Cloud.on) { cloudCopies = null; io(`<h3>Cloud saves</h3><p>Keep your journeys online and play them on any computer. You only need a username and a password, no email.</p><div class="acts"><input id="cname" maxlength="20" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false"><input id="cpass" type="password" maxlength="128" placeholder="Password, 8 or more" autocomplete="current-password"></div><div class="acts" style="margin-top: 8px">${btn('cloudIn', 'Sign in', 'pri sm')}${btn('cloudMake', 'Create account', 'sm')}</div><p class="note">There is no email, so a forgotten password cannot be reset: keep it somewhere safe. The cloud keeps only your username and the journeys you upload. Delete my account removes both.</p>`); ioSay(t, bad); return; }
+  io(`<h3>Cloud saves <small>signed in as ${esc(Cloud.name)}</small></h3><div class="list" id="clist"><p class="note">Looking in the cloud...</p></div><p class="note">Resting at an altar uploads that journey too, unless the cloud has a different copy of it.</p><div class="acts">${btn('cloudView', 'Refresh', 'sm')}${btn('cloudOut', 'Sign out', 'sm')}${btn('cloudDel', 'Delete my account', 'sm bad')}</div>`); ioSay(t, bad);
+  let L; try { L = cloudCopies = await Cloud.list(); } catch (e) { if (!Cloud.on) return cloudView(e.message, true); const c = $('#clist'); if (c) c.innerHTML = ''; return ioSay(e.cloud ? e.message : 'Something went wrong. Try again.', true); }
+  const c = $('#clist'); if (!c) return;
+  c.innerHTML = CLOUD_SLOTS.map(id => { const here = loadSlot(sid(id)).save, up = L[id]; if (id === 'coop' && !here && !up) return ''; return `<div class="row"><div><b>${cap(slotName(id))}</b><p>On this computer: ${here ? slotLine(here) : 'empty'}</p><p>In the cloud: ${up ? `${slotLine(up.save)} <small>(${esc(cloudWhen(up.at))})</small>` : 'nothing yet'}</p></div><div class="acts">${here ? btn('cloudUp', 'Upload', 'sm', `data-i="${id}"`) : ''}${up ? btn('cloudDown', 'Download', 'sm', `data-i="${id}"`) : ''}</div></div>`; }).join('');
+}
+async function cloudAct(fn) { // one cloud job at a time. fn returns the line to show, or null when it did nothing
+  if (cloudBusy) return; cloudBusy = true; ioSay('Working...'); const was = Cloud.on;
+  try { const t = await fn(); if (t !== null) { UI.slots('load'); await cloudView(t); } else ioSay(''); }
+  catch (e) { if (was && !Cloud.on) { UI.slots('load'); cloudView(e.message, true); } else ioSay(e.cloud ? e.message : 'Something went wrong. Try again.', true); }
+  finally { cloudBusy = false; }
+}
+function cloudGo(make) { const n = $('#cname'), p = $('#cpass'); if (!n || !p) return; cloudAct(async () => { await Cloud.enter(n.value, p.value, make); return make ? `Welcome, ${Cloud.name}. Upload a journey to keep it in the cloud.` : `Signed in as ${Cloud.name}.`; }); }
 const kept = (i, t) => { Send.stop(); if (i === 'coop') { UI.party(); io(''); ioSay(t + ' Open a room and choose Continue to play it.'); } else UI.slots('load', t); };
 let arm = null; const armed = (d, t) => { if (arm === d.el) { arm = null; return true; } arm = d.el; if (d.el) d.el.textContent = t; return false; };
 function wireUI() {
   const s = $('#screen'); s.addEventListener('click', e => { Snd.wake(); const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; Snd.play('ui'); if (DO[b.dataset.a]) DO[b.dataset.a]({ ...b.dataset, el: b }); });
-  s.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'pcode') DO.partyJoin(); if (e.target.id === 'takecode') { const b = $('[data-a="takeGo"]'); if (b) DO.takeGo({ ...b.dataset, el: b }); } if (e.target.id === 'pname') e.target.blur(); }); s.addEventListener('input', e => { if (e.target.id === 'pname') partyName(e.target.value); const k = e.target.dataset.set; if (!k) return; SET[k] = e.target.type === 'checkbox' ? e.target.checked : +e.target.value; Snd.vol(); storeSettings(); if (k === 'assist' && G.save) refresh(); dispatchEvent(new Event('resize')); });
+  s.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'pcode') DO.partyJoin(); if (e.target.id === 'takecode') { const b = $('[data-a="takeGo"]'); if (b) DO.takeGo({ ...b.dataset, el: b }); } if (e.target.id === 'pname') e.target.blur(); if (e.target.id === 'cname' || e.target.id === 'cpass') DO.cloudIn(); }); s.addEventListener('input', e => { if (e.target.id === 'pname') partyName(e.target.value); const k = e.target.dataset.set; if (!k) return; SET[k] = e.target.type === 'checkbox' ? e.target.checked : +e.target.value; Snd.vol(); storeSettings(); if (k === 'assist' && G.save) refresh(); dispatchEvent(new Event('resize')); });
   In.blocked = () => !!UI.open; In.onBlur = () => { if (G.mode === 'play' && !G.co && !UI.open && !G.sim && !G.P.dead) UI.pause('pause'); };
   In.onKey = (e, bind) => {
     Snd.wake(); if (bind) { const a = In.bind; In.bind = null; if (e.code !== 'Escape') { const old = keyOf(a); for (const k in KEYDEF) if (k !== a && keyOf(k) === e.code) SET.keys[k] = old; SET.keys[a] = e.code; storeSettings(); } UI.redraw(); return true; }
@@ -5630,5 +5727,5 @@ addEventListener('resize', fit); document.addEventListener('visibilitychange', (
 addEventListener('pagehide', () => { if (G.mode === 'play') store(); }); addEventListener('pointerdown', () => Snd.wake());
 loadSettings(); fit(); initScene(cv); wireUI(); UI.menu(); bootParty(); requestAnimationFrame(frame);
 
-if (/[?&]dev\b/.test(location.search)) window.BONE = { G, SET, UI, Snd, FX, ROOMS, MOVE, In, tick, endTick, enterRoom, beginPlay, freshSave, repair, buildRoom, newPlayer, updPlayer, award, setFlag, flag, loadSlot, store, refresh, makeFoe, hurtFoe, Scene, render, keyOf, isDown, KEYDEF, DO, drawHero, drawFoe, hurtPlayer, strike, useProp, exportSlot, importSlot, stats, equipBone, wearCharm, notchesLeft, moveBody, Net, Co, sketch, syncWorld, actNow, MAPV, drawMap, showsAs, setZoom, zoomGoal, setDoors, AREAS, hitProp, nodeBox, viewSize, HOMES, ride, stairSpot, grips, travel, NPCS, SHOPS, roomAt, FOES, mapOwned, MEMORIES, bossRush, respawnAfter, Wear, wearOwns, putOn, buyWear, dye, cleanWear, lookOf, HATS, BACKS, EYES, CLOTH };
+if (/[?&]dev\b/.test(location.search)) window.BONE = { G, SET, UI, Snd, FX, ROOMS, MOVE, In, tick, endTick, enterRoom, beginPlay, freshSave, repair, buildRoom, newPlayer, updPlayer, award, setFlag, flag, loadSlot, store, refresh, makeFoe, hurtFoe, Scene, render, keyOf, isDown, KEYDEF, DO, drawHero, drawFoe, hurtPlayer, strike, useProp, exportSlot, importSlot, stats, equipBone, wearCharm, notchesLeft, moveBody, Net, Co, sketch, syncWorld, actNow, MAPV, drawMap, showsAs, setZoom, zoomGoal, setDoors, AREAS, hitProp, nodeBox, viewSize, HOMES, ride, stairSpot, grips, travel, NPCS, SHOPS, roomAt, FOES, mapOwned, MEMORIES, bossRush, respawnAfter, Wear, wearOwns, putOn, buyWear, Cloud, useProp, dye, cleanWear, lookOf, HATS, BACKS, EYES, CLOTH };
 })();

@@ -28,6 +28,7 @@ export function store() { if (!G.save || G.sim) return false; G.save.at = Date.n
 export const eraseSlot = i => { try { localStorage.removeItem(KEY(i)); localStorage.removeItem(KEY(i) + '.backup'); } catch (e) { } };
 export const lastSlot = () => { let b = -1, t = -1; for (let i = 0; i < SLOT_COUNT; i++) { const s = loadSlot(i).save; if (s && s.at > t) { t = s.at; b = i; } } return b; };
 export const exportSlot = i => { const s = loadSlot(i).save; return s ? btoa(unescape(encodeURIComponent(JSON.stringify(s)))) : ''; };
-export function importSlot(i, text) { const s = repair(JSON.parse(decodeURIComponent(escape(atob(String(text).trim()))))), old = read(KEY(i)); if (old) localStorage.setItem(KEY(i) + '.backup', old); localStorage.setItem(KEY(i), JSON.stringify(s)); } // the save it replaces is kept as the backup
+export const unpack = text => repair(JSON.parse(decodeURIComponent(escape(atob(String(text).trim()))))); // exported text back into a checked journey
+export function importSlot(i, text) { const s = unpack(text), old = read(KEY(i)); if (old) localStorage.setItem(KEY(i) + '.backup', old); localStorage.setItem(KEY(i), JSON.stringify(s)); } // the save it replaces is kept as the backup
 export function loadSettings() { try { const d = JSON.parse(read(SKEY)); if (isObj(d)) for (const k in DEFAULT_SET) if (typeof d[k] === typeof DEFAULT_SET[k]) SET[k] = d[k]; for (const k in SET.keys) if (typeof SET.keys[k] !== 'string') delete SET.keys[k]; } catch (e) { } }
 export const storeSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(SET)); } catch (e) { } };

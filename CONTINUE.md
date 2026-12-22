@@ -14,7 +14,7 @@ This file is only about Bonesoul. For all the projects together (Game Holder, Bo
 
 ## Where the game is now
 
-**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). **Phase 5, the last part of the world expansion, with the story pass** (pushed in `25ef08e`), **and the enemy respawn timer with Boss Rush** (pushed in `b3c649b`), **and the Wardrobe** (pushed 2026-12-22, in the commit after `3a55882`). All 320 mapped rooms are built. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
+**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). **Phase 5, the last part of the world expansion, with the story pass** (pushed in `25ef08e`), **and the enemy respawn timer with Boss Rush** (pushed in `b3c649b`), **and the Wardrobe** (pushed in `f58778e`). **and cloud saves** (pushed 2026-12-22, in the commit after `f58778e`). All 320 mapped rooms are built. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
@@ -45,7 +45,29 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing we worked on: the Wardrobe (2026-12-22), pushed
+## Last thing we worked on: cloud saves (2026-12-22), pushed
+
+Asked for by the user: keep journeys online with only a username and a password, with no email (they have no privacy policy for emails). Files: `src/net/cloud.js` (new), `src/ui/ui.js`, `src/world/props.js`, `src/systems/save.js`, `styles/main.css`, `tools/bundle.py`, `play-offline.js`, `version.txt`, `README.md`.
+
+- **Firebase project `bonesouls`** (free Spark plan), set up by the owner: Email/Password sign-in on, `nanikamuzaraki.github.io` an authorized domain, Firestore in production mode with the rules in `README.md`. The web config is in `src/net/cloud.js`. It is public by design; the rules protect the data.
+- **No email:** the username becomes a made-up address, `name@bonesouls.firebaseapp.com`, which never gets mail. So a forgotten password cannot be reset, and the panel says so. Usernames are 3 to 20 of `a-z 0-9 - _`, without regard to case. Passwords are 8 or more characters.
+- **No Firebase library:** `cloud.js` uses the REST endpoints with `fetch` (sign up, sign in, renew the sign-in, delete the account, and list, write and delete documents). Only the renewal key is kept in the browser (`bonesoul.adventure.cloud`), never the password. It works from the website and from a copy opened from disk (Google allows both).
+- **In the game:** Load game, then **Cloud saves**. Sign in or create an account. A list then shows slots 1 to 3 and the shared journey, here and in the cloud, with **Upload** and **Download**. Downloading over a journey, or uploading over a newer or different cloud copy, needs a second press. Downloading keeps the replaced journey as the backup. There are also Sign out and **Delete my account**, which asks for the password and removes the account and all its cloud copies. Local journeys always stay.
+- **Resting at an altar** also uploads that slot when signed in (not in co-op). It does this only if the cloud has no copy, or the copy this computer last sent or fetched (`Cloud.known`), so progress made on another computer is never overwritten. Otherwise a toast says to choose in Cloud saves.
+- **The Wardrobe is not in the cloud.** It stays per browser.
+- **Fixed in passing (it was already in the live game):** resting at an altar said "Rested, but this browser would not save" whenever the Quill had nothing new to draw, even though the save worked. That warning now shows only when saving really fails.
+- **Tested by script in a real browser, against a fake Firebase** that checks the same rules (only your own slots, only `save`, `at` and `v`, under 900000 characters). Covered:
+  - Refusals: bad usernames, short passwords, a username already taken, a wrong password. After a wrong password, the typed username stays.
+  - The password is never stored. An expired sign-in renews itself. Offline gives a plain message and stays signed in.
+  - Upload, the list, and download into an empty slot.
+  - The second-press confirmations, and the backup kept.
+  - Resting uploads. A different cloud copy is left alone. Another player's saves cannot be read.
+  - Deleting the account needs the right password and removes everything, while local journeys stay.
+  - No errors, the modules mode loads, and the wardrobe test still passes.
+- **Checked against the real project, without making an account:** the database turns away a request that is not signed in (403), and password sign-in is switched on (a made-up user gets "invalid credentials"). Google allows calls from the website and from disk.
+- **Not tested:** a real account on the real Firebase (it needs the owner's OK, because it creates an account), two real computers, and phones.
+
+## Before that: the Wardrobe (2026-12-22), pushed in `f58778e`
 
 Cosmetics, as asked for by the user. Looks only: nothing in it changes a stat. Files: `src/data/cosmetics.js` and `src/systems/wardrobe.js` (both new), `src/player/art.js`, `src/ui/ui.js`, `src/ui/title.js`, `src/world/scene.js`, `src/net/coop.js`, `styles/main.css`, `tools/bundle.py`, `play-offline.js`, `version.txt` and `README.md`.
 
@@ -338,7 +360,9 @@ Separate browsers on one computer, connecting through Trystero exactly as friend
 - Leaving and rejoining at once took under a second, three times. A player joining a journey under way lands next to a friend in the same shared journey. When the leader leaves, the other two carry on with a new leader and still see each other.
 - No errors in any browser.
 
-Still not tested: friends on really different networks, the other five bosses in co-op, and anyone playing by hand.
+Still not tested: the other five bosses in co-op, and anyone playing by hand.
+
+**Reported by the owner later the same day:** a game with a friend in another country worked. Another friend could not connect because their network blocks direct connections. That needs a TURN relay server (not set up; it costs money or needs a server, and its password must not be put in this public code).
 
 ## Next step
 
