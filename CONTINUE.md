@@ -27,6 +27,10 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
+## Credits line (2026-12-23), NOT pushed yet
+
+- The credits now say "Coded with help from Claude." (`src/ui/ui.js`). Checked in the game. The code change is only on the owner's computer until they approve the push.
+
 ## Phones and tablets (2026-12-23), pushed
 
 - **What it is:** touch controls and menus that fit a phone, lying down or held upright. Left thumb: a stick that appears where the thumb lands. Right thumb: Jump, Attack, Tumble, Mend, and Burst, Shift and Use when they apply. Menu, Map and (in a party) emotes at the top right. Prompts name these buttons.
