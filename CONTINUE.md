@@ -1,6 +1,6 @@
 # Continue working on Bonesoul
 
-This file lets you pick the project up on another computer. It is updated after every finished task. Last update: 2026-12-21.
+This file lets you pick the project up on another computer. It is updated after every finished task. Last update: 2026-12-22.
 
 ## Start here
 
@@ -44,6 +44,14 @@ The older run-based game was removed. It is still in the git history at commit `
 **Not tested:** nobody has played 0.2 to 0.6 by hand. Difficulty, the feel of the new moves, and sound are unjudged. No real gamepad was used. Co-op 0.3 to 0.6 was only tested with two linked pages on one computer, without the real meeting servers (0.2 did connect through them). In co-op, ash boards, fire vents, icicles and wind run separately on each screen, so they can be slightly out of step. The 0.1 fix for missing players (commit `9ddb786`) still needs a game with friends on different networks. A player whose network blocks everyone else still cannot join without a TURN relay server.
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
+
+## Check on 2026-12-22, after pulling 0.6 onto the first computer
+
+- All 87 rooms in the six regions load, run four seconds of play with their 147 enemies, and draw, with no errors. Every opening between rooms leads to a room. The two that meet a wall on the other side are on purpose: a cracked wall into the Sealed Cell and an ice wall into the Room Nobody Counted.
+- A save made by 0.1 still loads and plays, and export then import keeps it intact.
+- The web version (modules) and the copy opened from disk both start without errors, with no outside requests until a co-op room is opened. The live site matches `main`.
+- **Not pushed yet:** `tools/bundle.py` crashed on Python 3.9 (the Mac's built-in version), because `write_text(newline=...)` needs Python 3.10. It now writes the file with `open(...)`, which works on both. The rebuilt `play-offline.js` is identical to the pushed one.
+- On the first computer the folder is now called `BoneSoul`, the same as the repository.
 
 ## Next step
 
