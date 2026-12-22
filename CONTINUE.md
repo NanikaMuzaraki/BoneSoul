@@ -27,6 +27,15 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
+## Menu picture and version label (2026-12-23), NOT PUSHED YET
+
+The game code for this is changed on the first computer but not pushed; the owner has been asked.
+
+- **The tombstone on the main menu** (`makeStone` and `makeHill` in `src/ui/title.js`) was pasted on top of the hill, with its flat foot showing. It now stands in the ground behind the grass, is a little taller, and is lit from the moon's side.
+- **The menu said Prototype 0.6.** It says Version 1.0 now (`src/ui/ui.js`).
+- The cover on the Game Holder is redrawn from the new scene (GameLists repository, also not pushed).
+- **Tested:** the menu at three window sizes in Chrome, and in Opera GX; separate modules and the joined file both start.
+
 ## The big polish round and the Bonecarver's Ordeal (2026-12-23)
 
 Pushed 2026-12-23. Asked for by the user: too many repeated wooden scaffolds, better art, music and enemies, controller support, bigger houses, no overlapping art, and one very hard platforming area.
