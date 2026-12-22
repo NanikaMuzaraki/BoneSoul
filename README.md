@@ -1,6 +1,6 @@
 # Bonesoul
 
-A side-scrolling adventure about a very small skeleton in a very old kingdom. This is **Prototype 0.6: The Forgotten Graveyard, Hollowroot Forest, the Sunken Kingdom, the Ashen Depths, the Frozen Reliquary and the Soul Cathedral**. The story can be played to its end.
+A side-scrolling adventure about a very small skeleton in a very old kingdom. This is **Version 1.0: The Forgotten Graveyard, Hollowroot Forest, the Sunken Kingdom, the Ashen Depths, the Frozen Reliquary, the Soul Cathedral and the wider world around them**. The story can be played to its end.
 
 Plain HTML, CSS and JavaScript. No build step, and every picture and sound is made by code. Playing alone downloads nothing else.
 
