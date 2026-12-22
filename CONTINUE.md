@@ -41,7 +41,7 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Tested by scripts in a real browser:** the whole cathedral story works, from the door through both people, the paper crown quest, the mirror fight, the gold and violet walls and the king to the ending. Every new room, exit and item can be reached, and the golden walls cannot be passed without Soul Shift. The older rooms are unchanged, and the ash, sea and ice stories and the first bosses still work. Two linked copies of the game share Soul Shift, the king, his worlds, his light and his reward. The game starts both from disk and from a web server, and drawing is as fast as in 0.5.
 
-**Not tested:** nobody has played 0.2 to 0.6 by hand. Difficulty, the feel of the new moves, and sound are unjudged. No real gamepad was used. Co-op 0.3 to 0.6 was only tested with two linked pages on one computer, without the real meeting servers (0.2 did connect through them). In co-op, ash boards, fire vents, icicles and wind run separately on each screen, so they can be slightly out of step. The 0.1 fix for missing players (commit `9ddb786`) still needs a game with friends on different networks. A player whose network blocks everyone else still cannot join without a TURN relay server.
+**Not tested:** nobody has played 0.2 to 0.6 by hand. Difficulty, the feel of the new moves, and sound are unjudged. No real gamepad was used. Co-op over the real meeting servers was tested on 2026-12-22 (see below), but only on one computer. In co-op, ash boards, fire vents, icicles and wind run separately on each screen, so they can be slightly out of step. The 0.1 fix for missing players (commit `9ddb786`) still needs a game with friends on different networks. A player whose network blocks everyone else still cannot join without a TURN relay server.
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
@@ -52,6 +52,17 @@ The older run-based game was removed. It is still in the git history at commit `
 - The web version (modules) and the copy opened from disk both start without errors, with no outside requests until a co-op room is opened. The live site matches `main`.
 - **Not pushed yet:** `tools/bundle.py` crashed on Python 3.9 (the Mac's built-in version), because `write_text(newline=...)` needs Python 3.10. It now writes the file with `open(...)`, which works on both. The rebuilt `play-offline.js` is identical to the pushed one.
 - On the first computer the folder is now called `BoneSoul`, the same as the repository.
+
+## Co-op test on 2026-12-22, over the real meeting servers
+
+Separate browsers on one computer, connecting through Trystero exactly as friends would. All passed:
+
+- Four players, with two of them unable to link directly: everyone sees everyone. Progress one player finds (Phantom Dash, Soul Shift) reaches all, also through the relay.
+- Old Briar with four players: he has the same scaled health for all (1612), wakes for all when one walks up, and the doors shut. A hit from a player who does not run the room lands for everyone. All see him in the same place. When he falls, he is beaten and the doors open for all four. D sees A shift to the other world.
+- Leaving and rejoining at once took under a second, three times. A player joining a journey under way lands next to a friend in the same shared journey. When the leader leaves, the other two carry on with a new leader and still see each other.
+- No errors in any browser.
+
+Still not tested: friends on really different networks, the other five bosses in co-op, and anyone playing by hand.
 
 ## Next step
 
