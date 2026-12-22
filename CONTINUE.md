@@ -45,9 +45,9 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing we worked on: joining a journey already under way (2026-12-22), NOT pushed yet
+## Last thing we worked on: joining a journey already under way (2026-12-22), pushed in `fd1f7a2`
 
-Players joining mid-game from the Game Holder list (for example during a boss fight) sometimes never got in, or got in far from everyone, and the host had to restart. The fix is in `src/net/coop.js` and `play-offline.js`, which are changed here but **not pushed**.
+Players joining mid-game from the Game Holder list (for example during a boss fight) sometimes never got in, or got in far from everyone, and the host had to restart. The fix is in `src/net/coop.js`. Pushed and live: the site had it about 70 seconds after the push, all 41 files matched, and the join tests passed on the live copy.
 
 - **Cause 1:** the host sent the journey (`go`) only once, when someone connected. The joiner's own asking-again (`beat` in `src/net/net.js`) only starts once it knows a journey is running, so if both early messages were lost, the joiner waited forever. **Fix:** in `clock`, the host now sends `go` again every 3 seconds to anyone in the room who is not in the journey (no `u` updates for 6 seconds). Someone already playing just merges progress.
 - **Cause 2:** the joiner was placed beside a friend on the first update only (`arrive`), even when that attempt failed (`goTo` refuses while the screen is fading in or the player is down). The joiner then stayed at an altar, often outside a shut boss arena. **Fix:** it keeps trying until it works, for up to 20 seconds.
