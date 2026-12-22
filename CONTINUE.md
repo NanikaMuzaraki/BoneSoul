@@ -14,7 +14,7 @@ This file is only about Bonesoul. For all the projects together (Game Holder, Bo
 
 ## Where the game is now
 
-**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
+**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). **Phase 5, the last part of the world expansion, is built and tested but NOT pushed yet** (see the next section): the public game does not have it. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
@@ -27,7 +27,7 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Last thing we worked on: version 0.6
+## Version 0.6 notes
 
 - Soul Shift is its own key, F, or LB on a gamepad (`soulShift` in `src/player/player.js`). **Mend is now only on LT**, because LB was needed. Each skeleton has its own `shift`: 0 is the living world, 1 the other. Entering a room always puts it back to 0.
 - Gold and violet blocks are `Y` in a room's shape. Enemies are stopped by both. Leave a tile of air between a gold wall and a violet one, or nobody can pass.
@@ -45,7 +45,39 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing we worked on: the Depth update and world expansion Phase 4 (2026-12-22), pushed in `af80fb8`
+## Last thing we worked on: world expansion Phase 5 (2026-12-22), NOT pushed yet
+
+The game code for Phase 5 is only on the computer it was built on until it is pushed. Before pushing, check `git status`: the changes are in `src/` (a new file `src/enemies/hidden.js` and 16 changed files), `tools/bundle.py`, `play-offline.js`, `README.md` and `EXPANSION.md`.
+
+All 320 mapped rooms in the 28 area maps are now built. The 34 new rooms were made by a script and sit at the end of `src/data/rooms.js`, under the Phase 5 header.
+
+- **The Inkwell Galleries** (`ik*`, 11 rooms, Act Two): up through a crack hatch (`inkhatch`) in the ceiling of the Provost's Gallery (`vcrown`). Odo the Archivist is in the Index. The Bell Alcove (`ikshrine`) gives the new skill **Truesight**.
+- **Truesight and hidden walls:** shape `H` (`['H', x, y, w, h, key]`) is rock until flag `wall.<key>` is set. A `truebell` prop with `{ wall }` rings it open, or with `{ wake }` sets `rung.<boss>`. Two hidden walls: `pagewall` (Inkwell, onto Your Page) and `motherwall` (`rdsecret` in the Rootdeep, onto the Mother Root's den). The Inkwell map is in a chest.
+- **Act Three:** reading `yourpage` (in `ikpage`) gives the memory `record` and sets `act.3`. The Last Lift (`iklift`) then rides up through door `act3summit`, and a deep-water hole in `rfdeep` (door `act3deep`) drops into the Undertow.
+- **The Summit Crown** (`sm*`, region `crown`, 10 rooms): Sable the Lamplighter at the Last Watch, a kiosk at the Last Landing (`kioskS`, sells `crownMap`). Provost Aurel's arena is `smthrone`; `smcrown` is past it.
+- **The Undertow** (`ut*`, 10 rooms): Merrow the Drowned Carrier on the Drowned Steps. `utbottom` holds the tide gate.
+- **Each district:** an altar, a trial, a secret room, a memory and a shrine race. 10 new relics (6 in chests, 4 from the bosses), four new enemies through `like`: inkblot, scrivener, aureate and drownling.
+- **Four bosses,** in `src/enemies/hidden.js` (each has a second phase at half health), wired in `BOSSES` in `gravekeeper.js`, `FIGHT_DOORS`, the map and `BOSSROOM`:
+  - the Root Mother (`motherden`): sleeps until the Truesight Bell in her den rings (`bell: 1` in `BOSSES`)
+  - the Ninth Lamplighter (`ninthvault`): lighting all eight city lamps now also sets `door.ninthdoor` in the Vault of Names
+  - Provost Aurel (`smthrone`)
+  - the Nameless (`namegrave`): the `gravebell` at the first grave, in Act Three, alone, with every memory
+  - all four can be remembered at the stones, and keep best times
+- **Endings:** `ENDINGS` in `src/ui/ui.js`: `one` (the Soul ending), `crown` (`lastcrown` prop), `tide` (`tidegate` prop), `noname` (`nameend` prop, the secret one) and `linnet`, added to any ending when every area map is owned and every mapped room visited. The crown and tide need pressing twice. Each sets `end.<kind>`, and Progress shows "Endings seen".
+- **Fix:** a broken crack wall on the edge of a room turned back into rock after a reload (19 walls, Phase 2 onward). `buildRoom` in `src/world/tiles.js` now clears it.
+- **Co-op:** a hidden wall a friend rings now opens in your room too (`catchUp` in `src/net/coop.js`). `NET_V` was not raised: new enemy kinds are skipped by older pages, and everything else travels as flags.
+- `window.BONE` (dev only) now also has `MEMORIES`.
+
+**Tested by scripts in a real browser, all on the final code:**
+
+- A new Phase 5 test (22 checks): the hatch climb, Truesight and the hidden wall, Act Three, the lift, all four enemies, all four bosses (sleep, wake, several moves, the second phase, beaten, relic), the lamp door, all three new endings plus Linnet's, the grave bell gate, Remembrance, the kiosk, saves and screenshots.
+- A new Phase 5 co-op test (8 checks): the hidden wall, Act Three, the Mother's bell and a beaten Provost reach the friend. The grave bell stays quiet in co-op, and an ending is only the player's own.
+- Reachability per district: Inkwell 11/11 and Rootdeep 12/12 with Truesight (Your Page and the Mother's den stay shut without it), the Undertow 10/10. The Summit reached 9/10: the Crown Room's far door stays shut until the Provost falls, so `smcrown` is reached after the fight, which the Phase 5 test covers.
+- Every older test (depth, city, ossgate, items, moss, phase1, saves, anim, shops, docks, bay, gale, hoar, slag, rooms, things, phase4), with counts raised (63 chest relics, 320 mapped rooms, 60 chests, 10 bosses, 9 races). The two secret boss rooms are now off the map like other inner rooms. All nine co-op tests pass.
+
+**Not tested:** nobody has played Phase 5 by hand. The new bosses' difficulty (health 1100, 1200, 1300 and 1500) and the race pars are guesses. The live site has not been checked, because nothing is pushed.
+
+## Before that: the Depth update and world expansion Phase 4 (2026-12-22), pushed in `af80fb8`
 
 Both went out together. The live site was checked afterwards (see the end of this section).
 
@@ -264,12 +296,12 @@ Still not tested: friends on really different networks, the other five bosses in
 1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built, and they are public.
 2. **Graveyard polish**, skipped so far because it needs answers to the questions below.
 3. Play the animation, shops and Ossein Gate updates and tune how they feel.
-4. Play the City of Bone and Phase 4 and tune them, including race pars. Also tune item prices and upgrade costs after playing.
-5. Then Phase 5: the Inkwell Galleries, the Summit Crown, the Undertow and the hidden bosses (see `EXPANSION.md`).
+4. Play the City of Bone, Phase 4 and Phase 5 and tune them, including race pars and the four new bosses. Also tune item prices and upgrade costs after playing.
+5. Push Phase 5 once approved, then check the live site matches. The world expansion plan in `EXPANSION.md` is then complete.
 
 Questions still open:
 
-- Were the six bosses too easy, too hard or about right, alone and with a group?
+- Were the bosses too easy, too hard or about right, alone and with a group?
 - Did jumping, attacking, dashing, swimming, climbing, slamming, sliding on ice and shifting worlds feel good?
 - Did anything go wrong in multiplayer?
 
