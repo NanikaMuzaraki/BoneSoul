@@ -27,9 +27,9 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Credits line (2026-12-23), NOT pushed yet
+## Credits line (2026-12-23), pushed
 
-- The credits now say "Coded with help from Claude." (`src/ui/ui.js`). Checked in the game. The code change is only on the owner's computer until they approve the push.
+- The credits now say "Coded with help from Claude." (`src/ui/ui.js`). Checked in the game.
 
 ## Phones and tablets (2026-12-23), pushed
 
