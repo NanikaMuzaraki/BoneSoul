@@ -45,7 +45,15 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing we worked on: instant turning (2026-12-22), pushed in `c429859`
+## Last thing we worked on: updates reach players at once (2026-12-22), NOT pushed yet (`index.html`, `tools/bundle.py`, `version.txt`, `README.md` are changed here only)
+
+Players still saw the old flattened turn after `c429859` went live. GitHub Pages lets browsers keep each file for 10 minutes (`max-age=600`), and the web page loaded about 40 separate module files, so a player could run an old copy, or a mix of old and new files, after an update.
+
+- `index.html` now always runs the single file `play-offline.js`. On the web it first reads `version.txt` with `cache: 'no-store'` and loads `play-offline.js?v=<build>`. `tools/bundle.py` writes `version.txt` (the first 12 characters of the bundle's SHA-1) every time it runs. Always push `version.txt` with `play-offline.js`.
+- `?modules` on a web server still runs `src/main.js` as modules, for development. `?dev` exposes `window.BONE` in the bundle as before.
+- Tested on a local web server: the normal page loads `play-offline.js?v=…`, shows the menu with no errors, and turning is instant. `?modules` still starts. Every co-op test already runs on the bundle.
+
+## Before that: instant turning (2026-12-22), pushed in `c429859`
 
 A player found the quick flip through edge-on on every turn distracting. Skeletons (`animate` in `src/player/art.js`) and enemies (`motion` in `src/enemies/art.js`) now mirror at once. The rest of the smoother animation is unchanged. The animation test checks the instant turn; it and the depth, Phase 5 and Phase 5 co-op tests pass. Live check: all 41 files matched, the animation test passed on the live copy, and the real page loaded with no errors.
 
@@ -334,7 +342,7 @@ Questions still open:
 
 ## Rules for whoever works on this
 
-- After changing anything in `src/`, run `python3 tools/bundle.py` (`python` on Windows). It rebuilds `play-offline.js`, which is what runs when `index.html` is opened from disk. Never edit that file by hand. A new module must also be added to the `order` list in the script.
+- After changing anything in `src/`, run `python3 tools/bundle.py` (`python` on Windows). It rebuilds `play-offline.js`, which is what runs (from disk and on the web), and `version.txt`, which makes browsers load the new build at once. Push both. Never edit that file by hand. A new module must also be added to the `order` list in the script.
 - Every new feature must work in co-op. The notes at the top of `src/net/coop.js` explain who runs what.
 - If a change makes old and new versions unable to play together, raise `NET_V` in `src/net/net.js`.
 - Original designs only. Do not copy names or characters from other games. The planner's "Hollow Knight" enemy is called Hollow Guard here for that reason.
