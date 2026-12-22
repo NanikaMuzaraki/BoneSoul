@@ -50,7 +50,7 @@ The older run-based game was removed. It is still in the git history at commit `
 - All 87 rooms in the six regions load, run four seconds of play with their 147 enemies, and draw, with no errors. Every opening between rooms leads to a room. The two that meet a wall on the other side are on purpose: a cracked wall into the Sealed Cell and an ice wall into the Room Nobody Counted.
 - A save made by 0.1 still loads and plays, and export then import keeps it intact.
 - The web version (modules) and the copy opened from disk both start without errors, with no outside requests until a co-op room is opened. The live site matches `main`.
-- **Not pushed yet:** `tools/bundle.py` crashed on Python 3.9 (the Mac's built-in version), because `write_text(newline=...)` needs Python 3.10. It now writes the file with `open(...)`, which works on both. The rebuilt `play-offline.js` is identical to the pushed one.
+- `tools/bundle.py` crashed on Python 3.9 (the Mac's built-in version), because `write_text(newline=...)` needs Python 3.10. It now writes the file with `open(...)`, which works on both. The rebuilt `play-offline.js` is identical to the pushed one. This fix is pushed.
 - On the first computer the folder is now called `BoneSoul`, the same as the repository.
 
 ## Co-op test on 2026-12-22, over the real meeting servers
