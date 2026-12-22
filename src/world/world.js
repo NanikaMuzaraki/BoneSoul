@@ -7,6 +7,7 @@ import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
 import { ROOMS, REGIONS } from '../data/rooms.js';
 import { AREA } from '../data/areas.js';
+import { FOES } from '../data/items.js';
 import { buildRoom, setDoors, solidPx } from './tiles.js';
 import { spawnThings, updProps, useProp } from './props.js';
 import { newPlayer, updPlayer } from '../player/player.js';
@@ -44,12 +45,39 @@ export function remember(id, hard) {
   G.rematch = { id, hard: !!hard, back: { room: G.room.id, x: P.x, y: P.y }, t0: 0 }; P.vx = 0; P.lock = 9; Snd.play('altar'); FX.soul(P.x, P.y - 8, '#c08bff', 26);
   G.fadeTo = { t: .8, fn: () => { const R = ROOMS[BOSSROOM[id]]; enterRoom(BOSSROOM[id], 6 * TS, (R.size[1] - 4) * TS); P.vx = P.vy = 0; P.lock = .5; P.inv = 1; P.face = 1; UI.toast(hard ? 'A harder memory. It remembers you too' : 'You remember the fight', '#c08bff'); } }; return true;
 }
+// Boss Rush: every boss you have beaten, back to back in story order, from a remembrance stone. Opens once three are beaten. A third of your health
+// comes back between fights. Falling costs nothing, like any memory. The best time is kept for the most bosses you have rushed
+export const rushList = () => Object.keys(BOSSROOM).filter(b => flag('boss.' + b));
+export function bossRush(hard) {
+  const L = rushList(), P = G.P; if (L.length < 3 || G.co || P.dead || G.fadeTo || G.room.fight.size) return false; const back = { room: G.room.id, x: P.x, y: P.y };
+  if (!remember(L[0], hard)) return false; G.rematch.rush = { list: L, i: 0, t0: G.time, back }; G.save.player.health = G.st.hp; UI.banner('Boss Rush', `${L.length} bosses, one after another`, 1); return true;
+}
+function rushOn(f, r) {
+  const R = r.rush, s = G.save, P = G.P; r.won = true; R.i++;
+  if (R.i < R.list.length) {
+    const nx = R.list[R.i]; s.player.health = Math.min(G.st.hp, s.player.health + Math.ceil(G.st.hp / 3));
+    later(1.5, () => UI.toast(`Next, ${FOES[nx].n}. ${R.list.length - R.i} to go`, '#c08bff'));
+    later(4, () => { if (G.rematch !== r) return; G.fadeTo = { t: .8, fn: () => { G.rematch = { id: nx, hard: r.hard, back: r.back, t0: 0, rush: R }; const RM = ROOMS[BOSSROOM[nx]]; enterRoom(BOSSROOM[nx], 6 * TS, (RM.size[1] - 4) * TS); P.vx = P.vy = 0; P.lock = .5; P.inv = 1; P.face = 1; } }; });
+    return true;
+  }
+  const t = Math.max(1, Math.round((G.time - R.t0) * 10) / 10), n = R.list.length, B = r.hard ? s.bestHard : s.best, best = n > (B.rushN || 0) || t < B.rush; if (best) { B.rush = t; B.rushN = n; }
+  s.stats.rematches++; const won = 'rush.won.' + n + (r.hard ? '.hard' : ''); if (!flag(won)) { setFlag(won); const e = r.hard ? n : Math.ceil(n / 2); s.mats.ember += e; later(3, () => UI.toast(`${e} Soul Embers, for the whole rush`, '#ff9a52')); }
+  later(1.5, () => UI.banner('The rush is over', `${n} bosses in ${t} seconds${best ? ', your best' : ''}`, 1));
+  later(6, () => { if (G.rematch !== r) return; const b = R.back; G.fadeTo = { t: .8, fn: () => { G.rematch = null; enterRoom(b.room, b.x, b.y); P.vx = P.vy = 0; P.lock = .4; } }; }); store(); return true;
+}
 export function rememberWon(f) { // the boss falls again: keep the time, give a little, and wake back where you were
-  const r = G.rematch, s = G.save; if (!r || r.id !== f.k) return false; r.won = true; const t = Math.max(1, Math.round((G.time - (r.t0 || G.time)) * 10) / 10), B = r.hard ? s.bestHard : s.best, first = !B[f.k];
+  const r = G.rematch, s = G.save; if (!r || r.id !== f.k) return false; if (r.rush) return rushOn(f, r); r.won = true; const t = Math.max(1, Math.round((G.time - (r.t0 || G.time)) * 10) / 10), B = r.hard ? s.bestHard : s.best, first = !B[f.k];
   if (first || t < B[f.k]) B[f.k] = t; s.stats.rematches++; if (first) { s.mats.ember += r.hard ? 5 : 2; UI.toast(`${r.hard ? 5 : 2} Soul Embers, for remembering`, '#ff9a52'); }
   later(1.5, () => UI.toast(`${t} ${t === 1 ? 'second' : 'seconds'}${t <= B[f.k] ? ', your best' : ''}`, '#c08bff')); later(5, () => { const b = r.back; G.fadeTo = { t: .8, fn: () => { G.rematch = null; enterRoom(b.room, b.x, b.y); G.P.vx = G.P.vy = 0; G.P.lock = .4; } }; }); store(); return true;
 }
-export function beginPlay(fresh) { G.felled = new Set(); G.P = newPlayer(0, 0); G.mode = 'play'; G.stop = 0; G.fadeTo = null; G.time = 0; refresh(); const [id, x, y] = altarSpot(); if (!fresh) G.save.player.health = G.st.hp; enterRoom(id, x, y); clearInput(); if (fresh) { G.P.sit = 1; G.P.idle = 9; G.P.lock = 1.2; later(1.3, () => UI.banner('BONESOUL', 'The Forgotten Graveyard')); } }
+// G.felled: what has been beaten or broken, and when. Resting or falling brings it all back; on top of that, each one comes back on its own
+// once its time is up (Settings, Enemies return), the next time anyone walks into its room. Bosses and trials stay beaten: they are flags
+export const respawnAfter = () => [Infinity, 60, 120][SET.respawn] ?? 120;
+class Felled extends Map {
+  add(k) { this.set(k, G.time); return this; }
+  has(k) { const t = this.get(k); if (t === undefined) return false; if (G.time - t >= respawnAfter()) { this.delete(k); return false; } return true; }
+}
+export function beginPlay(fresh) { G.felled = new Felled(); G.P = newPlayer(0, 0); G.mode = 'play'; G.stop = 0; G.fadeTo = null; G.time = 0; refresh(); const [id, x, y] = altarSpot(); if (!fresh) G.save.player.health = G.st.hp; enterRoom(id, x, y); clearInput(); if (fresh) { G.P.sit = 1; G.P.idle = 9; G.P.lock = 1.2; later(1.3, () => UI.banner('BONESOUL', 'The Forgotten Graveyard')); } }
 export function dieNow() {
   if (G.co) return G.co.down();
   const P = G.P, s = G.save; P.dead = .01; P.atk = null; G.race = null; if (G.rematch) { G.rematch = null; G.boss = null; Snd.music('none'); Snd.play('over'); G.stop = .3; FX.soul(P.x, P.y - 8, '#c08bff', 20); UI.banner('The memory fades', 'Nothing was lost', 1); return; } s.deaths++; if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; G.boss = null; Snd.music('none'); Snd.play('over'); G.stop = .3; FX.bones(P.x, P.y - 8, 16); FX.soul(P.x, P.y - 8, '#83dccb', 20); store(); UI.banner('You came apart', s.remains ? 'Your shards are waiting where you fell' : 'It has happened before', 1);

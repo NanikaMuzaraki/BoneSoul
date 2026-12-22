@@ -177,6 +177,12 @@ The world is growing to 28 area maps in three tiers. [EXPANSION.md](EXPANSION.md
 
 All 320 mapped rooms in the 28 area maps are now built. The whole story, with spoilers, is in `STORY.md`.
 
+**Enemies and Boss Rush (from player suggestions):**
+
+- **Enemies come back on a short timer:** a beaten enemy returns about 2 minutes later, the next time you walk into its room. It never pops back while you are there. A half-cleared room brings back only the ones you beat. Resting or falling still brings everything back. Settings, World, Enemies return: after 1 minute, after 2 minutes, or only when you rest.
+- **Elites come back too,** but their Soul Ember only drops the first time. Bosses and trial fights stay beaten.
+- **Boss Rush:** at a remembrance stone, once you have beaten three bosses. Fight every boss you have beaten, back to back in story order, with a third of your health back between fights. Normal or harder. Falling costs nothing. Your best time is on the Progress page, and the first full rush of each size gives Soul Embers.
+
 ## How it is put together
 
     index.html          page and HUD elements

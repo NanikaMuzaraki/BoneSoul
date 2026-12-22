@@ -21,7 +21,7 @@ export function spawnThings(r) {
   for (const [k, tx, ty, o = {}] of r.d.things) {
     const x = px(tx), y = py(ty), key = `${r.id}.${k}.${o.id || tx}`;
     if ((o.home && k !== 'tomb' && !HOMES[o.home]()) || (o.not && flag(o.not))) continue; // home: only once they live here. not: gone once that flag is set
-    if (FOES[k]) { if (!G.felled.has(key) && !(o.elite && flag('elite.' + r.id))) G.foes.push(makeFoe(k, x, y, { ...o, key })); continue; }
+    if (FOES[k]) { if (!G.felled.has(key)) G.foes.push(makeFoe(k, x, y, { ...o, key })); continue; }
     if (k === 'boss') { if (!flag('boss.' + o.id) || (G.rematch && G.rematch.id === o.id && !G.rematch.won)) { const f = makeFoe(o.id, x, y, { asleep: true, key }); if (G.rematch && G.rematch.hard) { f.hp = f.max = Math.round(f.hp * 1.6); f.hard = 1; } G.foes.push(f); } else if (BOSSES[o.id].give) { if (!flag('got.relic.' + o.id)) G.props.push(relicOf(o.id, x, y)); } else if (!has('leap')) G.props.push({ k: 'leap', x, y, use: 'Take what he was guarding', age: 0 }); continue; }
     if (k === 'mover') { const Y = (ty + 1) * TS, up = (o.up || 0) * TS; G.movers.push({ x: tx * TS, y: Y, w: o.w * TS, a: tx * TS, b: (o.to ?? tx) * TS, vx: o.to === undefined ? 0 : o.sp, sp: o.sp, px: tx * TS, py: Y, t: 0, lift: up > 0, ya: Y - up, yb: Y, vy: up ? -o.sp : 0, wait: 0 }); continue; } // up: a lift that rides that many tiles up and back, resting at each end
     const p = { k, x, y, key, age: rnd(9), ...o }, once = flag('got.' + key);
