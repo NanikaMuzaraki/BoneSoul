@@ -16,6 +16,22 @@ export const NPCS = {
       { when: () => flag('met.cartographer'), lines: ['Still walking? Good. Still buying?'] },
       { when: () => true, lines: ['Shh. I am measuring this room. It is one room wide.', 'I draw maps of places I am too frightened to visit. You walk, I draw, everybody is happy.'] }]
   },
+  surveyor: {
+    n: 'Linnet, the Wandering Surveyor', role: 'Sells maps of the outer wilds', shop: 1, wares: "Linnet's maps", talk: [
+      { when: () => G.save.keys.includes('mossMap') && G.save.keys.includes('inkQuill'), lines: ['Map and Quill. Now you are a surveyor too. Rest often. The Quill only writes when you sit still.', 'When I have walked the next place, I will be there before you. I always am. It is the only thing I am fast at.'] },
+      { when: () => flag('met.surveyor'), lines: ['The map shows the shape of the place. The Quill shows where you have been. You want both. Everybody wants both.'] },
+      { when: () => true, lines: ['Oh! A walker. Careful, that ledge is on my map and I would hate to cross it out.', 'I am Linnet. I walk the wild places around the old kingdom and draw them, a room at a time.', 'Buy a map of this place and it shows you its shape. But a map does not know where you have been. For that you need a Quill: rest at an altar and it sketches every room you walked.', 'There is a city above all this, you know. Stacked up and up. I drew the bottom of it once. Then the gate shut.'] }]
+  },
+  smith: {
+    n: 'Hob, the Bone Smith', role: 'Sharpens weapons', smith: 1, talk: [
+      { when: () => flag('met.smith'), lines: ['Back again. Show me what you are hitting things with.'] },
+      { when: () => true, lines: ['Mind the floor. That pile is somebody. Come in, come in.', 'I sharpened swords for the king\'s guard. Then the guard stopped needing swords, so now I sharpen whatever comes through the door.', 'Bring me Grave Dust from the things you put down, and a Soul Ember now and then, and I will put an edge on that weapon it has no right to have.'] }]
+  },
+  collector: {
+    n: 'Mister Penny, the Collector', role: 'Buys small lost things', collector: 1, talk: [
+      { when: () => flag('met.collector'), lines: ['Anything shiny? Anything small? Anything that was loved once, and is now in your pocket?'] },
+      { when: () => true, lines: ['Oh! A customer. I am always a little ahead of everybody. It is the only way to get the good things.', 'I collect small lost things. Buttons. Spoons. Marbles. Nobody misses them until they see them in my case.', 'Find one and bring it to me, and I will pay you in shards. I keep a stall wherever there is an altar.'] }]
+  },
   wick: {
     n: 'Old Wick', role: 'Keeps the lanterns of Lanternroot', talk: [
       { when: () => flag('q.jar.done') && flag('boss.briar'), lines: ['The wind has changed. It used to sound like him.', 'Thank you. I think he would say it too, if he had been any good at saying things.'] },
@@ -87,10 +103,15 @@ export const NPCS = {
       { when: () => flag('met.tithe'), lines: ['CLINK. Thank you. That was not you. That was the last one. I am still enjoying it.'] },
       { when: () => true, lines: ['Hello. I am a box. People put shards in me and felt better.', 'Nobody has felt better in four hundred years. Would you like to?'] }]
   },
+  rootmural: { n: 'Roots carved in stone', silent: 1, talk: [{ when: () => true, lines: ['A carving of a great root with a sleeping face in it, deep under a field of moss.', 'Underneath, scratched by someone in a hurry: SHE IS NOT DEAD. SHE IS NOT ASLEEP EITHER. DO NOT RING ANYTHING NEAR HER.'] }] },
+  sealmural: { n: 'A sealed door, from the inside', silent: 1, talk: [{ when: () => true, lines: ['Scratches cover this side of the stone: a count of days, in groups of five, until the groups stop.', 'At the very bottom: The King has gone quiet. The seal will lift. Tell the Lamplighters I kept the moss alive.'] }] },
   headstone: { n: 'A small headstone', silent: 1, talk: [{ when: () => true, lines: ['Here lies no one. Do not wake them.', 'The dirt in front of it is fresh, and shaped like you.'] }] },
   mural: { n: 'A faded mural', silent: 1, talk: [{ when: () => true, lines: ['A great blue heart hangs over a city of bone. Little lights rise out of the houses and into it, and little lights fall back down.', 'In the last panel the heart is gray. Someone is running away from it with something small in their arms.'] }] }
 };
-export const SHOPS = { cartographer: [
+export const SHOPS = { surveyor: [
+  { id: 'mossMap', kind: 'key', price: 50, n: 'Map of the Mossmere Grottos', d: 'The shape of every room down here that is not hidden.' },
+  { id: 'inkQuill', kind: 'key', price: 40, n: "Surveyor's Quill", d: 'Once bought, it draws on every map you own, here and everywhere else.' }
+], cartographer: [
   { id: 'map', kind: 'key', price: 40, n: 'Map of the Forgotten Graveyard', d: 'Shows every room he has heard about.' },
   { id: 'collector', kind: 'charm', price: 90 }, { id: 'diggerHands', kind: 'bone', price: 75 }
 ], nettle: [
@@ -111,3 +132,86 @@ export const SHOPS = { cartographer: [
   { id: 'sight', kind: 'charm', price: 320 }
 ] };
 export const INTRO = ['Under the earth there was a kingdom called Elarion, and at its center beat the Soulheart.', 'Every soul that left a body went home to it. Every soul came back. Nothing was ever lost.', 'Then, one night, the Soulheart stopped. The souls went out. The kingdom went quiet.', 'That was a long time ago. Nobody is left to wonder about it.', 'So nobody sees the small light that comes on, tonight, in a grave with no name.'];
+// ---------- the world expansion, phase 1: the people of Hallowmere, the Marrow Quarry and Sallowfen ----------
+// HOMES: who lives in Hallowmere once found. A thing with { home: 'x' } only appears once HOMES.x() is true, and a tomb with { home: 'x' } lights up
+export const HOMES = { surveyor: () => flag('met.surveyor'), mason: () => flag('freed.mason'), mourner: () => flag('freed.mourner'), keeper: () => flag('freed.keeper') };
+export const homesLit = () => Object.values(HOMES).filter(f => f()).length;
+Object.assign(NPCS, {
+  sorrel: {
+    n: 'Old Sorrel, the Last in Line', role: 'Waits by the well', talk: [
+      { when: () => homesLit() >= 4, lines: ['Four lights. Four! And one of them is a lamp keeper, so now the street lights itself at night.', 'I think I will sit down. I have earned it. Well. You earned it. I will sit down anyway.'] },
+      { when: () => homesLit() >= 3, lines: ['Listen to it. Somebody is arguing about the price of rope. Somebody is singing, badly. I had forgotten a street could sound like that.', 'Do not let me keep you. I have been standing in this spot so long that I would only fall over without it.'] },
+      { when: () => homesLit() === 2, lines: ['Two lights on the street. I keep counting them in case one goes out.', 'There were hundreds of us once. Well. Two is how hundreds starts.'] },
+      { when: () => homesLit() === 1, lines: ['Did you see? A light on the street. A real one, with somebody behind it.', 'Find the others, if they are out there. Tell them the city still has room. It has nothing but room.'] },
+      { when: () => flag('met.sorrel'), lines: ['People got lost on the way here. In the fog to the west, in the old quarry, all over. Some of them may still be walking.', 'If you find anyone, tell them Hallowmere. Tell them the line is gone, and they can just come in.'] },
+      { when: () => true, lines: ['Oh. Somebody new. Are you in the line? There is no line any more. I am still in it, out of habit.', 'This is Hallowmere. Every soul came here to wait its turn. The Lamplighters came down the great stair with their poles, and carried us up to the Heart, one at a time.', 'Then the lamps stopped coming down. People gave up and wandered off into the wilds, and the tombs went dark one by one.', 'Rest here if you like. The well goes down to the old graveyard. And the stair station at the end of the street is barred from the inside. Nobody has come up it in a long time.'], then: 'hallowQuest' }]
+  },
+  mason: {
+    n: 'Brindle, the Stonecutter', role: 'Cuts and sells', shop: 1, wares: "Brindle's stall", talk: [
+      { when: () => G.room && G.room.d.region === 'quarry' && flag('freed.mason'), lines: ['Go on, I know the way. I cut half the steps between here and the city. I can walk them.'] },
+      { when: () => G.room && G.room.d.region === 'quarry', lines: ['Light! Is that light? Mind the rubble, it is mostly my ceiling.', 'I was cutting the last block for the city above when the hill came down. I have been sitting here ever since, being polite to the dark.', 'You broke through. Well. Then I can go home. Hallowmere, is it still there? Is there still a street?', 'Good. I will find an empty tomb and put a counter in it. Come and see me. I will have things to sell, once I have things.'], then: 'free:mason' },
+      { when: () => flag('met.mason'), lines: ['Good stone, this tomb. Somebody cut it well. Me, probably.'] },
+      { when: () => true, lines: ['You found me a home. Now let me find you something heavy.'] }]
+  },
+  chartist: {
+    n: 'Ottoline, the Chart Seller', role: 'Sells the harbour charts', shop: 1, wares: "Ottoline's charts", talk: [
+      { when: () => flag('met.chartist'), lines: ['Charts! Every coast, every reef, every wreck worth the name. Some of them are even still there.'] },
+      { when: () => true, lines: ['A customer! On foot! Nobody comes on foot. Nobody comes at all, mostly.', 'These are the harbour charts: the bay, the steeples, the reef, the fort, the isles, and the deep water under all of it. One bundle. I will not split it, so do not ask.', 'The lamp keeper used to buy one every year, to see if the sea had moved. She went up the lighthouse to fix the lamp, and the lamp has not come on since.'] }]
+  },
+  keeper: {
+    n: 'Tamsin, the Lamp Keeper', role: 'Grinds lenses', shop: 1, wares: "Tamsin's lenses", talk: [
+      { when: () => G.room && G.room.d.region === 'bay' && flag('freed.keeper'), lines: ['Go on. I will be right behind you, as soon as I find the stairs. There used to be stairs.'] },
+      { when: () => G.room && G.room.d.region === 'bay', lines: ['Mind the lens. Mind it! Oh. You are a skeleton. Never mind the lens, then. It is broken anyway.', 'I came up to light the lamp for the last ship. The hoist jammed, and I have been up here ever since, polishing.', 'Hallowmere? There are people in Hallowmere again? Then somebody ought to keep a light there. I will go.'], then: 'free:keeper' },
+      { when: () => flag('met.keeper'), lines: ['A tomb with a window. I can see the whole street from here. It is not the sea, but it moves.'] },
+      { when: () => true, lines: ['You found me a city with no light in it. That is the best kind. Plenty of work.'] }]
+  },
+  mourner: {
+    n: 'Hesper, the Reed Mourner', role: 'Weaves and sells', shop: 1, wares: "Hesper's basket", talk: [
+      { when: () => G.room && G.room.d.region === 'fen' && flag('freed.mourner'), lines: ['Go ahead. I will follow the lanterns, now that I know they lead somewhere.'] },
+      { when: () => G.room && G.room.d.region === 'fen', lines: ['Who is there? Oh. Oh, you are only small. Forgive me. The things in the water are not small.', 'I came out here to mourn someone, a long time ago. The fog came in while I was crying, and when it lifted, I could not find the road.', 'The city? Hallowmere? It is that way? Then I have been walking in circles for four hundred years, very carefully.', 'I will go now, before the fog comes back. Find me there. I weave, when my hands are not shaking.'], then: 'free:mourner' },
+      { when: () => flag('met.mourner'), lines: ['The reeds here are dry and they do not bend. I am learning to like them.'] },
+      { when: () => true, lines: ['A roof. I had forgotten about roofs. Come in out of the fog, even if there is no fog.'] }]
+  },
+  hmsign: { n: 'A stone over the gate', silent: 1, talk: [{ when: () => true, lines: ['Carved over the gate, in letters worn almost flat: HALLOWMERE. WAIT YOUR TURN. YOU WILL BE CARRIED.', 'Somebody has scratched underneath: when?'] }] },
+  stairbar: { n: 'The doors of the Lantern Stair', silent: 1, talk: [{ when: () => true, lines: ['Heavy doors, barred from the inside. Through the crack you can see a great rope, and a cage, and nothing moving.', 'Whatever opens them is on the other side.'] }] },
+  galenote: { n: 'A gate in the high wall', silent: 1, talk: [{ when: () => !flag('door.galeGate'), lines: ['Wind howls through the bars, cold and thin, from somewhere very high up.', 'A plate on the gate reads: TO THE GALESTEP. There is a lever beside it, stiff with rust.'] }, { when: () => true, lines: ['The gate to the Galestep stands open. The wind smells of snow and rope.'] }] },
+  queuemural: { n: 'Names, on every wall', silent: 1, talk: [{ when: () => true, lines: ['Thousands of names are cut into the stone, floor to ceiling, in the order they arrived. Most have a small lamp carved beside them: carried.', 'The last few hundred have no lamp. The very last line is empty, as if someone was meant to come back and fill it in.'] }] },
+  skullmural: { n: 'A chapel inside a skull', silent: 1, talk: [{ when: () => true, lines: ['The whole room is the inside of one enormous skull. Somebody carved an altar into the jaw.', 'Scratched beside it: WE CUT THE CITY OUT OF HIM, BLOCK BY BLOCK, AND CARRIED IT UP. HE NEVER COMPLAINED. SAY THANK YOU.'] }] },
+  rubblenote: { n: 'A wall of rubble', silent: 1, talk: [{ when: () => true, lines: ['Fallen rock fills the passage to the ceiling. Fresh dust trickles from a crack.', 'From somewhere behind it comes a slow tapping, three knocks, then a pause, then three more. It sounds patient.'] }] },
+  culvertnote: { n: 'A grate in the culvert', silent: 1, talk: [{ when: () => true, lines: ['The culvert runs east under the hill. Through the bars you can see old stone, and old graves.', 'The lever beside it is stiff, but it has been oiled, once, by someone planning to come back.'] }] },
+  sluicenote: { n: 'A sluice wheel', silent: 1, talk: [{ when: () => true, lines: ['A great iron wheel, rusted open. The sea came in through here and never left.', 'Scratched on the wheel: DOCKS BELOW. MIND THE BLACK WATER.'] }] },
+  wharfnote: { n: 'A harbour board', silent: 1, talk: [{ when: () => true, lines: ['Ship names, chalked up and rubbed out. The last one still says: LAMPLIGHT, LEAVING ON THE TIDE.', 'Under it, in a different hand: The black water does not let you sink. Not without lungs for it.'] }] },
+  smugglenote: { n: 'A tally on the wall', silent: 1, talk: [{ when: () => true, lines: ['Rows of little lines, four and a slash, four and a slash. Somebody counted lanterns going out to sea.', 'At the end: We kept one back. They will never miss one.'] }] },
+  docknote: { n: 'A harbour master’s sign', silent: 1, talk: [{ when: () => true, lines: ['TIDEWRACK LANDING. All souls bound for the city keep to the boards.', 'Somebody has added in chalk: The city is not sending ships any more.'] }] },
+  hullnote: { n: 'A cargo label', silent: 1, talk: [{ when: () => true, lines: ['A crate, broken open. The label reads: LUNGS OF THE TIDE, FOR THE KEEPER OF THE SHRINE. HANDLE WITH CARE.', 'The bargeman who was supposed to deliver it is still down here. He is still guarding it.'] }] },
+  slagnote: { n: 'A warning post', silent: 1, talk: [{ when: () => true, lines: ['An iron post, half melted. The sign on it reads: SLAGFALL. THE CRUST WILL NOT HOLD YOU.', 'Underneath, scratched in later: It held the smith who made the shrine.'] }] },
+  hearthnote: { n: 'A forge tally', silent: 1, talk: [{ when: () => true, lines: ['A board of pours: how much slag went over the edge, night after night.', 'The last line is not a number. It says: Somebody walked across it. On purpose.'] }] },
+  furnacenote: { n: 'A brass plate', silent: 1, talk: [{ when: () => true, lines: ['THE FURNACE HALL. Below lies the shrine of the Ember Stride, for those the furnace allows.', 'The furnace is still here. It does not allow many.'] }] },
+  roadnote: { n: 'A cart sign', silent: 1, talk: [{ when: () => true, lines: ['TO THE HOARFROST TERRACES, BY THE GLOWING ROAD.', 'The road is slag from end to end. The carts that tried it are still out there, a little shorter now.'] }] },
+  cellarnote: { n: 'A note in a tin', silent: 1, talk: [{ when: () => true, lines: ['If you are reading this, you broke my wall. Fair enough.', 'Take the brand. I made it to mark the best thing I ever forged. I never forged it.'] }] },
+  windnote: { n: 'A wind vane', silent: 1, talk: [{ when: () => true, lines: ['An iron vane, spinning so fast it hums.', 'Carved on the post: THE GALESTEP. KEEP LOW. KEEP HOLD. KEEP YOUR HAT.'] }] },
+  galeland: { n: 'A kite flyers’ board', silent: 1, talk: [{ when: () => true, lines: ['Names, and how high each kite went. The highest says: ALL THE WAY. NEVER CAME DOWN.', 'At the bottom, newer: The keeper of the shrine is up in the Eyrie. It does not want to give the cloak away.'] }] },
+  roostnote: { n: 'A child’s drawing', silent: 1, talk: [{ when: () => true, lines: ['A kite, drawn on the wall in soot. A long string, and at the end of it, a city in the clouds.', 'Under it, very small: I let go on purpose. Somebody had to reach it.'] }] },
+  hoarnote: { n: 'A frozen signpost', silent: 1, talk: [{ when: () => true, lines: ['THE HOARFROST TERRACES. Gardens of the Reliquary. Skates may be borrowed from the cloister.', 'Nobody has returned the skates. Nobody has returned.'] }] },
+  hoarland: { n: 'A prayer board', silent: 1, talk: [{ when: () => true, lines: ['Names of those who reached the summit, scratched into the ice. The last one is very faint.', 'Under it: The font under the cloister is deep and black. Only the drowned can pray down there.'] }] },
+  snownote: { n: 'A note in the snow', silent: 1, talk: [{ when: () => true, lines: ['Written with a finger, a long time ago, and frozen before it could fade.', 'We hid the chapel so the skaters could not find it. We could not find it either.'] }] },
+  baynote: { n: 'A salt-crusted sign', silent: 1, talk: [{ when: () => true, lines: ['SALTLANTERN BAY. Lamp carriers, keep your wicks dry.', 'The paint has run in long white streaks, as if the sign has been crying salt.'] }] },
+  lampnote: { n: 'A drowned lamp carrier', silent: 1, talk: [{ when: () => true, lines: ['A skeleton sits on the harbour wall with a pole across its knees and an empty lamp on the end.', 'It is waiting for the light to be passed down from the city. Everyone here is. It has not come for a long time.'] }] },
+  beaconnote: { n: 'A beacon log', silent: 1, talk: [{ when: () => true, lines: ['A log of every night the beacon was lit. Thousands of nights, one after another.', 'Then a gap, and in big letters: LAMP OUT. KEEPER WENT UP. HOIST JAMMED. SOMEBODY PLEASE.'] }] },
+  cavenote: { n: 'A carving on the cave wall', silent: 1, talk: [{ when: () => true, lines: ['A ship, carved over and over, sailing out past the reef.', 'The newest carving shows it coming back. The sea floor under it is full of lights.'] }] },
+  fennote: { n: 'A ferry post', silent: 1, talk: [{ when: () => true, lines: ['A post with a bell for the ferry. The rope has rotted through.', 'Painted on the post, very faded: TO HALLOWMERE, EAST. KEEP TO THE LANTERNS.'] }] }
+});
+SHOPS.surveyor.push(
+  { id: 'quarryMap', kind: 'key', price: 60, n: 'Map of the Marrow Quarry', d: 'Every cut, every ledge, every place a ledge used to be.' },
+  { id: 'fenMap', kind: 'key', price: 60, n: 'Map of Sallowfen', d: 'The bog, the reeds, and the lantern road through them.' },
+  { id: 'hoarMap', kind: 'key', price: 70, n: 'Map of the Hoarfrost Terraces', d: 'The frozen gardens under the Reliquary.' },
+  { id: 'galeMap', kind: 'key', price: 70, n: 'Map of the Galestep Heights', d: 'The cliffs above the forest, and the long way up.' },
+  { id: 'slagMap', kind: 'key', price: 70, n: 'Map of the Slagfall Pits', d: 'The pits under the Ashen Depths, and the slag in them.' },
+  { id: 'docksMap', kind: 'key', price: 70, n: 'Map of the Tidewrack Docks', d: 'The harbour under the Sunken Kingdom, and its black water.' },
+  { id: 'pinChests', kind: 'key', price: 30, n: "Linnet's Chest Pins", d: 'Pins every chest you have not opened on the maps you own.' });
+Object.assign(SHOPS, {
+  mason: [{ id: 'plumb', kind: 'relic', price: 260 }, { id: 'mortar', kind: 'relic', price: 220 }],
+  mourner: [{ id: 'mourncloth', kind: 'relic', price: 240 }, { id: 'reedpipe', kind: 'relic', price: 280 }],
+  chartist: [{ id: 'coastMaps', kind: 'key', price: 150, n: 'The harbour chart bundle', d: 'Every map of the coast, in one bundle.' }],
+  keeper: [{ id: 'beaconglass', kind: 'relic', price: 260 }]
+});

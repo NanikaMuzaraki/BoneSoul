@@ -35,8 +35,44 @@ export const WEAPONS = {
   anchor: { n: 'Rusted Anchor', dmg: 12, rate: .62, reach: 31, d: 'It was made to stop a ship. It will also stop other things.' },
   poker: { n: 'Fire Poker', dmg: 6, rate: .3, reach: 33, d: 'For moving things you would rather not stand next to.' },
   icicle: { n: 'Long Icicle', dmg: 5, rate: .22, reach: 28, d: 'It has not melted in four hundred years. It would be rude to start now.' },
-  vesper: { n: 'Vesper Blade', dmg: 8, rate: .32, reach: 34, d: 'It was carried in front of the king at evening. Evening lasted a long time.' }
+  vesper: { n: 'Vesper Blade', dmg: 8, rate: .32, reach: 34, d: 'It was carried in front of the king at evening. Evening lasted a long time.' },
+  needle: { n: 'Bone Needle', dmg: 3, rate: .15, reach: 20, d: 'A tailor\'s needle as long as your arm. It never stops, so neither do you.' },
+  pike: { n: 'Grave Pike', dmg: 6, rate: .4, reach: 45, d: 'It kept people away from the king for six hundred years. It still keeps them away.' },
+  maul: { n: 'Tomb Maul', dmg: 18, rate: .85, reach: 30, d: 'Made for closing tombs. One swing, and things stay closed.' },
+  sling: { n: 'Rib Sling', dmg: 4, rate: .36, reach: 18, throw: 1, d: 'Every swing also throws a sharp little bone. Up close it is only a stick.' },
+  flail: { n: 'Lantern Flail', dmg: 7, rate: .44, reach: 27, both: 1, d: 'A lantern on a chain. It swings all the way round, and hits what is behind you too.' }
 };
+// relics: always working once found, no notch needed. fx: a special effect, looked up with holds() in systems/progress.js
+export const RELICS = {
+  tooth: { n: "Gravedigger's Tooth", st: { dmg: 1 }, icon: 'bone', d: 'It bit through four hundred years of roots. Your strikes bite a little harder.' },
+  seed: { n: 'Hollow Seed', st: { hp: 1 }, icon: 'leaf', d: 'Something is still growing inside it.' },
+  feather: { n: 'Crow Feather', st: { spd: 6 }, icon: 'shade', d: 'It still remembers the wind.' },
+  lens: { n: "Cartographer's Lens", st: { reach: 10 }, icon: 'iron', d: 'Everything looks a little closer through it, including the things you hit.' },
+  drop: { n: 'Drop of the Old Sea', st: { gain: 15 }, icon: 'frost', d: 'It will not dry. It hums when you strike.' },
+  chime: { n: 'Glass Chime', fx: 'dust', icon: 'spirit', d: 'It rings when something falls. Fallen things leave twice as much Grave Dust.' },
+  heart: { n: 'Ember Heart', st: { burst: 25 }, icon: 'dragon', d: 'Still warm. Soul Burst hits a quarter harder.' },
+  nail: { n: 'Coffin Nail', st: { charge: 20 }, icon: 'soot', d: 'It held a lid down for a long time. Heavy blows gather faster.' },
+  glass: { n: 'Sand of the First Night', st: { asp: 8 }, icon: 'gold', d: 'An hourglass that has never finished. You strike a little faster.' },
+  candle: { n: 'Stub of the Last Candle', st: { soul: 15 }, icon: 'flesh', d: 'It burned for the whole kingdom. It can hold a little more Soul Energy.' },
+  halo: { n: 'Cracked Halo', st: { hp: 1 }, icon: 'gold', d: 'Somebody very good wore it. It has not decided about you yet.' },
+  purse: { n: "The King's Purse", fx: 'greed', icon: 'blood', d: 'Empty, and hungry. Fallen things leave a quarter more Bone Shards.' }
+};
+// trinkets: small lost things for the Collector, who pays shards for them. Each player sells their own copy
+export const TRINKETS = {
+  button: { n: 'Gold Button', price: 60, icon: 'gold', d: 'From a coat that went to a very good party.' },
+  doll: { n: 'Straw Doll', price: 80, icon: 'wood', d: 'Somebody made it a face, and then a smile.' },
+  mitten: { n: 'Lost Mitten', price: 100, icon: 'blood', d: 'Only the left one. The right one is still looking.' },
+  comb: { n: 'Coral Comb', price: 120, icon: 'flesh', d: 'It has combed hair, and seaweed, and once a very patient fish.' },
+  gear: { n: 'Little Gear', price: 130, icon: 'iron', d: 'It turned something important. Nothing important turns any more.' },
+  marble: { n: 'Blue Marble', price: 140, icon: 'frost', d: 'It has a whole sky inside it, folded very small.' },
+  beads: { n: 'Prayer Beads', price: 160, icon: 'curse', d: 'Worn smooth by somebody who asked for the same thing every evening.' },
+  spoon: { n: 'Silver Spoon', price: 180, icon: 'iron', d: 'It has a crown on the handle. Somebody important ate soup.' }
+};
+// materials: Grave Dust from everything you put down, Soul Embers from elites, bosses and the Bone Smith. Spent on weapon upgrades
+export const MATS = { dust: { n: 'Grave Dust', d: 'Left behind by everything you put down. The Bone Smith works it into an edge.' }, ember: { n: 'Soul Ember', d: 'A spark of something strong. Elites and guardians leave them, and the Bone Smith makes them from dust.' } };
+export const UPGRADES = [{ shards: 40, dust: 6, ember: 0 }, { shards: 90, dust: 12, ember: 1 }, { shards: 160, dust: 20, ember: 3 }]; // to +1, +2 and +3
+export const DUST_PER_EMBER = 30;
+export const sharper = (w, lv) => WEAPONS[w].dmg + (lv ? Math.max(lv, Math.round(WEAPONS[w].dmg * .15 * lv)) : 0); // damage of a weapon at an upgrade level
 export const CHARMS = {
   magnet: { n: 'Bone Magnet', cost: 1, d: 'Bone Shards fly to you from far away.', icon: 'gold' },
   collector: { n: 'Soul Collector', cost: 2, st: { gain: 45 }, d: 'Gain 45% more Soul Energy from hits.', icon: 'spirit' },
@@ -63,7 +99,10 @@ export const ABILITIES = {
   cling: { n: 'Grave Cling', key: 'jump', d: 'Press toward a wall in midair to hold on. Jump to push away from it, again and again, all the way up.' },
   breaker: { n: 'Soul Breaker', key: 'special', d: 'In midair, fall like a stone. Nothing can touch you on the way down, and black glass breaks where you land.' },
   breath: { n: 'Abyssal Breath', key: 'special', d: 'Look up, and breathe out what is under the world. Ice melts in front of it. With 16 Soul Energy it goes far, and hurts what it passes through.' },
-  shift: { n: 'Soul Shift', key: 'shift', d: 'Step into the other world, and back. Gold things are real in this one, and violet things in that one. It works in midair, and costs nothing.' }
+  shift: { n: 'Soul Shift', key: 'shift', d: 'Step into the other world, and back. Gold things are real in this one, and violet things in that one. It works in midair, and costs nothing.' },
+  lung: { n: 'Tide Lung', key: 'down', d: 'Breathe the deep water. Dark water no longer floats you back up, and holding down dives.' },
+  gale: { n: 'Gale Cloak', key: 'jump', d: 'Hold jump while you fall to glide. In rising air, the cloak carries you up.' },
+  ember: { n: 'Ember Stride', key: '', d: 'Your bones remember the forge. Cooling slag holds you up, and does not burn.' }
 };
 export const MEMORIES = {
   hum: { t: 'A lullaby', d: 'Someone hummed while they put you together. They were not good at it. They did it every night.' },
@@ -127,3 +166,82 @@ export const QUESTS = {
   soul: { n: 'One short', steps: ['Find someone who still keeps the evening in the Soul Cathedral.', 'Oriel spoke of a mirror at the bottom of the Crossing, east of the choir. It shows the other side of things.', 'Pass the golden wall at the top of the Crossing. The way to the throne goes through both worlds.', 'The king has let go. The Heart is behind his throne.', 'You came home. The Soulheart is beating.'], main: 1 },
   toy: { n: 'Something folded', steps: ['Find the Paper Crown. It is behind a golden wall at the bottom of the Crossing.', 'Bring the crown back to Oriel.', 'Oriel remembers who it was for.'] }
 };
+// ---------- the world expansion: the Mossmere Grottos (step 1) ----------
+Object.assign(KEYITEMS, {
+  mossMap: { n: 'Map of the Mossmere Grottos', d: 'Linnet drew it on bark, so it bends but never tears. Your Quill fills in where you have walked.' },
+  inkQuill: { n: "Surveyor's Quill", d: 'It writes by itself. Rest at an altar and it sketches the rooms you have walked onto every map you own.' }
+});
+Object.assign(RELICS, {
+  lichen: { n: 'Lichen Locket', st: { gain: 10 }, icon: 'leaf', d: 'Something green is growing inside it, very slowly, out of your Soul.' },
+  mossglass: { n: 'Mossglass Bead', st: { asp: 6 }, icon: 'spirit', d: 'Green glass with a bubble in it. The bubble moves when you swing, a little ahead of you.' },
+  grotlamp: { n: 'Grotto Lantern', st: { reach: 6 }, icon: 'gold', d: 'Hob wove it from Grotto Moss. It hangs off your hip and lights the far end of every swing.' }
+});
+Object.assign(TRINKETS, { thimble: { n: 'Brass Thimble', price: 90, icon: 'gold', d: 'Somebody sewed with it for a very long time. There is a tooth mark on it.' } });
+Object.assign(MATS, { moss: { n: 'Grotto Moss', d: 'It glows faintly and smells of rain. Everything in the Mossmere Grottos is covered in it. Hob weaves it, and Mister Penny buys it.' } });
+Object.assign(FOES, {
+  mossback: { n: 'Mossback', heavy: 1, hp: 46, w: 45, h: 33, big: 1.5, shards: 14, d: 'A shell the size of a cart, with something small and soft living under it. The lamp on its head is how it sees.', tip: 'The shell stops every hit from the front and from above. Get behind it, or hit the glowing bulb with a thrown bone to knock it over.' }
+});
+Object.assign(MEMORIES, { surveyor: { t: 'The city above', d: 'A drawing on the wall of a well: a city of bone stacked to the sky, and little lamps going up into it, one at a time, carried by people with long poles.' } });
+export const MOSS_RECIPE = { shards: 120, moss: 10, relic: 'grotlamp' }; // Hob weaves the Grotto Lantern
+export const MOSS_PRICE = 3; // Mister Penny pays this for each Grotto Moss
+// ---------- the world expansion, phase 1: Hallowmere, the Marrow Quarry and Sallowfen ----------
+Object.assign(KEYITEMS, {
+  quarryMap: { n: 'Map of the Marrow Quarry', d: 'Drawn on a flat piece of bone, with every ledge marked twice, because Linnet fell off one.' },
+  coastMaps: { n: 'The harbour chart bundle', d: 'Six charts tied with tarred string: the bay, the steeples, the reef, the fort, the isles and the deep. Ottoline would not split the bundle.' },
+  hoarMap: { n: 'Map of the Hoarfrost Terraces', d: 'Drawn on frosted glass with a fingernail. It melts a little if you hold it too long.' },
+  galeMap: { n: 'Map of the Galestep Heights', d: 'Drawn on a kite that crashed. The updraft is marked with an arrow and the words: HOLD ON TO SOMETHING.' },
+  slagMap: { n: 'Map of the Slagfall Pits', d: 'The paper is scorched along one edge. The slag is marked in red, and the words: ONLY WITH THE RIGHT FEET.' },
+  docksMap: { n: 'Map of the Tidewrack Docks', d: 'Drawn in grease pencil on a sailcloth. The deep water is shaded black, with a note: Linnet does not go in there.' },
+  fenMap: { n: 'Map of Sallowfen', d: 'The ink ran where the paper got wet, so the bog looks a little bigger than it is. Not much bigger.' },
+  pinChests: { n: "Linnet's Chest Pins", d: 'Little brass pins for your maps. Every chest you have not opened yet gets one, on the maps you own.' }
+});
+Object.assign(RELICS, {
+  ledger: { n: 'Leaf of the Ledger', st: { soul: 10 }, icon: 'spirit', d: 'A page from the list of everyone waiting in Hallowmere. Near the bottom, one line has been left blank.' },
+  chisel: { n: "Stonecutter's Chisel", st: { dmg: 1 }, icon: 'iron', d: 'It cut the city above out of the bones of something enormous. It has not lost its edge, or its appetite.' },
+  fossil: { n: 'Fossil Heart', st: { hp: 1 }, icon: 'bone', d: 'Stone now, all the way through. Hold it long enough and it beats once.' },
+  plumb: { n: "Mason's Plumb", st: { reach: 8 }, icon: 'gold', d: 'A weight on a string. Everything hangs straight from it, including your swing.' },
+  mortar: { n: 'Pot of Bone Mortar', st: { charge: 15 }, icon: 'old', d: 'It sets hard in a breath. So do your heavy blows.' },
+  willowisp: { n: 'Wisp in a Bottle', st: { soul: 10 }, icon: 'frost', d: 'A small light that got lost in the fog, and decided you were a better place to be lost in.' },
+  sallowring: { n: 'Sallow Ring', st: { spd: 5 }, icon: 'leaf', d: 'Woven from willow that never stops moving. Neither do you, now.' },
+  mourncloth: { n: 'Mourning Veil', st: { gain: 12 }, icon: 'curse', d: 'Hesper wore it for four hundred years. It is used to catching what falls.' },
+  reedpipe: { n: 'Reed Pipe', st: { burst: 20 }, icon: 'wood', d: 'One long low note. Soul Burst carries it a little further.' },
+  netknot: { n: "Sailor's Knot", st: { asp: 6 }, icon: 'wood', d: 'A knot that ties itself faster than you can think of it. Your hands have started doing the same.' },
+  cinderbrand: { n: 'Cinder Brand', st: { dmg: 1 }, icon: 'soot', d: 'A smith marked every blade they were proud of with this. Now it marks you.' },
+  kilnheart: { n: 'Heart of the Kiln', st: { hp: 1 }, icon: 'dragon', d: 'It still glows when you hold it. It glows a little brighter when you are hurt, as if it is trying.' },
+  galefeather: { n: 'Gale Feather', st: { spd: 6 }, icon: 'spirit', d: 'From a bird that lived up where the wind starts. It still wants to go somewhere fast.' },
+  eyrieband: { n: 'Eyrie Band', st: { reach: 10 }, icon: 'gold', d: 'A ring of beaten brass the kite flyers wore, to tell their strings apart. Yours reaches a little further now.' },
+  frostpearl: { n: 'Font Pearl', st: { soul: 12 }, icon: 'frost', d: 'It formed at the bottom of a frozen font, out of prayers nobody finished.' },
+  rimecrown: { n: 'Rime Circlet', st: { gain: 15 }, icon: 'frost', d: 'Worn by whoever reached the summit first each winter. Nobody has worn it for a long time.' },
+  saltcharm: { n: 'Salt Charm', st: { asp: 8 }, icon: 'frost', d: 'A knot of salt that never dissolves, tied by a sailor for luck. The sailor did not need it in the end.' },
+  lampwick: { n: 'Drowned Wick', st: { charge: 12 }, icon: 'spirit', d: 'A lamp wick from the bottom of the wreck. Wet through, and it still lights the moment you hold it.' },
+  beaconglass: { n: 'Beacon Glass', st: { reach: 6 }, icon: 'gold', d: 'A piece of the lighthouse lens, ground down by Tamsin. Everything looks a little closer through it.' },
+  blackpearl: { n: 'Black Basin Pearl', st: { soul: 15 }, icon: 'shade', d: 'It grew around a soul that sank to the bottom of the harbour. The soul is still in there, and does not mind sharing.' }
+});
+Object.assign(TRINKETS, {
+  pail: { n: 'Tin Lunch Pail', price: 110, icon: 'iron', d: 'A quarry worker never came back for lunch. The lunch did not wait either.' },
+  whistlereed: { n: 'Reed Whistle', price: 100, icon: 'wood', d: 'It plays one note, and the frogs answer. There are no frogs any more. It still plays.' },
+  shellcomb: { n: 'Shell Comb', price: 120, icon: 'old', d: 'Carved from one big shell. Nobody on the cliffs had any hair. They combed anyway.' },
+  windchime: { n: 'Wind Chime', price: 140, icon: 'gold', d: 'Six bone tubes on a string. It rings in wind that is not there. Mister Penny says that is the point.' },
+  tongs: { n: "Smith's Tongs", price: 130, icon: 'iron', d: 'Long enough to reach into a furnace. Mister Penny wants them for reasons he will not explain.' },
+  bottle: { n: 'Message in a Bottle', price: 120, icon: 'frost', d: 'The cork is sealed with wax. Mister Penny says the message is worth more unread.' }
+});
+Object.assign(FOES, {
+  pickwight: { n: 'Pickwight', hp: 24, w: 12, h: 21, shards: 7, d: 'A quarry worker who kept working after everything else stopped. It throws its pick at anything that interrupts.', tip: 'Far away it throws, close by it swings. It always winds up first. Step in after the throw.' },
+  dockhand: { n: 'Dockhand', hp: 22, w: 12, h: 21, shards: 7, d: 'Still waiting for a ship that sank with the harbour. It hooks anything that comes too close to the water.', tip: 'It draws the hook back first, then thrusts low. Jump over the hook and strike.' },
+  bargeman: { n: 'Bargeman', heavy: 1, hp: 44, w: 24, h: 30, big: 1.3, shards: 14, d: 'He towed the barges up the canal until the canal was under the sea. He still has the anchor.', tip: 'When he heaves the anchor up, get ready to jump. The slam runs along the floor both ways.' },
+  slagling: { n: 'Slagling', hp: 18, w: 14, h: 12, fly: 1, shards: 6, d: 'A lump of slag that cooled with something inside it. It is still warm, and so is its temper.', tip: 'It only comes up to spit. Hit it while it is up, or wait for the glob to land.' },
+  cinderhulk: { n: 'Cinderhulk', heavy: 1, hp: 48, w: 30, h: 22, big: 1.3, shards: 14, d: 'A furnace the smiths forgot to put out. It walked off on its own, looking for something to melt.', tip: 'When it lowers its head, step aside and let it hit the wall. Watch for the embers that fall after.' },
+  kite: { n: 'Bone Kite', hp: 14, w: 14, h: 12, soft: 1, fly: 1, shards: 6, d: 'Somebody flew it from the heights a long time ago and let go of the string. It never came down.', tip: 'It hangs still to line you up before it dives. Step aside, and strike it while it climbs back.' },
+  gustwarden: { n: 'Gustwarden', hp: 34, w: 14, h: 24, fly: 1, shards: 12, d: 'An empty hood that keeps the wind on the heights. It does not like visitors, and it has a lot of wind.', tip: 'It gathers before it throws. The rings come three at a time: high, middle and low. Find the gap.' },
+  skater: { n: 'Rime Skater', hp: 24, w: 12, h: 20, shards: 8, d: 'The monks of the terraces skated to their prayers when the paths froze. Some never stopped.', tip: 'It crouches before it rams, and it cannot turn while ramming. Jump it, then strike its back.' },
+  bogmaw: { n: 'Bogmaw', hp: 26, w: 22, h: 13, shards: 7, d: 'A mouth that lives at the bottom of the bog, and comes up for whatever casts a shadow on the water.', tip: 'Bubbles mean it is coming. Step back, and strike it while it lies on the surface.' }
+});
+Object.assign(MEMORIES, {
+  bay: { t: 'The lamp carriers', d: 'A line of lamps going down the harbour wall, one carrier to the next. At the end, the last carrier holds the lamp out over the water, and lets go.' },
+  hoar: { t: 'The terraces in winter', d: 'Monks on skates, gliding between the frozen gardens with lanterns. One of them stops, looks up at the city, and keeps skating.' },
+  kites: { t: 'The kite flyers', d: 'Children on the heights with kites, the strings running up into the clouds. They are trying to reach the city. One string goes slack, and nobody says anything.' },
+  pour: { t: 'The pour', d: 'The forges above, at full heat. Every evening the smiths tipped what they could not use over the edge, and it fell, glowing, for a long time.' },
+  harbour: { t: 'The last ship', d: 'A ship full of lanterns, leaving the harbour for the open sea. Everyone on the wharf is waving. The water is already up to their knees.' },
+  queue: { t: 'The line', d: 'A long line of lights on a long stair, all the way up into the dark. You are near the back. Someone ahead turns round and waves.' }
+});
+Object.assign(QUESTS, { hallow: { n: 'The city of the dead', steps: ['Hallowmere is nearly empty. Old Sorrel thinks people lost out in the wilds would come home, if someone found them.', 'One tomb in Hallowmere is lit again.', 'Two tombs in Hallowmere are lit again.', 'Three tombs in Hallowmere are lit again. Old Sorrel is counting.', 'Four tombs in Hallowmere are lit again, and the lamp keeper keeps the street bright.'] } });

@@ -3,7 +3,7 @@ import { G, TS, SET, flag } from '../core/state.js';
 import { rnd, clamp, chance } from '../core/util.js';
 import { FOES } from '../data/items.js';
 import { moveBody, floorAhead, sees, solidPx, onSpikes } from '../world/tiles.js';
-import { boxOf, over, hurtPlayer, shoot, reach, away } from '../systems/combat.js';
+import { boxOf, over, hurtPlayer, shoot, reach, away, quake } from '../systems/combat.js';
 import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
 import { updGravekeeper } from './gravekeeper.js';
@@ -13,10 +13,19 @@ import { updSmith } from './smith.js';
 import { updAbbess } from './abbess.js';
 import { updKing } from './king.js';
 export function makeFoe(k, x, y, o = {}) {
-  const d = FOES[k], tough = G.co ? G.co.tough(d.boss) : 1, hp = Math.round(d.hp * (o.elite ? 2 : 1) * tough); return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp, max: hp, tough, face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: k === 'fuse' ? 0 : 1, home: { x, y }, soft: !!d.soft, fly: !!d.fly, shield: k === 'guard', lid: k === 'crab', heavy: d.heavy || d.boss, realm: d.realm, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
+  const d = FOES[k], tough = G.co ? G.co.tough(d.boss) : 1, hp = Math.round(d.hp * (o.elite ? 2 : 1) * tough); return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp, max: hp, tough, face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: k === 'fuse' ? 0 : 1, home: { x, y }, soft: !!d.soft, fly: !!d.fly, shield: k === 'guard', shell: k === 'mossback', node: k === 'mossback', lid: k === 'crab', heavy: d.heavy || d.boss, realm: d.realm, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
 }
 const to = (f, st, t) => { f.st = st; f.t = t; };
 export const AI = {
+  mossback(f, P, dt) { // slow, and slow to turn. The shell faces you; the soft back and the lamp on its head do not
+    const dx = P.x - f.x, d = Math.abs(dx), side = Math.sign(dx) || 1, lvl = Math.abs(P.y - f.y) < 40, q = f.elite ? .75 : 1;
+    if (f.st === 'idle') { f.vx += (f.face * 16 - f.vx) * Math.min(1, dt * 4); if (f.ground && (f.wall || !floorAhead(f, f.face, 4))) { f.face *= -1; f.vx = 0; }
+      if (d < 150 && lvl) { if (side !== f.face) { f.turn = (f.turn || 0) + dt; if (f.turn > .95 * q) { f.face = side; f.turn = 0; f.vx = 0; Snd.play('bonk'); } } else { f.turn = 0; if (d < 96 && f.t <= 0) { to(f, 'brace', .6 * q); f.vx = 0; Snd.play('warn'); } } } else f.turn = 0; }
+    else if (f.st === 'brace') { f.vx = -f.face * 10; if (f.t <= 0) { to(f, 'ram', .75); Snd.play('heavy'); } }
+    else if (f.st === 'ram') { f.vx = f.face * (f.elite ? 150 : 125); if (chance(.5)) FX.smoke(f.x - f.face * 12, f.y, 1, '#3f6b55'); reach({ x: f.face > 0 ? f.x + 8 : f.x - 32, y: f.y - 28, w: 24, h: 26 }, 1, f.x); if (f.t <= 0 || f.wall || !floorAhead(f, f.face, 4)) { if (f.wall) { quake(3); Snd.play('boom'); } f.vx = 0; to(f, 'tired', 1.1 * q); } }
+    else if (f.st === 'stun') { f.vx *= .85; if (f.t <= 0) { to(f, 'tired', .4); Snd.play('bone'); } }
+    else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', .6); }
+  },
   crawler(f, P, dt, near) {
     if (f.st === 'idle') { f.vx += (f.face * 24 - f.vx) * Math.min(1, dt * 8); if (f.ground && (f.wall || !floorAhead(f, f.face, 2))) f.face *= -1, f.vx = 0; const d = (P.x - f.x) * f.face; if (f.ground && d > 0 && d < 78 && Math.abs(P.y - f.y) < 20 && f.t <= 0) { to(f, 'shiver', .42); f.vx = 0; Snd.play('bone'); } }
     else if (f.st === 'shiver') { f.vx *= .8; if (f.t <= 0) { to(f, 'rush', .62); f.vx = f.face * 150; Snd.play('dash'); } }
@@ -29,6 +38,76 @@ export const AI = {
     else if (f.st === 'shiver') { f.vx *= .86; f.vy = f.vy * .86 - 1; if (f.t <= 0) { to(f, 'dive', .5); f.vx = dx / d * 205; f.vy = dy / d * 205; Snd.play('dash'); } }
     else if (f.st === 'dive') { if (!G.sim && chance(.6)) FX.soul(f.x, f.y - 6, '#83dccb', 1); if (f.t <= 0 || f.wall || f.ground || f.ceil) to(f, 'tired', .7); }
     else { f.vx *= .93; f.vy = f.vy * .93 - 1.4; if (f.t <= 0) to(f, 'idle', rnd(.5, 1.1)); }
+  },
+  pickwight(f, P, dt) { // walks its beat, throws its pick from afar, swings it up close. It always winds up first
+    const dx = P.x - f.x, d = Math.abs(dx), see = d < 170 && Math.abs(P.y - f.y) < 70 && sees(f.x, f.y - 12, P.x, P.y - 8); f.thrown = Math.max(0, (f.thrown || 0) - dt);
+    if (f.st === 'idle') { if (see) f.face = Math.sign(dx) || 1; const go = see ? (d > 90 ? 34 : d < 30 ? 0 : 20) : 18; if (f.ground && (f.wall || !floorAhead(f, f.face, 4))) { if (!see) f.face *= -1; f.vx = 0; } else f.vx += (f.face * go - f.vx) * Math.min(1, dt * 6);
+      if (see && f.t <= 0 && f.ground) { if (d < 40) { f.vx = 0; to(f, 'raise', .45); Snd.play('warn'); } else if (d > 60) { f.vx = 0; to(f, 'aim', .6); Snd.play('bone'); } } }
+    else if (f.st === 'raise') { f.vx *= .7; if (f.t <= 0) { to(f, 'swing', .2); Snd.play('heavy'); } }
+    else if (f.st === 'swing') { reach({ x: f.face > 0 ? f.x : f.x - 34, y: f.y - 26, w: 34, h: 26 }, 1, f.x); if (f.t <= 0) to(f, 'tired', .7); }
+    else if (f.st === 'aim') { f.vx = 0; if (f.t <= 0) { const T = .8; shoot('pick', f.x + f.face * 6, f.y - 22, dx / T, -(420 * T / 2) + (P.y - f.y + 14) / T); Snd.play('toss'); f.thrown = 1.1; to(f, 'tired', 1.1); } }
+    else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.5, 1)); }
+  },
+  dockhand(f, P, dt) { // walks the wharf with a boathook. Close up it draws back, then thrusts low and long. Jump it
+    const dx = P.x - f.x, d = Math.abs(dx), see = d < 150 && Math.abs(P.y - f.y) < 40 && sees(f.x, f.y - 12, P.x, P.y - 8);
+    if (f.st === 'idle') { if (see) f.face = Math.sign(dx) || 1; const go = see ? (d < 36 ? 0 : 30) : 16; if (f.ground && (f.wall || !floorAhead(f, f.face, 4))) { if (!see) f.face *= -1; f.vx = 0; } else f.vx += (f.face * go - f.vx) * Math.min(1, dt * 6);
+      if (see && f.t <= 0 && f.ground && d < 64) { f.vx = 0; to(f, 'draw', .5); Snd.play('warn'); } }
+    else if (f.st === 'draw') { f.vx *= .7; if (f.t <= 0) { to(f, 'thrust', .22); Snd.play('heavy'); f.vx = f.face * 90; } }
+    else if (f.st === 'thrust') { f.vx *= .85; reach({ x: f.face > 0 ? f.x : f.x - 48, y: f.y - 13, w: 48, h: 11 }, 1, f.x); if (f.t <= 0) to(f, 'tired', .75); }
+    else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.4, .8)); }
+  },
+  bargeman(f, P, dt) { // a drowned bargeman with an anchor on a chain. He heaves it up, slams it down, and the slam runs along the floor both ways
+    const dx = P.x - f.x, d = Math.abs(dx), see = d < 190 && Math.abs(P.y - f.y) < 80;
+    if (f.st === 'idle') { if (see) f.face = Math.sign(dx) || 1; const go = see ? (d < 50 ? 0 : 26) : 12; if (f.ground && (f.wall || !floorAhead(f, f.face, 6))) { if (!see) f.face *= -1; f.vx = 0; } else f.vx += (f.face * go - f.vx) * Math.min(1, dt * 4);
+      if (see && f.t <= 0 && f.ground) { if (d < 64 || d < 170 && chance(.5)) { f.vx = 0; to(f, 'heave', .72); Snd.play('warn'); } else f.t = .5; } }
+    else if (f.st === 'heave') { f.vx *= .7; if (f.t <= 0) { to(f, 'slam', .5); quake(4); Snd.play('heavy'); const X = f.x + f.face * 22; reach({ x: X - 16, y: f.y - 20, w: 32, h: 20 }, 1, f.x); shoot('swell', X, f.y, 1); shoot('swell', X, f.y, -1); FX.burst(X, f.y, 10, ['#91cde2', '#e0f8ff', '#565562'], 120, .5); } }
+    else if (f.st === 'slam') { f.vx = 0; if (f.t <= 0) to(f, 'tired', .9); }
+    else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.6, 1.1)); }
+  },
+  slagling(f, P, dt) { // lives in the slag. It comes up, spits a glob of it at you, and sinks again
+    f.vx = 0; f.vy = 0; const dx = P.x - f.x, d = Math.abs(dx), see = d < 160 && P.y < f.y + 20 && f.y - P.y < 130;
+    if (f.st === 'idle') { f.y = f.home.y; if (see && f.t <= 0) { f.face = Math.sign(dx) || 1; to(f, 'rise', .5); Snd.play('flare'); } else if (!see) f.x += (f.home.x + Math.sin(f.age * .7) * 20 - f.x) * Math.min(1, dt); }
+    else if (f.st === 'rise') { if (chance(.5)) FX.burst(f.x + rnd(-5, 5), f.y - 2, 1, ['#ff9f5a', '#ffe0a8'], 40, .3); if (f.t <= 0) { to(f, 'spit', .35); const T = .9; shoot('coal', f.x, f.y - 14, dx / T, -(420 * T / 2) + (P.y - f.y + 10) / T); Snd.play('toss'); } }
+    else if (f.st === 'spit') { if (f.t <= 0) to(f, 'tired', .7); }
+    else { if (f.t <= 0) to(f, 'idle', rnd(1, 1.8)); }
+  },
+  cinderhulk(f, P, dt) { // a furnace that learned to walk on four legs. It lowers its head and charges, and the wall it hits rains embers. Close up it stamps
+    const dx = P.x - f.x, d = Math.abs(dx), see = d < 200 && Math.abs(P.y - f.y) < 60;
+    if (f.st === 'idle') { if (see) f.face = Math.sign(dx) || 1; const go = see ? 20 : 12; if (f.ground && (f.wall || !floorAhead(f, f.face, 6))) { if (!see) f.face *= -1; f.vx = 0; } else f.vx += (f.face * go - f.vx) * Math.min(1, dt * 4);
+      if (see && f.t <= 0 && f.ground) { f.vx = 0; if (d > 44) { to(f, 'brace', .7); Snd.play('warn'); } else { to(f, 'stamp', .6); Snd.play('warn'); } } }
+    else if (f.st === 'brace') { f.vx = -f.face * 10; if (f.t <= 0) { to(f, 'charge', 1.4); Snd.play('heavy'); } }
+    else if (f.st === 'charge') { f.vx = f.face * 190; reach({ x: f.x - f.w / 2 - 4, y: f.y - f.h, w: f.w + 8, h: f.h }, 1, f.x); if (chance(.5)) FX.burst(f.x - f.face * 10, f.y - 4, 1, ['#ff9f5a', '#565562'], 50, .3);
+      if (f.wall || !floorAhead(f, f.face, 4) || f.t <= 0) { const hit = f.wall; f.vx = 0; to(f, 'tired', 1.2); if (hit) { quake(5); Snd.play('heavy'); for (let i = 0; i < 4; i++) shoot('ember', P.x + rnd(-70, 70), f.y - 170, i * .2); } } }
+    else if (f.st === 'stamp') { f.vx = 0; if (f.t <= 0) { to(f, 'tired', .8); quake(3); Snd.play('heavy'); shoot('scorch', f.x + 14, f.y, 1); shoot('scorch', f.x - 14, f.y, -1); } }
+    else { f.vx *= .8; if (f.t <= 0) to(f, 'idle', rnd(.5, 1)); }
+  },
+  kite(f, P, dt) { // a kite of bone and old sailcloth that flies itself. It circles, lines you up, then dives along a straight line
+    const dx = P.x - f.x, dy = P.y - 8 - f.y, d = Math.hypot(dx, dy) || 1;
+    if (f.st === 'idle') { const tx = f.home.x + Math.sin(f.age * .8) * 40, ty = f.home.y + Math.sin(f.age * 1.6) * 12; f.vx += ((tx - f.x) * 1.5 - f.vx) * Math.min(1, dt * 2); f.vy += ((ty - f.y) * 1.5 - f.vy) * Math.min(1, dt * 2); f.face = Math.sign(f.vx) || f.face; if (d < 130 && f.t <= 0 && sees(f.x, f.y, P.x, P.y - 8)) { to(f, 'aim', .55); f.dx2 = dx / d; f.dy2 = dy / d; Snd.play('warn'); } }
+    else if (f.st === 'aim') { f.vx *= .85; f.vy = f.vy * .85 - 20 * dt; f.face = Math.sign(dx) || 1; if (f.t <= 0) { to(f, 'dive', .65); f.vx = f.dx2 * 220; f.vy = f.dy2 * 220; Snd.play('dash'); } }
+    else if (f.st === 'dive') { reach({ x: f.x - 7, y: f.y - 10, w: 14, h: 12 }, 1, f.x); if (f.wall || f.ceil || f.ground || f.t <= 0) to(f, 'tired', .8); }
+    else { f.vx *= .92; f.vy = f.vy * .92 - 40 * dt; if (f.t <= 0) to(f, 'idle', rnd(.8, 1.4)); }
+  },
+  gustwarden(f, P, dt) { // a hooded keeper of the heights. It hovers, gathers the wind into its sleeves, and throws it at you three at a time
+    const dx = P.x - f.x, d = Math.abs(dx), see = d < 200 && Math.abs(P.y - f.y) < 90; f.vy = (f.home.y - 6 + Math.sin(f.age * 2) * 4 - f.y) * 3;
+    if (f.st === 'idle') { if (see) f.face = Math.sign(dx) || 1; const go = see ? (d < 70 ? -20 : d > 130 ? 24 : 0) : Math.sin(f.age * .5) * 14; f.vx += (f.face * go - f.vx) * Math.min(1, dt * 3); if (f.wall) f.vx = 0; if (see && f.t <= 0) { to(f, 'gather', .6); Snd.play('warn'); } }
+    else if (f.st === 'gather') { f.vx *= .8; if (chance(.5)) FX.soul(f.x + rnd(-10, 10), f.y - 14 + rnd(-8, 8), '#e6f4ff', 1); if (f.t <= 0) { to(f, 'cast', .4); for (const k of [-1, 0, 1]) shoot('gust', f.x + f.face * 10, f.y - 14, f.face, k * 40); Snd.play('breath'); } }
+    else if (f.st === 'cast') { f.vx = -f.face * 30; if (f.t <= 0) to(f, 'tired', .9); }
+    else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.6, 1.2)); }
+  },
+  skater(f, P, dt) { // a skeleton on bone skates. It glides its beat fast, and when you are ahead of it, it crouches and rams
+    const dx = P.x - f.x, d = Math.abs(dx), ahead = Math.sign(dx) === f.face && d < 130 && Math.abs(P.y - f.y) < 30;
+    if (f.st === 'idle') { if (f.ground && (f.wall || !floorAhead(f, f.face, 6))) { f.face *= -1; f.vx *= -.3; } f.vx += (f.face * 70 - f.vx) * Math.min(1, dt * 2); if (ahead && f.t <= 0 && f.ground) { to(f, 'crouch', .45); Snd.play('warn'); } else if (!ahead && d < 90 && f.t <= 0 && Math.abs(P.y - f.y) < 30) f.face = Math.sign(dx) || f.face; }
+    else if (f.st === 'crouch') { f.vx *= .9; if (f.t <= 0) { to(f, 'ram', .8); f.vx = f.face * 240; Snd.play('dash'); } }
+    else if (f.st === 'ram') { f.vx = f.face * 240; reach({ x: f.x - 8, y: f.y - 20, w: 16, h: 20 }, 1, f.x); if (chance(.4)) FX.burst(f.x, f.y, 1, ['#c3e6f4', '#ffffff'], 40, .3); if (f.wall || !floorAhead(f, f.face, 4) || f.t <= 0) { f.vx = 0; to(f, 'tired', .9); } }
+    else { f.vx *= .9; if (f.t <= 0) to(f, 'idle', rnd(.4, .8)); }
+  },
+  bogmaw(f, P, dt) { // sits on the bottom of the bog, comes up in bubbles, lunges, then lies on the surface for a moment
+    const dx = P.x - f.x, d = Math.abs(dx);
+    if (f.st === 'idle') { f.vx = 0; if (d < 46 && P.y < f.y + 4 && f.y - P.y < 110 && f.t <= 0) { f.face = Math.sign(dx) || 1; to(f, 'rise', .55); Snd.play('splash'); } }
+    else if (f.st === 'rise') { f.vx = 0; if (chance(.6)) FX.burst(f.x + rnd(-8, 8), f.y - 14 - rnd(0, 20), 1, '#9fb8a8', 30, .4); if (f.t <= 0) { to(f, 'lunge', .7); f.vy = -330; f.y -= 1; f.ground = false; f.vx = f.face * Math.min(90, d * 1.6); Snd.play('heavy'); } }
+    else if (f.st === 'lunge') { reach({ x: f.x - 13, y: f.y - 16, w: 26, h: 18 }, 1, f.x); if (f.ground && f.t < .55) { f.vx = 0; to(f, 'tired', 1.3); Snd.play('land'); } }
+    else { f.vx *= .8; if (f.t <= 0) { f.vx = 0; to(f, 'idle', .9); } }
   },
   archer(f, P, dt, near) {
     const dx = P.x - f.x, d = Math.abs(dx), see = d < 215 && Math.abs(P.y - f.y) < 90 && sees(f.x, f.y - 14, P.x, P.y - 8);
@@ -151,7 +230,7 @@ function followFoes(dt) { // a friend runs this room's enemies: move them toward
 export function updFoes(dt) {
   if (G.co) { if (!G.co.owns()) return followFoes(dt); G.co.scope = 'foe'; } const P = G.P; for (const f of G.foes) {
     if (f.dead && !f.boss) continue; f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); f.hurtT = Math.max(0, f.hurtT - dt); if (f.rise > 0) { f.rise -= dt; if (chance(.5)) FX.burst(f.x + rnd(-8, 8), f.y, 1, '#565562', 60, .4); continue; }
-    if (!f.boss && (G.co ? G.co.far(f) : Math.abs(f.x - G.cam.x - 240) > 420)) continue; // far outside the picture: rest
+    if (!f.boss && (G.co ? G.co.far(f) : Math.abs(f.x - G.cam.x - G.vw / 2) > G.vw / 2 + 180)) continue; // far outside the picture: rest
     if (f.hurtT <= 0 || f.boss) AI[f.k](f, G.co ? G.co.target(f) : P, dt); if (!f.fly) f.vy = Math.min(330, f.vy + (f.g ?? 900) * dt); if (!f.ghosty) { if (!f.fly && !f.boss && f.ground && f.hurtT > 0 && !floorAhead(f, Math.sign(f.vx), 1)) f.vx = 0; moveBody(f, dt); if (f.x < 12 || f.x > G.room.pw - 12) { f.x = clamp(f.x, 12, G.room.pw - 12); f.wall = f.x < 100 ? -1 : 1; f.vx = 0; } }
     if (!f.fly && onSpikes(f)) f.hp = 0; if (f.hp <= 0 && !f.dead) f.dead = true;
     touching(f, P);

@@ -11,7 +11,7 @@ Plain HTML, CSS and JavaScript. No build step, and every picture and sound is ma
 Main menu, **Play together**. Open a room and send the code or the invite link (it ends in `?room=CODE`) to up to three friends. The link needs the game to be online, for example on GitHub Pages. The leader starts a new journey or continues the last shared one, and friends can join at any time.
 
 - Everyone walks freely, also in different rooms. Pause shows the party, with a button to go to a friend.
-- Bones, charms, abilities, keys, opened doors and quests count for the whole party. Health, Soul Energy, shards and what you wear are your own, and everyone gets the shards of an enemy beaten in their room.
+- Bones, charms, relics, trinkets, abilities, keys, opened doors and quests count for the whole party. Health, Soul Energy, shards, materials, weapon upgrades, sold trinkets and what you wear are your own, and everyone gets the shards and Grave Dust of an enemy beaten in their room.
 - Enemies have half again as much health per extra player, and the Gravekeeper seven tenths. When someone wakes him, the whole party is brought to the fight.
 - If you fall, a friend can stand next to you for two and a half seconds to put you back together. Alone, you wake at your altar as usual, and your shards wait where you fell.
 - The game does not pause. If the leader leaves, someone else leads.
@@ -91,19 +91,54 @@ The Forgotten Graveyard:
 - Three save slots, map, journal, settings, and Gentle mode
 - Move a journey to another computer: download it as a file, send it with a six character code while both computers have the game open, or copy it as text. Import takes any of the three. Whatever an import replaces is kept as the slot's backup
 
-Planned next, and not built yet: more abilities, more weapons, relics.
+## Items
+
+- **Relics:** twelve rare finds in chests across all six regions, from the Gravedigger's Tooth to The King's Purse. Each is a small bonus that always works, with no notch needed. Pause, **Relics** lists them.
+- **Materials:** every enemy leaves Grave Dust (elites and bosses more), and elites and bosses also leave Soul Embers.
+- **Hob, the Bone Smith,** in Lanternroot, sharpens any weapon up to +3 for shards, dust and embers, turns 30 dust into an ember, and sells the Rib Sling and the Lantern Flail.
+- **Weapons:** five more. The Bone Needle is very fast, the Grave Pike reaches far, the Tomb Maul hits very hard and slowly, the Rib Sling throws a bone, and the Lantern Flail swings around and hits both sides. Three are in chests, two at Hob's forge.
+- **Mister Penny, the Collector,** has a stall in Lanternroot and in each region's town. He buys the eight trinkets hidden around the world for shards. A sold trinket is gone for good.
+
+## The world expansion (in progress)
+
+The world is growing to 28 area maps in three tiers. [EXPANSION.md](EXPANSION.md) has the plan, the story and the table of every area. Built so far:
+
+- **The Mossmere Grottos,** under the Well of Boards: drop through the boards at the bottom of the well. There are 11 rooms, with a three-screen-tall shaft that has a lift, a long root bridge, a hidden room, a mini-boss den and a vault that opens in Act Two.
+- **The Mossback:** a big shelled enemy. Its shell stops hits from the front and from above, its back is soft, and a thrown bone on the lamp over its head knocks it over.
+- **Linnet, the Wandering Surveyor,** sells the maps of the outer wilds and the **Surveyor's Quill**. A new area's map shows its rooms faintly. The Quill draws the rooms you have walked whenever you rest at an altar, or as soon as you enter with Map sync on in Settings.
+- **The map:** switch between one area and the whole world, zoom with the wheel or the buttons, and drag to look around. It shows altars (ringed if you can travel there), the forge, the stall, unopened chests (which you can hide), bosses, doors, doors sealed until a later act, and friends.
+- **Acts:** Act Two starts when King Oswin falls. Some doors and rooms only open from then on.
+- **Camera:** in rooms big enough, the camera pulls back to show more. In Settings, choose Close, Auto or Far. One-screen rooms never change.
+- **New things to find:** the Lichen Locket, the Mossglass Bead, the Brass Thimble and Grotto Moss. Hob weaves 10 moss into the Grotto Lantern, and Mister Penny buys the rest.
+
+- **Hallowmere, the city of the dead,** on top of the graveyard. It starts with Old Sorrel and dark tombs. The people you find move in and open shops: Linnet, Brindle the Stonecutter (trapped in the Marrow Quarry) and Hesper the Reed Mourner (lost in Sallowfen). The way in is up through the boards Above the Lantern, or by the Lantern Stair.
+- **The Lantern Stair:** a cage on a rope between the Quarry Stair and Hallowmere. Its city doors are barred from the inside, so ride up from the quarry first and pull the lever.
+- **The Marrow Quarry,** east of the Heart of the Moss: 11 rooms of cut bone and scaffolds, with a hoist, a cart over a spike pit, an ambush in the Foreman's Works and a hidden chapel inside a skull.
+- **Sallowfen,** west of Hallowmere: 11 rooms of bog, reeds and willows, a two-screen climb, a hidden bower, and a culvert that opens into the Sealed Cell.
+- **Pickwights** throw their picks from far away and swing them up close. **Bogmaws** wait at the bottom of the bog and lunge when you pass over.
+- **Chest pins:** unopened chests only show on the map once you buy Linnet's Chest Pins.
+
+- **Three new skills,** each learned at a shrine at the end of a trial: **Tide Lung** (dive in deep water by holding down; without it deep water pushes you up), **Ember Stride** (walk on slag; without it slag burns) and **Gale Cloak** (hold jump while falling to glide, and ride rising air). Skills are shared in co-op.
+- **The Tidewrack Docks,** east of the Undermarket: 10 rooms of wharves, a sunken hull and a smugglers' hole.
+- **The Slagfall Pits,** under the Quenching Pool: 11 rooms of slag rivers, bellows and a furnace trial.
+- **The Galestep Heights,** through the gate at the top of the Lantern Stair: 10 rooms of cliffs, rope bridges and shafts of rising air walled with ice.
+- **The Hoarfrost Terraces,** off the crevasse: 10 rooms of frozen cloisters, a deep pool and a spire.
+- **Saltlantern Bay,** west along the Lantern Road past Sallowfen: 11 rooms of dunes, a harbour, a wreck and a lighthouse. Ottoline sells the harbour charts, and Tamsin the Lamp Keeper is waiting at the top of the lighthouse. She becomes the fourth person to move into Hallowmere.
+- **New enemies:** dockhands, bargemen, slaglings, cinderhulks, kites, gustwardens and skaters.
+
+Planned next, and not built yet: Phase 3, the City of Bone.
 
 ## How it is put together
 
     index.html          page and HUD elements
     styles/main.css     all styling
     src/core            helpers, painter, state, input, sound, particles
-    src/data            rooms, items, enemies, dialogue, shop, quests. Start here to add content
+    src/data            rooms, items, enemies, dialogue, shop, quests, and the 28 areas (areas.js). Start here to add content
     src/world           room grids and collision, props, moving between rooms, terrain painting, drawing a frame
     src/player          movement and combat (player.js), the drawn skeleton (art.js)
     src/enemies         enemy behaviour, the bosses, enemy art
     src/systems         damage, progress and equipment, saves
-    src/net             rooms and messages (net.js), playing together (coop.js), sending a journey to another computer (send.js)
+    src/net             rooms and messages (net.js, `NET_V` 4), playing together (coop.js), sending a journey to another computer (send.js)
     src/ui              menus, HUD, map, title picture
     tools/bundle.py     makes play-offline.js
     play-offline.js     generated copy for opening the page from disk
@@ -116,7 +151,7 @@ When playing together, each browser runs its own skeleton. A room's enemies are 
 
 ### Adding a room
 
-Add an entry to `src/data/rooms.js`. `at` places it in the world and `size` gives its size, both in tiles. Rooms that touch are connected wherever both have an opening, and the map draws itself. The top of that file explains the shapes. A normal jump clears three tiles, and Soul Leap reaches five. Rooms can be taller than 17 tiles, and the floor is always the last four rows. Rooms outside the graveyard need a `region` (`'forest'`, `'sea'`, `'ash'`, `'frost'` or `'soul'`) to appear on the right map. In a shape, `W` is water, `L` lava, `A` ash boards, `C` black glass, `I` ice walls, `G` slippery floor, `N` wind and `Y` the gold and violet blocks. Every room needs its own name in the file. The bundler stops if one is used twice.
+Add an entry to `src/data/rooms.js`. `at` places it in the world and `size` gives its size, both in tiles. Rooms that touch are connected wherever both have an opening, and the map draws itself. The top of that file explains the shapes. A normal jump clears three tiles, and Soul Leap reaches five. Rooms can be taller than 17 tiles, and the floor is always the last four rows. Rooms outside the graveyard need a `region` (`'forest'`, `'sea'`, `'ash'`, `'frost'`, `'soul'`, or a new area's id from `src/data/areas.js`, such as `'moss'`) to appear on the right map. A new area's rooms must sit inside that area's `box`. `act: 2` makes a room exist only from Act Two, `showOnMap: false` keeps it off the map, a door whose id starts with `act2` or `act3` opens in that act, `['mover', x, y, { w, up, sp }]` is a lift, and `['target', x, y, { door }]` opens its door when a thrown bone hits it. `town: 'Hallowmere'` gives a room that subtitle on its first visit. Any thing with `{ home: 'mason' }` only appears once that person lives in Hallowmere (see `HOMES` in `src/data/npcs.js`), and `{ not: 'some.flag' }` makes it disappear once the flag is set. `['tomb', x, y, { home }]` is a tomb that lights up when its owner moves in, `['plaque', x, y, { npc }]` is a small sign to read, and `['stair', x, y, { id }]` is a station of the Lantern Stair. An `ambush` with `left: 1` starts when you walk left past it, and one with `span: n` starts when anyone in the party comes within n tiles. `['shrine', x, y, { skill }]` teaches a skill (`lung`, `ember` or `gale`). In a shape, `W` is water (add `'deep'` as a sixth item for deep water), `Q` slag, `U` rising air, `L` lava, `A` ash boards, `C` black glass, `I` ice walls, `G` slippery floor, `N` wind and `Y` the gold and violet blocks. Every room needs its own name in the file. The bundler stops if one is used twice.
 
 ### How movement feels
 

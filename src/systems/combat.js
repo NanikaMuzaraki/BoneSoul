@@ -4,7 +4,7 @@ import { rnd, irnd, clamp } from '../core/util.js';
 import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
 import { FOES } from '../data/items.js';
-import { gainSoul, learnFoe, wears } from './progress.js';
+import { gainSoul, learnFoe, wears, holds, addMat } from './progress.js';
 import { store } from './save.js';
 import { tileAt, SPIKE, breakCrack, onSpikes, groundBelow } from '../world/tiles.js';
 import { bossDown, bossHurt, FLOOR, LEFT, RIGHT } from '../enemies/gravekeeper.js';
@@ -19,13 +19,15 @@ export const away = e => Number.isFinite(e.realm) && e.realm !== G.P.shift; // i
 export function strike(b, dmg, o = {}) {
   const seen = o.seen || new Set(); let hit = null;
   for (const f of [...G.foes]) if (!f.dead && !f.asleep && !seen.has(f) && over(b, boxOf(f))) { seen.add(f); let n = dmg; if (away(f)) { if (!wears('sight')) { FX.soul(f.x, f.y - f.h / 2, f.realm ? '#c08bff' : '#f0c457', 4); Snd.play('phantom'); continue; } n = Math.max(1, Math.round(dmg / 2)); } hit = hurtFoe(f, n, o) || hit || 'foe'; }
-  for (const q of G.props) if (q.hit && !q.gone && !seen.has(q) && over(b, { x: q.x - 9, y: q.y - 18, w: 18, h: 18 })) { seen.add(q); hitProp(q); hit = hit || 'prop'; }
+  if (o.toss) for (const f of [...G.foes]) if (f.node && !f.dead && !f.asleep && f.st !== 'stun' && !seen.has(f) && over(b, nodeBox(f))) { seen.add(f); hit = hurtFoe(f, 0, { ...o, node: true }) || hit; } // the lamp on a Mossback's head: only something thrown reaches it
+  for (const q of G.props) if (q.hit && !q.gone && !seen.has(q) && !(q.k === 'target' && !o.toss) && over(b, q.k === 'target' ? { x: q.x - 8, y: q.y - 8, w: 16, h: 16 } : { x: q.x - 9, y: q.y - 18, w: 18, h: 18 })) { seen.add(q); hitProp(q); hit = hit || 'prop'; }
   for (const k of G.room.cracks) if (!k.gone && !seen.has(k) && (!k.slab || o.slam || o.down) && !(k.ice && o.slam) && over(b, { x: k.x * TS, y: k.y * TS, w: k.w * TS, h: k.h * TS })) { seen.add(k); if (k.slab && !o.slam) { hit = hit || 'spike'; continue; } if (k.ice) { const cx = (k.x + k.w / 2) * TS, cy = (k.y + k.h / 2) * TS; if (!o.melt) { hit = 'wall'; Snd.play('block'); FX.burst(b.x + b.w / 2, b.y + b.h / 2, 5, ['#c3dfea', '#f4fdff'], 70, .3); continue; } breakCrack(G.room, k); G.room.dirty = true; setFlag('wall.' + k.id); hit = 'wall'; Snd.play('shatter'); quake(3); FX.burst(cx, cy, 26, ['#c3dfea', '#f4fdff', '#7da4bd'], 130, .7); FX.smoke(cx, cy + 16, 16, '#a9c8de'); store(); continue; } k.hp -= o.heavy ? 2 : 1; hit = 'wall'; const cx = (k.x + k.w / 2) * TS, cy = (k.y + k.h / 2) * TS; FX.burst(cx, cy, 14, ['#565562', '#7f7d87', '#33313c'], 110, .7); Snd.play('boom'); quake(3); if (k.hp <= 0) { breakCrack(G.room, k); G.room.dirty = true; setFlag('wall.' + k.id); FX.smoke(cx, cy + 20, 24, '#565562'); quake(7); store(); } }
   for (const s of G.shots) if (s.foe && s.cut && !s.dead && over(b, { x: s.x - 4, y: s.y - 4, w: 8, h: 8 })) { s.dead = true; if (G.co) G.co.push(['cut', s.id]); FX.burst(s.x, s.y, 5, '#e6d7b0'); Snd.play('clink'); hit = hit || 'shot'; }
   if (o.down && !hit) for (let tx = Math.floor(b.x / TS); tx <= (b.x + b.w) / TS; tx++) for (let ty = Math.floor(b.y / TS); ty <= (b.y + b.h) / TS; ty++) if (tileAt(tx, ty) === SPIKE) { hit = 'spike'; }
   return hit;
 }
-const guarded = (f, dir, o) => f.lid && o.down && f.st !== 'tired' && f.st !== 'stun' || f.shield && !['swing', 'tired', 'stun'].includes(f.st) && !o.down && !o.up && -dir === f.face;
+export const nodeBox = f => { const k = 1.5 * (f.elite ? 1.25 : 1); return { x: f.x + f.face * 9 * k - 6 * k / 1.5, y: f.y - 33 * k - 6 * k / 1.5, w: 12 * k / 1.5, h: 12 * k / 1.5 }; }; // the lamp on a Mossback's stalk, drawn 1.5 times larger
+const guarded = (f, dir, o) => f.shell && f.st !== 'stun' && !o.node && (o.down || -dir === f.face) || f.lid && o.down && f.st !== 'tired' && f.st !== 'stun' || f.shield && !['swing', 'tired', 'stun'].includes(f.st) && !o.down && !o.up && -dir === f.face;
 const clang = (f, dir) => { FX.burst(f.x - dir * 8, f.y - 13, 6, '#dbe6ee', 90, .25); Snd.play('block'); G.P.vx = -dir * 120; G.stop = Math.max(G.stop, .04); };
 function landed(f, o) { // what a hit looks, sounds and pays like, for the one who struck
   f.flash = .11; if (o.by) return; G.stop = Math.max(G.stop, o.heavy ? .09 : .045); quake(o.heavy ? 4 : 1.5); Snd.play(o.heavy ? 'crit' : 'hit');
@@ -33,20 +35,22 @@ function landed(f, o) { // what a hit looks, sounds and pays like, for the one w
 }
 export function hurtFoe(f, dmg, o = {}) { // o.by: a friend struck, and has already seen it land
   const dir = o.dir || Math.sign(f.x - (o.sx ?? G.P.x)) || 1; if (f.boss && f.st === 'intro') return 'foe'; const shut = guarded(f, dir, o);
-  if (G.co && !G.co.owns()) { G.co.hit(f, dmg, o); if (shut && !o.breaks) { clang(f, dir); return 'block'; } landed(f, o); return 'foe'; }
-  f.awake = true; if (shut) {
+  if (G.co && !G.co.owns()) { G.co.hit(f, dmg, o); if (o.node) { f.st = 'stun'; f.t = 2.6; FX.ring(f.x + f.face * 13, f.y - 50, 30, '#d8f08a', .4, 4); Snd.play('crit'); return 'foe'; } if (shut && !o.breaks) { clang(f, dir); return 'block'; } landed(f, o); return 'foe'; }
+  f.awake = true; if (o.node) { f.st = 'stun'; f.t = 2.6; f.vx = 0; f.flash = .2; FX.ring(f.x + f.face * 13, f.y - 50, 30, '#d8f08a', .4, 4); FX.burst(f.x + f.face * 13, f.y - 50, 14, ['#d8f08a', '#fffbea'], 120, .5); Snd.play('crit'); if (!o.by) { G.stop = Math.max(G.stop, .07); quake(3); } return 'foe'; }
+  if (shut) {
     if (o.breaks) { f.st = 'stun'; f.t = 1.3; f.vx = dir * 90; FX.ring(f.x, f.y - 12, 22, '#a5b4c4'); Snd.play('crit'); dmg *= .6; }
     else { f.vx = dir * 40; if (!o.by) clang(f, dir); return 'block'; }
   }
+  if (f.shell && f.st === 'stun') dmg = Math.round(dmg * 1.5); // knocked over, everything is soft
   f.hp -= dmg; landed(f, o);
   if (f.boss) bossHurt(f, dmg, o); else if (!f.heavy) { f.vx = dir * (o.heavy ? 190 : 110); if (f.fly) f.vy = (o.up ? -90 : -20); f.hurtT = .16; if (f.st === 'aim' || f.st === 'shiver') { if (o.heavy) { f.st = 'idle'; f.t = .5; } } }
   if (f.hp <= 0 && !f.dead) killFoe(f); return 'foe';
 }
 export function killFoe(f) { if (G.co) G.co.tell('kill', f.key); fellFoe(f); }
 export function fellFoe(f) { // runs on the screen of everyone in the room, so each of them gets the shards
-  f.dead = true; learnFoe(f.k); const d = FOES[f.k], was = G.co && G.co.scope; if (G.co) G.co.scope = null; if (f.boss) bossDown(f); else {
+  f.dead = true; learnFoe(f.k); const d = FOES[f.k], was = G.co && G.co.scope; if (G.co) G.co.scope = null; if (G.save.mats) { addMat('dust', (f.boss ? 10 : f.elite ? 3 : 1) * (holds('dust') ? 2 : 1)); if (f.boss || f.elite) addMat('ember', f.boss ? 2 : 1); if (G.room.d.region === 'moss') addMat('moss', f.elite ? 6 : f.k === 'mossback' ? 3 : 1); } if (f.boss) bossDown(f); else {
     FX.smoke(f.x, f.y - 6, 8); if (!f.soft) FX.bones(f.x, f.y - f.h / 2, f.k === 'guard' ? 12 : 7, f.k === 'guard' ? 'iron' : 'old'); FX.ring(f.x, f.y - f.h / 2, 18, f.soft ? '#83dccb' : '#efe4c6', .3); FX.soul(f.x, f.y - f.h / 2, '#5fe3d0', 6);
-    Snd.play('die'); Snd.play('soul'); spill(f.x, f.y - f.h / 2, f.shards || d.shards); G.felled.add(f.key); if (f.elite) { setFlag('elite.' + G.room.id); store(); }
+    Snd.play('die'); Snd.play('soul'); spill(f.x, f.y - f.h / 2, Math.round((f.shards || d.shards) * (holds('greed') ? 1.25 : 1))); G.felled.add(f.key); if (f.elite) { setFlag('elite.' + G.room.id); store(); }
   } if (G.co) G.co.scope = was;
 }
 export function hurtPlayer(n, sx, o = {}) { if (!G.co) return takeHit(n, sx, o); const was = G.co.scope; G.co.scope = 'me'; try { return takeHit(n, sx, o); } finally { G.co.scope = was; } }
@@ -72,6 +76,11 @@ export const SHOTS = {
   note: (x, y, vx, vy) => shot({ x, y, vx, vy, r: 4, t: 3.2, art: 'note', c: '#91cde2', cut: true }),
   drop: (x, wait) => shot({ x: clamp(x, LEFT, RIGHT), y: FLOOR - 172, vy: 90, g: 320, wait, r: 4, t: wait + 3, art: 'drop', c: '#91cde2' }),
   anchor: (x, dir) => shot({ x, y: FLOOR - 9, vx: dir * 310, ax: -dir * 300, t: 2.05, ghost: true, stay: true, art: 'anchor', dir, home: x, box: s => ({ x: s.x - 9, y: s.y - 7, w: 18, h: 15 }) }),
+  pick: (x, y, vx, vy) => shot({ x, y, vx, vy, g: 420, r: 4, t: 4, art: 'pick', c: '#d9c9a3', cut: true, pop: s => { FX.burst(s.x, s.y, 6, ['#a5b4c4', '#cdbb9b'], 70, .3); } }),
+  swell: (x, y, dir) => shot({ x, y, base: y, vx: dir * 140, wave: true, art: 'swell', t: 1.7, box: s => ({ x: s.x - 6, y: s.y - 14, w: 12, h: 14 }) }),
+  ember: (x, y, wait) => shot({ x, y, vy: 110, g: 300, wait, r: 5, t: wait + 3, art: 'cinder', c: '#ff9f5a', cut: true }),
+  scorch: (x, y, dir) => shot({ x, y, base: y, vx: dir * 150, wave: true, art: 'fire', t: 1.6, box: s => ({ x: s.x - 6, y: s.y - 16, w: 12, h: 16 }) }),
+  gust: (x, y, dir, vy) => shot({ x, y, vx: dir * 130, vy, r: 6, t: 2.2, art: 'gust', c: '#e6f4ff', cut: true }),
   coal: (x, y, vx, vy) => shot({ x, y, vx, vy, g: 420, r: 4, t: 4, art: 'coal', c: '#ff9f5a', cut: true, pop: s => { FX.burst(s.x, s.y, 8, ['#ff9f5a', '#ffe0a8', '#7c1f22'], 80, .4); } }),
   cinder: (x, wait) => shot({ x: clamp(x, LEFT, RIGHT), y: FLOOR - 172, vy: 110, g: 300, wait, r: 5, t: wait + 3, art: 'cinder', c: '#ff9f5a', cut: true }),
   fire: (x, dir, sp = 150) => shot({ x, y: FLOOR, base: FLOOR, vx: dir * sp, wave: true, art: 'fire', t: 3, box: s => ({ x: s.x - 6, y: s.y - 16, w: 12, h: 16 }) }),

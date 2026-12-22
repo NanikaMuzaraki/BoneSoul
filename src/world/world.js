@@ -1,27 +1,37 @@
 // ---------- which room is alive, moving between rooms, the camera, and one tick of the world ----------
-import { G, TS, VW, VH, SET, TICK, later, flag } from '../core/state.js';
+import { G, TS, VW, VH, SET, TICK, later, flag, setFlag } from '../core/state.js';
+import { isDown } from '../core/input.js';
 import { clamp, lerp, rnd } from '../core/util.js';
 import { wasHit, clearInput } from '../core/input.js';
 import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
 import { ROOMS, REGIONS } from '../data/rooms.js';
+import { AREA } from '../data/areas.js';
 import { buildRoom, setDoors, solidPx } from './tiles.js';
 import { spawnThings, updProps, useProp } from './props.js';
 import { newPlayer, updPlayer } from '../player/player.js';
 import { updFoes } from '../enemies/foes.js';
 import { updShots } from '../systems/combat.js';
-import { refresh } from '../systems/progress.js';
+import { refresh, sketch } from '../systems/progress.js';
 import { store } from '../systems/save.js';
 import { UI } from '../ui/ui.js';
 FX.solid = (x, y) => !!G.room && solidPx(x, y);
-export const roomAt = (wx, wy) => Object.keys(ROOMS).find(k => { const [x, y] = ROOMS[k].at, [w, h] = ROOMS[k].size; return wx >= x * TS && wx < (x + w) * TS && wy >= y * TS && wy < (y + h) * TS; });
-export const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy', grove: 'forest', sea: 'deep', ash: 'ember', frost: 'rime', soul: 'vesper' }[r.d.biome]);
+export const roomAt = (wx, wy) => Object.keys(ROOMS).find(k => { if ((ROOMS[k].act || 1) > (G.save.actState || 1)) return false; const [x, y] = ROOMS[k].at, [w, h] = ROOMS[k].size; return wx >= x * TS && wx < (x + w) * TS && wy >= y * TS && wy < (y + h) * TS; });
+export const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy', grove: 'forest', moss: 'crypt', city: 'canopy', quarry: 'crypt', fen: 'forest', docks: 'deep', slag: 'ember', gale: 'canopy', bay: 'deep', sea: 'deep', ash: 'ember', frost: 'rime', soul: 'vesper' }[r.d.biome]);
 export function enterRoom(id, x, y) {
-  if (G.co) G.co.entered(id); G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; P.shift = 0; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; snapCam(); const s = G.save;
-  if (!s.rooms[id]) { s.rooms[id] = 1; if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGIONS.yard : id === 'rootgate' ? REGIONS.forest : id === 'landing' ? REGIONS.sea : id === 'kilngate' ? REGIONS.ash : id === 'rimegate' ? REGIONS.frost : id === 'vestibule' ? REGIONS.soul : ''); } Snd.music(songOf(r));
+  if (G.co) G.co.entered(id); G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; P.shift = 0; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; G.look = 0; if (G.zoom > zoomGoal()) setZoom(zoomGoal()); snapCam(); const s = G.save;
+  if (!s.rooms[id]) { s.rooms[id] = 1; sketch(SET.mapSync); if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGIONS.yard : id === 'rootgate' ? REGIONS.forest : id === 'landing' ? REGIONS.sea : id === 'kilngate' ? REGIONS.ash : id === 'rimegate' ? REGIONS.frost : id === 'vestibule' ? REGIONS.soul : r.d.town || newArea(id)); } Snd.music(songOf(r));
 }
-const camGoal = () => { const P = G.P, r = G.room, f = G.focus; const x = f ? f.x : P.x + P.face * 26 + P.vx * .16, y = f ? f.y : P.y - 26; return [clamp(x - VW / 2, 0, r.pw - VW), clamp(y - VH / 2, 0, Math.max(0, r.ph - VH))]; };
+// the camera pulls back in rooms big enough to hold the wider view, so it never shows past a room's edge. Settings, Camera: 1 close, 2 up to 1.4, 3 up to 1.7
+export const zoomGoal = (r = G.room) => { const z = r ? Math.min([1, 1, 1.4, 1.7][SET.cam] || 1, r.pw / VW, r.ph / VH) : 1; return z < 1.1 ? 1 : z; }; // rooms barely bigger than the screen keep the normal view
+export const setZoom = z => { G.zoom = z; G.vw = Math.round(VW * z / 2) * 2; G.vh = Math.round(G.vw * VH / VW); };
+const newArea = id => { const a = AREA[ROOMS[id].region || 'yard']; return a && a.sketch && !Object.keys(G.save.rooms).some(k => k !== id && ROOMS[k] && (ROOMS[k].region || 'yard') === a.id) ? a.n : ''; }; // the first room you enter in a new area announces it
+const camGoal = () => { const P = G.P, r = G.room, f = G.focus, W = G.vw, H = G.vh; const x = f ? f.x : P.x + P.face * 26 + P.vx * .16, y = f ? f.y : P.y - 26 + G.look; return [clamp(x - W / 2, 0, Math.max(0, r.pw - W)), clamp(y - H / 2, 0, Math.max(0, r.ph - H))]; };
+function lookAhead(dt) { // hold Up or Down while standing still to look, and the camera leads you down a long fall
+  const P = G.P; let goal = 0; if (P.ground && !P.lock && Math.abs(P.vx) < 5 && !P.atk) { const u = isDown('up'), d = isDown('down'); P.lookT = u || d ? (P.lookT || 0) + dt : 0; if (P.lookT > .4) goal = u ? -78 : d ? 78 : 0; } else P.lookT = 0; if (!P.ground && P.vy > 240) goal = Math.min(90, (P.vy - 240) * .6);
+  G.look += (goal - G.look) * Math.min(1, dt * (goal ? 3 : 5)); }
 export const snapCam = () => { const [x, y] = camGoal(), c = G.cam; c.x = c.px = x; c.y = c.py = y; };
+function updZoom(dt) { const g = zoomGoal(); if (g < G.zoom) setZoom(g); else if (g > G.zoom) setZoom(Math.min(g, G.zoom + (g - G.zoom) * Math.min(1, dt * 2.2) + dt * .02)); }
 function cross() { // walked, fell or jumped out of the room
   const P = G.P, r = G.room, cy = P.y - P.h / 2; if (P.dead || (P.x >= 0 && P.x < r.pw && cy >= 0 && cy < r.ph)) return; const wx = r.x + P.x, wy = r.y + cy, id = roomAt(wx, wy); if (!id) { P.x = clamp(P.x, 4, r.pw - 4); if (cy < 0) P.vy = Math.max(0, P.vy); if (cy >= r.ph) { P.x = P.safe.x; P.y = P.safe.y; P.vy = 0; } return; }
   const n = ROOMS[id], x = wx - n.at[0] * TS, up = cy < 0; let y = wy + P.h / 2 - n.at[1] * TS; const side = cy >= 0 && cy < r.ph; enterRoom(id, side ? clamp(x, 6, n.size[0] * TS - 6) : x, y); if (up) { P.vy = Math.min(P.vy, -400); P.jumping = false; P.leapt = false; } if (side) P.safe = { x: P.x < 100 ? 8 : G.room.pw - 8, y }; P.inv = Math.max(P.inv, .35); store();
@@ -33,6 +43,15 @@ export function dieNow() {
   const P = G.P, s = G.save; P.dead = .01; P.atk = null; s.deaths++; if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; G.boss = null; Snd.music('none'); Snd.play('over'); G.stop = .3; FX.bones(P.x, P.y - 8, 16); FX.soul(P.x, P.y - 8, '#83dccb', 20); store(); UI.banner('You came apart', s.remains ? 'Your shards are waiting where you fell' : 'It has happened before', 1);
   G.reborn = 2.4;
 }
+// ---------- the Lantern Stair: a cage on a great rope between stations. The Hallowmere end only works once the quarry end is found ----------
+export const stairSpot = id => { for (const rid in ROOMS) for (const [k, x, y, o] of ROOMS[rid].things) if (k === 'stair' && o.id === id) return [rid, x * TS + 8 - 30, (y + 1) * TS]; return null; };
+export function ride(id) {
+  const P = G.P, other = id === 'hm' ? 'quarry' : 'hm'; setFlag('stair.' + id); if (P.dead || G.fadeTo || G.room.fight.size) return false;
+  if (!flag('stair.' + other) && id === 'hm') { Snd.play('no'); UI.toast('The rope runs down into the dark. Nobody has opened the far end', '#a79d8c'); return false; }
+  P.vx = 0; P.lock = 9; P.inv = 2; Snd.play('lever'); Snd.play('gate'); quakeLite();
+  G.fadeTo = { t: .7, fn: () => { const [room, x, y] = stairSpot(other); setFlag('stair.' + other); enterRoom(room, x, y); P.vx = P.vy = 0; P.lock = .5; P.inv = 1; P.face = 1; Snd.play('gate'); if (other === 'hm' && !flag('door.stairDoor')) UI.toast('The doors are barred from this side. There is a lever', '#f0c457'); store(); } }; return true;
+}
+const quakeLite = () => { G.shake = Math.max(G.shake, 2); };
 export const canTravel = id => id !== G.save.player.altar && flag('altar.' + id) && altarSpot(id)[0] !== 'grave';
 export function travel(id) { // from the altar you rest at to any other you have rested at
   const P = G.P, s = G.save; if (!canTravel(id) || P.dead || G.fadeTo || G.room.fight.size || !G.props.some(p => p.k === 'altar' && Math.abs(p.x - P.x) < 48)) return false; P.vx = 0; P.lock = 9; P.inv = 2; P.sit = 1; Snd.play('altar'); FX.soul(P.x, P.y - 8, '#83dccb', 26); FX.ring(P.x, P.y - 12, 40, '#83dccb', .5, 4);
@@ -46,5 +65,5 @@ export function tick(dt = TICK) {
   G.time += dt; G.save.played += dt; for (let i = G.later.length - 1; i >= 0; i--) { const q = G.later[i]; if (!q) continue; q.t -= dt; if (q.t <= 0) { G.later.splice(i, 1); q.fn(); } }
   if (G.reborn > 0) { G.reborn -= dt; if (G.reborn < .5 && !G.fadeTo) G.fadeTo = { t: .4, fn: rebirth }; if (G.fadeTo) G.reborn = 0; }
   updProps(dt); if (G.co) G.co.scope = 'me'; updPlayer(dt); if (G.co) G.co.scope = null; if (G.near && wasHit('use') && !G.P.lock && !G.P.hurt && !G.P.dead) useProp(G.near); updFoes(dt); updShots(dt); FX.upd(dt); for (const o of G.room.doors) o.t = Math.min(1, o.t + dt * 4); cross(); if (G.co) G.co.tick(dt);
-  if (G.focus && (G.focus.t -= dt) <= 0) G.focus = null; const [x, y] = camGoal(), k = 1 - Math.pow(.004, dt); c.x += (x - c.x) * k; c.y += (y - c.y) * k;
+  if (G.focus && (G.focus.t -= dt) <= 0) G.focus = null; lookAhead(dt); updZoom(dt); const [x, y] = camGoal(), k = 1 - Math.pow(.004, dt); c.x += (x - c.x) * k; c.y += (y - c.y) * k;
 }

@@ -7,7 +7,7 @@ import { breathLen } from './smith.js';
 const eye = (c, x, y, col, w = 2) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, w); };
 const ribcage = () => memo('ribshell', () => { const p = new Paint(26, 18); p.blob(13, 10, 9, 6.5, RAMP.old); for (let i = 0; i < 4; i++) p.line(7 + i * 4, 5, 6 + i * 4, 15, INK); p.cap(5, 5, 20, 4, 1.3, RAMP.old); return p.outline().done(13, 15); });
 export function drawFoe(c, f, x, y, t) {
-  c.save(); c.translate(Math.round(x), Math.round(y)); if (f.rise > 0) { c.beginPath(); c.rect(-30, -40, 60, 40); c.clip(); c.translate(0, f.rise / .9 * 24); } if (f.elite) c.scale(1.25, 1.25); c.scale(f.face, 1); DRAW[f.k](c, f, f.age, x, y); c.restore();
+  c.save(); c.translate(Math.round(x), Math.round(y)); if (f.rise > 0) { c.beginPath(); c.rect(-30, -40, 60, 40); c.clip(); c.translate(0, f.rise / .9 * 24); } if (f.elite) c.scale(1.25, 1.25); if (f.k === 'mossback') c.scale(1.5, 1.5); c.scale(f.face, 1); DRAW[f.k](c, f, f.age, x, y); c.restore();
 }
 const DRAW = {
   crawler(c, f, t, x, y) {
@@ -33,6 +33,15 @@ const DRAW = {
     const hot = f.st === 'shiver', zap = f.st === 'shock', p = Math.sin(t * (hot ? 30 : 3)) * .08; for (let i = -2; i <= 2; i++) for (let j = 0; j < 9; j++) { c.fillStyle = j & 1 ? RAMP.frost[2] : RAMP.frost[1]; c.fillRect(Math.round(i * 2.6 + Math.sin(t * 4 + j * .6 + i) * 1.6 - f.vx * f.face * .02 * j), -5 + j * 2, 1, 2); }
     blitRot(c, memo('jelly', () => { const q = new Paint(24, 20); q.blob(12, 10, 9.5, 8, RAMP.frost); q.rect(1, 13, 22, 6, null); q.rect(4, 12, 16, 2, RAMP.iron[2]); q.rect(9, 6, 6, 6, '#fff0a8'); q.rect(10, 7, 4, 4, '#fffbea'); q.rect(10, 0, 4, 2, RAMP.iron[3]); return q.outline().done(12, 13); }), 0, -5, 0, 1 + p, 1 - p); if (zap) { c.strokeStyle = '#e0f8ff'; c.lineWidth = 1; for (let i = 0; i < 7; i++) { const a = i * .9 + Math.floor(t * 30); c.beginPath(); c.moveTo(0, -7); c.lineTo(Math.cos(a) * 18 + 4, -7 + Math.sin(a) * 18); c.lineTo(Math.cos(a + .2) * 34, -7 + Math.sin(a + .2) * 32); c.stroke(); } } shine(x, y - 9, hot || zap ? '#fffbea' : '#ffe0a8', zap ? 60 : hot ? 34 : 24, .7);
   },
+  mossback(c, f, t, x, y) { // front (+x) is the shell's face plate, the back (-x) is the soft grub, the lamp sits on a stalk over the face
+    const walk = Math.abs(f.vx) > 4 ? t * (f.st === 'ram' ? 26 : 9) : 0, st = f.st === 'stun', br = f.st === 'brace' ? 1 : 0, tilt = st ? -.32 : br ? .08 : 0;
+    for (const [ox, k] of [[-11, 0], [-5, 2], [3, 1], [9, 3]]) limb(c, ox, -5, ox + 2, -1 - Math.max(0, Math.sin(walk + k)) * 3, 1.6, RAMP.chitin);
+    blit(c, memo('mossgrub', () => { const p = new Paint(18, 14); p.blob(9, 8, 8, 5.5, RAMP.flesh); for (let i = 0; i < 3; i++) p.line(5 + i * 4, 4, 4 + i * 4, 12, RAMP.flesh[1]); return p.outline().done(15, 12); }), -6, -2 + (st ? 2 : 0));
+    c.save(); c.translate(2, -4); c.rotate(tilt); blit(c, memo('mossshell', () => { const p = new Paint(36, 26); p.blob(17, 14, 15, 11, RAMP.rock); p.blob(17, 9, 13, 6, RAMP.leaf); for (const [a, b2] of [[8, 6], [15, 4], [23, 5], [28, 9], [11, 10]]) p.blob(a, b2, 2.4, 1.6, RAMP.leaf); p.poly([[27, 8], [34, 12], [33, 22], [26, 22]], (a, b2) => b2 < 13 ? RAMP.iron[3] : RAMP.iron[2]); p.line(29, 12, 29, 21, RAMP.iron[1]); return p.outline().done(17, 22); }), 0, 0);
+    const bx = 9, by = -29 + (st ? 6 : 0) + Math.sin(t * 3) * 1.2, lit = st ? .25 : 1; c.strokeStyle = INK; c.lineWidth = 2.4; c.beginPath(); c.moveTo(6, -14); c.quadraticCurveTo(12, -20, bx, by); c.stroke(); c.strokeStyle = RAMP.leaf[2]; c.lineWidth = 1.2; c.stroke();
+    c.fillStyle = INK; c.beginPath(); c.arc(bx, by - 4, 5, 0, TAU); c.fill(); c.fillStyle = st ? '#56705a' : '#d8f08a'; c.beginPath(); c.arc(bx, by - 4, 3.6, 0, TAU); c.fill(); c.fillStyle = '#fffbea'; c.globalAlpha = lit; c.fillRect(bx - 2, by - 7, 2, 2); c.globalAlpha = 1; c.restore();
+    const e = f.st === 'ram' || br ? '#ffb27a' : '#d8f08a'; if (!st) { eye(c, 14, -9, e, 2); } const k = 1.5 * (f.elite ? 1.25 : 1); shine(x + f.face * 9 * k, y - 33 * k, '#d8f08a', 22, .55 * lit);
+  },
   crab(c, f, t, x, y) {
     const run = f.st === 'rush', w = t * (run ? 30 : 8), up = f.st === 'raise' ? 4 : 0, low = f.st === 'tired' ? 3 : 0; for (const [ox, k] of [[-8, 0], [-4, 2], [4, 1], [8, 3]]) limb(c, ox, -5, ox + Math.sign(ox) * 4, -1 - Math.max(0, Math.sin(w + k)) * 3, 1, RAMP.blood);
     blit(c, memo('coffin', () => { const p = new Paint(32, 20); p.poly([[3, 12], [7, 3], [25, 3], [29, 12], [26, 18], [6, 18]], (a, b) => b < 6 ? RAMP.wood[4] : b < 11 ? RAMP.wood[3] : RAMP.wood[2]); p.line(4, 12, 28, 12, RAMP.wood[1]); p.rect(15, 5, 2, 6, RAMP.gold[3]); p.rect(13, 7, 6, 2, RAMP.gold[3]); return p.outline().done(16, 18); }), 0, -2 + low); for (const s of [-1, 1]) { const cx = s * 13 + (s > 0 ? 2 : 0), cy = -8 - up * (s > 0 ? 2.4 : 1) + low; limb(c, s * 9, -5 + low, cx, cy, 1, RAMP.blood); blitRot(c, memo('claw', () => { const p = new Paint(12, 10); p.blob(6, 5, 4.6, 3.8, RAMP.blood); p.rect(7, 4, 5, 2, null); return p.outline().done(4, 5); }), cx, cy, -.3 * up * .3, s, 1); } const e = f.st === 'raise' || run ? '#ff7a4a' : '#ffc46a'; eye(c, 5, -7 + low, e, 2); eye(c, 9, -7 + low, e, 2); shine(x + f.face * 8, y - 6, e, 9, .4);
@@ -50,6 +59,67 @@ const DRAW = {
     // a bell in the front hand, and the anchor in the back one until he throws it
     if (st !== 'hauling') { limb(c, -6, sy + 6, -14, sy + 20, 2.5, RAMP.spirit); blitRot(c, memo('ganchor', () => { const p = new Paint(24, 30); p.cap(12, 3, 12, 25, 1.7, RAMP.iron); p.blob(12, 3, 3, 3, RAMP.iron); p.cap(7, 8, 17, 8, 1.4, RAMP.iron); p.cap(12, 26, 4, 19, 2.2, RAMP.iron, 1); p.cap(12, 26, 20, 19, 2.2, RAMP.iron, 1); return p.outline().done(12, 4); }), -14, Math.min(-25, sy + 19), st === 'haul' ? k * 2 : .1); }
     const bx = 9 + Math.cos(arm) * 16, by = Math.min(-29, sy + 9 + Math.sin(arm) * 16); limb(c, 7, sy + 7, bx, by, 2.5, RAMP.spirit); blitRot(c, memo('gbell', () => { const p = new Paint(30, 32); p.poly([[10, 5], [20, 5], [23, 18], [28, 26], [2, 26], [7, 18]], a => a < 9 ? RAMP.gold[4] : a < 16 ? RAMP.gold[3] : a < 22 ? RAMP.gold[2] : RAMP.gold[1]); p.rect(12, 1, 6, 4, RAMP.gold[2]); p.line(4, 23, 26, 23, RAMP.gold[1]); p.blob(15, 28, 2.6, 2.6, RAMP.iron); return p.outline().done(15, 3); }), bx, by, (st === 'swung' || st === 'swing' ? arm - .8 : 0) + bell); shine(x + f.face * bx, y + by + 12, st === 'toll' ? '#e0f8ff' : '#f0c457', st === 'toll' ? 30 + k * 30 : 18, .45);
+  },
+  dockhand(c, f, t) { // a drowned dockhand in an oilskin, with a long boathook
+    const mv = Math.abs(f.vx) > 4 ? Math.sin(t * 9) : 0, k = f.st === 'draw' ? -6 : f.st === 'thrust' ? 12 : 0;
+    for (const s2 of [-1, 1]) limb(c, s2 * 2.5, -9, s2 * 3 + mv * s2 * 2, 0, 1.6, RAMP.bone); cloth(c, 0, -20, -8, 9, 13, RAMP.frost, t * .5, .35, 2);
+    limb(c, -2, -15, 3 + k * .5, -9, 1.4, RAMP.bone); limb(c, -12 + k, -9, 24 + k, -9, 1.1, RAMP.wood); c.fillStyle = INK; c.fillRect(22 + k, -12, 4, 6); c.fillStyle = RAMP.iron[3]; c.fillRect(23 + k, -11, 2, 4); c.fillRect(25 + k, -13, 2, 2);
+    const h = headSprite(11, 10, 'bone'); blit(c, h, 0, -21); for (const [ex, ey] of h.eyes) eye(c, ex - h.ax, -21 + ey - h.ay, f.st === 'draw' ? '#ffb45e' : '#bdf1ff');
+    c.fillStyle = INK; c.fillRect(-8, -29, 15, 4); c.fillStyle = '#c9a646'; c.fillRect(-7, -28, 13, 2); c.fillRect(-9, -26, 4, 1);
+  },
+  bargeman(c, f, t) { // broad and drowned, chains round his shoulders and an anchor that drags behind him
+    const mv = Math.abs(f.vx) > 4 ? Math.sin(t * 6) : 0, up = f.st === 'heave' ? Math.min(1, (.72 - f.t) / .5) : 0, down = f.st === 'slam' || f.st === 'tired';
+    for (const s2 of [-1, 1]) limb(c, s2 * 5, -12, s2 * 6 + mv * s2 * 2, 0, 2.6, RAMP.bone); cloth(c, 0, -32, -13, 14, 22, RAMP.old, t * .3, .25, 3);
+    c.fillStyle = INK; c.fillRect(-12, -30, 24, 4); c.fillStyle = RAMP.iron[2]; for (let i = -11; i < 11; i += 3) c.fillRect(i, -29, 2, 2);
+    const ax = down ? 22 : 8 - up * 4, ay = down ? -6 : -24 - up * 20; limb(c, 6, -26, ax, ay, 2.2, RAMP.bone); limb(c, ax, ay, ax + 2, ay + (down ? 2 : 6), 1, RAMP.iron);
+    const X = ax + 2, Y = ay + (down ? 4 : 10); c.fillStyle = INK; c.fillRect(X - 7, Y - 2, 14, 10); c.fillStyle = RAMP.iron[2]; c.fillRect(X - 1, Y - 1, 3, 8); c.fillRect(X - 6, Y + 4, 13, 2); c.fillStyle = RAMP.iron[4]; c.fillRect(X - 6, Y + 3, 3, 2); c.fillRect(X + 4, Y + 3, 3, 2);
+    limb(c, -6, -26, -10, -14 + mv, 2.2, RAMP.bone); const h = headSprite(14, 12, 'bone'); blit(c, h, 0, -33); for (const [ex, ey] of h.eyes) eye(c, ex - h.ax, -33 + ey - h.ay, f.st === 'heave' ? '#ffb45e' : '#91cde2');
+    if (f.elite) shine(f.x, f.y - 30, '#91cde2', 40, .4);
+  },
+  slagling(c, f, t) { // a lump of slag with two hot eyes. Under the crust only the eyes show
+    const up = f.st === 'rise' ? Math.min(1, (.5 - f.t) / .5) : f.st === 'spit' || f.st === 'tired' ? 1 : 0, h = 3 + up * 9, w = 12 - up * 2;
+    c.fillStyle = INK; c.fillRect(-w / 2 - 1, -h - 1, w + 2, h + 2); c.fillStyle = '#3a2420'; c.fillRect(-w / 2, -h, w, h); c.fillStyle = '#5a1c18'; c.fillRect(-w / 2 + 1, -h + 2, w - 2, h - 2);
+    for (let i = 0; i < 3; i++) { c.fillStyle = Math.sin(t * 5 + i * 2) > 0 ? '#ffbf69' : '#e8713a'; c.fillRect(-w / 2 + 2 + i * 3, -h + 3 + (i & 1) * 2, 2, 1); }
+    eye(c, -3, -h + 1, f.st === 'rise' ? '#fff3c8' : '#ffbf69'); eye(c, 2, -h + 1, f.st === 'rise' ? '#fff3c8' : '#ffbf69'); if (up > .5) { c.fillStyle = '#ff8a3c'; c.fillRect(-1, -h + 5, 3, 2); } shine(f.x, f.y - h, '#ff8a3c', 18 + up * 14, .45);
+  },
+  cinderhulk(c, f, t) { // a squat furnace on four legs, with a grate for a face and a chimney on its back
+    const mv = Math.abs(f.vx) > 4 ? Math.sin(t * (f.st === 'charge' ? 18 : 8)) : 0, low = f.st === 'brace' || f.st === 'charge' ? 3 : 0, hot = f.st === 'brace' || f.st === 'charge' || f.st === 'stamp';
+    for (const [lx, ph] of [[-11, 0], [-5, 1], [5, 0], [11, 1]]) limb(c, lx, -8, lx + (ph ? mv : -mv) * 2, 0, 2.4, RAMP.iron);
+    c.fillStyle = INK; c.fillRect(-15, -23 + low, 30, 16); c.fillStyle = RAMP.iron[1]; c.fillRect(-14, -22 + low, 28, 14); c.fillStyle = RAMP.iron[2]; c.fillRect(-14, -22 + low, 28, 2); c.fillStyle = INK; c.fillRect(-11, -30 + low, 6, 8); c.fillStyle = RAMP.iron[2]; c.fillRect(-10, -29 + low, 4, 7);
+    c.fillStyle = INK; c.fillRect(8, -21 + low, 10, 11); for (let i = 0; i < 3; i++) { c.fillStyle = hot ? '#ffd08a' : '#e8713a'; c.fillRect(9 + i * 3, -19 + low, 2, 7); } c.fillStyle = RAMP.bone[3]; c.fillRect(16, -24 + low, 4, 2); c.fillRect(19, -26 + low, 2, 3);
+    if (chance(.3)) { c.fillStyle = '#8a7a76'; c.globalAlpha = .6; c.fillRect(-9 + Math.sin(t * 3) * 2, -34 + low - (t * 20 % 10), 2, 2); c.globalAlpha = 1; } shine(f.x + f.face * 13, f.y - 15, '#ff8a3c', hot ? 40 : 24, hot ? .7 : .4);
+  },
+  kite(c, f, t) { // a diamond of sailcloth on a frame of finger bones, with a long tail of rags and a painted eye
+    const tilt = f.st === 'dive' ? .6 : f.st === 'aim' ? -.3 : Math.sin(t * 3) * .15; c.save(); c.rotate(tilt); c.fillStyle = INK; c.beginPath(); c.moveTo(0, -17); c.lineTo(9, -8); c.lineTo(0, 2); c.lineTo(-9, -8); c.closePath(); c.fill();
+    c.fillStyle = '#c9b48a'; c.beginPath(); c.moveTo(0, -15); c.lineTo(7, -8); c.lineTo(0, 0); c.lineTo(-7, -8); c.closePath(); c.fill(); c.fillStyle = '#8a3a2e'; c.fillRect(-7, -9, 14, 2); c.fillStyle = RAMP.bone[3]; c.fillRect(-.5, -15, 1, 15); c.fillRect(-7, -8.5, 14, 1);
+    eye(c, -1, -12, f.st === 'aim' ? '#ff8b74' : '#2a2030'); c.restore(); c.fillStyle = '#8a7a62'; for (let i = 0; i < 5; i++) c.fillRect(Math.round(-f.face * (2 + i * 3) + Math.sin(t * 6 + i) * 2), 2 + i * 3, 3, 1);
+  },
+  gustwarden(c, f, t) { // a tall hood with nothing in it but two eyes, sleeves full of wind, and no feet
+    const g = f.st === 'gather', cast = f.st === 'cast'; cloth(c, 0, -26, -9, 9, 22, RAMP.frost, t * .8, .5, 3); c.fillStyle = INK; c.fillRect(-6, -30, 12, 10); c.fillStyle = '#1b2633'; c.fillRect(-5, -29, 10, 8);
+    eye(c, -3, -26, g ? '#ffffff' : '#bde4ff'); eye(c, 2, -26, g ? '#ffffff' : '#bde4ff'); for (const s2 of [-1, 1]) { const ax = s2 * (cast ? 12 : g ? 8 : 9), ay = cast ? -18 : g ? -22 : -14; c.fillStyle = RAMP.frost[2]; c.fillRect(Math.round(ax) - 2, ay, 5, 5); }
+    if (g) { c.globalAlpha = .5; c.strokeStyle = '#e6f4ff'; c.lineWidth = 1; c.beginPath(); c.arc(f.face * 10, -18, 4 + Math.sin(t * 20) * 2, 0, 7); c.stroke(); c.globalAlpha = 1; } c.fillStyle = '#e6f4ff'; c.globalAlpha = .4; for (let i = 0; i < 3; i++) c.fillRect(Math.round(Math.sin(t * 4 + i * 2) * 6), -3 + i * 2, 2, 1); c.globalAlpha = 1; shine(f.x, f.y - 24, '#bde4ff', 26, .35);
+  },
+  skater(c, f, t) { // a skeleton bent low over bone skates, with a long red scarf streaming behind
+    const low = f.st === 'crouch' || f.st === 'ram' ? 3 : 0, sw = Math.sin(t * 6) * (Math.abs(f.vx) > 20 ? 2 : 0);
+    c.fillStyle = INK; c.fillRect(-8, -2, 16, 3); c.fillStyle = RAMP.frost[4]; c.fillRect(-7, -1, 14, 1); for (const s2 of [-1, 1]) limb(c, s2 * 2 + sw * s2, -9 + low, s2 * 3 + sw * s2, -2, 1.5, RAMP.bone);
+    limb(c, 0, -9 + low, 3, -17 + low * 1.5, 1.8, RAMP.bone); limb(c, 2, -15 + low, 8, -12 + low, 1.3, RAMP.bone); limb(c, 1, -15 + low, -5, -10 + low, 1.3, RAMP.bone);
+    const h = headSprite(11, 10, 'bone'); blit(c, h, 4, -21 + low * 1.5); for (const [ex, ey] of h.eyes) eye(c, 4 + ex - h.ax, -21 + low * 1.5 + ey - h.ay, f.st === 'crouch' ? '#ffffff' : '#9fd8ff');
+    c.fillStyle = '#b83d2a'; for (let i = 0; i < 4; i++) c.fillRect(Math.round(-1 - i * 4), Math.round(-15 + low + Math.sin(t * 9 + i) * 1.5 + i), 4, 2);
+  },
+  pickwight(c, f, t) { // a quarry worker in a dented helmet, with a pick it is not ready to put down
+    const mv = Math.abs(f.vx) > 4 ? Math.sin(t * 9) : 0, a = f.st === 'aim' ? -2.4 : f.st === 'raise' ? -2 : f.st === 'swing' ? .6 : -.5;
+    for (const s2 of [-1, 1]) limb(c, s2 * 2.5, -9, s2 * 3 + mv * s2 * 2, 0, 1.6, RAMP.bone); cloth(c, 0, -19, -8, 9, 11, RAMP.old, t * .4, .3, 2); limb(c, -3, -16, -6, -10, 1.4, RAMP.bone);
+    const hx = Math.cos(a) * 9, hy = -16 + Math.sin(a) * 9; limb(c, 2, -16, hx, hy, 1.5, RAMP.bone);
+    if (!f.thrown) { const ex = hx + Math.cos(a) * 12, ey = hy + Math.sin(a) * 12; limb(c, hx, hy, ex, ey, 1.2, RAMP.wood); limb(c, ex - Math.sin(a) * 7, ey + Math.cos(a) * 7, ex + Math.sin(a) * 7, ey - Math.cos(a) * 7, 1.4, RAMP.iron); }
+    const h = headSprite(11, 10, 'bone'); blit(c, h, 0, -20); for (const [ex, ey] of h.eyes) eye(c, ex - h.ax, -20 + ey - h.ay, f.st === 'raise' || f.st === 'aim' ? '#ffb45e' : '#ffe0a8');
+    c.fillStyle = INK; c.fillRect(-7, -29, 14, 5); c.fillStyle = RAMP.gold[2]; c.fillRect(-6, -28, 12, 3); c.fillStyle = RAMP.gold[4]; c.fillRect(-6, -28, 12, 1); c.fillStyle = '#ffe0a8'; c.fillRect(4, -28, 3, 3); shine(f.x + f.face * 5, f.y - 27, '#ffe0a8', 26, .5);
+  },
+  bogmaw(c, f, t) { // a wide mouth with eyes on top. On the bottom of the bog, only the eyes show
+    const open = f.st === 'lunge' ? 1 : f.st === 'rise' ? .35 : f.st === 'tired' ? .2 : 0;
+    if (f.st === 'idle') { for (const ex of [-6, 5]) { c.fillStyle = INK; c.fillRect(ex - 2, -6, 5, 5); c.fillStyle = '#e8f0a0'; c.fillRect(ex - 1, -5, 2, 2); } return; }
+    blit(c, memo('bogmawJ', () => { const q = new Paint(30, 10); q.blob(15, 4, 13, 5, RAMP.flesh); for (let i = 0; i < 6; i++) q.px(6 + i * 3.5, 1, RAMP.bone[3]); return q.outline().done(15, 9); }), 0, 0);
+    c.save(); c.translate(-12, -6); c.rotate(-open * .5); blit(c, memo('bogmawU', () => { const q = new Paint(30, 14); q.blob(15, 7, 13, 6, RAMP.flesh); q.blob(15, 4, 9, 3, RAMP.leaf); for (let i = 0; i < 6; i++) q.px(6 + i * 3.5, 12, RAMP.bone[4]); return q.outline().done(3, 12); }), 0, 0); c.restore();
+    for (const ex of [-5, 5]) { c.fillStyle = INK; c.fillRect(ex - 2, -16 - open * 8, 5, 5); c.fillStyle = '#e8f0a0'; c.fillRect(ex - 1, -15 - open * 8, 2, 2); }
   },
   hound(c, f, t, x, y) {
     const st = f.st, air = st === 'pounce', run = Math.abs(f.vx) > 40 && !air, w = t * (run ? 20 : 7), low = st === 'shiver' ? 3 : st === 'tired' ? 2 : 0, sh = st === 'shiver' ? Math.sin(t * 60) : 0, mv = Math.abs(f.vx) > 5 || air; for (const [ox, k] of [[-7, 0], [-4, 2.4], [5, 1], [8, 3.4]]) { const s = air ? (ox > 0 ? 1 : -1) : mv ? Math.sin(w + k) : 0; limb(c, ox, -7 + low, ox + s * 3 - 1, -4 + low * .5, 1, RAMP.old); limb(c, ox + s * 3 - 1, -4 + low * .5, ox + s * 4, air ? -3 : -1, 1, RAMP.old); }
@@ -154,6 +224,9 @@ export function drawShot(c, s, x, y, t) {
   if (s.art === 'arrow') { c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(Math.atan2(s.vy, s.vx)); c.fillStyle = INK; c.fillRect(-9, -2, 17, 4); c.fillStyle = '#e6d7b0'; c.fillRect(-8, -1, 12, 1); c.fillStyle = '#a5b4c4'; c.fillRect(4, -1, 3, 2); c.fillStyle = '#bd4a41'; c.fillRect(-9, -1, 3, 2); c.restore(); shine(x, y, '#ffe0a8', 9, .4); }
   else if (s.art === 'wave') { const k = Math.min(1, (s.age || 0) * 6), d = Math.sign(s.vx); for (let i = 0; i < 6; i++) { const h = (15 - i * 2.3) * k * (.8 + Math.sin(t * 22 + i) * .2); c.fillStyle = i ? ['#3fa9a6', '#23707c', '#174352'][Math.min(2, i >> 1)] : '#83dccb'; c.fillRect(Math.round(x + d * (4 - i * 3)) - 2, Math.round(y - h), 4, Math.ceil(h)); c.fillStyle = '#d9fff0'; if (i < 3) c.fillRect(Math.round(x + d * (4 - i * 3)) - 1, Math.round(y - h), 2, 2); } shine(x, y - 7, '#83dccb', 24, .8); }
   else if (s.art === 'flame') { for (let i = 4; i >= 0; i--) { c.fillStyle = ['#d9fff0', '#83dccb', '#3fa9a6', '#23707c', '#174352'][i]; const r = 4.5 - i * .7; c.beginPath(); c.arc(x - s.vx * .012 * i, y - s.vy * .012 * i, r, 0, TAU); c.fill(); } shine(x, y, '#83dccb', 26, .9); }
+  else if (s.art === 'gust') { const k = (s.age || 0) * 8; c.strokeStyle = '#e6f4ff'; c.globalAlpha = .75; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 5 + Math.sin(k) * 1.2, 0, 7); c.stroke(); c.globalAlpha = .35; c.beginPath(); c.arc(x - Math.sign(s.vx) * 6, y, 3, 0, 7); c.stroke(); c.globalAlpha = 1; }
+  else if (s.art === 'swell') { const k = Math.sin(t * 20) * 1.5; c.fillStyle = '#2a78a8'; c.globalAlpha = .7; c.fillRect(Math.round(x) - 6, Math.round(y) - 10 - k, 12, 10 + k); c.globalAlpha = 1; c.fillStyle = '#91cde2'; c.fillRect(Math.round(x) - 5, Math.round(y) - 12 - k, 10, 3); c.fillStyle = '#e0f8ff'; c.fillRect(Math.round(x) - 3, Math.round(y) - 13 - k, 6, 1); }
+  else if (s.art === 'pick') { c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(t * 14); c.fillStyle = INK; c.fillRect(-1.5, -8, 3, 16); c.fillRect(-7, -10, 14, 5); c.fillStyle = RAMP.wood[3]; c.fillRect(-.5, -7, 1, 14); c.fillStyle = RAMP.iron[3]; c.fillRect(-6, -9, 12, 2); c.fillStyle = RAMP.iron[4]; c.fillRect(-6, -9, 12, 1); c.restore(); }
   else if (s.art === 'coal') { for (let i = 4; i >= 0; i--) { c.fillStyle = ['#ffe0a8', '#ffbf69', '#e8713a', '#b83d2a', '#7c1f22'][i]; c.beginPath(); c.arc(x - s.vx * .013 * i, y - s.vy * .013 * i, 4.8 - i * .7, 0, TAU); c.fill(); } shine(x, y, '#ff9f5a', 28, .9); }
   else if (s.art === 'cinder') { if (s.wait > 0) { c.fillStyle = '#ffbf69'; c.globalAlpha = .5 + Math.sin(t * 24) * .25; c.fillRect(Math.round(x) - 7, Math.round(y) + 170, 14, 2); c.globalAlpha = 1; shine(x, y + 170, '#ff9f5a', 14, .5); } c.fillStyle = INK; c.beginPath(); c.arc(x, y, 6, 0, TAU); c.fill(); c.fillStyle = '#4a4240'; c.beginPath(); c.arc(x, y, 5, 0, TAU); c.fill(); c.fillStyle = '#ff9f5a'; c.fillRect(Math.round(x) - 3, Math.round(y), 6, 1); c.fillRect(Math.round(x), Math.round(y) - 3, 1, 6); if (!(s.wait > 0)) fireColumn(c, x, y - 4, 18, 3, t); shine(x, y, '#ff9f5a', 24, .7); }
   else if (s.art === 'fire') { const k = Math.min(1, (s.age || 0) * 6), d = Math.sign(s.vx); for (let i = 0; i < 6; i++) { const h = (17 - i * 2.5) * k * (.8 + Math.sin(t * 24 + i) * .2); c.fillStyle = ['#ffbf69', '#e8713a', '#e8713a', '#b83d2a', '#b83d2a', '#7c1f22'][i]; c.fillRect(Math.round(x + d * (4 - i * 3)) - 2, Math.round(y - h), 4, Math.ceil(h)); if (i < 3) { c.fillStyle = '#ffe0a8'; c.fillRect(Math.round(x + d * (4 - i * 3)) - 1, Math.round(y - h * .6), 2, Math.ceil(h * .6)); } } shine(x, y - 7, '#ff9f5a', 26, .8); }

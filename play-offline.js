@@ -149,9 +149,9 @@ const VW = 480, VH = 270, TS = 16, TICK = 1 / 60;
 const G = {
   mode: 'menu', // menu, play
   save: null, slot: 0, P: null, room: null, foes: [], shots: [], picks: [], props: [], movers: [], later: [], boss: null, near: null,
-  time: 0, stop: 0, slow: 0, shake: 0, fade: 1, white: 0, red: 0, focus: null, cam: { x: 0, y: 0, px: 0, py: 0 }, paused: false, frozen: 0, sim: false, co: null // co: net/coop.js while playing together
+  time: 0, stop: 0, slow: 0, shake: 0, fade: 1, white: 0, red: 0, focus: null, cam: { x: 0, y: 0, px: 0, py: 0 }, zoom: 1, vw: VW, vh: VH, look: 0, paused: false, frozen: 0, sim: false, co: null // co: net/coop.js while playing together
 };
-const DEFAULT_SET = { master: .8, music: .6, sfx: .8, shake: 1, flashes: true, hud: true, scale: 1, assist: false, keys: {} };
+const DEFAULT_SET = { master: .8, music: .6, sfx: .8, shake: 1, flashes: true, hud: true, scale: 1, assist: false, cam: 2, mapSync: false, keys: {} }; // cam: 1 close, 2 pulls back in big rooms, 3 pulls back further
 const SET = structuredClone(DEFAULT_SET);
 const later = (t, fn) => G.later.push({ t, fn });
 // world flags: chests opened, walls broken, doors unlocked, people met
@@ -289,8 +289,44 @@ const WEAPONS = {
   anchor: { n: 'Rusted Anchor', dmg: 12, rate: .62, reach: 31, d: 'It was made to stop a ship. It will also stop other things.' },
   poker: { n: 'Fire Poker', dmg: 6, rate: .3, reach: 33, d: 'For moving things you would rather not stand next to.' },
   icicle: { n: 'Long Icicle', dmg: 5, rate: .22, reach: 28, d: 'It has not melted in four hundred years. It would be rude to start now.' },
-  vesper: { n: 'Vesper Blade', dmg: 8, rate: .32, reach: 34, d: 'It was carried in front of the king at evening. Evening lasted a long time.' }
+  vesper: { n: 'Vesper Blade', dmg: 8, rate: .32, reach: 34, d: 'It was carried in front of the king at evening. Evening lasted a long time.' },
+  needle: { n: 'Bone Needle', dmg: 3, rate: .15, reach: 20, d: 'A tailor\'s needle as long as your arm. It never stops, so neither do you.' },
+  pike: { n: 'Grave Pike', dmg: 6, rate: .4, reach: 45, d: 'It kept people away from the king for six hundred years. It still keeps them away.' },
+  maul: { n: 'Tomb Maul', dmg: 18, rate: .85, reach: 30, d: 'Made for closing tombs. One swing, and things stay closed.' },
+  sling: { n: 'Rib Sling', dmg: 4, rate: .36, reach: 18, throw: 1, d: 'Every swing also throws a sharp little bone. Up close it is only a stick.' },
+  flail: { n: 'Lantern Flail', dmg: 7, rate: .44, reach: 27, both: 1, d: 'A lantern on a chain. It swings all the way round, and hits what is behind you too.' }
 };
+// relics: always working once found, no notch needed. fx: a special effect, looked up with holds() in systems/progress.js
+const RELICS = {
+  tooth: { n: "Gravedigger's Tooth", st: { dmg: 1 }, icon: 'bone', d: 'It bit through four hundred years of roots. Your strikes bite a little harder.' },
+  seed: { n: 'Hollow Seed', st: { hp: 1 }, icon: 'leaf', d: 'Something is still growing inside it.' },
+  feather: { n: 'Crow Feather', st: { spd: 6 }, icon: 'shade', d: 'It still remembers the wind.' },
+  lens: { n: "Cartographer's Lens", st: { reach: 10 }, icon: 'iron', d: 'Everything looks a little closer through it, including the things you hit.' },
+  drop: { n: 'Drop of the Old Sea', st: { gain: 15 }, icon: 'frost', d: 'It will not dry. It hums when you strike.' },
+  chime: { n: 'Glass Chime', fx: 'dust', icon: 'spirit', d: 'It rings when something falls. Fallen things leave twice as much Grave Dust.' },
+  heart: { n: 'Ember Heart', st: { burst: 25 }, icon: 'dragon', d: 'Still warm. Soul Burst hits a quarter harder.' },
+  nail: { n: 'Coffin Nail', st: { charge: 20 }, icon: 'soot', d: 'It held a lid down for a long time. Heavy blows gather faster.' },
+  glass: { n: 'Sand of the First Night', st: { asp: 8 }, icon: 'gold', d: 'An hourglass that has never finished. You strike a little faster.' },
+  candle: { n: 'Stub of the Last Candle', st: { soul: 15 }, icon: 'flesh', d: 'It burned for the whole kingdom. It can hold a little more Soul Energy.' },
+  halo: { n: 'Cracked Halo', st: { hp: 1 }, icon: 'gold', d: 'Somebody very good wore it. It has not decided about you yet.' },
+  purse: { n: "The King's Purse", fx: 'greed', icon: 'blood', d: 'Empty, and hungry. Fallen things leave a quarter more Bone Shards.' }
+};
+// trinkets: small lost things for the Collector, who pays shards for them. Each player sells their own copy
+const TRINKETS = {
+  button: { n: 'Gold Button', price: 60, icon: 'gold', d: 'From a coat that went to a very good party.' },
+  doll: { n: 'Straw Doll', price: 80, icon: 'wood', d: 'Somebody made it a face, and then a smile.' },
+  mitten: { n: 'Lost Mitten', price: 100, icon: 'blood', d: 'Only the left one. The right one is still looking.' },
+  comb: { n: 'Coral Comb', price: 120, icon: 'flesh', d: 'It has combed hair, and seaweed, and once a very patient fish.' },
+  gear: { n: 'Little Gear', price: 130, icon: 'iron', d: 'It turned something important. Nothing important turns any more.' },
+  marble: { n: 'Blue Marble', price: 140, icon: 'frost', d: 'It has a whole sky inside it, folded very small.' },
+  beads: { n: 'Prayer Beads', price: 160, icon: 'curse', d: 'Worn smooth by somebody who asked for the same thing every evening.' },
+  spoon: { n: 'Silver Spoon', price: 180, icon: 'iron', d: 'It has a crown on the handle. Somebody important ate soup.' }
+};
+// materials: Grave Dust from everything you put down, Soul Embers from elites, bosses and the Bone Smith. Spent on weapon upgrades
+const MATS = { dust: { n: 'Grave Dust', d: 'Left behind by everything you put down. The Bone Smith works it into an edge.' }, ember: { n: 'Soul Ember', d: 'A spark of something strong. Elites and guardians leave them, and the Bone Smith makes them from dust.' } };
+const UPGRADES = [{ shards: 40, dust: 6, ember: 0 }, { shards: 90, dust: 12, ember: 1 }, { shards: 160, dust: 20, ember: 3 }]; // to +1, +2 and +3
+const DUST_PER_EMBER = 30;
+const sharper = (w, lv) => WEAPONS[w].dmg + (lv ? Math.max(lv, Math.round(WEAPONS[w].dmg * .15 * lv)) : 0); // damage of a weapon at an upgrade level
 const CHARMS = {
   magnet: { n: 'Bone Magnet', cost: 1, d: 'Bone Shards fly to you from far away.', icon: 'gold' },
   collector: { n: 'Soul Collector', cost: 2, st: { gain: 45 }, d: 'Gain 45% more Soul Energy from hits.', icon: 'spirit' },
@@ -317,7 +353,10 @@ const ABILITIES = {
   cling: { n: 'Grave Cling', key: 'jump', d: 'Press toward a wall in midair to hold on. Jump to push away from it, again and again, all the way up.' },
   breaker: { n: 'Soul Breaker', key: 'special', d: 'In midair, fall like a stone. Nothing can touch you on the way down, and black glass breaks where you land.' },
   breath: { n: 'Abyssal Breath', key: 'special', d: 'Look up, and breathe out what is under the world. Ice melts in front of it. With 16 Soul Energy it goes far, and hurts what it passes through.' },
-  shift: { n: 'Soul Shift', key: 'shift', d: 'Step into the other world, and back. Gold things are real in this one, and violet things in that one. It works in midair, and costs nothing.' }
+  shift: { n: 'Soul Shift', key: 'shift', d: 'Step into the other world, and back. Gold things are real in this one, and violet things in that one. It works in midair, and costs nothing.' },
+  lung: { n: 'Tide Lung', key: 'down', d: 'Breathe the deep water. Dark water no longer floats you back up, and holding down dives.' },
+  gale: { n: 'Gale Cloak', key: 'jump', d: 'Hold jump while you fall to glide. In rising air, the cloak carries you up.' },
+  ember: { n: 'Ember Stride', key: '', d: 'Your bones remember the forge. Cooling slag holds you up, and does not burn.' }
 };
 const MEMORIES = {
   hum: { t: 'A lullaby', d: 'Someone hummed while they put you together. They were not good at it. They did it every night.' },
@@ -381,6 +420,85 @@ const QUESTS = {
   soul: { n: 'One short', steps: ['Find someone who still keeps the evening in the Soul Cathedral.', 'Oriel spoke of a mirror at the bottom of the Crossing, east of the choir. It shows the other side of things.', 'Pass the golden wall at the top of the Crossing. The way to the throne goes through both worlds.', 'The king has let go. The Heart is behind his throne.', 'You came home. The Soulheart is beating.'], main: 1 },
   toy: { n: 'Something folded', steps: ['Find the Paper Crown. It is behind a golden wall at the bottom of the Crossing.', 'Bring the crown back to Oriel.', 'Oriel remembers who it was for.'] }
 };
+// ---------- the world expansion: the Mossmere Grottos (step 1) ----------
+Object.assign(KEYITEMS, {
+  mossMap: { n: 'Map of the Mossmere Grottos', d: 'Linnet drew it on bark, so it bends but never tears. Your Quill fills in where you have walked.' },
+  inkQuill: { n: "Surveyor's Quill", d: 'It writes by itself. Rest at an altar and it sketches the rooms you have walked onto every map you own.' }
+});
+Object.assign(RELICS, {
+  lichen: { n: 'Lichen Locket', st: { gain: 10 }, icon: 'leaf', d: 'Something green is growing inside it, very slowly, out of your Soul.' },
+  mossglass: { n: 'Mossglass Bead', st: { asp: 6 }, icon: 'spirit', d: 'Green glass with a bubble in it. The bubble moves when you swing, a little ahead of you.' },
+  grotlamp: { n: 'Grotto Lantern', st: { reach: 6 }, icon: 'gold', d: 'Hob wove it from Grotto Moss. It hangs off your hip and lights the far end of every swing.' }
+});
+Object.assign(TRINKETS, { thimble: { n: 'Brass Thimble', price: 90, icon: 'gold', d: 'Somebody sewed with it for a very long time. There is a tooth mark on it.' } });
+Object.assign(MATS, { moss: { n: 'Grotto Moss', d: 'It glows faintly and smells of rain. Everything in the Mossmere Grottos is covered in it. Hob weaves it, and Mister Penny buys it.' } });
+Object.assign(FOES, {
+  mossback: { n: 'Mossback', heavy: 1, hp: 46, w: 45, h: 33, big: 1.5, shards: 14, d: 'A shell the size of a cart, with something small and soft living under it. The lamp on its head is how it sees.', tip: 'The shell stops every hit from the front and from above. Get behind it, or hit the glowing bulb with a thrown bone to knock it over.' }
+});
+Object.assign(MEMORIES, { surveyor: { t: 'The city above', d: 'A drawing on the wall of a well: a city of bone stacked to the sky, and little lamps going up into it, one at a time, carried by people with long poles.' } });
+const MOSS_RECIPE = { shards: 120, moss: 10, relic: 'grotlamp' }; // Hob weaves the Grotto Lantern
+const MOSS_PRICE = 3; // Mister Penny pays this for each Grotto Moss
+// ---------- the world expansion, phase 1: Hallowmere, the Marrow Quarry and Sallowfen ----------
+Object.assign(KEYITEMS, {
+  quarryMap: { n: 'Map of the Marrow Quarry', d: 'Drawn on a flat piece of bone, with every ledge marked twice, because Linnet fell off one.' },
+  coastMaps: { n: 'The harbour chart bundle', d: 'Six charts tied with tarred string: the bay, the steeples, the reef, the fort, the isles and the deep. Ottoline would not split the bundle.' },
+  hoarMap: { n: 'Map of the Hoarfrost Terraces', d: 'Drawn on frosted glass with a fingernail. It melts a little if you hold it too long.' },
+  galeMap: { n: 'Map of the Galestep Heights', d: 'Drawn on a kite that crashed. The updraft is marked with an arrow and the words: HOLD ON TO SOMETHING.' },
+  slagMap: { n: 'Map of the Slagfall Pits', d: 'The paper is scorched along one edge. The slag is marked in red, and the words: ONLY WITH THE RIGHT FEET.' },
+  docksMap: { n: 'Map of the Tidewrack Docks', d: 'Drawn in grease pencil on a sailcloth. The deep water is shaded black, with a note: Linnet does not go in there.' },
+  fenMap: { n: 'Map of Sallowfen', d: 'The ink ran where the paper got wet, so the bog looks a little bigger than it is. Not much bigger.' },
+  pinChests: { n: "Linnet's Chest Pins", d: 'Little brass pins for your maps. Every chest you have not opened yet gets one, on the maps you own.' }
+});
+Object.assign(RELICS, {
+  ledger: { n: 'Leaf of the Ledger', st: { soul: 10 }, icon: 'spirit', d: 'A page from the list of everyone waiting in Hallowmere. Near the bottom, one line has been left blank.' },
+  chisel: { n: "Stonecutter's Chisel", st: { dmg: 1 }, icon: 'iron', d: 'It cut the city above out of the bones of something enormous. It has not lost its edge, or its appetite.' },
+  fossil: { n: 'Fossil Heart', st: { hp: 1 }, icon: 'bone', d: 'Stone now, all the way through. Hold it long enough and it beats once.' },
+  plumb: { n: "Mason's Plumb", st: { reach: 8 }, icon: 'gold', d: 'A weight on a string. Everything hangs straight from it, including your swing.' },
+  mortar: { n: 'Pot of Bone Mortar', st: { charge: 15 }, icon: 'old', d: 'It sets hard in a breath. So do your heavy blows.' },
+  willowisp: { n: 'Wisp in a Bottle', st: { soul: 10 }, icon: 'frost', d: 'A small light that got lost in the fog, and decided you were a better place to be lost in.' },
+  sallowring: { n: 'Sallow Ring', st: { spd: 5 }, icon: 'leaf', d: 'Woven from willow that never stops moving. Neither do you, now.' },
+  mourncloth: { n: 'Mourning Veil', st: { gain: 12 }, icon: 'curse', d: 'Hesper wore it for four hundred years. It is used to catching what falls.' },
+  reedpipe: { n: 'Reed Pipe', st: { burst: 20 }, icon: 'wood', d: 'One long low note. Soul Burst carries it a little further.' },
+  netknot: { n: "Sailor's Knot", st: { asp: 6 }, icon: 'wood', d: 'A knot that ties itself faster than you can think of it. Your hands have started doing the same.' },
+  cinderbrand: { n: 'Cinder Brand', st: { dmg: 1 }, icon: 'soot', d: 'A smith marked every blade they were proud of with this. Now it marks you.' },
+  kilnheart: { n: 'Heart of the Kiln', st: { hp: 1 }, icon: 'dragon', d: 'It still glows when you hold it. It glows a little brighter when you are hurt, as if it is trying.' },
+  galefeather: { n: 'Gale Feather', st: { spd: 6 }, icon: 'spirit', d: 'From a bird that lived up where the wind starts. It still wants to go somewhere fast.' },
+  eyrieband: { n: 'Eyrie Band', st: { reach: 10 }, icon: 'gold', d: 'A ring of beaten brass the kite flyers wore, to tell their strings apart. Yours reaches a little further now.' },
+  frostpearl: { n: 'Font Pearl', st: { soul: 12 }, icon: 'frost', d: 'It formed at the bottom of a frozen font, out of prayers nobody finished.' },
+  rimecrown: { n: 'Rime Circlet', st: { gain: 15 }, icon: 'frost', d: 'Worn by whoever reached the summit first each winter. Nobody has worn it for a long time.' },
+  saltcharm: { n: 'Salt Charm', st: { asp: 8 }, icon: 'frost', d: 'A knot of salt that never dissolves, tied by a sailor for luck. The sailor did not need it in the end.' },
+  lampwick: { n: 'Drowned Wick', st: { charge: 12 }, icon: 'spirit', d: 'A lamp wick from the bottom of the wreck. Wet through, and it still lights the moment you hold it.' },
+  beaconglass: { n: 'Beacon Glass', st: { reach: 6 }, icon: 'gold', d: 'A piece of the lighthouse lens, ground down by Tamsin. Everything looks a little closer through it.' },
+  blackpearl: { n: 'Black Basin Pearl', st: { soul: 15 }, icon: 'shade', d: 'It grew around a soul that sank to the bottom of the harbour. The soul is still in there, and does not mind sharing.' }
+});
+Object.assign(TRINKETS, {
+  pail: { n: 'Tin Lunch Pail', price: 110, icon: 'iron', d: 'A quarry worker never came back for lunch. The lunch did not wait either.' },
+  whistlereed: { n: 'Reed Whistle', price: 100, icon: 'wood', d: 'It plays one note, and the frogs answer. There are no frogs any more. It still plays.' },
+  shellcomb: { n: 'Shell Comb', price: 120, icon: 'old', d: 'Carved from one big shell. Nobody on the cliffs had any hair. They combed anyway.' },
+  windchime: { n: 'Wind Chime', price: 140, icon: 'gold', d: 'Six bone tubes on a string. It rings in wind that is not there. Mister Penny says that is the point.' },
+  tongs: { n: "Smith's Tongs", price: 130, icon: 'iron', d: 'Long enough to reach into a furnace. Mister Penny wants them for reasons he will not explain.' },
+  bottle: { n: 'Message in a Bottle', price: 120, icon: 'frost', d: 'The cork is sealed with wax. Mister Penny says the message is worth more unread.' }
+});
+Object.assign(FOES, {
+  pickwight: { n: 'Pickwight', hp: 24, w: 12, h: 21, shards: 7, d: 'A quarry worker who kept working after everything else stopped. It throws its pick at anything that interrupts.', tip: 'Far away it throws, close by it swings. It always winds up first. Step in after the throw.' },
+  dockhand: { n: 'Dockhand', hp: 22, w: 12, h: 21, shards: 7, d: 'Still waiting for a ship that sank with the harbour. It hooks anything that comes too close to the water.', tip: 'It draws the hook back first, then thrusts low. Jump over the hook and strike.' },
+  bargeman: { n: 'Bargeman', heavy: 1, hp: 44, w: 24, h: 30, big: 1.3, shards: 14, d: 'He towed the barges up the canal until the canal was under the sea. He still has the anchor.', tip: 'When he heaves the anchor up, get ready to jump. The slam runs along the floor both ways.' },
+  slagling: { n: 'Slagling', hp: 18, w: 14, h: 12, fly: 1, shards: 6, d: 'A lump of slag that cooled with something inside it. It is still warm, and so is its temper.', tip: 'It only comes up to spit. Hit it while it is up, or wait for the glob to land.' },
+  cinderhulk: { n: 'Cinderhulk', heavy: 1, hp: 48, w: 30, h: 22, big: 1.3, shards: 14, d: 'A furnace the smiths forgot to put out. It walked off on its own, looking for something to melt.', tip: 'When it lowers its head, step aside and let it hit the wall. Watch for the embers that fall after.' },
+  kite: { n: 'Bone Kite', hp: 14, w: 14, h: 12, soft: 1, fly: 1, shards: 6, d: 'Somebody flew it from the heights a long time ago and let go of the string. It never came down.', tip: 'It hangs still to line you up before it dives. Step aside, and strike it while it climbs back.' },
+  gustwarden: { n: 'Gustwarden', hp: 34, w: 14, h: 24, fly: 1, shards: 12, d: 'An empty hood that keeps the wind on the heights. It does not like visitors, and it has a lot of wind.', tip: 'It gathers before it throws. The rings come three at a time: high, middle and low. Find the gap.' },
+  skater: { n: 'Rime Skater', hp: 24, w: 12, h: 20, shards: 8, d: 'The monks of the terraces skated to their prayers when the paths froze. Some never stopped.', tip: 'It crouches before it rams, and it cannot turn while ramming. Jump it, then strike its back.' },
+  bogmaw: { n: 'Bogmaw', hp: 26, w: 22, h: 13, shards: 7, d: 'A mouth that lives at the bottom of the bog, and comes up for whatever casts a shadow on the water.', tip: 'Bubbles mean it is coming. Step back, and strike it while it lies on the surface.' }
+});
+Object.assign(MEMORIES, {
+  bay: { t: 'The lamp carriers', d: 'A line of lamps going down the harbour wall, one carrier to the next. At the end, the last carrier holds the lamp out over the water, and lets go.' },
+  hoar: { t: 'The terraces in winter', d: 'Monks on skates, gliding between the frozen gardens with lanterns. One of them stops, looks up at the city, and keeps skating.' },
+  kites: { t: 'The kite flyers', d: 'Children on the heights with kites, the strings running up into the clouds. They are trying to reach the city. One string goes slack, and nobody says anything.' },
+  pour: { t: 'The pour', d: 'The forges above, at full heat. Every evening the smiths tipped what they could not use over the edge, and it fell, glowing, for a long time.' },
+  harbour: { t: 'The last ship', d: 'A ship full of lanterns, leaving the harbour for the open sea. Everyone on the wharf is waving. The water is already up to their knees.' },
+  queue: { t: 'The line', d: 'A long line of lights on a long stair, all the way up into the dark. You are near the back. Someone ahead turns round and waves.' }
+});
+Object.assign(QUESTS, { hallow: { n: 'The city of the dead', steps: ['Hallowmere is nearly empty. Old Sorrel thinks people lost out in the wilds would come home, if someone found them.', 'One tomb in Hallowmere is lit again.', 'Two tombs in Hallowmere are lit again.', 'Three tombs in Hallowmere are lit again. Old Sorrel is counting.', 'Four tombs in Hallowmere are lit again, and the lamp keeper keeps the street bright.'] } });
 
 // ===== data/npcs.js =====
 // ---------- who lives here and what they say. A line list is picked by the first entry whose "when" is true ----------
@@ -399,6 +517,22 @@ const NPCS = {
     n: 'The Cartographer', role: 'Sells maps and odds and ends', shop: 1, wares: "The Cartographer's things", talk: [
       { when: () => flag('met.cartographer'), lines: ['Still walking? Good. Still buying?'] },
       { when: () => true, lines: ['Shh. I am measuring this room. It is one room wide.', 'I draw maps of places I am too frightened to visit. You walk, I draw, everybody is happy.'] }]
+  },
+  surveyor: {
+    n: 'Linnet, the Wandering Surveyor', role: 'Sells maps of the outer wilds', shop: 1, wares: "Linnet's maps", talk: [
+      { when: () => G.save.keys.includes('mossMap') && G.save.keys.includes('inkQuill'), lines: ['Map and Quill. Now you are a surveyor too. Rest often. The Quill only writes when you sit still.', 'When I have walked the next place, I will be there before you. I always am. It is the only thing I am fast at.'] },
+      { when: () => flag('met.surveyor'), lines: ['The map shows the shape of the place. The Quill shows where you have been. You want both. Everybody wants both.'] },
+      { when: () => true, lines: ['Oh! A walker. Careful, that ledge is on my map and I would hate to cross it out.', 'I am Linnet. I walk the wild places around the old kingdom and draw them, a room at a time.', 'Buy a map of this place and it shows you its shape. But a map does not know where you have been. For that you need a Quill: rest at an altar and it sketches every room you walked.', 'There is a city above all this, you know. Stacked up and up. I drew the bottom of it once. Then the gate shut.'] }]
+  },
+  smith: {
+    n: 'Hob, the Bone Smith', role: 'Sharpens weapons', smith: 1, talk: [
+      { when: () => flag('met.smith'), lines: ['Back again. Show me what you are hitting things with.'] },
+      { when: () => true, lines: ['Mind the floor. That pile is somebody. Come in, come in.', 'I sharpened swords for the king\'s guard. Then the guard stopped needing swords, so now I sharpen whatever comes through the door.', 'Bring me Grave Dust from the things you put down, and a Soul Ember now and then, and I will put an edge on that weapon it has no right to have.'] }]
+  },
+  collector: {
+    n: 'Mister Penny, the Collector', role: 'Buys small lost things', collector: 1, talk: [
+      { when: () => flag('met.collector'), lines: ['Anything shiny? Anything small? Anything that was loved once, and is now in your pocket?'] },
+      { when: () => true, lines: ['Oh! A customer. I am always a little ahead of everybody. It is the only way to get the good things.', 'I collect small lost things. Buttons. Spoons. Marbles. Nobody misses them until they see them in my case.', 'Find one and bring it to me, and I will pay you in shards. I keep a stall wherever there is an altar.'] }]
   },
   wick: {
     n: 'Old Wick', role: 'Keeps the lanterns of Lanternroot', talk: [
@@ -471,10 +605,15 @@ const NPCS = {
       { when: () => flag('met.tithe'), lines: ['CLINK. Thank you. That was not you. That was the last one. I am still enjoying it.'] },
       { when: () => true, lines: ['Hello. I am a box. People put shards in me and felt better.', 'Nobody has felt better in four hundred years. Would you like to?'] }]
   },
+  rootmural: { n: 'Roots carved in stone', silent: 1, talk: [{ when: () => true, lines: ['A carving of a great root with a sleeping face in it, deep under a field of moss.', 'Underneath, scratched by someone in a hurry: SHE IS NOT DEAD. SHE IS NOT ASLEEP EITHER. DO NOT RING ANYTHING NEAR HER.'] }] },
+  sealmural: { n: 'A sealed door, from the inside', silent: 1, talk: [{ when: () => true, lines: ['Scratches cover this side of the stone: a count of days, in groups of five, until the groups stop.', 'At the very bottom: The King has gone quiet. The seal will lift. Tell the Lamplighters I kept the moss alive.'] }] },
   headstone: { n: 'A small headstone', silent: 1, talk: [{ when: () => true, lines: ['Here lies no one. Do not wake them.', 'The dirt in front of it is fresh, and shaped like you.'] }] },
   mural: { n: 'A faded mural', silent: 1, talk: [{ when: () => true, lines: ['A great blue heart hangs over a city of bone. Little lights rise out of the houses and into it, and little lights fall back down.', 'In the last panel the heart is gray. Someone is running away from it with something small in their arms.'] }] }
 };
-const SHOPS = { cartographer: [
+const SHOPS = { surveyor: [
+  { id: 'mossMap', kind: 'key', price: 50, n: 'Map of the Mossmere Grottos', d: 'The shape of every room down here that is not hidden.' },
+  { id: 'inkQuill', kind: 'key', price: 40, n: "Surveyor's Quill", d: 'Once bought, it draws on every map you own, here and everywhere else.' }
+], cartographer: [
   { id: 'map', kind: 'key', price: 40, n: 'Map of the Forgotten Graveyard', d: 'Shows every room he has heard about.' },
   { id: 'collector', kind: 'charm', price: 90 }, { id: 'diggerHands', kind: 'bone', price: 75 }
 ], nettle: [
@@ -495,6 +634,89 @@ const SHOPS = { cartographer: [
   { id: 'sight', kind: 'charm', price: 320 }
 ] };
 const INTRO = ['Under the earth there was a kingdom called Elarion, and at its center beat the Soulheart.', 'Every soul that left a body went home to it. Every soul came back. Nothing was ever lost.', 'Then, one night, the Soulheart stopped. The souls went out. The kingdom went quiet.', 'That was a long time ago. Nobody is left to wonder about it.', 'So nobody sees the small light that comes on, tonight, in a grave with no name.'];
+// ---------- the world expansion, phase 1: the people of Hallowmere, the Marrow Quarry and Sallowfen ----------
+// HOMES: who lives in Hallowmere once found. A thing with { home: 'x' } only appears once HOMES.x() is true, and a tomb with { home: 'x' } lights up
+const HOMES = { surveyor: () => flag('met.surveyor'), mason: () => flag('freed.mason'), mourner: () => flag('freed.mourner'), keeper: () => flag('freed.keeper') };
+const homesLit = () => Object.values(HOMES).filter(f => f()).length;
+Object.assign(NPCS, {
+  sorrel: {
+    n: 'Old Sorrel, the Last in Line', role: 'Waits by the well', talk: [
+      { when: () => homesLit() >= 4, lines: ['Four lights. Four! And one of them is a lamp keeper, so now the street lights itself at night.', 'I think I will sit down. I have earned it. Well. You earned it. I will sit down anyway.'] },
+      { when: () => homesLit() >= 3, lines: ['Listen to it. Somebody is arguing about the price of rope. Somebody is singing, badly. I had forgotten a street could sound like that.', 'Do not let me keep you. I have been standing in this spot so long that I would only fall over without it.'] },
+      { when: () => homesLit() === 2, lines: ['Two lights on the street. I keep counting them in case one goes out.', 'There were hundreds of us once. Well. Two is how hundreds starts.'] },
+      { when: () => homesLit() === 1, lines: ['Did you see? A light on the street. A real one, with somebody behind it.', 'Find the others, if they are out there. Tell them the city still has room. It has nothing but room.'] },
+      { when: () => flag('met.sorrel'), lines: ['People got lost on the way here. In the fog to the west, in the old quarry, all over. Some of them may still be walking.', 'If you find anyone, tell them Hallowmere. Tell them the line is gone, and they can just come in.'] },
+      { when: () => true, lines: ['Oh. Somebody new. Are you in the line? There is no line any more. I am still in it, out of habit.', 'This is Hallowmere. Every soul came here to wait its turn. The Lamplighters came down the great stair with their poles, and carried us up to the Heart, one at a time.', 'Then the lamps stopped coming down. People gave up and wandered off into the wilds, and the tombs went dark one by one.', 'Rest here if you like. The well goes down to the old graveyard. And the stair station at the end of the street is barred from the inside. Nobody has come up it in a long time.'], then: 'hallowQuest' }]
+  },
+  mason: {
+    n: 'Brindle, the Stonecutter', role: 'Cuts and sells', shop: 1, wares: "Brindle's stall", talk: [
+      { when: () => G.room && G.room.d.region === 'quarry' && flag('freed.mason'), lines: ['Go on, I know the way. I cut half the steps between here and the city. I can walk them.'] },
+      { when: () => G.room && G.room.d.region === 'quarry', lines: ['Light! Is that light? Mind the rubble, it is mostly my ceiling.', 'I was cutting the last block for the city above when the hill came down. I have been sitting here ever since, being polite to the dark.', 'You broke through. Well. Then I can go home. Hallowmere, is it still there? Is there still a street?', 'Good. I will find an empty tomb and put a counter in it. Come and see me. I will have things to sell, once I have things.'], then: 'free:mason' },
+      { when: () => flag('met.mason'), lines: ['Good stone, this tomb. Somebody cut it well. Me, probably.'] },
+      { when: () => true, lines: ['You found me a home. Now let me find you something heavy.'] }]
+  },
+  chartist: {
+    n: 'Ottoline, the Chart Seller', role: 'Sells the harbour charts', shop: 1, wares: "Ottoline's charts", talk: [
+      { when: () => flag('met.chartist'), lines: ['Charts! Every coast, every reef, every wreck worth the name. Some of them are even still there.'] },
+      { when: () => true, lines: ['A customer! On foot! Nobody comes on foot. Nobody comes at all, mostly.', 'These are the harbour charts: the bay, the steeples, the reef, the fort, the isles, and the deep water under all of it. One bundle. I will not split it, so do not ask.', 'The lamp keeper used to buy one every year, to see if the sea had moved. She went up the lighthouse to fix the lamp, and the lamp has not come on since.'] }]
+  },
+  keeper: {
+    n: 'Tamsin, the Lamp Keeper', role: 'Grinds lenses', shop: 1, wares: "Tamsin's lenses", talk: [
+      { when: () => G.room && G.room.d.region === 'bay' && flag('freed.keeper'), lines: ['Go on. I will be right behind you, as soon as I find the stairs. There used to be stairs.'] },
+      { when: () => G.room && G.room.d.region === 'bay', lines: ['Mind the lens. Mind it! Oh. You are a skeleton. Never mind the lens, then. It is broken anyway.', 'I came up to light the lamp for the last ship. The hoist jammed, and I have been up here ever since, polishing.', 'Hallowmere? There are people in Hallowmere again? Then somebody ought to keep a light there. I will go.'], then: 'free:keeper' },
+      { when: () => flag('met.keeper'), lines: ['A tomb with a window. I can see the whole street from here. It is not the sea, but it moves.'] },
+      { when: () => true, lines: ['You found me a city with no light in it. That is the best kind. Plenty of work.'] }]
+  },
+  mourner: {
+    n: 'Hesper, the Reed Mourner', role: 'Weaves and sells', shop: 1, wares: "Hesper's basket", talk: [
+      { when: () => G.room && G.room.d.region === 'fen' && flag('freed.mourner'), lines: ['Go ahead. I will follow the lanterns, now that I know they lead somewhere.'] },
+      { when: () => G.room && G.room.d.region === 'fen', lines: ['Who is there? Oh. Oh, you are only small. Forgive me. The things in the water are not small.', 'I came out here to mourn someone, a long time ago. The fog came in while I was crying, and when it lifted, I could not find the road.', 'The city? Hallowmere? It is that way? Then I have been walking in circles for four hundred years, very carefully.', 'I will go now, before the fog comes back. Find me there. I weave, when my hands are not shaking.'], then: 'free:mourner' },
+      { when: () => flag('met.mourner'), lines: ['The reeds here are dry and they do not bend. I am learning to like them.'] },
+      { when: () => true, lines: ['A roof. I had forgotten about roofs. Come in out of the fog, even if there is no fog.'] }]
+  },
+  hmsign: { n: 'A stone over the gate', silent: 1, talk: [{ when: () => true, lines: ['Carved over the gate, in letters worn almost flat: HALLOWMERE. WAIT YOUR TURN. YOU WILL BE CARRIED.', 'Somebody has scratched underneath: when?'] }] },
+  stairbar: { n: 'The doors of the Lantern Stair', silent: 1, talk: [{ when: () => true, lines: ['Heavy doors, barred from the inside. Through the crack you can see a great rope, and a cage, and nothing moving.', 'Whatever opens them is on the other side.'] }] },
+  galenote: { n: 'A gate in the high wall', silent: 1, talk: [{ when: () => !flag('door.galeGate'), lines: ['Wind howls through the bars, cold and thin, from somewhere very high up.', 'A plate on the gate reads: TO THE GALESTEP. There is a lever beside it, stiff with rust.'] }, { when: () => true, lines: ['The gate to the Galestep stands open. The wind smells of snow and rope.'] }] },
+  queuemural: { n: 'Names, on every wall', silent: 1, talk: [{ when: () => true, lines: ['Thousands of names are cut into the stone, floor to ceiling, in the order they arrived. Most have a small lamp carved beside them: carried.', 'The last few hundred have no lamp. The very last line is empty, as if someone was meant to come back and fill it in.'] }] },
+  skullmural: { n: 'A chapel inside a skull', silent: 1, talk: [{ when: () => true, lines: ['The whole room is the inside of one enormous skull. Somebody carved an altar into the jaw.', 'Scratched beside it: WE CUT THE CITY OUT OF HIM, BLOCK BY BLOCK, AND CARRIED IT UP. HE NEVER COMPLAINED. SAY THANK YOU.'] }] },
+  rubblenote: { n: 'A wall of rubble', silent: 1, talk: [{ when: () => true, lines: ['Fallen rock fills the passage to the ceiling. Fresh dust trickles from a crack.', 'From somewhere behind it comes a slow tapping, three knocks, then a pause, then three more. It sounds patient.'] }] },
+  culvertnote: { n: 'A grate in the culvert', silent: 1, talk: [{ when: () => true, lines: ['The culvert runs east under the hill. Through the bars you can see old stone, and old graves.', 'The lever beside it is stiff, but it has been oiled, once, by someone planning to come back.'] }] },
+  sluicenote: { n: 'A sluice wheel', silent: 1, talk: [{ when: () => true, lines: ['A great iron wheel, rusted open. The sea came in through here and never left.', 'Scratched on the wheel: DOCKS BELOW. MIND THE BLACK WATER.'] }] },
+  wharfnote: { n: 'A harbour board', silent: 1, talk: [{ when: () => true, lines: ['Ship names, chalked up and rubbed out. The last one still says: LAMPLIGHT, LEAVING ON THE TIDE.', 'Under it, in a different hand: The black water does not let you sink. Not without lungs for it.'] }] },
+  smugglenote: { n: 'A tally on the wall', silent: 1, talk: [{ when: () => true, lines: ['Rows of little lines, four and a slash, four and a slash. Somebody counted lanterns going out to sea.', 'At the end: We kept one back. They will never miss one.'] }] },
+  docknote: { n: 'A harbour master’s sign', silent: 1, talk: [{ when: () => true, lines: ['TIDEWRACK LANDING. All souls bound for the city keep to the boards.', 'Somebody has added in chalk: The city is not sending ships any more.'] }] },
+  hullnote: { n: 'A cargo label', silent: 1, talk: [{ when: () => true, lines: ['A crate, broken open. The label reads: LUNGS OF THE TIDE, FOR THE KEEPER OF THE SHRINE. HANDLE WITH CARE.', 'The bargeman who was supposed to deliver it is still down here. He is still guarding it.'] }] },
+  slagnote: { n: 'A warning post', silent: 1, talk: [{ when: () => true, lines: ['An iron post, half melted. The sign on it reads: SLAGFALL. THE CRUST WILL NOT HOLD YOU.', 'Underneath, scratched in later: It held the smith who made the shrine.'] }] },
+  hearthnote: { n: 'A forge tally', silent: 1, talk: [{ when: () => true, lines: ['A board of pours: how much slag went over the edge, night after night.', 'The last line is not a number. It says: Somebody walked across it. On purpose.'] }] },
+  furnacenote: { n: 'A brass plate', silent: 1, talk: [{ when: () => true, lines: ['THE FURNACE HALL. Below lies the shrine of the Ember Stride, for those the furnace allows.', 'The furnace is still here. It does not allow many.'] }] },
+  roadnote: { n: 'A cart sign', silent: 1, talk: [{ when: () => true, lines: ['TO THE HOARFROST TERRACES, BY THE GLOWING ROAD.', 'The road is slag from end to end. The carts that tried it are still out there, a little shorter now.'] }] },
+  cellarnote: { n: 'A note in a tin', silent: 1, talk: [{ when: () => true, lines: ['If you are reading this, you broke my wall. Fair enough.', 'Take the brand. I made it to mark the best thing I ever forged. I never forged it.'] }] },
+  windnote: { n: 'A wind vane', silent: 1, talk: [{ when: () => true, lines: ['An iron vane, spinning so fast it hums.', 'Carved on the post: THE GALESTEP. KEEP LOW. KEEP HOLD. KEEP YOUR HAT.'] }] },
+  galeland: { n: 'A kite flyers’ board', silent: 1, talk: [{ when: () => true, lines: ['Names, and how high each kite went. The highest says: ALL THE WAY. NEVER CAME DOWN.', 'At the bottom, newer: The keeper of the shrine is up in the Eyrie. It does not want to give the cloak away.'] }] },
+  roostnote: { n: 'A child’s drawing', silent: 1, talk: [{ when: () => true, lines: ['A kite, drawn on the wall in soot. A long string, and at the end of it, a city in the clouds.', 'Under it, very small: I let go on purpose. Somebody had to reach it.'] }] },
+  hoarnote: { n: 'A frozen signpost', silent: 1, talk: [{ when: () => true, lines: ['THE HOARFROST TERRACES. Gardens of the Reliquary. Skates may be borrowed from the cloister.', 'Nobody has returned the skates. Nobody has returned.'] }] },
+  hoarland: { n: 'A prayer board', silent: 1, talk: [{ when: () => true, lines: ['Names of those who reached the summit, scratched into the ice. The last one is very faint.', 'Under it: The font under the cloister is deep and black. Only the drowned can pray down there.'] }] },
+  snownote: { n: 'A note in the snow', silent: 1, talk: [{ when: () => true, lines: ['Written with a finger, a long time ago, and frozen before it could fade.', 'We hid the chapel so the skaters could not find it. We could not find it either.'] }] },
+  baynote: { n: 'A salt-crusted sign', silent: 1, talk: [{ when: () => true, lines: ['SALTLANTERN BAY. Lamp carriers, keep your wicks dry.', 'The paint has run in long white streaks, as if the sign has been crying salt.'] }] },
+  lampnote: { n: 'A drowned lamp carrier', silent: 1, talk: [{ when: () => true, lines: ['A skeleton sits on the harbour wall with a pole across its knees and an empty lamp on the end.', 'It is waiting for the light to be passed down from the city. Everyone here is. It has not come for a long time.'] }] },
+  beaconnote: { n: 'A beacon log', silent: 1, talk: [{ when: () => true, lines: ['A log of every night the beacon was lit. Thousands of nights, one after another.', 'Then a gap, and in big letters: LAMP OUT. KEEPER WENT UP. HOIST JAMMED. SOMEBODY PLEASE.'] }] },
+  cavenote: { n: 'A carving on the cave wall', silent: 1, talk: [{ when: () => true, lines: ['A ship, carved over and over, sailing out past the reef.', 'The newest carving shows it coming back. The sea floor under it is full of lights.'] }] },
+  fennote: { n: 'A ferry post', silent: 1, talk: [{ when: () => true, lines: ['A post with a bell for the ferry. The rope has rotted through.', 'Painted on the post, very faded: TO HALLOWMERE, EAST. KEEP TO THE LANTERNS.'] }] }
+});
+SHOPS.surveyor.push(
+  { id: 'quarryMap', kind: 'key', price: 60, n: 'Map of the Marrow Quarry', d: 'Every cut, every ledge, every place a ledge used to be.' },
+  { id: 'fenMap', kind: 'key', price: 60, n: 'Map of Sallowfen', d: 'The bog, the reeds, and the lantern road through them.' },
+  { id: 'hoarMap', kind: 'key', price: 70, n: 'Map of the Hoarfrost Terraces', d: 'The frozen gardens under the Reliquary.' },
+  { id: 'galeMap', kind: 'key', price: 70, n: 'Map of the Galestep Heights', d: 'The cliffs above the forest, and the long way up.' },
+  { id: 'slagMap', kind: 'key', price: 70, n: 'Map of the Slagfall Pits', d: 'The pits under the Ashen Depths, and the slag in them.' },
+  { id: 'docksMap', kind: 'key', price: 70, n: 'Map of the Tidewrack Docks', d: 'The harbour under the Sunken Kingdom, and its black water.' },
+  { id: 'pinChests', kind: 'key', price: 30, n: "Linnet's Chest Pins", d: 'Pins every chest you have not opened on the maps you own.' });
+Object.assign(SHOPS, {
+  mason: [{ id: 'plumb', kind: 'relic', price: 260 }, { id: 'mortar', kind: 'relic', price: 220 }],
+  mourner: [{ id: 'mourncloth', kind: 'relic', price: 240 }, { id: 'reedpipe', kind: 'relic', price: 280 }],
+  chartist: [{ id: 'coastMaps', kind: 'key', price: 150, n: 'The harbour chart bundle', d: 'Every map of the coast, in one bundle.' }],
+  keeper: [{ id: 'beaconglass', kind: 'relic', price: 260 }]
+});
 
 // ===== data/rooms.js =====
 // ---------- the Forgotten Graveyard, room by room, placed by hand ----------
@@ -514,23 +736,23 @@ const INTRO = ['Under the earth there was a kingdom called Elarion, and at its c
 const ROOMS = {
   grave: {
     n: 'A Grave With No Name', sky: 1, at: [0, 17], size: [30, 17], open: 'R', biome: 'yard', map: 'S',
-    shape: [['S', 2, 12, 6, 1], ['S', 14, 11, 4, 2], ['S', 22, 10, 3, 3]],
+    shape: [['S', 2, 12, 6, 1], ['S', 14, 11, 4, 2], ['S', 22, 10, 3, 3], ['E', 22, 0, 3, 2]],
     things: [['start', 5, 11], ['headstone', 3, 11, { npc: 'headstone' }], ['tree', 10, 12], ['urn', 16, 10], ['hint', 9, 12, { t: 'move' }], ['hint', 19, 12, { t: 'jump' }], ['lamp', 27, 12]]
   },
   path: {
     n: 'The Broken Path', at: [30, 17], size: [60, 17], open: 'LR', biome: 'yard',
     shape: [['E', 17, 13, 4, 2], ['K', 17, 14, 4], ['S', 26, 11, 7, 2], ['P', 34, 8, 4], ['P', 28, 6, 4], ['S', 40, 10, 5, 3], ['E', 50, 13, 4, 2], ['K', 50, 14, 4]],
-    things: [['urn', 5, 12], ['hint', 7, 12, { t: 'attack' }], ['crawler', 11, 12], ['lamp', 14, 12], ['crawler', 30, 10], ['chest', 30, 5, { give: ['charm', 'magnet'], id: 'magnet' }], ['shards', 35, 7], ['tree', 37, 12], ['crawler', 42, 9], ['urn', 41, 9], ['wisp', 47, 7], ['urn', 57, 12], ['lamp', 47, 12]]
+    things: [['urn', 5, 12], ['hint', 7, 12, { t: 'attack' }], ['crawler', 11, 12], ['lamp', 14, 12], ['crawler', 30, 10], ['chest', 30, 5, { give: ['charm', 'magnet'], id: 'magnet' }], ['chest', 35, 7, { give: ['relic', 'tooth'], id: 'rtooth' }], ['tree', 37, 12], ['crawler', 42, 9], ['urn', 41, 9], ['wisp', 47, 7], ['urn', 57, 12], ['lamp', 47, 12]]
   },
   hub: {
     n: "The Apprentice's Lantern", at: [90, 17], size: [30, 17], open: 'LR', biome: 'yard', map: 'A',
     shape: [['E', 4, 0, 5, 2], ['P', 9, 8, 3], ['P', 4, 4, 3], ['P', 7, 0, 2], ['E', 20, 13, 5, 4], ['P', 20, 13, 5], ['P', 20, 16, 3]],
-    things: [['altar', 15, 12, { id: 'hub' }], ['npc', 11, 12, { npc: 'apprentice' }], ['lamp', 12, 12], ['lamp', 18, 12], ['hint', 22, 12, { t: 'drop' }], ['tree', 27, 12]]
+    things: [['altar', 15, 12, { id: 'hub' }], ['npc', 11, 12, { npc: 'apprentice' }], ['lamp', 12, 12], ['lamp', 18, 12], ['hint', 22, 12, { t: 'drop' }], ['tree', 27, 12], ['npc', 6, 12, { npc: 'smith' }], ['npc', 25, 12, { npc: 'collector' }]]
   },
   rows: {
     n: 'Rows of the Unnamed', at: [120, 17], size: [60, 17], open: 'LR', biome: 'yard',
     shape: [['S', 9, 11, 8, 2], ['S', 13, 9, 4, 2], ['E', 21, 13, 11, 2], ['K', 21, 14, 11], ['P', 24, 11, 4], ['S', 32, 10, 4, 3], ['P', 28, 7, 3], ['P', 21, 5, 5], ['E', 43, 13, 4, 2], ['K', 43, 14, 4], ['S', 50, 11, 5, 2]],
-    things: [['crawler', 6, 12], ['tree', 18, 12], ['wisp', 18, 6], ['urn', 14, 8], ['archer', 34, 9], ['cache', 22, 4, { n: 25, id: 'rows' }], ['crawler', 38, 12], ['wisp', 45, 7], ['archer', 52, 10], ['lamp', 40, 12], ['urn', 57, 12], ['lamp', 3, 12]]
+    things: [['crawler', 6, 12], ['tree', 18, 12], ['wisp', 18, 6], ['urn', 14, 8], ['archer', 34, 9], ['cache', 22, 4, { n: 25, id: 'rows' }], ['crawler', 38, 12], ['wisp', 45, 7], ['archer', 52, 10], ['lamp', 40, 12], ['urn', 57, 12], ['lamp', 3, 12], ['chest', 24, 4, { give: ['weapon', 'needle'], id: 'wneedle' }]]
   },
   gate: {
     n: 'The Yard Gate', sky: 1, at: [180, 17], size: [30, 17], open: 'LR', biome: 'yard', map: 'A',
@@ -549,7 +771,7 @@ const ROOMS = {
   },
   shaft: {
     n: 'The Well of Boards', at: [90, 34], size: [30, 17], open: 'LR', biome: 'crypt',
-    shape: [['E', 20, 0, 5, 2], ['P', 22, 1, 3], ['P', 20, 4, 3], ['P', 22, 7, 3], ['P', 19, 10, 3]],
+    shape: [['E', 20, 0, 5, 2], ['P', 22, 1, 3], ['P', 20, 4, 3], ['P', 22, 7, 3], ['P', 19, 10, 3], ['E', 9, 13, 4, 4], ['P', 9, 13, 4], ['P', 9, 15, 4]],
     things: [['crawler', 8, 12], ['urn', 5, 12], ['lamp', 14, 12], ['wisp', 11, 6], ['urn', 27, 12]]
   },
   ossuary: {
@@ -558,7 +780,7 @@ const ROOMS = {
     things: [['npc', 38, 12, { npc: 'cartographer' }], ['lamp', 40, 12], ['guard', 14, 12], ['crawler', 30, 12], ['mural', 50, 12, { npc: 'mural' }], ['chest', 22, 6, { give: ['bone', 'soulSkull'], id: 'soulSkull' }], ['lamp', 8, 12], ['urn', 5, 12], ['urn', 45, 10], ['lamp', 55, 12]]
   },
   cell: {
-    n: 'The Sealed Cell', at: [0, 34], size: [30, 17], open: 'R', biome: 'crypt', secret: 1,
+    n: 'The Sealed Cell', at: [0, 34], size: [30, 17], open: 'LR', biome: 'crypt', secret: 1,
     shape: [['S', 2, 11, 6, 2], ['S', 12, 11, 4, 2]],
     things: [['chest', 4, 10, { give: ['bone', 'ancientRibs'], id: 'ancientRibs' }], ['memory', 14, 10, { id: 'door' }], ['fragment', 20, 12, { id: 'cell' }], ['lamp', 9, 12], ['lamp', 24, 12]]
   },
@@ -574,7 +796,7 @@ const ROOMS = {
   },
   upper: {
     n: 'Above the Lantern', sky: 1, at: [90, 0], size: [30, 17], open: 'LR', biome: 'high', map: 'A',
-    shape: [['E', 4, 13, 5, 4], ['P', 4, 13, 5], ['S', 13, 8, 6, 5]],
+    shape: [['E', 4, 13, 5, 4], ['P', 4, 13, 5], ['S', 13, 8, 6, 5], ['P', 9, 10, 3], ['P', 20, 10, 3], ['P', 13, 6, 3], ['P', 13, 4, 3], ['P', 13, 2, 3], ['E', 13, 0, 3, 2], ['P', 13, 0, 3]],
     things: [['altar', 24, 12, { id: 'upper' }], ['chest', 16, 7, { give: ['bone', 'swiftBones'], id: 'swiftBones' }], ['wisp', 11, 5], ['lamp', 21, 12], ['tree', 27, 12]]
   },
   bell: {
@@ -590,12 +812,12 @@ const ROOMS = {
   loft: {
     n: 'The Loft of Lost Kites', sky: 1, at: [180, 0], size: [30, 17], biome: 'high', secret: 1,
     shape: [['E', 0, 4, 2, 4], ['S', 0, 8, 9, 5], ['P', 11, 10, 3], ['S', 21, 10, 5, 3]],
-    things: [['lamp', 5, 7], ['cache', 16, 12, { n: 40, id: 'loft' }], ['fragment', 23, 9, { id: 'loft' }], ['tree', 18, 12]]
+    things: [['lamp', 5, 7], ['cache', 16, 12, { n: 40, id: 'loft' }], ['fragment', 23, 9, { id: 'loft' }], ['tree', 18, 12], ['chest', 18, 12, { give: ['trinket', 'button'], id: 'tbutton' }]]
   },
   drywell: {
     n: 'The Dry Well', at: [210, 34], size: [30, 17], open: 'L', biome: 'crypt', secret: 1,
     shape: [['S', 10, 11, 5, 2], ['S', 20, 10, 4, 3]],
-    things: [['wisp', 13, 6], ['cache', 12, 10, { n: 60, id: 'well' }], ['memory', 22, 9, { id: 'well' }], ['lamp', 6, 12], ['lamp', 26, 12]]
+    things: [['wisp', 13, 6], ['cache', 12, 10, { n: 60, id: 'well' }], ['memory', 22, 9, { id: 'well' }], ['lamp', 6, 12], ['lamp', 26, 12], ['chest', 14, 10, { give: ['relic', 'seed'], id: 'rseed' }]]
   },
   // ---- Hollowroot Forest ----
   rootgate: {
@@ -606,7 +828,7 @@ const ROOMS = {
   caps: {
     n: 'The Canyon of Caps', region: 'forest', at: [310, -8], size: [30, 34], open: 'LR', biome: 'grove',
     shape: [['E', 28, 9, 2, 4], ['E', 12, 0, 5, 2], ['P', 3, 26, 4], ['S', 12, 24, 6, 1], ['P', 20, 21, 4], ['S', 11, 18, 6, 1], ['P', 4, 16, 4], ['P', 13, 14, 4], ['S', 21, 13, 9, 2], ['P', 5, 10, 4], ['P', 12, 7, 4], ['P', 6, 4, 3], ['P', 12, 3, 5]],
-    things: [['cap', 8, 29], ['cap', 23, 29], ['cap', 13, 17], ['sporeling', 15, 23], ['sporeling', 18, 29], ['moth', 17, 9], ['shards', 5, 15], ['glow', 4, 29], ['glow', 26, 29], ['glow', 16, 23], ['glow', 25, 12], ['shards', 7, 3]]
+    things: [['cap', 8, 29], ['cap', 23, 29], ['cap', 13, 17], ['sporeling', 15, 23], ['sporeling', 18, 29], ['moth', 17, 9], ['chest', 5, 15, { give: ['trinket', 'doll'], id: 'tdoll' }], ['glow', 4, 29], ['glow', 26, 29], ['glow', 16, 23], ['glow', 25, 12], ['chest', 7, 3, { give: ['relic', 'feather'], id: 'rfeather' }]]
   },
   beds: {
     n: 'The Poison Beds', region: 'forest', at: [340, 9], size: [60, 17], open: 'LR', biome: 'grove',
@@ -616,7 +838,7 @@ const ROOMS = {
   town: {
     n: 'Lanternroot', region: 'forest', at: [400, 9], size: [30, 17], open: 'LR', biome: 'grove', map: 'A',
     shape: [['E', 4, 13, 5, 4], ['P', 4, 13, 5], ['P', 4, 16, 3], ['E', 20, 0, 5, 2], ['P', 20, 1, 2], ['P', 21, 4, 4], ['P', 16, 7, 4], ['P', 21, 10, 3], ['V', 28, 9, 1, 4]],
-    things: [['altar', 12, 12, { id: 'town' }], ['npc', 16, 12, { npc: 'wick' }], ['npc', 22, 12, { npc: 'nettle' }], ['lamp', 10, 12], ['lamp', 18, 12], ['glow', 2, 12], ['hint', 25, 12, { t: 'dash' }], ['lamp', 25, 12]]
+    things: [['altar', 12, 12, { id: 'town' }], ['npc', 16, 12, { npc: 'wick' }], ['npc', 22, 12, { npc: 'nettle' }], ['lamp', 10, 12], ['lamp', 18, 12], ['glow', 2, 12], ['hint', 25, 12, { t: 'dash' }], ['lamp', 25, 12], ['npc', 6, 12, { npc: 'collector' }]]
   },
   underroot: {
     n: 'The Underroot', region: 'forest', at: [400, 26], size: [30, 34], open: 'L', biome: 'grove',
@@ -646,7 +868,7 @@ const ROOMS = {
   thornway: {
     n: 'The Thornway', region: 'forest', at: [430, 9], size: [60, 17], open: 'LR', biome: 'grove',
     shape: [['E', 8, 13, 10, 2], ['K', 8, 14, 10], ['S', 21, 11, 4, 2], ['E', 27, 13, 9, 2], ['K', 27, 14, 9], ['S', 39, 2, 2, 7], ['V', 39, 9, 2, 4], ['E', 45, 13, 10, 2], ['K', 45, 14, 10], ['P', 49, 10, 2]],
-    things: [['moth', 13, 6], ['snapper', 23, 10], ['moth', 32, 5], ['sporeling', 43, 12], ['glow', 4, 12], ['glow', 19, 12], ['glow', 37, 12], ['shards', 50, 9], ['glow', 57, 12]]
+    things: [['moth', 13, 6], ['snapper', 23, 10], ['moth', 32, 5], ['sporeling', 43, 12], ['glow', 4, 12], ['glow', 19, 12], ['glow', 37, 12], ['chest', 50, 9, { give: ['weapon', 'pike'], id: 'wpike' }], ['glow', 57, 12]]
   },
   antlers: {
     n: 'Where the Antlers Fell', region: 'forest', at: [490, 9], size: [30, 17], open: 'LR', biome: 'grove', map: 'A',
@@ -661,12 +883,12 @@ const ROOMS = {
   stair: {
     n: 'The Drowned Stair', region: 'forest', at: [560, 9], size: [30, 17], open: 'L', biome: 'grove', map: 'X',
     shape: [['S', 14, 11, 14, 2], ['E', 28, 7, 2, 4], ['D', 28, 7, 1, 4, 'sunken']],
-    things: [['glow', 5, 12], ['cache', 9, 12, { n: 50, id: 'stair' }], ['glow', 16, 10], ['door', 22, 10, { id: 'sunken' }]]
+    things: [['glow', 5, 12], ['cache', 9, 12, { n: 50, id: 'stair' }], ['glow', 16, 10], ['door', 22, 10, { id: 'sunken' }], ['chest', 11, 12, { give: ['trinket', 'mitten'], id: 'tmitten' }]]
   },
   nest: {
     n: 'The Nest Above Everything', region: 'forest', sky: 1, at: [340, -25], size: [60, 17], biome: 'grove', secret: 1,
-    shape: [['E', 50, 13, 4, 4], ['P', 50, 13, 4], ['S', 36, 11, 8, 2], ['E', 18, 13, 12, 2], ['K', 18, 14, 12], ['P', 23, 10, 3], ['S', 5, 9, 9, 4]],
-    things: [['moth', 40, 5], ['moth', 24, 4], ['snapper', 39, 10], ['chest', 8, 8, { give: ['charm', 'echo'], id: 'echo' }], ['memory', 12, 8, { id: 'nest' }], ['cache', 33, 12, { n: 60, id: 'nest' }], ['glow', 47, 12], ['glow', 32, 12], ['glow', 6, 8], ['tree', 57, 12]]
+    shape: [['E', 50, 13, 4, 4], ['P', 50, 13, 4], ['S', 36, 11, 8, 2], ['E', 40, 0, 4, 2], ['P', 40, 0, 4], ['P', 40, 2, 4], ['P', 40, 4, 4], ['P', 40, 6, 4], ['P', 40, 8, 4], ['P', 40, 10, 4], ['E', 18, 13, 12, 2], ['K', 18, 14, 12], ['P', 23, 10, 3], ['S', 5, 9, 9, 4]],
+    things: [['moth', 40, 5], ['moth', 24, 4], ['snapper', 39, 10], ['chest', 8, 8, { give: ['charm', 'echo'], id: 'echo' }], ['memory', 12, 8, { id: 'nest' }], ['cache', 33, 12, { n: 60, id: 'nest' }], ['glow', 47, 12], ['glow', 32, 12], ['glow', 6, 8], ['tree', 57, 12], ['chest', 30, 12, { give: ['relic', 'lens'], id: 'rlens' }]]
   },
   // ---- the Sunken Kingdom. The sea stands at world row 30 everywhere ----
   landing: {
@@ -682,7 +904,7 @@ const ROOMS = {
   sunvault: {
     n: 'The Drowned Treasury', region: 'sea', at: [590, 24], size: [30, 17], open: 'R', biome: 'sea', secret: 1,
     shape: [['S', 5, 10, 6, 3], ['S', 16, 8, 5, 1], ['W', 0, 6, 30, 7]],
-    things: [['chest', 8, 9, { give: ['bone', 'pearlRibs'], id: 'pearlRibs' }], ['fragment', 18, 7, { id: 'vault' }], ['cache', 3, 12, { n: 70, id: 'vault' }], ['orb', 13, 12], ['orb', 24, 12], ['jelly', 22, 9]]
+    things: [['chest', 8, 9, { give: ['bone', 'pearlRibs'], id: 'pearlRibs' }], ['fragment', 18, 7, { id: 'vault' }], ['cache', 3, 12, { n: 70, id: 'vault' }], ['orb', 13, 12], ['orb', 24, 12], ['jelly', 22, 9], ['chest', 6, 9, { give: ['relic', 'drop'], id: 'rdrop' }]]
   },
   cistern: {
     n: 'The Cistern', region: 'sea', at: [620, 41], size: [30, 17], open: 'R', biome: 'sea',
@@ -691,7 +913,7 @@ const ROOMS = {
   },
   undermarket: {
     n: 'The Undermarket', region: 'sea', at: [650, 41], size: [60, 17], open: 'L', biome: 'sea',
-    shape: [['S', 10, 9, 7, 1], ['S', 23, 7, 3, 6], ['S', 34, 8, 7, 1], ['K', 28, 12, 6], ['S', 46, 6, 2, 7], ['S', 46, 2, 2, 1], ['W', 0, 0, 60, 17]],
+    shape: [['S', 10, 9, 7, 1], ['S', 23, 7, 3, 6], ['S', 34, 8, 7, 1], ['K', 28, 12, 6], ['S', 46, 6, 2, 7], ['S', 46, 2, 2, 1], ['E', 50, 13, 4, 4], ['W', 0, 0, 60, 17]],
     things: [['jelly', 20, 6], ['crab', 40, 12], ['eel', 30, 9], ['jelly', 43, 6], ['eel', 53, 9], ['pearl', 55, 12, { id: 'pearl' }], ['chest', 37, 7, { give: ['weapon', 'anchor'], id: 'anchor' }], ['memory', 13, 8, { id: 'tide' }], ['orb', 6, 12], ['orb', 19, 12], ['orb', 42, 12], ['orb', 51, 12]]
   },
   market: {
@@ -702,7 +924,7 @@ const ROOMS = {
   pocket: {
     n: 'The Air Pocket', region: 'sea', at: [710, 17], size: [30, 17], open: 'LR', biome: 'sea', map: 'A',
     shape: [['E', 4, 0, 5, 2], ['P', 5, 1, 2], ['P', 5, 4, 4], ['P', 10, 7, 4], ['P', 5, 10, 3]],
-    things: [['altar', 13, 12, { id: 'pocket' }], ['npc', 18, 12, { npc: 'odile' }], ['npc', 24, 12, { npc: 'barnaby' }], ['orb', 2, 12], ['lamp', 10, 12], ['lamp', 21, 12], ['orb', 27, 12]]
+    things: [['altar', 13, 12, { id: 'pocket' }], ['npc', 18, 12, { npc: 'odile' }], ['npc', 24, 12, { npc: 'barnaby' }], ['orb', 2, 12], ['lamp', 10, 12], ['lamp', 21, 12], ['orb', 27, 12], ['npc', 6, 12, { npc: 'collector' }]]
   },
   galleries: {
     n: 'The Leaning Galleries', region: 'sea', at: [740, 17], size: [60, 17], open: 'LR', biome: 'sea',
@@ -717,12 +939,12 @@ const ROOMS = {
   belfry: {
     n: 'The Belfry', region: 'sea', at: [710, -17], size: [30, 34], biome: 'sea',
     shape: [['E', 4, 30, 5, 4], ['P', 4, 30, 5], ['P', 5, 33, 3], ['S', 12, 20, 18, 2], ['S', 10, 18, 2, 9], ['S', 22, 13, 8, 2], ['E', 28, 9, 2, 4], ['S', 15, 5, 2, 9], ['S', 2, 9, 5, 1]],
-    things: [['jelly', 18, 26], ['crab', 20, 29], ['jelly', 25, 17], ['eel', 9, 14], ['cache', 4, 8, { n: 80, id: 'belfry' }], ['orb', 12, 29], ['orb', 26, 29], ['orb', 14, 19], ['orb', 26, 19], ['orb', 25, 12]]
+    things: [['jelly', 18, 26], ['crab', 20, 29], ['jelly', 25, 17], ['eel', 9, 14], ['cache', 4, 8, { n: 80, id: 'belfry' }], ['orb', 12, 29], ['orb', 26, 29], ['orb', 14, 19], ['orb', 26, 19], ['orb', 25, 12], ['chest', 6, 8, { give: ['relic', 'chime'], id: 'rchime' }]]
   },
   causeway: {
     n: 'The Broken Aqueduct', region: 'sea', at: [740, -17], size: [60, 17], open: 'LR', biome: 'sea',
     shape: [['E', 7, 13, 15, 2], ['K', 7, 14, 15], ['S', 13, 4, 2, 7], ['S', 34, 5, 3, 8], ['E', 41, 13, 12, 2], ['K', 41, 14, 12], ['S', 46, 11, 2, 2]],
-    things: [['eel', 18, 7], ['crab', 28, 12], ['jelly', 31, 6], ['jelly', 44, 7], ['shards', 35, 4], ['orb', 4, 12], ['orb', 25, 12], ['orb', 39, 12], ['orb', 56, 12]]
+    things: [['eel', 18, 7], ['crab', 28, 12], ['jelly', 31, 6], ['jelly', 44, 7], ['chest', 35, 4, { give: ['trinket', 'comb'], id: 'tcomb' }], ['orb', 4, 12], ['orb', 25, 12], ['orb', 39, 12], ['orb', 56, 12]]
   },
   ropes: {
     n: 'Where the Ropes Hang', region: 'sea', at: [800, -17], size: [30, 17], open: 'LR', biome: 'sea', map: 'A',
@@ -748,12 +970,12 @@ const ROOMS = {
   slag: {
     n: 'The Slag Road', region: 'ash', at: [930, -19], size: [60, 17], open: 'LR', biome: 'ash',
     shape: [['L', 9, 13, 6, 2], ['S', 19, 11, 5, 2], ['L', 27, 13, 11, 2], ['P', 31, 10, 3], ['S', 42, 10, 4, 3], ['L', 46, 13, 4, 2], ['E', 52, 0, 4, 2], ['S', 50, 2, 2, 6], ['S', 56, 2, 2, 6]],
-    things: [['fuse', 17, 12], ['hound', 22, 10], ['vent', 25, 12], ['shards', 32, 9], ['hound', 40, 12], ['fuse', 44, 9], ['brazier', 4, 12], ['brazier', 18, 12], ['brazier', 39, 12], ['brazier', 57, 12]]
+    things: [['fuse', 17, 12], ['hound', 22, 10], ['vent', 25, 12], ['chest', 32, 9, { give: ['trinket', 'gear'], id: 'tgear' }], ['hound', 40, 12], ['fuse', 44, 9], ['brazier', 4, 12], ['brazier', 18, 12], ['brazier', 39, 12], ['brazier', 57, 12]]
   },
   hearth: {
     n: 'The Last Hearth', region: 'ash', at: [990, -19], size: [30, 17], open: 'LR', biome: 'ash', map: 'A',
     shape: [['E', 4, 13, 5, 4], ['P', 4, 13, 5], ['P', 5, 16, 3], ['C', 4, 13, 5, 1, 'cold']],
-    things: [['altar', 13, 12, { id: 'hearth' }], ['npc', 17, 12, { npc: 'bram' }], ['npc', 23, 12, { npc: 'mags' }], ['brazier', 11, 12], ['brazier', 20, 12], ['hint', 6, 12, { t: 'slam' }], ['brazier', 27, 12]]
+    things: [['altar', 13, 12, { id: 'hearth' }], ['npc', 17, 12, { npc: 'bram' }], ['npc', 23, 12, { npc: 'mags' }], ['brazier', 11, 12], ['brazier', 20, 12], ['hint', 6, 12, { t: 'slam' }], ['brazier', 27, 12], ['npc', 9, 12, { npc: 'collector' }]]
   },
   coldstore: {
     n: 'The Cold Store', region: 'ash', at: [990, -2], size: [30, 17], biome: 'ash', secret: 1,
@@ -768,7 +990,7 @@ const ROOMS = {
   cellar: {
     n: 'The Slag Cellar', region: 'ash', at: [1020, -2], size: [60, 17], biome: 'ash', secret: 1,
     shape: [['E', 50, 0, 4, 2], ['P', 50, 3, 4], ['P', 45, 6, 4], ['P', 50, 9, 4], ['L', 34, 13, 10, 2], ['A', 37, 10, 3], ['S', 28, 11, 4, 2], ['L', 14, 13, 12, 2], ['A', 18, 10, 3]],
-    things: [['fuse', 46, 12], ['kiln', 30, 10], ['fuse', 11, 12], ['chest', 5, 12, { give: ['bone', 'emberHands'], id: 'emberHands' }], ['cache', 8, 12, { n: 70, id: 'cellar' }], ['brazier', 3, 12], ['brazier', 27, 12], ['brazier', 55, 12]]
+    things: [['fuse', 46, 12], ['kiln', 30, 10], ['fuse', 11, 12], ['chest', 5, 12, { give: ['bone', 'emberHands'], id: 'emberHands' }], ['cache', 8, 12, { n: 70, id: 'cellar' }], ['brazier', 3, 12], ['brazier', 27, 12], ['brazier', 55, 12], ['chest', 10, 12, { give: ['relic', 'heart'], id: 'rheart' }]]
   },
   anvil: {
     n: 'The Silent Anvil', region: 'ash', at: [1080, -19], size: [30, 17], open: 'L', biome: 'ash',
@@ -788,11 +1010,11 @@ const ROOMS = {
   crucible: {
     n: 'The Crucible', region: 'ash', at: [1110, 15], size: [60, 17], open: 'LR', biome: 'ash',
     shape: [['L', 8, 13, 9, 2], ['A', 11, 10, 3], ['S', 17, 11, 4, 2], ['L', 25, 13, 14, 2], ['S', 43, 10, 5, 3], ['L', 48, 13, 6, 2]],
-    things: [['fuse', 6, 12], ['vent', 19, 10], ['hound', 23, 12], ['mover', 25, 12, { to: 36, w: 3, sp: 42 }], ['shards', 32, 8], ['kiln', 45, 9], ['fuse', 41, 12], ['hound', 56, 12], ['brazier', 4, 12], ['brazier', 22, 12], ['brazier', 40, 12], ['brazier', 57, 12]]
+    things: [['fuse', 6, 12], ['vent', 19, 10], ['hound', 23, 12], ['mover', 25, 12, { to: 36, w: 3, sp: 42 }], ['shards', 32, 8], ['chest', 46, 9, { give: ['weapon', 'maul'], id: 'wmaul' }], ['kiln', 45, 9], ['fuse', 41, 12], ['hound', 56, 12], ['brazier', 4, 12], ['brazier', 22, 12], ['brazier', 40, 12], ['brazier', 57, 12]]
   },
   quench: {
     n: 'The Quenching Pool', region: 'ash', at: [1170, 15], size: [30, 17], open: 'LR', biome: 'ash', map: 'A',
-    shape: [['E', 18, 13, 6, 3], ['W', 18, 13, 6, 3]],
+    shape: [['E', 18, 13, 6, 4], ['W', 18, 13, 6, 3]],
     things: [['altar', 11, 12, { id: 'quench' }], ['brazier', 6, 12], ['brazier', 15, 12], ['urn', 4, 12], ['urn', 26, 12]]
   },
   forge: {
@@ -808,7 +1030,7 @@ const ROOMS = {
   chimneys: {
     n: 'The Chimney Tops', region: 'ash', sky: 1, at: [930, -36], size: [60, 17], biome: 'ash', secret: 1,
     shape: [['E', 52, 13, 4, 4], ['P', 52, 13, 4], ['S', 36, 10, 6, 3], ['L', 18, 13, 14, 2], ['A', 27, 10, 3], ['A', 21, 8, 3], ['S', 5, 9, 9, 4]],
-    things: [['hound', 46, 12], ['fuse', 39, 9], ['chest', 8, 8, { give: ['bone', 'chainSpine'], id: 'chainSpine' }], ['fragment', 11, 8, { id: 'chimneys' }], ['memory', 33, 12, { id: 'chimney' }], ['cache', 3, 12, { n: 60, id: 'chimneys' }], ['brazier', 49, 12], ['brazier', 34, 12], ['brazier', 6, 8]]
+    things: [['hound', 46, 12], ['fuse', 39, 9], ['chest', 8, 8, { give: ['bone', 'chainSpine'], id: 'chainSpine' }], ['fragment', 11, 8, { id: 'chimneys' }], ['memory', 33, 12, { id: 'chimney' }], ['cache', 3, 12, { n: 60, id: 'chimneys' }], ['brazier', 49, 12], ['brazier', 34, 12], ['brazier', 6, 8], ['chest', 13, 8, { give: ['relic', 'nail'], id: 'rnail' }]]
   },
   // ---- the Frozen Reliquary ----
   rimegate: {
@@ -829,17 +1051,17 @@ const ROOMS = {
   cloister: {
     n: 'The Cloister of Candles', region: 'frost', at: [1360, 13], size: [30, 17], open: 'LR', biome: 'frost', map: 'A',
     shape: [],
-    things: [['altar', 13, 12, { id: 'cloister' }], ['npc', 8, 12, { npc: 'pell' }], ['npc', 20, 12, { npc: 'quill' }], ['candle', 5, 12], ['candle', 11, 12], ['candle', 17, 12], ['candle', 24, 12]]
+    things: [['altar', 13, 12, { id: 'cloister' }], ['npc', 8, 12, { npc: 'pell' }], ['npc', 20, 12, { npc: 'quill' }], ['candle', 5, 12], ['candle', 11, 12], ['candle', 17, 12], ['candle', 24, 12], ['npc', 26, 12, { npc: 'collector' }]]
   },
   crevasse: {
     n: 'The Blue Crevasse', region: 'frost', at: [1390, 13], size: [30, 34], open: 'R', biome: 'frost',
-    shape: [['E', 0, 9, 2, 4], ['S', 0, 13, 9, 2], ['P', 13, 11, 4], ['S', 21, 13, 9, 2], ['E', 28, 9, 2, 4], ['I', 26, 9, 2, 4, 'nave'], ['P', 18, 16, 3], ['S', 11, 18, 6, 1], ['G', 11, 18, 6], ['P', 21, 20, 4], ['S', 3, 22, 7, 1], ['P', 12, 25, 4], ['E', 0, 26, 2, 4], ['I', 0, 26, 2, 4, 'store']],
-    things: [['owl', 15, 8], ['acolyte', 6, 18], ['owl', 24, 24], ['hint', 24, 12, { t: 'breath' }], ['shards', 14, 10], ['candle', 5, 12], ['candle', 23, 12], ['candle', 14, 17], ['candle', 5, 21], ['candle', 8, 29], ['candle', 25, 29]]
+    shape: [['E', 0, 9, 2, 4], ['S', 0, 13, 9, 2], ['P', 13, 11, 4], ['S', 21, 13, 9, 2], ['E', 28, 9, 2, 4], ['I', 26, 9, 2, 4, 'nave'], ['P', 18, 16, 3], ['S', 11, 18, 6, 1], ['G', 11, 18, 6], ['P', 21, 20, 4], ['S', 3, 22, 7, 1], ['P', 12, 25, 4], ['E', 0, 26, 2, 4], ['I', 0, 26, 2, 4, 'store'], ['E', 14, 30, 4, 4], ['P', 14, 30, 4], ['P', 14, 32, 4]],
+    things: [['owl', 15, 8], ['acolyte', 6, 18], ['owl', 24, 24], ['hint', 24, 12, { t: 'breath' }], ['chest', 14, 10, { give: ['trinket', 'marble'], id: 'tmarble' }], ['candle', 5, 12], ['candle', 23, 12], ['candle', 14, 17], ['candle', 5, 21], ['candle', 8, 29], ['candle', 25, 29]]
   },
   store: {
     n: 'The Room Nobody Counted', region: 'frost', at: [1360, 30], size: [30, 17], open: 'R', biome: 'frost', secret: 1,
     shape: [['S', 5, 11, 6, 2], ['G', 12, 13, 12]],
-    things: [['chest', 7, 10, { give: ['charm', 'lungs'], id: 'lungs' }], ['fragment', 14, 12, { id: 'store' }], ['cache', 4, 12, { n: 80, id: 'store' }], ['icicle', 18, 2], ['candle', 10, 10], ['candle', 25, 12]]
+    things: [['chest', 7, 10, { give: ['charm', 'lungs'], id: 'lungs' }], ['fragment', 14, 12, { id: 'store' }], ['cache', 4, 12, { n: 80, id: 'store' }], ['icicle', 18, 2], ['candle', 10, 10], ['candle', 25, 12], ['chest', 2, 12, { give: ['relic', 'glass'], id: 'rglass' }]]
   },
   font: {
     n: 'The Mouth of the Abyss', region: 'frost', at: [1420, 30], size: [30, 17], open: 'L', biome: 'frost',
@@ -854,7 +1076,7 @@ const ROOMS = {
   tower: {
     n: 'The Tower Without Bells', region: 'frost', at: [1480, -4], size: [30, 34], open: 'L', biome: 'frost',
     shape: [['E', 28, 9, 2, 4], ['E', 12, 0, 5, 2], ['P', 12, 3, 5], ['P', 10, 8, 4], ['P', 4, 11, 4], ['S', 20, 13, 10, 2], ['S', 10, 14, 6, 1], ['P', 3, 16, 4], ['S', 10, 19, 8, 1], ['G', 10, 19, 8], ['P', 22, 21, 4], ['S', 13, 24, 7, 1], ['G', 13, 24, 7], ['P', 6, 27, 4]],
-    things: [['acolyte', 23, 26], ['owl', 8, 21], ['mimic', 15, 18], ['owl', 20, 8], ['shards', 5, 10], ['candle', 4, 29], ['candle', 25, 29], ['candle', 16, 23], ['candle', 12, 13], ['candle', 25, 12]]
+    things: [['acolyte', 23, 26], ['owl', 8, 21], ['mimic', 15, 18], ['owl', 20, 8], ['chest', 5, 10, { give: ['relic', 'candle'], id: 'rcandle' }], ['candle', 4, 29], ['candle', 25, 29], ['candle', 16, 23], ['candle', 12, 13], ['candle', 25, 12]]
   },
   rookery: {
     n: 'The Rookery', region: 'frost', sky: 1, at: [1480, -21], size: [30, 17], biome: 'frost', secret: 1,
@@ -895,22 +1117,22 @@ const ROOMS = {
   undercroft: {
     n: 'Where the Candles Are Kept', region: 'soul', at: [1700, 11], size: [60, 17], biome: 'soul', secret: 1,
     shape: [['E', 52, 0, 4, 2], ['P', 52, 3, 4], ['P', 47, 6, 4], ['P', 52, 9, 4], ['S', 30, 2, 2, 7], ['Y', 30, 9, 2, 4, 0], ['E', 14, 13, 10, 2], ['K', 14, 14, 10], ['Y', 17, 12, 4, 1, 1]],
-    things: [['warden', 42, 12], ['chorister', 19, 7], ['chest', 5, 12, { give: ['bone', 'goldHands'], id: 'goldHands' }], ['memory', 9, 12, { id: 'promise' }], ['cache', 27, 12, { n: 90, id: 'under' }], ['candle', 3, 12], ['candle', 12, 12], ['candle', 35, 12], ['candle', 38, 12], ['candle', 46, 12], ['candle', 57, 12]]
+    things: [['warden', 42, 12], ['chorister', 19, 7], ['chest', 5, 12, { give: ['bone', 'goldHands'], id: 'goldHands' }], ['memory', 9, 12, { id: 'promise' }], ['cache', 27, 12, { n: 90, id: 'under' }], ['candle', 3, 12], ['candle', 12, 12], ['candle', 35, 12], ['candle', 38, 12], ['candle', 46, 12], ['candle', 57, 12], ['chest', 24, 12, { give: ['relic', 'halo'], id: 'rhalo' }]]
   },
   candlehall: {
     n: 'The Last Candle', region: 'soul', at: [1760, -6], size: [30, 17], open: 'LR', biome: 'soul', map: 'A',
     shape: [],
-    things: [['altar', 13, 12, { id: 'candlehall' }], ['npc', 8, 12, { npc: 'oriel' }], ['npc', 20, 12, { npc: 'tithe' }], ['candle', 5, 12], ['candle', 11, 12], ['candle', 17, 12], ['candle', 24, 12]]
+    things: [['altar', 13, 12, { id: 'candlehall' }], ['npc', 8, 12, { npc: 'oriel' }], ['npc', 20, 12, { npc: 'tithe' }], ['candle', 5, 12], ['candle', 11, 12], ['candle', 17, 12], ['candle', 24, 12], ['npc', 26, 12, { npc: 'collector' }]]
   },
   crossing: {
     n: 'The Crossing', region: 'soul', at: [1790, -6], size: [30, 34], open: 'R', biome: 'soul',
     shape: [['E', 0, 9, 2, 4], ['S', 0, 13, 9, 2], ['P', 13, 11, 4], ['S', 21, 13, 9, 2], ['E', 28, 9, 2, 4], ['S', 25, 2, 2, 7], ['Y', 25, 9, 2, 4, 0], ['P', 18, 16, 3], ['S', 11, 18, 6, 1], ['P', 21, 20, 4], ['S', 3, 22, 7, 1], ['P', 12, 25, 4], ['E', 0, 26, 2, 4], ['S', 2, 22, 1, 1], ['Y', 3, 23, 2, 7, 0]],
-    things: [['censer', 15, 8], ['warden', 13, 17], ['chorister', 24, 24], ['hint', 23, 12, { t: 'shift' }], ['shards', 14, 10], ['candle', 5, 12], ['candle', 22, 12], ['candle', 7, 21], ['candle', 8, 29], ['candle', 25, 29]]
+    things: [['censer', 15, 8], ['warden', 13, 17], ['chorister', 24, 24], ['hint', 23, 12, { t: 'shift' }], ['chest', 14, 10, { give: ['trinket', 'beads'], id: 'tbeads' }], ['candle', 5, 12], ['candle', 22, 12], ['candle', 7, 21], ['candle', 8, 29], ['candle', 25, 29]]
   },
   toyroom: {
     n: 'A Very Small Room', region: 'soul', at: [1760, 11], size: [30, 17], open: 'R', biome: 'soul', secret: 1,
     shape: [['S', 5, 11, 6, 2]],
-    things: [['toyCrown', 8, 10, { id: 'toyCrown' }], ['fragment', 13, 12, { id: 'toyroom' }], ['memory', 17, 12, { id: 'crown' }], ['cache', 4, 12, { n: 60, id: 'toyroom' }], ['candle', 10, 10], ['candle', 22, 12]]
+    things: [['toyCrown', 8, 10, { id: 'toyCrown' }], ['fragment', 13, 12, { id: 'toyroom' }], ['memory', 17, 12, { id: 'crown' }], ['cache', 4, 12, { n: 60, id: 'toyroom' }], ['candle', 10, 10], ['candle', 22, 12], ['chest', 15, 12, { give: ['relic', 'purse'], id: 'rpurse' }]]
   },
   mirror: {
     n: 'The Mirror', region: 'soul', at: [1820, 11], size: [30, 17], open: 'L', biome: 'soul',
@@ -925,7 +1147,7 @@ const ROOMS = {
   ascent: {
     n: 'The Stair That Is Not There', region: 'soul', at: [1880, -23], size: [30, 34], open: 'L', biome: 'soul',
     shape: [['E', 28, 9, 2, 4], ['E', 12, 0, 5, 2], ['P', 12, 3, 5], ['P', 8, 7, 4], ['S', 20, 13, 10, 2], ['Y', 5, 26, 5, 1, 0], ['Y', 13, 23, 5, 1, 1], ['Y', 20, 20, 5, 1, 0], ['S', 11, 17, 6, 1], ['Y', 3, 14, 5, 1, 1], ['Y', 11, 11, 5, 1, 0]],
-    things: [['warden', 20, 29], ['chorister', 18, 19], ['censer', 8, 20], ['censer', 18, 7], ['shards', 9, 6], ['candle', 5, 29], ['candle', 25, 29], ['candle', 13, 16], ['candle', 25, 12]]
+    things: [['warden', 20, 29], ['chorister', 18, 19], ['censer', 8, 20], ['censer', 18, 7], ['chest', 9, 6, { give: ['trinket', 'spoon'], id: 'tspoon' }], ['candle', 5, 29], ['candle', 25, 29], ['candle', 13, 16], ['candle', 25, 12]]
   },
   eveningloft: {
     n: 'Above the Evening', region: 'soul', sky: 1, at: [1880, -40], size: [30, 17], biome: 'soul', secret: 1,
@@ -953,21 +1175,554 @@ const ROOMS = {
     things: [['soulheart', 17, 11, { id: 'heart' }], ['candle', 5, 12], ['candle', 9, 12], ['candle', 25, 12]]
   }
 };
+// ---------- the world expansion. Tier 1, the outer wilds: the Mossmere Grottos (rooms 88 to 98), under the Well of Boards ----------
+// act: the room exists only from that act on. showOnMap: false keeps a room off every map (boss arenas, inner rooms).
+// A mover with "up" is a lift. Door ids starting act2 or act3 open in that act. A target opens its door when something thrown hits it.
+Object.assign(ROOMS, {
+  mosswell: {
+    n: 'The Mossy Well', region: 'moss', at: [88, 51], size: [44, 56], open: 'LR', biome: 'moss',
+    shape: [['E', 11, 0, 4, 2], ['P', 11, 0, 4], ['P', 11, 2, 4], ['S', 2, 8, 6, 2], ['S', 30, 12, 12, 2], ['P', 22, 15, 4], ['S', 16, 24, 26, 2], ['E', 42, 20, 2, 4], ['S', 2, 32, 7, 2], ['S', 30, 36, 12, 2], ['P', 22, 40, 4], ['S', 2, 44, 6, 2], ['E', 22, 52, 4, 4], ['P', 22, 52, 4], ['P', 22, 54, 4], ['S', 34, 50, 4, 2]],
+    things: [['mover', 11, 51, { w: 3, up: 48, sp: 90 }], ['glow', 5, 7], ['glow', 36, 11], ['moth', 30, 18], ['glow', 26, 23], ['sporeling', 30, 23], ['memory', 5, 31, { id: 'surveyor' }], ['glow', 4, 31], ['moth', 34, 30], ['crawler', 36, 35], ['glow', 38, 35], ['glow', 5, 43], ['crawler', 30, 51], ['glow', 18, 51], ['hint', 16, 51, { t: 'drop' }], ['glow', 40, 51]]
+  },
+  dripcave: {
+    n: 'The Dripping Gallery', region: 'moss', at: [58, 90], size: [30, 17], open: 'LR', biome: 'moss',
+    shape: [['S', 8, 11, 4, 2], ['E', 15, 13, 3, 2], ['K', 15, 14, 3], ['P', 19, 10, 4], ['S', 24, 11, 3, 2]],
+    things: [['glow', 4, 12], ['sporeling', 10, 10], ['moth', 18, 6], ['crawler', 22, 12], ['glow', 25, 10], ['urn', 27, 12]]
+  },
+  sporeden: {
+    n: 'The Spore Den', region: 'moss', at: [28, 90], size: [30, 17], open: 'R', biome: 'moss',
+    shape: [['E', 3, 13, 4, 4], ['S', 16, 11, 4, 2], ['S', 11, 9, 4, 4], ['P', 22, 9, 3]],
+    things: [['glow', 9, 12], ['snapper', 21, 12], ['sporeling', 25, 12], ['chest', 12, 8, { give: ['relic', 'lichen'], id: 'rlichen' }], ['glow', 14, 8], ['moth', 6, 6]]
+  },
+  rootbridge: {
+    n: 'The Rootbridge Hall', region: 'moss', at: [0, 107], size: [92, 26], open: 'R', biome: 'moss',
+    shape: [['E', 31, 0, 4, 2], ['E', 20, 22, 52, 2], ['K', 20, 23, 52], ['S', 10, 20, 4, 2], ['S', 14, 18, 4, 4], ['S', 18, 17, 11, 1], ['S', 31, 17, 14, 1], ['S', 47, 17, 13, 1], ['S', 62, 17, 10, 1], ['S', 72, 18, 4, 4], ['S', 76, 20, 4, 2], ['P', 36, 13, 5], ['P', 52, 14, 4]],
+    things: [['glow', 5, 21], ['glow', 23, 16], ['mossback', 38, 16], ['moth', 44, 9], ['glow', 53, 16], ['mossback', 54, 16], ['moth', 64, 10], ['glow', 67, 16], ['cache', 38, 12, { n: 30, id: 'bridge' }], ['glow', 84, 21], ['crawler', 84, 21], ['hint', 14, 17, { t: 'jump' }]]
+  },
+  sunkenstep: {
+    n: 'The Sunken Step', region: 'moss', at: [92, 107], size: [30, 26], open: 'L', biome: 'moss',
+    shape: [['E', 18, 0, 4, 2], ['P', 18, 0, 4], ['S', 6, 15, 5, 2], ['P', 10, 10, 3], ['S', 24, 18, 4, 4]],
+    things: [['mover', 18, 21, { w: 3, up: 20, sp: 80 }], ['glow', 8, 14], ['moth', 9, 7], ['sporeling', 25, 17], ['glow', 4, 21], ['urn', 13, 21]]
+  },
+  glowroot: {
+    n: 'The Glowroot Tunnels', region: 'moss', at: [132, 62], size: [60, 17], open: 'LR', biome: 'moss',
+    shape: [['S', 9, 11, 5, 2], ['P', 16, 9, 3], ['E', 22, 13, 3, 2], ['K', 22, 14, 3], ['S', 27, 11, 6, 2], ['P', 30, 7, 4], ['S', 34, 5, 6, 1], ['S', 42, 11, 4, 2], ['B', 58, 9, 2, 4, 'mothwall']],
+    things: [['glow', 5, 12], ['sporeling', 11, 10], ['moth', 20, 6], ['crawler', 29, 10], ['cache', 36, 4, { n: 35, id: 'glowroot' }], ['glow', 37, 4], ['snapper', 44, 10], ['moth', 50, 6], ['glow', 53, 12], ['urn', 56, 12]]
+  },
+  mothloft: {
+    n: 'The Moth Loft', region: 'moss', at: [192, 62], size: [30, 17], open: 'L', biome: 'moss', secret: 1,
+    shape: [['P', 14, 10, 3], ['S', 20, 8, 8, 5]],
+    things: [['glow', 6, 12], ['mural', 10, 12, { npc: 'rootmural' }], ['moth', 16, 5], ['chest', 23, 7, { give: ['trinket', 'thimble'], id: 'tthimble' }], ['glow', 25, 7]]
+  },
+  lanternpool: {
+    n: 'The Lantern Pool', region: 'moss', at: [132, 90], size: [30, 17], open: 'LR', biome: 'moss',
+    shape: [['S', 6, 11, 2, 2], ['S', 24, 11, 2, 2]],
+    things: [['altar', 15, 12, { id: 'mosspool' }], ['npc', 9, 12, { npc: 'surveyor' }], ['lamp', 12, 12], ['lamp', 19, 12], ['glow', 4, 10], ['glow', 26, 10], ['glow', 22, 12]]
+  },
+  shellroad: {
+    n: 'The Shell Road', region: 'moss', at: [162, 90], size: [60, 17], open: 'LR', biome: 'moss',
+    shape: [['S', 14, 11, 6, 2], ['E', 24, 13, 3, 2], ['K', 24, 14, 3], ['P', 40, 11, 3], ['P', 44, 9, 3], ['S', 48, 8, 10, 1], ['D', 47, 4, 1, 4, 'mossTgt'], ['S', 47, 3, 11, 1]],
+    things: [['glow', 6, 12], ['mossback', 10, 12], ['glow', 17, 10], ['mossback', 34, 12], ['crawler', 30, 12], ['target', 31, 3, { door: 'mossTgt' }], ['cache', 53, 7, { n: 45, id: 'shellroad' }], ['glow', 55, 7], ['moth', 42, 5], ['glow', 38, 12], ['hint', 28, 12, { t: 'attack' }]]
+  },
+  mossden: {
+    n: "Old Mossback's Den", region: 'moss', at: [222, 90], size: [30, 17], open: 'LR', biome: 'moss', showOnMap: false,
+    shape: [['D', 1, 9, 1, 4, 'mossL'], ['D', 28, 9, 1, 4, 'mossL']],
+    things: [['ambush', 6, 12, { door: 'mossL', free: 1, foes: [['mossback', 20, 1], ['crawler', 10], ['crawler', 25]] }], ['glow', 4, 12], ['glow', 15, 12], ['glow', 26, 12]]
+  },
+  mossheart: {
+    n: 'The Heart of the Moss', region: 'moss', at: [252, 90], size: [28, 17], open: 'LR', biome: 'moss',
+    shape: [['E', 12, 13, 4, 4], ['P', 12, 14, 4], ['P', 12, 16, 4], ['D', 12, 13, 4, 1, 'act2moss'], ['S', 19, 11, 4, 2]],
+    things: [['altar', 6, 12, { id: 'mossheart' }], ['lamp', 4, 12], ['glow', 18, 12], ['glow', 20, 10], ['urn', 21, 10], ['lamp', 25, 12]]
+  },
+  sealedhollow: {
+    n: 'The Sealed Hollow', region: 'moss', at: [252, 107], size: [28, 17], open: '', biome: 'moss', act: 2,
+    shape: [['E', 12, 0, 4, 2], ['P', 12, 1, 4], ['P', 9, 3, 3], ['P', 12, 5, 4], ['P', 9, 7, 3], ['P', 12, 9, 4], ['P', 9, 11, 3]],
+    things: [['glow', 5, 12], ['chest', 21, 12, { give: ['relic', 'mossglass'], id: 'rmossglass' }], ['glow', 23, 12], ['mural', 4, 12, { npc: 'sealmural' }]]
+  },
+  // ---------- Hallowmere, the city of the dead (phase 1). It sits on top of the graveyard and is drawn on the graveyard map ----------
+  // It starts empty. Tombs with { home } light up, and their people appear, once they are found out in the wilds (HOMES in npcs.js)
+  hmwest: {
+    n: "The Mourners' Gate", at: [0, -34], size: [30, 51], open: 'L', biome: 'city', sky: 1, town: 'Hallowmere',
+    shape: [['E', 28, 26, 2, 4], ['S', 18, 30, 12, 2], ['E', 22, 47, 3, 4], ['P', 9, 45, 4], ['P', 4, 43, 4], ['P', 9, 41, 4], ['P', 4, 39, 4], ['P', 9, 37, 4], ['P', 4, 35, 4], ['P', 9, 33, 4], ['P', 13, 31, 4]],
+    things: [['plaque', 22, 29, { npc: 'hmsign' }], ['lamp', 27, 29], ['lamp', 19, 29], ['tomb', 17, 46], ['lamp', 2, 46], ['lamp', 26, 46], ['hint', 23, 46, { t: 'drop' }]]
+  },
+  hmlow: {
+    n: 'Hallowmere, the Low Street', at: [30, -34], size: [60, 34], open: 'LR', biome: 'city', sky: 1, town: 'Hallowmere',
+    shape: [['S', 14, 18, 30, 2], ['P', 9, 28, 4], ['P', 4, 26, 4], ['P', 9, 24, 4], ['P', 4, 22, 4], ['P', 9, 20, 4], ['P', 47, 20, 4], ['P', 51, 22, 4], ['P', 47, 24, 4], ['P', 51, 26, 4], ['P', 47, 28, 4],
+      ['P', 16, 14, 3], ['P', 14, 10, 3], ['S', 2, 6, 11, 2], ['B', 7, 2, 2, 4, 'hmsecret'], ['P', 3, 4, 3], ['P', 3, 2, 3], ['E', 3, 0, 3, 2], ['P', 3, 0, 3]],
+    things: [['tomb', 20, 29, { home: 'mourner' }], ['npc', 24, 29, { npc: 'mourner', home: 'mourner' }], ['tomb', 31, 29], ['tomb', 40, 29], ['tomb', 21, 17], ['tomb', 36, 17],
+      ['lamp', 3, 29], ['lamp', 15, 29], ['lamp', 28, 17], ['lamp', 45, 29], ['lamp', 56, 29], ['lamp', 11, 5]]
+  },
+  hmwell: {
+    n: 'The Well Square', at: [90, -34], size: [30, 34], open: 'LR', biome: 'city', sky: 1, town: 'Hallowmere',
+    shape: [['E', 13, 30, 3, 4], ['P', 13, 30, 3], ['P', 13, 32, 3]],
+    things: [['altar', 5, 29, { id: 'hallow' }], ['npc', 9, 29, { npc: 'sorrel' }], ['well', 14, 29], ['lamp', 19, 29], ['tomb', 23, 29], ['lamp', 27, 29]]
+  },
+  hmhigh: {
+    n: 'Hallowmere, the High Street', at: [120, -34], size: [60, 34], open: 'LR', biome: 'city', sky: 1, town: 'Hallowmere',
+    shape: [['S', 10, 18, 26, 2], ['P', 5, 28, 3], ['P', 2, 26, 3], ['P', 5, 24, 3], ['P', 2, 22, 3], ['P', 6, 20, 3], ['P', 38, 20, 3], ['P', 41, 22, 3], ['P', 38, 24, 3], ['P', 41, 26, 3], ['P', 38, 28, 3]],
+    things: [['tomb', 14, 29, { home: 'keeper' }], ['npc', 18, 29, { npc: 'keeper', home: 'keeper' }], ['tomb', 25, 29, { home: 'mason' }], ['npc', 29, 29, { npc: 'mason', home: 'mason' }], ['tomb', 49, 29, { home: 'surveyor' }], ['npc', 53, 29, { npc: 'surveyor', home: 'surveyor' }],
+      ['tomb', 16, 17], ['tomb', 30, 17], ['plaque', 57, 29, { npc: 'stairbar', not: 'door.stairDoor' }], ['lamp', 9, 29], ['lamp', 22, 17], ['lamp', 36, 29], ['lamp', 45, 29]]
+  },
+  hmstair: {
+    n: 'The Lantern Stair', at: [180, -34], size: [30, 34], open: 'L', biome: 'city', town: 'Hallowmere',
+    shape: [['D', 2, 26, 1, 4, 'stairDoor'], ['E', 28, 8, 2, 4], ['D', 27, 8, 1, 4, 'galeGate'], ['S', 26, 12, 2, 2], ['P', 19, 28, 3], ['P', 23, 26, 3], ['P', 19, 24, 3], ['P', 23, 22, 3], ['P', 19, 20, 3], ['P', 23, 18, 3], ['P', 19, 16, 3], ['P', 23, 14, 3]],
+    things: [['lever', 6, 29, { door: 'stairDoor' }], ['stair', 13, 29, { id: 'hm' }], ['lamp', 4, 29], ['lamp', 26, 29], ['lever', 26, 11, { door: 'galeGate' }], ['plaque', 24, 13, { npc: 'galenote' }]]
+  },
+  hmnames: {
+    n: 'The Hall of Names', at: [30, -51], size: [30, 17], biome: 'city', secret: 1, town: 'Hallowmere',
+    shape: [['E', 3, 13, 3, 4], ['P', 3, 13, 3], ['P', 3, 15, 3]],
+    things: [['mural', 13, 12, { npc: 'queuemural' }], ['memory', 8, 12, { id: 'queue' }], ['chest', 22, 12, { give: ['relic', 'ledger'], id: 'rledger' }], ['lamp', 17, 12], ['lamp', 27, 12]]
+  },
+  // ---------- the Marrow Quarry (rooms 99 to 109), east of the Heart of the Moss. Its far end is the bottom of the Lantern Stair ----------
+  qmouth: {
+    n: 'The Quarry Mouth', region: 'quarry', at: [280, 90], size: [40, 17], open: 'LR', biome: 'quarry',
+    shape: [['S', 14, 11, 5, 2], ['E', 30, 13, 3, 4], ['P', 30, 14, 3], ['P', 30, 16, 3]],
+    things: [['npc', 6, 12, { npc: 'surveyor' }], ['lamp', 3, 12], ['lamp', 25, 12], ['crawler', 22, 12], ['urn', 16, 10], ['hint', 31, 12, { t: 'drop' }]]
+  },
+  qcut: {
+    n: 'The Cutting Floor', region: 'quarry', at: [320, 73], size: [60, 34], open: 'LR', biome: 'quarry',
+    shape: [['E', 22, 30, 14, 2], ['K', 22, 31, 14], ['S', 40, 22, 18, 2], ['S', 46, 14, 12, 2], ['P', 38, 28, 3], ['P', 35, 26, 3], ['P', 37, 24, 3], ['P', 43, 20, 3], ['P', 40, 18, 3], ['P', 43, 16, 3]],
+    things: [['mover', 20, 29, { w: 3, to: 33, sp: 55 }], ['crawler', 8, 29], ['pickwight', 14, 29], ['pickwight', 52, 21], ['wisp', 29, 22], ['chest', 54, 13, { give: ['relic', 'chisel'], id: 'rchisel' }], ['lamp', 3, 29], ['lamp', 38, 29], ['urn', 50, 29], ['lamp', 56, 21]]
+  },
+  qlift: {
+    n: 'The Hoist', region: 'quarry', at: [380, 60], size: [30, 47], open: 'LR', biome: 'quarry',
+    shape: [['E', 28, 9, 2, 4], ['S', 16, 13, 14, 2]],
+    things: [['mover', 12, 42, { w: 4, up: 30, sp: 80 }], ['lamp', 3, 42], ['lamp', 24, 42], ['wisp', 21, 30], ['pickwight', 21, 42], ['urn', 25, 12], ['lamp', 19, 12]]
+  },
+  qridge: {
+    n: 'The Rib Ridge', region: 'quarry', at: [410, 60], size: [60, 17], open: 'LR', biome: 'quarry',
+    shape: [['S', 8, 11, 4, 2], ['E', 20, 13, 3, 4], ['P', 26, 9, 4], ['S', 36, 11, 6, 2], ['P', 44, 9, 4]],
+    things: [['pickwight', 14, 12], ['archer', 39, 10], ['crawler', 52, 12], ['cache', 45, 8, { n: 25, id: 'ridge' }], ['lamp', 3, 12], ['lamp', 56, 12], ['urn', 30, 12]]
+  },
+  qstair: {
+    n: 'The Quarry Stair', region: 'quarry', at: [470, 60], size: [30, 17], open: 'L', biome: 'quarry',
+    shape: [],
+    things: [['altar', 6, 12, { id: 'quarry' }], ['stair', 18, 12, { id: 'quarry' }], ['lamp', 3, 12], ['lamp', 25, 12]]
+  },
+  qdeep: {
+    n: 'The Deep Cut', region: 'quarry', at: [410, 77], size: [40, 30], open: 'LR', biome: 'quarry',
+    shape: [['E', 20, 0, 3, 2], ['E', 5, 26, 3, 4], ['P', 5, 26, 3], ['P', 5, 28, 3], ['B', 34, 22, 2, 4, 'brindle'], ['P', 9, 24, 4], ['P', 13, 22, 4], ['P', 17, 20, 4], ['P', 21, 18, 4]],
+    things: [['pickwight', 14, 25], ['guard', 26, 25], ['lamp', 3, 25], ['lamp', 30, 25], ['cache', 22, 17, { n: 30, id: 'deep' }], ['plaque', 32, 25, { npc: 'rubblenote', not: 'freed.mason' }], ['hint', 6, 25, { t: 'drop' }]]
+  },
+  qbrindle: {
+    n: "Brindle's Rockfall", region: 'quarry', at: [450, 90], size: [30, 17], open: 'L', biome: 'quarry',
+    shape: [['S', 18, 11, 8, 2], ['S', 20, 9, 4, 2]],
+    things: [['npc', 10, 12, { npc: 'mason', not: 'freed.mason' }], ['lamp', 5, 12], ['urn', 14, 12], ['urn', 21, 8]]
+  },
+  qsump: {
+    n: 'The Flooded Sump', region: 'quarry', at: [380, 107], size: [70, 17], open: 'LR', biome: 'quarry',
+    shape: [['E', 6, 13, 24, 2], ['W', 6, 9, 24, 6], ['S', 34, 12, 5, 1], ['P', 35, 10, 3], ['P', 35, 8, 3], ['P', 35, 6, 3], ['P', 35, 4, 3], ['P', 35, 2, 3], ['E', 35, 0, 3, 2], ['P', 35, 0, 3], ['B', 66, 9, 2, 4, 'chapelWall']],
+    things: [['chest', 18, 14, { give: ['trinket', 'pail'], id: 'tpail' }], ['eel', 15, 11], ['pickwight', 50, 12], ['crawler', 60, 12], ['lamp', 41, 12], ['lamp', 63, 12], ['urn', 45, 12], ['lamp', 3, 12]]
+  },
+  qchapel: {
+    n: 'The Fossil Chapel', region: 'quarry', at: [450, 107], size: [30, 17], open: 'L', biome: 'quarry', secret: 1,
+    shape: [],
+    things: [['mural', 12, 12, { npc: 'skullmural' }], ['chest', 21, 12, { give: ['relic', 'fossil'], id: 'rfossil' }], ['lamp', 5, 12], ['lamp', 26, 12]]
+  },
+  qslide: {
+    n: 'The Spoil Slide', region: 'quarry', at: [320, 107], size: [60, 17], open: 'LR', biome: 'quarry',
+    shape: [['S', 10, 11, 6, 2], ['S', 16, 9, 4, 4], ['S', 28, 12, 8, 1], ['E', 38, 13, 3, 2], ['K', 38, 14, 3], ['S', 46, 11, 4, 2]],
+    things: [['crawler', 6, 12], ['pickwight', 24, 12], ['pickwight', 53, 12], ['lamp', 3, 12], ['lamp', 57, 12], ['urn', 31, 11]]
+  },
+  qworks: {
+    n: "The Foreman's Works", region: 'quarry', at: [280, 107], size: [40, 17], open: 'R', biome: 'quarry',
+    shape: [['E', 30, 0, 3, 2], ['P', 30, 1, 3], ['D', 30, 2, 3, 1, 'works'], ['P', 30, 3, 3], ['P', 30, 5, 3], ['P', 30, 7, 3], ['P', 30, 9, 3], ['P', 30, 11, 3], ['D', 37, 9, 1, 4, 'works']],
+    things: [['ambush', 26, 12, { door: 'works', left: 1, free: 1, foes: [['pickwight', 8], ['pickwight', 18], ['crawler', 13]] }], ['cache', 5, 12, { n: 40, id: 'works' }], ['lamp', 3, 12], ['lamp', 35, 12], ['lamp', 20, 12]]
+  },
+  // ---------- Sallowfen (rooms 130 to 140), west of Hallowmere: fog, reeds and willows over a bog ----------
+  fgate: {
+    n: 'The Sallow Gate', region: 'fen', at: [-40, 0], size: [40, 17], open: 'LR', biome: 'fen',
+    shape: [['P', 14, 11, 4], ['S', 24, 11, 4, 2]],
+    things: [['npc', 8, 12, { npc: 'surveyor' }], ['plaque', 31, 12, { npc: 'fennote' }], ['lamp', 4, 12], ['lamp', 20, 12], ['lamp', 36, 12], ['wisp', 26, 6]]
+  },
+  freeds: {
+    n: 'The Reedwalk', region: 'fen', at: [-100, 0], size: [60, 17], open: 'LR', biome: 'fen',
+    shape: [['E', 8, 13, 44, 3], ['W', 8, 13, 44, 3], ['P', 8, 12, 8], ['P', 19, 12, 6], ['P', 28, 12, 6], ['P', 37, 12, 6], ['P', 46, 12, 6], ['E', 54, 13, 3, 4], ['P', 54, 13, 3], ['P', 54, 15, 3]],
+    things: [['bogmaw', 17, 15], ['bogmaw', 35, 15], ['wisp', 24, 6], ['wisp', 44, 5], ['lamp', 4, 12], ['lamp', 58, 12], ['hint', 55, 12, { t: 'drop' }]]
+  },
+  fferry: {
+    n: 'The Drowned Ferry', region: 'fen', at: [-130, 0], size: [30, 17], open: 'LR', biome: 'fen',
+    shape: [['E', 20, 13, 3, 4]],
+    things: [['altar', 8, 12, { id: 'fen' }], ['lamp', 4, 12], ['lamp', 26, 12], ['hint', 21, 12, { t: 'drop' }]]
+  },
+  fwisp: {
+    n: 'The Wisp Hollow', region: 'fen', at: [-190, 0], size: [60, 17], open: 'R', biome: 'fen',
+    shape: [['E', 5, 13, 3, 4], ['P', 14, 11, 4], ['P', 20, 9, 4], ['S', 30, 11, 5, 2], ['P', 37, 9, 4], ['P', 43, 7, 4]],
+    things: [['chest', 45, 6, { give: ['relic', 'willowisp'], id: 'rwisp' }], ['wisp', 20, 5], ['wisp', 34, 6], ['crawler', 26, 12], ['lamp', 54, 12], ['lamp', 12, 12], ['hint', 6, 12, { t: 'drop' }]]
+  },
+  fmere: {
+    n: 'The Sallow Mere', region: 'fen', at: [-160, 17], size: [60, 34], open: 'LR', biome: 'fen',
+    shape: [['E', 50, 0, 3, 2], ['E', 12, 30, 36, 3], ['W', 12, 30, 36, 3], ['P', 50, 28, 4], ['P', 44, 26, 4], ['P', 38, 24, 4], ['P', 32, 22, 4], ['P', 26, 20, 4]],
+    things: [['bogmaw', 22, 32], ['bogmaw', 38, 32], ['wisp', 30, 12], ['lamp', 4, 29], ['lamp', 56, 29], ['cache', 27, 19, { n: 30, id: 'mere' }]]
+  },
+  fbog: {
+    n: 'The Sallow Climb', region: 'fen', at: [-100, 17], size: [60, 34], open: 'LR', biome: 'fen',
+    shape: [['E', 54, 0, 3, 2], ['P', 54, 0, 3], ['P', 54, 2, 3], ['P', 48, 4, 4], ['P', 54, 6, 4], ['P', 48, 8, 4], ['P', 54, 10, 4], ['P', 48, 12, 4], ['P', 54, 14, 4], ['P', 48, 16, 4], ['P', 54, 18, 4], ['P', 48, 20, 4], ['P', 54, 22, 4], ['P', 48, 24, 4], ['P', 54, 26, 4], ['P', 48, 28, 4],
+      ['P', 42, 10, 4], ['E', 10, 30, 16, 3], ['W', 10, 30, 16, 3]],
+    things: [['chest', 43, 9, { give: ['trinket', 'whistlereed'], id: 'twhistle' }], ['bogmaw', 18, 32], ['wisp', 30, 14], ['wisp', 50, 6], ['crawler', 36, 29], ['lamp', 4, 29], ['lamp', 44, 29]]
+  },
+  fculvert: {
+    n: 'The Old Culvert', region: 'fen', at: [-40, 34], size: [40, 17], open: 'LR', biome: 'fen',
+    shape: [['D', 37, 9, 1, 4, 'culvert']],
+    things: [['lever', 33, 12, { door: 'culvert' }], ['plaque', 28, 12, { npc: 'culvertnote' }], ['crawler', 15, 12], ['lamp', 4, 12], ['lamp', 22, 12]]
+  },
+  fhollow: {
+    n: 'The Hollow Willows', region: 'fen', at: [-250, 17], size: [90, 34], open: 'R', biome: 'fen',
+    shape: [['E', 65, 0, 3, 2], ['E', 10, 30, 3, 4], ['P', 10, 30, 3], ['P', 10, 32, 3], ['E', 0, 10, 2, 4], ['B', 2, 10, 2, 4, 'bowerWall'], ['S', 2, 14, 10, 2],
+      ['P', 13, 28, 3], ['P', 17, 26, 3], ['P', 13, 24, 3], ['P', 17, 22, 3], ['P', 13, 20, 3], ['P', 17, 18, 3], ['P', 13, 16, 3],
+      ['P', 30, 26, 5], ['P', 40, 23, 5], ['P', 52, 26, 5], ['S', 60, 28, 6, 2], ['E', 70, 30, 12, 3], ['W', 70, 30, 12, 3]],
+    things: [['crawler', 25, 29], ['wisp', 45, 14], ['wisp', 72, 12], ['moth', 55, 14], ['bogmaw', 75, 32], ['lamp', 22, 29], ['lamp', 50, 29], ['lamp', 86, 29], ['lamp', 6, 13], ['hint', 11, 29, { t: 'drop' }]]
+  },
+  fbower: {
+    n: "The Weeper's Bower", region: 'fen', at: [-280, 18], size: [30, 17], open: 'R', biome: 'fen', secret: 1,
+    shape: [['S', 6, 11, 8, 2]],
+    things: [['chest', 9, 10, { give: ['relic', 'sallowring'], id: 'rsallow' }], ['lamp', 4, 12], ['lamp', 20, 12], ['glow', 16, 12]]
+  },
+  fdeep: {
+    n: 'The Lantern Road', region: 'fen', at: [-340, 51], size: [150, 17], open: 'LR', biome: 'fen',
+    shape: [['E', 100, 0, 3, 2], ['P', 100, 0, 3], ['P', 100, 2, 3], ['P', 100, 4, 3], ['P', 100, 6, 3], ['P', 100, 8, 3], ['P', 100, 10, 3], ['S', 99, 12, 5, 1], ['E', 114, 13, 3, 2], ['K', 114, 14, 3], ['E', 128, 13, 3, 2], ['K', 128, 14, 3]],
+    things: [['crawler', 120, 12], ['wisp', 132, 6], ['moth', 140, 7], ['lamp', 96, 12], ['lamp', 110, 12], ['lamp', 123, 12], ['lamp', 136, 12], ['lamp', 146, 12], ['lamp', 10, 12], ['lamp', 40, 12], ['lamp', 70, 12], ['wisp', 50, 6], ['crawler', 60, 12]]
+  },
+  fisle: {
+    n: "Hesper's Isle", region: 'fen', at: [-190, 51], size: [40, 17], open: 'L', biome: 'fen',
+    shape: [['E', 4, 13, 32, 2], ['W', 4, 13, 32, 2], ['S', 12, 13, 2, 2], ['S', 15, 11, 10, 4], ['S', 26, 13, 2, 2]],
+    things: [['npc', 20, 10, { npc: 'mourner', not: 'freed.mourner' }], ['lamp', 17, 10], ['lamp', 23, 10], ['bogmaw', 8, 14], ['bogmaw', 30, 14], ['lamp', 2, 12]]
+  },
+  // ---------- the Tidewrack Docks, under the Sunken Kingdom: the harbour that sank with it ----------
+  dsluice: {
+    n: 'The Sluice Gate', region: 'docks', at: [690, 58], size: [30, 17], biome: 'docks',
+    shape: [['E', 10, 0, 4, 2], ['S', 4, 8, 4, 1], ['S', 22, 6, 5, 1], ['E', 20, 13, 4, 4], ['P', 20, 16, 4], ['P', 20, 14, 4], ['W', 0, 0, 30, 14]],
+    things: [['jelly', 15, 6], ['eel', 8, 11], ['orb', 5, 7], ['orb', 24, 5], ['plaque', 26, 12, { npc: 'sluicenote' }]]
+  },
+  dwharf: {
+    n: 'The Long Wharf', region: 'docks', at: [640, 75], size: [80, 17], open: 'LR', biome: 'docks',
+    shape: [['E', 70, 0, 4, 2], ['P', 70, 11, 4], ['P', 70, 9, 4], ['P', 70, 7, 4], ['P', 70, 5, 4], ['P', 70, 3, 4], ['P', 70, 1, 4], ['E', 12, 13, 8, 2], ['W', 12, 13, 8, 2], ['E', 40, 13, 10, 4], ['W', 40, 13, 10, 4, 'deep'], ['E', 56, 13, 6, 2], ['W', 56, 13, 6, 2], ['P', 24, 10, 5], ['P', 30, 8, 4], ['P', 25, 6, 4]],
+    things: [['dockhand', 8, 12], ['dockhand', 34, 12], ['crab', 65, 12], ['jelly', 45, 9], ['cache', 26, 5, { n: 30, id: 'crane' }], ['lamp', 4, 12], ['lamp', 22, 12], ['lamp', 53, 12], ['lamp', 67, 12], ['urn', 76, 12], ['plaque', 37, 12, { npc: 'wharfnote' }], ['orb', 16, 10], ['orb', 59, 10]]
+  },
+  dnets: {
+    n: 'The Net Lofts', region: 'docks', at: [610, 75], size: [30, 17], open: 'R', biome: 'docks',
+    shape: [['B', 0, 4, 2, 3, 'smuggle'], ['P', 22, 11, 4], ['P', 15, 9, 4], ['P', 8, 7, 4], ['P', 2, 7, 3], ['P', 15, 5, 4]],
+    things: [['chest', 16, 4, { give: ['trinket', 'bottle'], id: 'tbottle' }], ['dockhand', 20, 12], ['lamp', 5, 12], ['lamp', 26, 12], ['urn', 12, 12], ['orb', 10, 6]]
+  },
+  dsmuggle: {
+    n: "The Smugglers' Nook", region: 'docks', at: [590, 75], size: [20, 17], biome: 'docks', secret: 1,
+    shape: [['E', 18, 4, 2, 3], ['S', 2, 7, 16, 6]],
+    things: [['chest', 9, 6, { give: ['relic', 'netknot'], id: 'rknot' }], ['lamp', 4, 6], ['plaque', 14, 6, { npc: 'smugglenote' }]]
+  },
+  dlanding: {
+    n: 'Tidewrack Landing', region: 'docks', at: [720, 75], size: [30, 17], open: 'LR', biome: 'docks',
+    shape: [['P', 4, 9, 4]],
+    things: [['altar', 15, 12, { id: 'docks' }], ['npc', 22, 12, { npc: 'surveyor' }], ['lamp', 11, 12], ['lamp', 19, 12], ['plaque', 6, 12, { npc: 'docknote' }]]
+  },
+  dhull: {
+    n: 'The Capsized Hull', region: 'docks', at: [750, 75], size: [60, 34], biome: 'docks',
+    shape: [['E', 0, 9, 2, 4], ['E', 58, 9, 2, 4], ['S', 2, 13, 38, 1], ['S', 44, 13, 14, 1], ['S', 18, 11, 6, 2], ['S', 31, 11, 4, 2], ['P', 24, 8, 4], ['P', 46, 9, 4],
+      ['P', 40, 28, 4], ['P', 40, 26, 4], ['P', 40, 24, 4], ['P', 40, 22, 4], ['P', 40, 20, 4], ['P', 40, 18, 4], ['P', 40, 16, 4], ['P', 40, 14, 4], ['D', 40, 13, 4, 1, 'hull'],
+      ['E', 14, 30, 4, 4], ['P', 14, 30, 4], ['P', 14, 32, 4], ['D', 14, 30, 4, 1, 'hull'], ['E', 47, 30, 9, 2], ['W', 47, 30, 9, 2], ['S', 24, 18, 6, 1], ['S', 6, 22, 5, 1]],
+    things: [['ambush', 34, 29, { door: 'hull', left: 1, free: 1, id: 'hull', foes: [['bargeman', 22, 1], ['dockhand', 8], ['dockhand', 30]] }], ['lamp', 6, 12], ['lamp', 52, 12], ['lamp', 4, 29], ['lamp', 30, 29], ['orb', 25, 7], ['orb', 47, 8], ['urn', 54, 12], ['plaque', 21, 29, { npc: 'hullnote' }]]
+  },
+  dshrine: {
+    n: 'The Shrine of the Tide Lung', region: 'docks', at: [750, 109], size: [30, 17], open: 'L', biome: 'docks',
+    shape: [['E', 14, 0, 4, 2], ['P', 14, 0, 4], ['P', 14, 2, 4], ['P', 14, 4, 4], ['P', 14, 6, 4], ['P', 14, 8, 4], ['P', 14, 10, 4], ['P', 14, 12, 4], ['S', 10, 8, 2, 5], ['E', 2, 13, 8, 3], ['W', 0, 8, 10, 8, 'deep']],
+    things: [['shrine', 23, 12, { skill: 'lung' }], ['memory', 27, 12, { id: 'harbour' }], ['lamp', 20, 12], ['lamp', 26, 9]]
+  },
+  dsunk: {
+    n: 'The Drowned Pier', region: 'docks', at: [720, 109], size: [30, 17], open: 'LR', biome: 'docks',
+    shape: [['S', 8, 4, 5, 3], ['S', 19, 10, 4, 3], ['W', 0, 3, 30, 14, 'deep']],
+    things: [['eel', 14, 8], ['jelly', 24, 6], ['orb', 10, 3], ['orb', 26, 12]]
+  },
+  dbasin: {
+    n: 'The Black Basin', region: 'docks', at: [640, 92], size: [80, 34], open: 'R', biome: 'docks',
+    shape: [['E', 40, 0, 10, 2], ['S', 10, 14, 12, 3], ['S', 30, 20, 8, 10], ['S', 56, 8, 10, 3], ['K', 46, 29, 6], ['S', 62, 22, 6, 2], ['W', 0, 0, 80, 30, 'deep']],
+    things: [['chest', 20, 29, { give: ['relic', 'blackpearl'], id: 'rpearl' }], ['eel', 25, 10], ['eel', 60, 18], ['jelly', 15, 24], ['jelly', 70, 6], ['orb', 14, 13], ['orb', 33, 19], ['orb', 66, 21]]
+  },
+  deast: {
+    n: 'The Breakwater', region: 'docks', at: [810, 75], size: [90, 17], open: 'LR', biome: 'docks',
+    shape: [['E', 30, 13, 6, 2], ['W', 30, 13, 6, 2], ['E', 74, 13, 5, 2], ['W', 74, 13, 5, 2], ['P', 56, 10, 5], ['P', 62, 8, 4], ['P', 57, 6, 4]],
+    things: [['dockhand', 20, 12], ['bargeman', 48, 12], ['crab', 84, 12], ['jelly', 40, 8], ['cache', 58, 5, { n: 45, id: 'breakwater' }], ['lamp', 6, 12], ['lamp', 26, 12], ['lamp', 66, 12], ['urn', 86, 12]]
+  },
+  // ---------- the Slagfall Pits, under the Ashen Depths: where the forges poured what they did not want ----------
+  sgate: {
+    n: 'The Slag Gate', region: 'slag', at: [900, 75], size: [40, 17], open: 'LR', biome: 'slag',
+    shape: [['Q', 16, 13, 3, 2], ['S', 26, 11, 4, 2]],
+    things: [['slagling', 17, 12], ['hound', 33, 12], ['brazier', 4, 12], ['brazier', 36, 12], ['plaque', 8, 12, { npc: 'slagnote' }]]
+  },
+  sflow: {
+    n: 'The Cooling Run', region: 'slag', at: [940, 75], size: [70, 17], open: 'LR', biome: 'slag',
+    shape: [['Q', 8, 13, 3, 2], ['Q', 16, 13, 8, 2], ['A', 19, 11, 2], ['E', 30, 0, 4, 2], ['P', 30, 11, 4], ['P', 30, 9, 4], ['P', 30, 7, 4], ['P', 30, 5, 4], ['P', 30, 3, 4], ['P', 30, 1, 4], ['Q', 40, 13, 10, 2], ['P', 42, 11, 2], ['P', 46, 11, 2], ['Q', 56, 13, 3, 2]],
+    things: [['slagling', 22, 12], ['slagling', 44, 12], ['fuse', 26, 12], ['hound', 53, 12], ['brazier', 4, 12], ['brazier', 36, 12], ['brazier', 64, 12], ['vent', 13, 12]]
+  },
+  sbellows: {
+    n: 'The Bellows', region: 'slag', at: [940, 58], size: [40, 17], biome: 'slag',
+    shape: [['E', 30, 13, 4, 4], ['P', 30, 16, 4], ['P', 30, 14, 4], ['P', 30, 13, 4], ['S', 12, 10, 6, 3], ['P', 4, 9, 4]],
+    things: [['chest', 5, 8, { give: ['trinket', 'tongs'], id: 'ttongs' }], ['kiln', 22, 12], ['vent', 15, 9], ['brazier', 26, 12], ['brazier', 36, 12]]
+  },
+  shearth: {
+    n: 'Slagfall Landing', region: 'slag', at: [1010, 75], size: [30, 17], open: 'LR', biome: 'slag',
+    shape: [['P', 4, 9, 4]],
+    things: [['altar', 15, 12, { id: 'slag' }], ['npc', 22, 12, { npc: 'surveyor' }], ['brazier', 11, 12], ['brazier', 19, 12], ['plaque', 6, 12, { npc: 'hearthnote' }]]
+  },
+  scrust: {
+    n: 'The Crust Fields', region: 'slag', at: [1040, 75], size: [70, 17], open: 'LR', biome: 'slag',
+    shape: [['Q', 6, 13, 57, 2], ['S', 9, 12, 3, 1], ['S', 15, 12, 3, 1], ['S', 21, 12, 3, 1], ['A', 27, 12, 3], ['S', 33, 12, 3, 1], ['S', 39, 12, 3, 1], ['A', 45, 12, 3], ['S', 51, 12, 3, 1], ['S', 57, 12, 3, 1], ['P', 30, 10, 3]],
+    things: [['slagling', 19, 12], ['slagling', 43, 12], ['cache', 31, 9, { n: 40, id: 'crust' }], ['brazier', 3, 12], ['brazier', 66, 12]]
+  },
+  strial: {
+    n: 'The Furnace Hall', region: 'slag', at: [1110, 75], size: [60, 17], open: 'LR', biome: 'slag',
+    shape: [['D', 4, 9, 1, 4, 'furnace'], ['D', 55, 9, 1, 4, 'furnace'], ['E', 40, 13, 4, 4], ['P', 40, 13, 4], ['P', 40, 15, 4], ['D', 40, 13, 4, 1, 'furnace']],
+    things: [['ambush', 30, 12, { door: 'furnace', span: 9, free: 1, id: 'furnace', foes: [['cinderhulk', 24, 1], ['hound', 14], ['hound', 46]] }], ['brazier', 8, 12], ['brazier', 21, 12], ['brazier', 38, 12], ['brazier', 51, 12], ['plaque', 34, 12, { npc: 'furnacenote' }]]
+  },
+  sdrop: {
+    n: 'The Quench Drop', region: 'slag', at: [1170, 32], size: [30, 60], biome: 'slag',
+    shape: [['E', 18, 0, 6, 2], ['P', 18, 1, 6], ['P', 18, 3, 6], ['E', 0, 52, 2, 4], ['E', 28, 52, 2, 4], ['S', 2, 20, 6, 1], ['S', 22, 34, 6, 1], ['S', 2, 44, 5, 1]],
+    things: [['mover', 14, 55, { w: 3, up: 51, sp: 90 }], ['vent', 4, 19], ['brazier', 24, 33], ['brazier', 4, 43], ['brazier', 6, 55], ['brazier', 24, 55]]
+  },
+  seast: {
+    n: 'The Glowing Road', region: 'slag', at: [1200, 75], size: [70, 17], open: 'LR', biome: 'slag',
+    shape: [['Q', 4, 13, 62, 2], ['S', 28, 9, 3, 1], ['S', 48, 10, 3, 1]],
+    things: [['slagling', 20, 12], ['slagling', 40, 12], ['slagling', 58, 12], ['brazier', 2, 12], ['brazier', 67, 12], ['plaque', 3, 12, { npc: 'roadnote' }]]
+  },
+  sshrine: {
+    n: 'The Shrine of Ember Stride', region: 'slag', at: [1140, 92], size: [30, 17], open: 'R', biome: 'slag',
+    shape: [['B', 0, 9, 2, 4, 'cinder'], ['E', 10, 0, 4, 2], ['P', 10, 0, 4], ['P', 10, 2, 4], ['P', 10, 4, 4], ['P', 10, 6, 4], ['P', 10, 8, 4], ['P', 10, 10, 4], ['P', 10, 12, 4]],
+    things: [['shrine', 21, 12, { skill: 'ember' }], ['memory', 26, 12, { id: 'pour' }], ['brazier', 17, 12], ['brazier', 4, 12]]
+  },
+  sdeep: {
+    n: 'The Slag Sea', region: 'slag', at: [1170, 92], size: [100, 17], open: 'L', biome: 'slag',
+    shape: [['Q', 4, 13, 88, 2], ['S', 20, 9, 3, 4], ['S', 45, 7, 4, 6], ['S', 70, 10, 3, 3]],
+    things: [['chest', 95, 12, { give: ['relic', 'kilnheart'], id: 'rkiln' }], ['slagling', 32, 12], ['slagling', 58, 12], ['slagling', 82, 12], ['brazier', 2, 12], ['brazier', 93, 12]]
+  },
+  ssecret: {
+    n: 'The Cinder Cellar', region: 'slag', at: [1110, 92], size: [30, 17], open: 'R', biome: 'slag', secret: 1,
+    shape: [['S', 4, 11, 6, 2]],
+    things: [['chest', 6, 10, { give: ['relic', 'cinderbrand'], id: 'rbrand' }], ['brazier', 14, 12], ['plaque', 20, 12, { npc: 'cellarnote' }]]
+  },
+  hmgale: {
+    n: 'The Windward Walk', at: [210, -52], size: [70, 34], biome: 'city', town: 'Hallowmere', sky: 1,
+    shape: [['E', 0, 26, 2, 4], ['E', 68, 9, 2, 4], ['P', 12, 28, 4], ['P', 18, 26, 4], ['P', 24, 24, 4], ['P', 30, 22, 4], ['P', 36, 20, 4], ['P', 42, 18, 4], ['P', 48, 16, 4], ['P', 54, 14, 4], ['S', 58, 13, 10, 1]],
+    things: [['lamp', 6, 29], ['lamp', 28, 29], ['lamp', 62, 12], ['plaque', 40, 29, { npc: 'windnote' }], ['orb', 33, 21], ['orb', 51, 15]]
+  },
+  // ---------- the Galestep Heights, above the forest: cliffs where the wind starts ----------
+  gwind: {
+    n: 'The Windward Gate', region: 'gale', at: [280, -52], size: [60, 17], open: 'LR', biome: 'gale', sky: 1,
+    shape: [['S', 18, 11, 6, 2], ['P', 30, 9, 5], ['S', 40, 11, 4, 2], ['N', 2, 3, 56, 10, 1]],
+    things: [['kite', 28, 5], ['kite', 48, 6], ['lamp', 6, 12], ['lamp', 52, 12], ['orb', 32, 8]]
+  },
+  gcliff: {
+    n: 'The Cliff Path', region: 'gale', at: [340, -52], size: [60, 27], biome: 'gale', sky: 1,
+    shape: [['E', 0, 9, 2, 4], ['E', 58, 9, 2, 4], ['S', 2, 13, 24, 1], ['S', 44, 13, 14, 1], ['P', 33, 21, 4], ['P', 39, 19, 4], ['P', 33, 17, 4], ['P', 39, 15, 4], ['P', 27, 15, 3], ['E', 40, 23, 4, 4], ['P', 40, 23, 4], ['P', 40, 25, 4]],
+    things: [['kite', 20, 6], ['kite', 50, 18], ['gustwarden', 12, 12], ['cache', 6, 22, { n: 35, id: 'cliff' }], ['lamp', 22, 12], ['lamp', 47, 12], ['lamp', 30, 22]]
+  },
+  glanding: {
+    n: 'Galestep Landing', region: 'gale', at: [400, -52], size: [30, 17], open: 'LR', biome: 'gale', sky: 1,
+    shape: [['P', 4, 9, 4]],
+    things: [['altar', 15, 12, { id: 'gale' }], ['npc', 22, 12, { npc: 'surveyor' }], ['lamp', 11, 12], ['lamp', 19, 12], ['plaque', 6, 12, { npc: 'galeland' }]]
+  },
+  gbridge: {
+    n: 'The Rope Bridge', region: 'gale', at: [430, -52], size: [70, 17], open: 'LR', biome: 'gale', sky: 1,
+    shape: [['E', 10, 13, 50, 2], ['K', 10, 14, 50], ['P', 10, 11, 8], ['P', 21, 11, 7], ['P', 31, 11, 6], ['P', 40, 11, 8], ['P', 51, 11, 9], ['N', 10, 2, 50, 9, -1]],
+    things: [['kite', 25, 5], ['kite', 46, 5], ['lamp', 5, 12], ['lamp', 64, 12], ['orb', 19, 9], ['orb', 38, 9]]
+  },
+  gtrial: {
+    n: 'The Eyrie', region: 'gale', at: [500, -52], size: [60, 17], open: 'LR', biome: 'gale', sky: 1,
+    shape: [['D', 4, 9, 1, 4, 'eyrie'], ['D', 55, 9, 1, 4, 'eyrie'], ['E', 14, 0, 4, 2], ['P', 14, 11, 4], ['P', 14, 9, 4], ['P', 14, 7, 4], ['P', 14, 5, 4], ['P', 14, 3, 4], ['P', 14, 1, 4], ['D', 14, 1, 4, 1, 'eyrie']],
+    things: [['ambush', 32, 12, { door: 'eyrie', span: 9, free: 1, id: 'eyrie', foes: [['gustwarden', 34, 1], ['kite', 22], ['kite', 46]] }], ['lamp', 8, 12], ['lamp', 26, 12], ['lamp', 40, 12], ['lamp', 51, 12]]
+  },
+  gshrine: {
+    n: 'The Shrine of the Gale Cloak', region: 'gale', at: [500, -69], size: [30, 17], biome: 'gale', sky: 1,
+    shape: [['E', 14, 13, 4, 4], ['P', 14, 16, 4], ['P', 14, 14, 4], ['P', 14, 13, 4]],
+    things: [['shrine', 22, 12, { skill: 'gale' }], ['memory', 26, 12, { id: 'kites' }], ['lamp', 6, 12], ['lamp', 19, 12]]
+  },
+  gshaft: {
+    n: 'The Updraft', region: 'gale', at: [560, -115], size: [30, 80], open: 'L', biome: 'gale', sky: 1,
+    shape: [['E', 0, 9, 2, 4], ['S', 2, 13, 8, 1], ['I', 2, 14, 2, 58, 'shaftL'], ['I', 26, 2, 2, 70, 'shaftR'], ['U', 10, 8, 12, 68], ['S', 22, 40, 6, 1], ['S', 2, 58, 5, 1]],
+    things: [['chest', 24, 39, { give: ['relic', 'galefeather'], id: 'rfeather' }], ['kite', 15, 30], ['kite', 15, 55], ['lamp', 4, 75], ['lamp', 26, 75], ['lamp', 4, 12]]
+  },
+  gpeak: {
+    n: 'The Windless Peak', region: 'gale', at: [470, -115], size: [90, 17], open: 'LR', biome: 'gale', sky: 1,
+    shape: [['E', 14, 13, 6, 2], ['K', 14, 14, 6], ['E', 34, 13, 6, 2], ['K', 34, 14, 6], ['E', 56, 13, 6, 2], ['K', 56, 14, 6]],
+    things: [['gustwarden', 48, 12], ['kite', 26, 6], ['kite', 68, 6], ['cache', 80, 12, { n: 50, id: 'peak' }], ['lamp', 6, 12], ['lamp', 28, 12], ['lamp', 74, 12]]
+  },
+  gridge: {
+    n: 'The High Ridge', region: 'gale', at: [380, -115], size: [90, 17], open: 'R', biome: 'gale', sky: 1,
+    shape: [['B', 0, 9, 2, 4, 'roost'], ['E', 20, 13, 40, 2], ['K', 20, 14, 40], ['S', 28, 11, 3, 4], ['S', 49, 11, 3, 4], ['U', 20, 3, 4, 11], ['U', 38, 3, 8, 11], ['U', 56, 3, 4, 11]],
+    things: [['chest', 8, 12, { give: ['trinket', 'windchime'], id: 'tchime' }], ['kite', 46, 5], ['lamp', 4, 12], ['lamp', 64, 12], ['lamp', 84, 12]]
+  },
+  groost: {
+    n: 'The Kite Roost', region: 'gale', at: [350, -115], size: [30, 17], open: 'R', biome: 'gale', secret: 1, sky: 1,
+    shape: [['S', 4, 11, 6, 2]],
+    things: [['chest', 6, 10, { give: ['relic', 'eyrieband'], id: 'rband' }], ['lamp', 14, 12], ['plaque', 20, 12, { npc: 'roostnote' }]]
+  },
+  // ---------- the Hoarfrost Terraces, under the Frozen Reliquary: its gardens, frozen in the middle of a prayer ----------
+  hgate: {
+    n: 'The Frost Gate', region: 'hoar', at: [1270, 75], size: [40, 17], open: 'LR', biome: 'frost',
+    shape: [['G', 8, 13, 24]],
+    things: [['skater', 20, 12], ['candle', 4, 12], ['candle', 32, 12], ['plaque', 36, 12, { npc: 'hoarnote' }]]
+  },
+  hterrace: {
+    n: 'The Terraced Gardens', region: 'hoar', at: [1310, 75], size: [80, 17], open: 'LR', biome: 'frost',
+    shape: [['S', 10, 11, 10, 2], ['S', 20, 9, 10, 4], ['S', 30, 11, 10, 2], ['G', 20, 9, 10], ['G', 44, 13, 30], ['N', 42, 2, 36, 11, -1]],
+    things: [['skater', 55, 12], ['owl', 35, 4], ['acolyte', 66, 8], ['icicle', 48, 2], ['icicle', 60, 2], ['candle', 4, 12], ['candle', 42, 12], ['candle', 76, 12]]
+  },
+  hcrevfoot: {
+    n: 'Under the Crevasse', region: 'hoar', at: [1390, 47], size: [30, 28], biome: 'frost',
+    shape: [['E', 14, 0, 4, 2], ['P', 14, 0, 4], ['P', 14, 2, 4], ['P', 14, 4, 4], ['P', 14, 6, 4], ['P', 14, 8, 4], ['P', 14, 10, 4], ['P', 14, 12, 4], ['P', 14, 14, 4], ['P', 14, 16, 4], ['P', 14, 18, 4], ['P', 14, 20, 4], ['P', 14, 22, 4], ['S', 21, 16, 6, 1], ['E', 6, 24, 4, 4], ['P', 6, 24, 4], ['P', 6, 26, 4]],
+    things: [['owl', 23, 10], ['icicle', 8, 2], ['candle', 3, 23], ['candle', 25, 23], ['candle', 23, 15]]
+  },
+  hlanding: {
+    n: 'Hoarfrost Landing', region: 'hoar', at: [1390, 75], size: [30, 17], open: 'LR', biome: 'frost',
+    shape: [['E', 6, 0, 4, 2], ['P', 6, 0, 4], ['P', 6, 2, 4], ['P', 6, 4, 4], ['P', 6, 6, 4], ['P', 6, 8, 4], ['P', 6, 10, 4], ['P', 6, 12, 4]],
+    things: [['altar', 16, 12, { id: 'hoar' }], ['npc', 23, 12, { npc: 'surveyor' }], ['candle', 12, 12], ['candle', 20, 12], ['plaque', 3, 12, { npc: 'hoarland' }]]
+  },
+  hcloister: {
+    n: 'The Frozen Cloister', region: 'hoar', at: [1420, 75], size: [70, 17], open: 'LR', biome: 'frost',
+    shape: [['E', 30, 13, 8, 4], ['W', 30, 13, 8, 4, 'deep'], ['S', 12, 10, 6, 1], ['S', 50, 10, 6, 1]],
+    things: [['acolyte', 15, 7], ['acolyte', 55, 7], ['icicle', 22, 2], ['icicle', 46, 2], ['mimic', 62, 12], ['candle', 4, 12], ['candle', 26, 12], ['candle', 44, 12], ['candle', 66, 12]]
+  },
+  hpool: {
+    n: 'The Sunken Font', region: 'hoar', at: [1420, 92], size: [40, 28], biome: 'frost',
+    shape: [['E', 30, 0, 8, 2], ['S', 12, 10, 4, 6], ['B', 0, 20, 2, 4, 'snowbound'], ['W', 0, 0, 40, 24, 'deep']],
+    things: [['chest', 22, 23, { give: ['relic', 'frostpearl'], id: 'rfont' }], ['eel', 22, 12], ['jelly', 8, 6], ['orb', 13, 9]]
+  },
+  hsecret: {
+    n: 'The Snowbound Chapel', region: 'hoar', at: [1390, 103], size: [30, 17], open: 'R', biome: 'frost', secret: 1,
+    shape: [['S', 4, 11, 5, 2]],
+    things: [['memory', 6, 10, { id: 'hoar' }], ['cache', 18, 12, { n: 60, id: 'snowbound' }], ['candle', 12, 12], ['plaque', 22, 12, { npc: 'snownote' }]]
+  },
+  hbell: {
+    n: 'The Bell Garden', region: 'hoar', at: [1490, 75], size: [60, 17], open: 'LR', biome: 'frost',
+    shape: [['G', 10, 13, 40], ['S', 24, 11, 4, 2], ['P', 36, 9, 5]],
+    things: [['skater', 30, 12], ['owl', 44, 5], ['headstone', 16, 12], ['headstone', 42, 12], ['candle', 4, 12], ['candle', 54, 12], ['orb', 38, 8]]
+  },
+  hspire: {
+    n: 'The Rime Spire', region: 'hoar', at: [1550, 47], size: [30, 45], open: 'L', biome: 'frost',
+    shape: [['E', 28, 9, 2, 4], ['S', 20, 13, 8, 1], ['I', 2, 8, 2, 29, 'spireL'], ['I', 26, 14, 2, 27, 'spireR'], ['U', 10, 6, 10, 35]],
+    things: [['owl', 15, 20], ['candle', 5, 40], ['candle', 23, 40], ['candle', 23, 12]]
+  },
+  hsummit: {
+    n: 'The Frozen Summit', region: 'hoar', at: [1580, 47], size: [90, 17], open: 'L', biome: 'frost',
+    shape: [['E', 18, 13, 6, 2], ['K', 18, 14, 6], ['E', 40, 13, 6, 2], ['K', 40, 14, 6], ['G', 50, 13, 24], ['N', 46, 2, 40, 11, -1]],
+    things: [['chest', 82, 12, { give: ['relic', 'rimecrown'], id: 'rcirclet' }], ['gustwarden', 60, 12], ['kite', 30, 5], ['candle', 6, 12], ['candle', 34, 12], ['candle', 78, 12]]
+  },
+  // ---------- Saltlantern Bay, out past Sallowfen: a harbour town of drowned lamp carriers ----------
+  bshore: {
+    n: 'The Salt Road', region: 'bay', at: [-400, 51], size: [60, 17], open: 'LR', biome: 'bay', sky: 1,
+    shape: [['E', 20, 13, 6, 2], ['W', 20, 13, 6, 2], ['S', 40, 11, 4, 2]],
+    things: [['crab', 30, 12], ['crab', 50, 12], ['lamp', 6, 12], ['lamp', 36, 12], ['lamp', 56, 12], ['plaque', 10, 12, { npc: 'baynote' }]]
+  },
+  bbeacon: {
+    n: 'The Beacon Steps', region: 'bay', at: [-400, 17], size: [60, 34], open: 'L', biome: 'bay', sky: 1,
+    shape: [['P', 20, 28, 4], ['P', 26, 26, 4], ['P', 32, 24, 4], ['P', 38, 22, 5]],
+    things: [['cache', 40, 21, { n: 50, id: 'beacon' }], ['plaque', 12, 29, { npc: 'beaconnote' }], ['kite', 30, 14], ['lamp', 6, 29], ['lamp', 54, 29]]
+  },
+  bdunes: {
+    n: 'The Lantern Dunes', region: 'bay', at: [-480, 51], size: [80, 17], open: 'LR', biome: 'bay', sky: 1,
+    shape: [['E', 50, 0, 4, 2], ['P', 50, 0, 4], ['P', 50, 2, 4], ['P', 50, 4, 4], ['P', 50, 6, 4], ['P', 50, 8, 4], ['P', 50, 10, 4], ['P', 50, 12, 4], ['S', 12, 11, 10, 2], ['S', 30, 12, 8, 1]],
+    things: [['crab', 66, 12], ['dockhand', 26, 12], ['kite', 40, 5], ['lamp', 4, 12], ['lamp', 44, 12], ['lamp', 74, 12]]
+  },
+  bcliff: {
+    n: 'The Gull Cliffs', region: 'bay', at: [-480, 17], size: [80, 34], open: 'R', biome: 'bay', sky: 1,
+    shape: [['E', 50, 30, 4, 4], ['P', 50, 30, 4], ['P', 50, 32, 4], ['P', 42, 28, 4], ['P', 36, 26, 4], ['P', 30, 24, 4], ['P', 24, 22, 4], ['P', 18, 20, 4], ['P', 12, 18, 4], ['P', 6, 16, 4]],
+    things: [['chest', 7, 15, { give: ['trinket', 'shellcomb'], id: 'tcomb' }], ['kite', 30, 10], ['kite', 60, 14], ['lamp', 60, 29], ['lamp', 72, 29]]
+  },
+  bharbour: {
+    n: 'Saltlantern Harbour', region: 'bay', at: [-560, 34], size: [80, 34], open: 'LR', biome: 'bay', sky: 1,
+    shape: [['S', 8, 22, 12, 1], ['P', 14, 26, 4], ['S', 60, 22, 12, 1], ['P', 62, 26, 4], ['E', 26, 30, 8, 2], ['W', 26, 30, 8, 2]],
+    things: [['altar', 42, 29, { id: 'bay' }], ['npc', 50, 29, { npc: 'chartist' }], ['plaque', 20, 29, { npc: 'lampnote' }], ['plaque', 66, 21, { npc: 'lampnote' }], ['lamp', 4, 29], ['lamp', 38, 29], ['lamp', 56, 29], ['lamp', 76, 29], ['lamp', 12, 21], ['urn', 70, 29]]
+  },
+  blight: {
+    n: 'The Lighthouse', region: 'bay', at: [-590, 17], size: [30, 51], open: 'LR', biome: 'bay',
+    shape: [['E', 14, 0, 3, 2], ['P', 14, 1, 3], ['E', 0, 26, 2, 4], ['S', 2, 30, 11, 1]],
+    things: [['mover', 14, 46, { w: 3, up: 44, sp: 80 }], ['lamp', 4, 46], ['lamp', 25, 46], ['lamp', 5, 29], ['orb', 22, 20]]
+  },
+  blamp: {
+    n: 'The Lamp Room', region: 'bay', at: [-590, 0], size: [30, 17], biome: 'bay',
+    shape: [['E', 14, 13, 3, 4], ['P', 14, 16, 3], ['P', 14, 14, 3], ['P', 14, 13, 3], ['E', 0, 9, 2, 4]],
+    things: [['npc', 22, 12, { npc: 'keeper', not: 'freed.keeper' }], ['lamp', 26, 12], ['lamp', 8, 12]]
+  },
+  bstrand: {
+    n: 'The Glass Strand', region: 'bay', at: [-680, 0], size: [90, 17], open: 'R', biome: 'bay', sky: 1,
+    shape: [['E', 20, 13, 3, 2], ['K', 20, 14, 3], ['E', 50, 13, 3, 2], ['K', 50, 14, 3]],
+    things: [['memory', 10, 12, { id: 'bay' }], ['kite', 30, 5], ['kite', 62, 5], ['cache', 40, 12, { n: 40, id: 'strand' }], ['lamp', 6, 12], ['lamp', 34, 12], ['lamp', 80, 12]]
+  },
+  bpier: {
+    n: 'The Long Pier', region: 'bay', at: [-680, 34], size: [90, 17], open: 'R', biome: 'bay', sky: 1,
+    shape: [['E', 10, 13, 70, 2], ['W', 10, 13, 70, 2], ['P', 12, 11, 12], ['P', 27, 11, 12], ['P', 42, 11, 12], ['P', 57, 11, 12]],
+    things: [['dockhand', 18, 10], ['dockhand', 50, 10], ['eel', 40, 13], ['cache', 84, 12, { n: 40, id: 'pier' }], ['lamp', 5, 12], ['lamp', 34, 10], ['lamp', 84, 12]]
+  },
+  bwreck: {
+    n: 'The Wreck Shallows', region: 'bay', at: [-680, 51], size: [90, 24], biome: 'bay',
+    shape: [['E', 88, 9, 2, 4], ['B', 0, 9, 2, 4, 'brine'], ['S', 2, 13, 30, 7], ['S', 60, 13, 28, 7], ['W', 32, 13, 28, 7, 'deep']],
+    things: [['chest', 45, 19, { give: ['relic', 'lampwick'], id: 'rwick' }], ['eel', 45, 16], ['dockhand', 70, 12], ['dockhand', 15, 12], ['lamp', 6, 12], ['lamp', 82, 12]]
+  },
+  bcave: {
+    n: 'The Sea Cave', region: 'bay', at: [-710, 51], size: [30, 17], open: 'R', biome: 'bay', secret: 1,
+    shape: [['S', 4, 11, 6, 2]],
+    things: [['chest', 6, 10, { give: ['relic', 'saltcharm'], id: 'rsalt' }], ['plaque', 18, 12, { npc: 'cavenote' }], ['lamp', 14, 12]]
+  }
+});
 const REGIONS = { yard: 'The Forgotten Graveyard', forest: 'Hollowroot Forest', sea: 'The Sunken Kingdom', ash: 'The Ashen Depths', frost: 'The Frozen Reliquary', soul: 'The Soul Cathedral' };
 const HINTS = { move: ['{left} {right} to walk'], jump: ['{jump} to jump. Hold it to go higher'], attack: ['{attack} to strike. Hold it for a heavy blow', '{dodge} to tumble through danger'], drop: ['Hold {down} and press {jump} to drop through boards'], leap: ['Press {jump} again in midair'], dash: ['Press {dodge} in midair to dash through the veil'], swim: ['Press {jump} in water to swim up'], cling: ['Press toward a wall in midair to hold on', '{jump} to push away from it and climb'], slam: ['In midair, hold {down} and press {special} to break the glass below'], breath: ['Hold {up} and press {special} to breathe on the ice'], shift: ['Press {shift} to step into the other world', 'Gold is solid here, violet is solid there'] };
 
+// ===== data/areas.js =====
+// ---------- the 28 area maps, in three tiers. Each room's "region" names the area it is drawn on ----------
+// nos: the numbers of the area's mapped rooms. box: where in the world (in tiles, x0 y0 x1 y1) its rooms may sit, so no two areas overlap.
+// act: the act in which the area opens. map: the key item that unlocks its map. sketch: rooms appear on that map only once a Quill has drawn them.
+// built: rooms exist. The others are planned and keep their space free.
+const TIERS = { 1: 'Lower Outer Wilds', 2: 'Upper Citadel Stack', 3: 'Coastal Archipelago' };
+const AREAS = [
+  // the first six regions, the base of the lower tier. Their maps work as they always have
+  { id: 'yard', n: 'The Forgotten Graveyard', tier: 1, act: 1, nos: [1, 17], map: 'map', src: 'The Cartographer, in the Ossuary', built: 1, town: 'Hallowmere, the city of the dead, is drawn on this map. Its rooms are extra to the 320' },
+  { id: 'forest', n: 'Hollowroot Forest', tier: 1, act: 1, nos: [18, 31], map: 'rootMap', src: 'Nettle, in the village', built: 1 },
+  { id: 'sea', n: 'The Sunken Kingdom', tier: 1, act: 1, nos: [32, 45], map: 'seaMap', src: 'Barnaby, in the pocket town', built: 1 },
+  { id: 'ash', n: 'The Ashen Depths', tier: 1, act: 1, nos: [46, 59], map: 'ashMap', src: 'Mags, at the hearth', built: 1 },
+  { id: 'frost', n: 'The Frozen Reliquary', tier: 1, act: 1, nos: [60, 73], map: 'frostMap', src: 'Quill, in the cloister', built: 1 },
+  { id: 'soul', n: 'The Soul Cathedral', tier: 1, act: 1, nos: [74, 87], map: 'soulMap', src: 'The Tithe Box, in the candle hall', built: 1 },
+  // the outer wilds, wrapped around the first six
+  { id: 'moss', n: 'The Mossmere Grottos', tier: 1, act: 1, nos: [88, 98], box: [0, 51, 280, 133], map: 'mossMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
+  { id: 'quarry', n: 'The Marrow Quarry', tier: 1, act: 1, nos: [99, 109], box: [280, 60, 590, 135], map: 'quarryMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
+  { id: 'docks', n: 'The Tidewrack Docks', tier: 1, act: 1, nos: [110, 119], box: [590, 58, 900, 135], map: 'docksMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
+  { id: 'gale', n: 'The Galestep Heights', tier: 1, act: 1, nos: [120, 129], box: [280, -115, 590, -25], map: 'galeMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
+  { id: 'fen', n: 'Sallowfen', tier: 1, act: 1, nos: [130, 140], box: [-340, 0, 0, 95], map: 'fenMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
+  { id: 'slag', n: 'The Slagfall Pits', tier: 1, act: 1, nos: [141, 151], box: [900, 32, 1270, 115], map: 'slagMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
+  { id: 'hoar', n: 'The Hoarfrost Terraces', tier: 1, act: 1, nos: [152, 161], box: [1270, 47, 1670, 120], map: 'hoarMap', src: 'Linnet, the Wandering Surveyor', chests: 2, sketch: 1, built: 1 },
+  { id: 'hollows', n: 'The Lantern Hollows', tier: 1, act: 2, nos: [162, 171], box: [1670, 28, 2070, 105], map: 'hollowsMap', src: 'Found in a chest behind a hidden passage', chests: 2, sketch: 1 },
+  { id: 'rootdeep', n: 'The Rootdeep', tier: 1, act: 2, nos: [172, 182], box: [0, 140, 900, 215], map: 'rootdeepMap', src: 'Found in a chest behind a hidden passage', chests: 3, sketch: 1 },
+  // the city of bone, stacked above the Soul Cathedral. It opens once the King is laid to rest
+  { id: 'ossgate', n: 'The Ossein Gate', tier: 2, act: 2, nos: [183, 194], box: [1670, -130, 2070, -40], map: 'ossgateMap', src: 'A map kiosk inside the gate', chests: 2, sketch: 1 },
+  { id: 'ward', n: "The Lamplighters' Ward", tier: 2, act: 2, nos: [195, 206], box: [1580, -220, 2160, -130], map: 'wardMap', src: 'A map kiosk in the market', chests: 3, sketch: 1 },
+  { id: 'bellchoir', n: 'The Choir of Hollow Bells', tier: 2, act: 2, nos: [207, 217], box: [1670, -305, 2070, -220], map: 'choirMap', src: 'A map kiosk by the lift', chests: 2, sketch: 1 },
+  { id: 'gearwork', n: 'The Gearwork Marrow', tier: 2, act: 2, nos: [218, 228], box: [1670, -390, 2070, -305], map: 'gearMap', src: 'A map kiosk by the lift', chests: 2, sketch: 1 },
+  { id: 'strongvault', n: 'The High Strongvaults', tier: 2, act: 2, nos: [229, 239], box: [1670, -475, 2070, -390], map: 'vaultMap', src: 'A map kiosk by the lift', chests: 3, sketch: 1 },
+  { id: 'inkwell', n: 'The Inkwell Galleries', tier: 2, act: 2, nos: [240, 250], box: [1670, -560, 2070, -475], map: 'inkMap', src: 'Found behind a hidden passage', chests: 2, sketch: 1 },
+  { id: 'crown', n: 'The Summit Crown', tier: 2, act: 3, nos: [251, 260], box: [1750, -650, 1990, -560], map: 'crownMap', src: 'A map kiosk at the last lift', chests: 2, sketch: 1 },
+  // the coast, out past Sallowfen to the west
+  { id: 'bay', n: 'Saltlantern Bay', tier: 3, act: 1, nos: [261, 271], box: [-710, 0, -340, 75], map: 'coastMaps', src: 'The harbour chart bundle, sold at the bay', chests: 3, sketch: 1, built: 1 },
+  { id: 'steeples', n: 'The Drowned Steeples', tier: 3, act: 2, nos: [272, 281], box: [-710, 75, -340, 160], map: 'coastMaps', src: 'The harbour chart bundle', chests: 3, sketch: 1 },
+  { id: 'reef', n: 'The Glasscoral Reef', tier: 3, act: 2, nos: [282, 291], box: [-1080, 30, -710, 115], map: 'coastMaps', src: 'The harbour chart bundle', chests: 3, sketch: 1 },
+  { id: 'brine', n: 'Fort Brinewall', tier: 3, act: 2, nos: [292, 301], box: [-1080, -65, -710, 30], map: 'coastMaps', src: 'The harbour chart bundle', chests: 2, sketch: 1 },
+  { id: 'shellwrack', n: 'The Shellwrack Isles', tier: 3, act: 2, nos: [302, 310], box: [-1450, -25, -1080, 75], map: 'coastMaps', src: 'The harbour chart bundle', chests: 3, sketch: 1 },
+  { id: 'undertow', n: 'The Undertow', tier: 3, act: 3, nos: [311, 320], box: [-1080, 115, -710, 270], map: 'coastMaps', src: 'The harbour chart bundle', chests: 2, sketch: 1 }
+];
+const AREA = Object.fromEntries(AREAS.map(a => [a.id, a]));
+const areaOf = R => AREA[R.region || 'yard'];
+const onMap = R => R.showOnMap !== false;
+
 // ===== world/tiles.js =====
 // ---------- room grids, doors and collision ----------
-const AIR = 0, SOLID = 1, PLAT = 2, SPIKE = 3, CRACK = 4, DOOR = 5, SKY = 6, VEIL = 7, SLAB = 8, LAVA = 9, ICE = 10, GOLD = 11, VIOLET = 12; // SKY blocks like a wall but is never drawn. VEIL lets only a Phantom Dash through
-const FIGHT_DOORS = ['arenaL', 'keyL', 'loomL', 'briarL', 'choirL', 'ringL', 'anvilL', 'smithL', 'fontL', 'abbessL', 'mirrorL', 'kingL']; // open unless a fight shut them
+const AIR = 0, SOLID = 1, PLAT = 2, SPIKE = 3, CRACK = 4, DOOR = 5, SKY = 6, VEIL = 7, SLAB = 8, LAVA = 9, ICE = 10, GOLD = 11, VIOLET = 12, SLAG = 13; // SLAG burns like lava, but Ember Stride walks on top of it // SKY blocks like a wall but is never drawn. VEIL lets only a Phantom Dash through
+const FIGHT_DOORS = ['works', 'hull', 'furnace', 'eyrie', 'mossL', 'mossR', 'arenaL', 'keyL', 'loomL', 'briarL', 'choirL', 'ringL', 'anvilL', 'smithL', 'fontL', 'abbessL', 'mirrorL', 'kingL']; // open unless a fight shut them
 function buildRoom(id) {
-  const d = ROOMS[id], [W, H] = d.size, g = new Uint8Array(W * H), doors = [], cracks = [], veils = [], water = [], lava = [], ash = [], glaze = [], wind = [], twin = [], open = d.open || '', F = H - 4; // F: the floor row, 13 in a standard room
+  const d = ROOMS[id], [W, H] = d.size, g = new Uint8Array(W * H), doors = [], cracks = [], veils = [], water = [], lava = [], ash = [], glaze = [], wind = [], twin = [], slag = [], draft = [], open = d.open || '', F = H - 4; // F: the floor row, 13 in a standard room
   const put = (x, y, w, h, v) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < W && j < H) g[j * W + i] = v; };
   put(0, 0, W, 2, d.sky ? SKY : SOLID); put(0, F, W, 4, SOLID); put(0, 0, 2, H, SOLID); put(W - 2, 0, 2, H, SOLID);
   if (open.includes('L')) put(0, F - 4, 2, 4, AIR); if (open.includes('R')) put(W - 2, F - 4, 2, 4, AIR);
   for (const [k, x, y, w = 1, h = 1, key] of d.shape || []) {
     if (k === 'S') put(x, y, w, h, SOLID); if (k === 'E') put(x, y, w, h, AIR); if (k === 'P') put(x, y, w, 1, PLAT); if (k === 'K') put(x, y, w, 1, SPIKE); if (k === 'V') { put(x, y, w, h, VEIL); veils.push({ x, y, w, h }); }
-    if (k === 'W') water.push({ x, y, w, h });
+    if (k === 'W') water.push({ x, y, w, h, deep: key === 'deep' }); // deep water pushes you back up without the Tide Lung
+    if (k === 'Q') { put(x, y, w, h, SLAG); slag.push({ x, y, w, h }); }
+    if (k === 'U') draft.push({ x, y, w, h }); // rising air: the Gale Cloak rides it up
     if (k === 'L') { put(x, y, w, h, LAVA); lava.push({ x, y, w, h }); }
     if (k === 'A') { put(x, y, w, 1, PLAT); ash.push({ x, y, w, t: 0, gone: 0 }); }
     if (k === 'Y') { put(x, y, w, h, key ? VIOLET : GOLD); twin.push({ x, y, w, h, k: key ? 1 : 0 }); }
@@ -978,9 +1733,9 @@ function buildRoom(id) {
     if (k === 'B') { cracks.push({ id: key, x, y, w, h, hp: 3, gone: false }); if (!flag('wall.' + key)) put(x, y, w, h, CRACK); else cracks[cracks.length - 1].gone = true; }
     if (k === 'D') { const u = []; for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) u.push(g[j * W + i]); doors.push({ id: key, x, y, w, h, u, shut: null, t: 0 }); }
   }
-  const r = { id, d, W, H, g, doors, cracks, veils, water, lava, ash, glaze, wind, twin, tide: 0, x: d.at[0] * TS, y: d.at[1] * TS, pw: W * TS, ph: H * TS, fight: new Set() }; setDoors(r, true); return r;
+  const r = { id, d, W, H, g, doors, cracks, veils, water, lava, ash, glaze, wind, twin, slag, draft, tide: 0, x: d.at[0] * TS, y: d.at[1] * TS, pw: W * TS, ph: H * TS, fight: new Set() }; setDoors(r, true); return r;
 }
-const doorShut = (r, id) => FIGHT_DOORS.includes(id) ? r.fight.has(id) : !flag('door.' + id);
+const doorShut = (r, id) => FIGHT_DOORS.includes(id) ? r.fight.has(id) : /^act\d/.test(id) ? (G.save.actState || 1) < +id[3] : !flag('door.' + id); // act2..., act3...: open from that act on
 function setDoors(r, now = false) { // writes doors into the grid
   let changed = false; for (const o of r.doors) { const s = doorShut(r, o.id); if (s === o.shut) continue; o.shut = s; o.t = now ? 1 : 0; changed = true; let n = 0; for (let j = o.y; j < o.y + o.h; j++) for (let i = o.x; i < o.x + o.w; i++, n++) r.g[j * r.W + i] = s ? DOOR : o.u[n]; } return changed;
 }
@@ -992,8 +1747,10 @@ function tileAt(tx, ty, r = G.room) { // past the edge, a wall continues and an 
   if (tx < 0 || ty < 0 || tx >= r.W || ty >= r.H) { const v = r.g[clamp(ty, 0, r.H - 1) * r.W + clamp(tx, 0, r.W - 1)]; return blocks(v) ? v : AIR; } return r.g[ty * r.W + tx];
 }
 const blocks = v => v === SOLID || v === CRACK || v === DOOR || v === SKY || v === VEIL || v === SLAB || v === ICE || v === GOLD || v === VIOLET;
-const onTwin = e => { const ty = Math.floor((e.y + 2) / TS); for (let tx = Math.floor((e.x - e.w / 2) / TS); tx <= Math.floor((e.x + e.w / 2 - .01) / TS); tx++) if (tileAt(tx, ty) >= GOLD) return true; return false; };
+const onTwin = e => { const ty = Math.floor((e.y + 2) / TS); for (let tx = Math.floor((e.x - e.w / 2) / TS); tx <= Math.floor((e.x + e.w / 2 - .01) / TS); tx++) { const v = tileAt(tx, ty); if (v === GOLD || v === VIOLET) return true; } return false; };
 const wetAt = (x, y, r = G.room) => r.water.some(q => x >= q.x * TS && x < (q.x + q.w) * TS && y >= q.y * TS && y < (q.y + q.h) * TS);
+const deepAt = (x, y, r = G.room) => r.water.some(q => q.deep && x >= q.x * TS && x < (q.x + q.w) * TS && y >= q.y * TS && y < (q.y + q.h) * TS);
+const draftAt = (e, r = G.room) => r.draft.some(q => e.x >= q.x * TS && e.x < (q.x + q.w) * TS && e.y - 7 >= q.y * TS && e.y - 7 < (q.y + q.h) * TS);
 const grips = (e, dir) => [3, 11].every(k => { const v = tileAt(Math.floor((e.x + dir * (e.w / 2 + 1.5)) / TS), Math.floor((e.y - k) / TS)); return v === SOLID || v === CRACK || v === DOOR || v === SLAB; }); // a wall that bone can hold on to
 const slickAt = e => G.room.glaze.some(q => Math.abs(e.y - q.y * TS) < 3 && e.x >= q.x * TS && e.x < (q.x + q.w) * TS); // glazed floor underfoot
 const gust = t => clamp(Math.sin(t * 1.25) * 1.7 - .3, 0, 1); // the wind comes and goes. The picture uses it too
@@ -1001,22 +1758,23 @@ const windAt = e => { let v = 0; for (const q of G.room.wind) if (e.x >= q.x * T
 const solidPx = (x, y) => blocks(tileAt(Math.floor(x / TS), Math.floor(y / TS)));
 // gold blocks stop a skeleton in the living world, violet ones after a Soul Shift. Everything without a "shift" is stopped by both
 const boxHits = (x, y, w, h, phase, shift) => { for (let ty = Math.floor((y - h) / TS); ty <= Math.floor((y - .01) / TS); ty++) for (let tx = Math.floor((x - w / 2) / TS); tx <= Math.floor((x + w / 2 - .01) / TS); tx++) { const v = tileAt(tx, ty); if (blocks(v) && !(phase && v === VEIL) && !(shift !== undefined && v === (shift ? GOLD : VIOLET))) return true; } return false; };
-function onSpikes(e) { for (let tx = Math.floor((e.x - e.w / 2 + 1) / TS); tx <= Math.floor((e.x + e.w / 2 - 1) / TS); tx++) { const ty = Math.floor((e.y - 1) / TS); const v = tileAt(tx, ty); if ((v === SPIKE || v === LAVA) && e.y > ty * TS + 6) return true; } return false; }
+function onSpikes(e) { for (let tx = Math.floor((e.x - e.w / 2 + 1) / TS); tx <= Math.floor((e.x + e.w / 2 - 1) / TS); tx++) { const ty = Math.floor((e.y - 1) / TS); const v = tileAt(tx, ty); if ((v === SPIKE || v === LAVA || v === SLAG && !e.ember) && e.y > ty * TS + 6) return true; } return false; }
 // bodies: x is the middle, y the feet. Moves in small steps, so nothing tunnels through a tile
 function moveBody(e, dt, drop = false) {
   e.wall = 0; e.ceil = false; const was = e.ground; e.ground = false; let dx = e.vx * dt, dy = e.vy * dt;
-  if (was && e.ride) { dx += e.ride.vx * dt; } const ride = e.ride; e.ride = null;
+  if (was && e.ride) { dx += e.ride.vx * dt; if (e.ride.lift && !e.ride.wait) dy += e.ride.vy * dt; } const ride = e.ride; e.ride = null;
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 6)); dx /= n; dy /= n;
   for (let i = 0; i < n; i++) {
     if (dx) { if (!boxHits(e.x + dx, e.y, e.w, e.h, e.phase, e.shift)) e.x += dx; else { const s = Math.sign(dx), edge = s > 0 ? Math.floor((e.x + dx + e.w / 2) / TS) * TS - e.w / 2 : (Math.floor((e.x + dx - e.w / 2) / TS) + 1) * TS + e.w / 2; if (!boxHits(edge, e.y, e.w, e.h, e.phase, e.shift) && Math.abs(edge - e.x) <= Math.abs(dx) + .5) e.x = edge; e.wall = s; e.vx = 0; dx = 0; } }
     if (dy < 0) { if (!boxHits(e.x, e.y + dy, e.w, e.h, e.phase, e.shift)) e.y += dy; else { let ok = false; if (e.nudge) for (const k of [1, -1, 2, -2, 3, -3, 4, -4]) if (!boxHits(e.x + k, e.y + dy, e.w, e.h, false, e.shift)) { e.x += k; e.y += dy; ok = true; break; } if (!ok) { e.y = (Math.floor((e.y + dy - e.h) / TS) + 1) * TS + e.h; e.vy = 0; e.ceil = true; dy = 0; } } }
     else if (dy > 0) {
       const ny = e.y + dy, ty = Math.floor((ny - .01) / TS), top = ty * TS; let land = boxHits(e.x, ny, e.w, e.h, e.phase, e.shift);
-      if (!land && !drop && e.y <= top + .01 && !e.fly) for (let tx = Math.floor((e.x - e.w / 2 + .5) / TS); tx <= Math.floor((e.x + e.w / 2 - .5) / TS); tx++) if (tileAt(tx, ty) === PLAT) land = true;
-      let m = null; if (!land && !e.fly && !drop) for (const q of G.movers) if (e.x + e.w / 2 > q.x && e.x - e.w / 2 < q.x + q.w && e.y <= q.y + 3 && ny >= q.y) m = q;
-      if (m) { e.y = m.y; e.ride = m; e.ground = true; e.vy = 0; dy = 0; } else if (land) { e.y = top; e.ground = true; e.vy = 0; dy = 0; } else e.y = ny;
+      if (!land && !drop && e.y <= top + .01 && !e.fly) for (let tx = Math.floor((e.x - e.w / 2 + .5) / TS); tx <= Math.floor((e.x + e.w / 2 - .5) / TS); tx++) { const v = tileAt(tx, ty); if (v === PLAT || v === SLAG && e.ember) land = true; }
+      let m = null; if (!e.fly && !drop) for (const q of G.movers) if (e.x + e.w / 2 > q.x && e.x - e.w / 2 < q.x + q.w && e.y <= q.y + 3 && ny >= q.y) m = q;
+      if (m && (!land || m.y <= top + .5)) { e.y = m.y; e.ride = m; e.ground = true; e.vy = 0; dy = 0; } else if (land) { e.y = top; e.ground = true; e.vy = 0; dy = 0; } else e.y = ny;
     }
   }
+  if (!e.ground && ride && ride.lift && was && e.vy >= 0 && Math.abs(e.y - ride.y) < 5 && e.x + e.w / 2 > ride.x && e.x - e.w / 2 < ride.x + ride.w && !boxHits(e.x, ride.y, e.w, e.h, e.phase, e.shift)) { e.y = ride.y; e.ground = true; e.ride = ride; e.vy = 0; } // a lift carries whoever stands on it, up as well as down
   if (!e.ground && ride && was) e.vx += e.fly ? 0 : ride.vx * .5;
 }
 const floorAhead = (e, dir, d = 6) => { const tx = Math.floor((e.x + dir * (e.w / 2 + d)) / TS), ty = Math.floor((e.y + 2) / TS), v = tileAt(tx, ty); return blocks(v) || v === PLAT; };
@@ -1025,16 +1783,21 @@ const groundBelow = (x, y) => { let ty = Math.floor(y / TS); for (let i = 0; i <
 
 // ===== systems/save.js =====
 // ---------- three save slots in LocalStorage, checked and repaired when read ----------
-const SAVE_V = 1, SLOT_COUNT = 3; const KEY = i => `bonesoul.adventure.${i}`, SKEY = 'bonesoul.adventure.settings';
-const freshSave = () => ({ version: SAVE_V, created: Date.now(), played: 0, at: 0, deaths: 0, player: { health: 5, soul: 0, shards: 0, room: 'grave', altar: null }, abilities: ['tumble', 'mend'], bones: [], weapons: ['femur'], charms: [], worn: [], equipment: { weapon: 'femur' }, fragments: 0, memories: [], keys: [], rooms: {}, foes: {}, npcs: {}, quests: { gate: 0 }, flags: {}, remains: null, done: false });
+const SAVE_V = 1, SCHEMA = 2, SLOT_COUNT = 3; const KEY = i => `bonesoul.adventure.${i}`, SKEY = 'bonesoul.adventure.settings';
+const freshSave = () => ({ version: SAVE_V, created: Date.now(), played: 0, at: 0, deaths: 0, player: { health: 5, soul: 0, shards: 0, room: 'grave', altar: null }, abilities: ['tumble', 'mend'], bones: [], weapons: ['femur'], charms: [], worn: [], equipment: { weapon: 'femur' }, fragments: 0, memories: [], keys: [], rooms: {}, foes: {}, npcs: {}, quests: { gate: 0 }, flags: {}, remains: null, done: false, relics: [], trinkets: [], sold: [], mats: { dust: 0, ember: 0, moss: 0 }, wlv: {}, schemaVersion: SCHEMA, actState: 1, unlockedAreaMaps: [], hasQuill: false, discoveredRooms: [] });
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v), num = (v, a, b, d) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
 function repair(d) { // older, edited or damaged saves become usable ones. Unknown things are dropped
   if (!isObj(d) || !isObj(d.player)) throw new Error('not a save'); const f = freshSave(), list = (v, T) => Array.isArray(v) ? [...new Set(v.filter(k => typeof k === 'string' && Object.hasOwn(T, k)))] : [];
   f.created = num(d.created, 0, 1e15, f.created); f.played = num(d.played, 0, 1e9, 0); f.at = num(d.at, 0, 1e15, 0); f.deaths = num(d.deaths, 0, 1e6, 0) | 0; f.done = !!d.done; if (typeof d.wid === 'string' && /^[A-Z0-9]{6,20}$/.test(d.wid)) f.wid = d.wid; // which shared journey this is
   f.player = { health: num(d.player.health, 1, 30, 5), soul: num(d.player.soul, 0, 300, 0), shards: num(d.player.shards, 0, 1e6, 0) | 0, room: Object.hasOwn(ROOMS, d.player.room) ? d.player.room : 'grave', altar: typeof d.player.altar === 'string' ? d.player.altar : null };
-  f.abilities = [...new Set([...f.abilities, ...list(d.abilities, ABILITIES)])]; f.bones = list(d.bones, BONES); f.weapons = [...new Set(['femur', ...list(d.weapons, WEAPONS)])]; f.charms = list(d.charms, CHARMS); f.memories = list(d.memories, MEMORIES); f.fragments = num(d.fragments, 0, 20, 0) | 0; f.keys = Array.isArray(d.keys) ? d.keys.filter(k => typeof k === 'string').slice(0, 50) : [];
+  f.abilities = [...new Set([...f.abilities, ...list(d.abilities, ABILITIES)])]; f.bones = list(d.bones, BONES); f.weapons = [...new Set(['femur', ...list(d.weapons, WEAPONS)])]; f.charms = list(d.charms, CHARMS); f.memories = list(d.memories, MEMORIES); f.fragments = num(d.fragments, 0, 20, 0) | 0; f.keys = Array.isArray(d.keys) ? [...new Set(d.keys.filter(k => typeof k === 'string' && k.length < 40))].slice(0, 200) : [];
   let n = NOTCHES; f.worn = list(d.worn, CHARMS).filter(k => f.charms.includes(k) && CHARMS[k].cost <= n && (n -= CHARMS[k].cost, true)); if (isObj(d.equipment)) { for (const s in SLOTS) { const b = d.equipment[s]; if (f.bones.includes(b) && BONES[b].slot === s) f.equipment[s] = b; } if (f.weapons.includes(d.equipment.weapon)) f.equipment.weapon = d.equipment.weapon; }
-  for (const k of ['rooms', 'foes', 'npcs', 'flags', 'quests']) if (isObj(d[k])) for (const q of Object.keys(d[k]).slice(0, 400)) if (['number', 'boolean'].includes(typeof d[k][q])) f[k][q] = d[k][q]; for (const r in f.rooms) if (!Object.hasOwn(ROOMS, r)) delete f.rooms[r]; if (!Number.isFinite(f.quests.gate)) f.quests.gate = 0;
+  for (const k of ['rooms', 'foes', 'npcs', 'flags', 'quests']) if (isObj(d[k])) for (const q of Object.keys(d[k]).slice(0, 6000)) if (['number', 'boolean'].includes(typeof d[k][q])) f[k][q] = d[k][q]; for (const r in f.rooms) if (!Object.hasOwn(ROOMS, r)) delete f.rooms[r]; if (!Number.isFinite(f.quests.gate)) f.quests.gate = 0;
+  f.relics = list(d.relics, RELICS); f.trinkets = list(d.trinkets, TRINKETS); f.sold = list(d.sold, TRINKETS); f.trinkets = f.trinkets.filter(k => !f.sold.includes(k)); if (isObj(d.mats)) { f.mats.dust = num(d.mats.dust, 0, 1e6, 0) | 0; f.mats.ember = num(d.mats.ember, 0, 1e6, 0) | 0; f.mats.moss = num(d.mats.moss, 0, 1e6, 0) | 0; } if (isObj(d.wlv)) for (const w of f.weapons) if (Number.isInteger(d.wlv[w])) f.wlv[w] = num(d.wlv[w], 0, UPGRADES.length, 0);
+  // schema 2 (the world expansion): acts, area maps, the Quill and the rooms drawn on maps. An older save keeps everything, and every room it has visited counts as drawn
+  const areaIds = new Set(AREAS.map(a => a.id)); f.unlockedAreaMaps = [...new Set([...(Array.isArray(d.unlockedAreaMaps) ? d.unlockedAreaMaps.filter(a => areaIds.has(a)) : []), ...AREAS.filter(a => f.keys.includes(a.map)).map(a => a.id)])];
+  f.hasQuill = !!d.hasQuill || f.keys.includes('inkQuill'); f.discoveredRooms = Array.isArray(d.discoveredRooms) ? [...new Set(d.discoveredRooms.filter(r => typeof r === 'string' && Object.hasOwn(ROOMS, r)))] : Object.keys(f.rooms);
+  f.actState = Math.max(Number.isInteger(d.actState) ? num(d.actState, 1, 3, 1) : 1, f.flags['boss.king'] ? 2 : 1, f.flags['act.3'] ? 3 : 1);
   if (isObj(d.remains) && Object.hasOwn(ROOMS, d.remains.room)) f.remains = { room: d.remains.room, x: num(d.remains.x, 0, 5000, 40), y: num(d.remains.y, 0, 5000, 40), n: num(d.remains.n, 0, 1e6, 0) | 0 }; return f;
 }
 const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -1053,20 +1816,36 @@ const storeSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(SE
 // ---------- what the player owns and what it adds up to ----------
 function stats() {
   const o = { hp: 5, soul: 99, dmg: 0, spd: 0, asp: 0, gain: 0, burst: 0, reach: 0, charge: 0, frail: 0 }, s = G.save, add = t => { for (const k in t) o[k] += t[k]; };
-  for (const k in s.equipment) if (k !== 'weapon') add(BONES[s.equipment[k]].st); for (const c of s.worn) if (CHARMS[c].st) add(CHARMS[c].st);
-  o.hp = Math.max(1, o.hp + Math.floor(s.fragments / 2) + (SET.assist ? 3 : 0)); o.weapon = WEAPONS[s.equipment.weapon]; o.dmg = Math.max(1, o.weapon.dmg + o.dmg); return o;
+  for (const k in s.equipment) if (k !== 'weapon') add(BONES[s.equipment[k]].st); for (const c of s.worn) if (CHARMS[c].st) add(CHARMS[c].st); for (const k of s.relics) if (RELICS[k].st) add(RELICS[k].st);
+  o.hp = Math.max(1, o.hp + Math.floor(s.fragments / 2) + (SET.assist ? 3 : 0)); o.lv = s.wlv[s.equipment.weapon] || 0; o.weapon = { ...WEAPONS[s.equipment.weapon], dmg: sharper(s.equipment.weapon, o.lv) }; o.dmg = Math.max(1, o.weapon.dmg + o.dmg); return o;
 }
-const refresh = () => { G.st = stats(); const p = G.save.player; p.health = Math.min(p.health, G.st.hp); p.soul = Math.min(p.soul, G.st.soul); };
+const refresh = () => { G.st = stats(); const p = G.save.player; p.health = Math.min(p.health, G.st.hp); p.soul = Math.min(p.soul, G.st.soul); syncWorld(); };
+// ---------- acts, area maps and the Quill ----------
+// The act only ever goes up: 2 once King Oswin is laid to rest, 3 once the act.3 flag is set (the summit, still to be built)
+const actNow = () => Math.max(G.save.actState || 1, flag('boss.king') ? 2 : 1, flag('act.3') ? 3 : 1);
+function syncWorld() { // keeps the act, the maps and the Quill in step with what is owned. Safe to call any time
+  const s = G.save; if (!s || !s.unlockedAreaMaps) return; const was = s.actState || 1; s.actState = actNow();
+  for (const a of AREAS) if (s.keys.includes(a.map) && !s.unlockedAreaMaps.includes(a.id)) s.unlockedAreaMaps.push(a.id); if (s.keys.includes('inkQuill')) s.hasQuill = true;
+  if (s.actState > was && G.mode === 'play' && !G.sim) UI.banner(s.actState === 2 ? 'Act Two' : 'Act Three', s.actState === 2 ? 'Far above, a city of bone unbars its gate' : 'The summit and the deep are open');
+}
+const mapOwned = id => G.save.unlockedAreaMaps.includes(id);
+const drawn = id => G.save.discoveredRooms.includes(id);
+const unsketched = () => Object.keys(G.save.rooms).some(id => { const R = ROOMS[id], a = R && areaOf(R); return a && a.sketch && mapOwned(a.id) && !drawn(id); });
+function sketch(all) { // rooms you have walked through go onto the maps you own. Areas without "sketch" draw themselves
+  const s = G.save; let n = 0; for (const id of Object.keys(s.rooms)) { const R = ROOMS[id], a = R && areaOf(R); if (!a || s.discoveredRooms.includes(id)) continue; if (!a.sketch || all && s.hasQuill && mapOwned(a.id)) { s.discoveredRooms.push(id); if (a.sketch) n++; } } return n;
+}
 const has = a => G.save.abilities.includes(a);
 const wears = c => G.save.worn.includes(c);
+const holds = fx => G.save.relics.some(k => RELICS[k].fx === fx);
+function addMat(k, n) { const m = G.save.mats; m[k] += n; if (!flag('seen.' + k)) { setFlag('seen.' + k); UI.toast(k === 'dust' ? 'Grave Dust. The Bone Smith in the Apprentice\'s Lantern can use it' : k === 'moss' ? 'Grotto Moss. Hob can weave it, and Mister Penny buys it' : 'A Soul Ember. The Bone Smith will want to see it', '#d9c9a3'); } else if (k === 'ember') UI.toast(`Soul Ember (${m.ember})`, '#ffb45e'); }
 const gainSoul = n => { const p = G.save.player; p.soul = Math.min(G.st.soul, p.soul + n); };
 const addShards = n => { G.save.player.shards += n; };
 const notchesLeft = () => NOTCHES - G.save.worn.reduce((a, c) => a + CHARMS[c].cost, 0);
 function equipBone(id) { const s = BONES[id].slot, e = G.save.equipment; if (e[s] === id) delete e[s]; else e[s] = id; refresh(); store(); }
 function wearCharm(id) { const w = G.save.worn; if (w.includes(id)) w.splice(w.indexOf(id), 1); else if (CHARMS[id].cost <= notchesLeft()) w.push(id); else return false; refresh(); store(); return true; }
 function award(kind, id, quiet) { // everything permanent passes through here, and is saved at once
-  const s = G.save, L = { bone: s.bones, charm: s.charms, weapon: s.weapons, ability: s.abilities, memory: s.memories, key: s.keys }[kind]; if (L && L.includes(id)) return; if (L) L.push(id);
-  const T = { bone: BONES, charm: CHARMS, weapon: WEAPONS, ability: ABILITIES, key: KEYITEMS }[kind]; if (kind === 'key') setFlag('key.' + id);
+  const s = G.save, L = { bone: s.bones, charm: s.charms, weapon: s.weapons, ability: s.abilities, memory: s.memories, key: s.keys, relic: s.relics, trinket: s.trinkets }[kind]; if (kind === 'trinket' && s.sold.includes(id)) return; if (L && L.includes(id)) return; if (L) L.push(id);
+  const T = { bone: BONES, charm: CHARMS, weapon: WEAPONS, ability: ABILITIES, key: KEYITEMS, relic: RELICS, trinket: TRINKETS }[kind]; if (kind === 'key') setFlag('key.' + id);
   if (kind === 'fragment') { s.fragments++; refresh(); if (s.fragments % 2 === 0) s.player.health = G.st.hp; if (!quiet) UI.got('fragment', { n: s.fragments % 2 ? 'Soul Fragment' : 'Your soul is whole again', d: s.fragments % 2 ? 'Half of something. Find the other half to gain one health.' : 'Two halves close around each other. You have one more health.' }); }
   else if (kind === 'memory') { if (!quiet) UI.got('memory', { n: MEMORIES[id].t, d: MEMORIES[id].d }); }
   else if (!quiet) UI.got(kind, T[id], id);
@@ -1087,13 +1866,15 @@ const away = e => Number.isFinite(e.realm) && e.realm !== G.P.shift; // it is in
 function strike(b, dmg, o = {}) {
   const seen = o.seen || new Set(); let hit = null;
   for (const f of [...G.foes]) if (!f.dead && !f.asleep && !seen.has(f) && over(b, boxOf(f))) { seen.add(f); let n = dmg; if (away(f)) { if (!wears('sight')) { FX.soul(f.x, f.y - f.h / 2, f.realm ? '#c08bff' : '#f0c457', 4); Snd.play('phantom'); continue; } n = Math.max(1, Math.round(dmg / 2)); } hit = hurtFoe(f, n, o) || hit || 'foe'; }
-  for (const q of G.props) if (q.hit && !q.gone && !seen.has(q) && over(b, { x: q.x - 9, y: q.y - 18, w: 18, h: 18 })) { seen.add(q); hitProp(q); hit = hit || 'prop'; }
+  if (o.toss) for (const f of [...G.foes]) if (f.node && !f.dead && !f.asleep && f.st !== 'stun' && !seen.has(f) && over(b, nodeBox(f))) { seen.add(f); hit = hurtFoe(f, 0, { ...o, node: true }) || hit; } // the lamp on a Mossback's head: only something thrown reaches it
+  for (const q of G.props) if (q.hit && !q.gone && !seen.has(q) && !(q.k === 'target' && !o.toss) && over(b, q.k === 'target' ? { x: q.x - 8, y: q.y - 8, w: 16, h: 16 } : { x: q.x - 9, y: q.y - 18, w: 18, h: 18 })) { seen.add(q); hitProp(q); hit = hit || 'prop'; }
   for (const k of G.room.cracks) if (!k.gone && !seen.has(k) && (!k.slab || o.slam || o.down) && !(k.ice && o.slam) && over(b, { x: k.x * TS, y: k.y * TS, w: k.w * TS, h: k.h * TS })) { seen.add(k); if (k.slab && !o.slam) { hit = hit || 'spike'; continue; } if (k.ice) { const cx = (k.x + k.w / 2) * TS, cy = (k.y + k.h / 2) * TS; if (!o.melt) { hit = 'wall'; Snd.play('block'); FX.burst(b.x + b.w / 2, b.y + b.h / 2, 5, ['#c3dfea', '#f4fdff'], 70, .3); continue; } breakCrack(G.room, k); G.room.dirty = true; setFlag('wall.' + k.id); hit = 'wall'; Snd.play('shatter'); quake(3); FX.burst(cx, cy, 26, ['#c3dfea', '#f4fdff', '#7da4bd'], 130, .7); FX.smoke(cx, cy + 16, 16, '#a9c8de'); store(); continue; } k.hp -= o.heavy ? 2 : 1; hit = 'wall'; const cx = (k.x + k.w / 2) * TS, cy = (k.y + k.h / 2) * TS; FX.burst(cx, cy, 14, ['#565562', '#7f7d87', '#33313c'], 110, .7); Snd.play('boom'); quake(3); if (k.hp <= 0) { breakCrack(G.room, k); G.room.dirty = true; setFlag('wall.' + k.id); FX.smoke(cx, cy + 20, 24, '#565562'); quake(7); store(); } }
   for (const s of G.shots) if (s.foe && s.cut && !s.dead && over(b, { x: s.x - 4, y: s.y - 4, w: 8, h: 8 })) { s.dead = true; if (G.co) G.co.push(['cut', s.id]); FX.burst(s.x, s.y, 5, '#e6d7b0'); Snd.play('clink'); hit = hit || 'shot'; }
   if (o.down && !hit) for (let tx = Math.floor(b.x / TS); tx <= (b.x + b.w) / TS; tx++) for (let ty = Math.floor(b.y / TS); ty <= (b.y + b.h) / TS; ty++) if (tileAt(tx, ty) === SPIKE) { hit = 'spike'; }
   return hit;
 }
-const guarded = (f, dir, o) => f.lid && o.down && f.st !== 'tired' && f.st !== 'stun' || f.shield && !['swing', 'tired', 'stun'].includes(f.st) && !o.down && !o.up && -dir === f.face;
+const nodeBox = f => { const k = 1.5 * (f.elite ? 1.25 : 1); return { x: f.x + f.face * 9 * k - 6 * k / 1.5, y: f.y - 33 * k - 6 * k / 1.5, w: 12 * k / 1.5, h: 12 * k / 1.5 }; }; // the lamp on a Mossback's stalk, drawn 1.5 times larger
+const guarded = (f, dir, o) => f.shell && f.st !== 'stun' && !o.node && (o.down || -dir === f.face) || f.lid && o.down && f.st !== 'tired' && f.st !== 'stun' || f.shield && !['swing', 'tired', 'stun'].includes(f.st) && !o.down && !o.up && -dir === f.face;
 const clang = (f, dir) => { FX.burst(f.x - dir * 8, f.y - 13, 6, '#dbe6ee', 90, .25); Snd.play('block'); G.P.vx = -dir * 120; G.stop = Math.max(G.stop, .04); };
 function landed(f, o) { // what a hit looks, sounds and pays like, for the one who struck
   f.flash = .11; if (o.by) return; G.stop = Math.max(G.stop, o.heavy ? .09 : .045); quake(o.heavy ? 4 : 1.5); Snd.play(o.heavy ? 'crit' : 'hit');
@@ -1101,20 +1882,22 @@ function landed(f, o) { // what a hit looks, sounds and pays like, for the one w
 }
 function hurtFoe(f, dmg, o = {}) { // o.by: a friend struck, and has already seen it land
   const dir = o.dir || Math.sign(f.x - (o.sx ?? G.P.x)) || 1; if (f.boss && f.st === 'intro') return 'foe'; const shut = guarded(f, dir, o);
-  if (G.co && !G.co.owns()) { G.co.hit(f, dmg, o); if (shut && !o.breaks) { clang(f, dir); return 'block'; } landed(f, o); return 'foe'; }
-  f.awake = true; if (shut) {
+  if (G.co && !G.co.owns()) { G.co.hit(f, dmg, o); if (o.node) { f.st = 'stun'; f.t = 2.6; FX.ring(f.x + f.face * 13, f.y - 50, 30, '#d8f08a', .4, 4); Snd.play('crit'); return 'foe'; } if (shut && !o.breaks) { clang(f, dir); return 'block'; } landed(f, o); return 'foe'; }
+  f.awake = true; if (o.node) { f.st = 'stun'; f.t = 2.6; f.vx = 0; f.flash = .2; FX.ring(f.x + f.face * 13, f.y - 50, 30, '#d8f08a', .4, 4); FX.burst(f.x + f.face * 13, f.y - 50, 14, ['#d8f08a', '#fffbea'], 120, .5); Snd.play('crit'); if (!o.by) { G.stop = Math.max(G.stop, .07); quake(3); } return 'foe'; }
+  if (shut) {
     if (o.breaks) { f.st = 'stun'; f.t = 1.3; f.vx = dir * 90; FX.ring(f.x, f.y - 12, 22, '#a5b4c4'); Snd.play('crit'); dmg *= .6; }
     else { f.vx = dir * 40; if (!o.by) clang(f, dir); return 'block'; }
   }
+  if (f.shell && f.st === 'stun') dmg = Math.round(dmg * 1.5); // knocked over, everything is soft
   f.hp -= dmg; landed(f, o);
   if (f.boss) bossHurt(f, dmg, o); else if (!f.heavy) { f.vx = dir * (o.heavy ? 190 : 110); if (f.fly) f.vy = (o.up ? -90 : -20); f.hurtT = .16; if (f.st === 'aim' || f.st === 'shiver') { if (o.heavy) { f.st = 'idle'; f.t = .5; } } }
   if (f.hp <= 0 && !f.dead) killFoe(f); return 'foe';
 }
 function killFoe(f) { if (G.co) G.co.tell('kill', f.key); fellFoe(f); }
 function fellFoe(f) { // runs on the screen of everyone in the room, so each of them gets the shards
-  f.dead = true; learnFoe(f.k); const d = FOES[f.k], was = G.co && G.co.scope; if (G.co) G.co.scope = null; if (f.boss) bossDown(f); else {
+  f.dead = true; learnFoe(f.k); const d = FOES[f.k], was = G.co && G.co.scope; if (G.co) G.co.scope = null; if (G.save.mats) { addMat('dust', (f.boss ? 10 : f.elite ? 3 : 1) * (holds('dust') ? 2 : 1)); if (f.boss || f.elite) addMat('ember', f.boss ? 2 : 1); if (G.room.d.region === 'moss') addMat('moss', f.elite ? 6 : f.k === 'mossback' ? 3 : 1); } if (f.boss) bossDown(f); else {
     FX.smoke(f.x, f.y - 6, 8); if (!f.soft) FX.bones(f.x, f.y - f.h / 2, f.k === 'guard' ? 12 : 7, f.k === 'guard' ? 'iron' : 'old'); FX.ring(f.x, f.y - f.h / 2, 18, f.soft ? '#83dccb' : '#efe4c6', .3); FX.soul(f.x, f.y - f.h / 2, '#5fe3d0', 6);
-    Snd.play('die'); Snd.play('soul'); spill(f.x, f.y - f.h / 2, f.shards || d.shards); G.felled.add(f.key); if (f.elite) { setFlag('elite.' + G.room.id); store(); }
+    Snd.play('die'); Snd.play('soul'); spill(f.x, f.y - f.h / 2, Math.round((f.shards || d.shards) * (holds('greed') ? 1.25 : 1))); G.felled.add(f.key); if (f.elite) { setFlag('elite.' + G.room.id); store(); }
   } if (G.co) G.co.scope = was;
 }
 function hurtPlayer(n, sx, o = {}) { if (!G.co) return takeHit(n, sx, o); const was = G.co.scope; G.co.scope = 'me'; try { return takeHit(n, sx, o); } finally { G.co.scope = was; } }
@@ -1140,6 +1923,11 @@ const SHOTS = {
   note: (x, y, vx, vy) => shot({ x, y, vx, vy, r: 4, t: 3.2, art: 'note', c: '#91cde2', cut: true }),
   drop: (x, wait) => shot({ x: clamp(x, LEFT, RIGHT), y: FLOOR - 172, vy: 90, g: 320, wait, r: 4, t: wait + 3, art: 'drop', c: '#91cde2' }),
   anchor: (x, dir) => shot({ x, y: FLOOR - 9, vx: dir * 310, ax: -dir * 300, t: 2.05, ghost: true, stay: true, art: 'anchor', dir, home: x, box: s => ({ x: s.x - 9, y: s.y - 7, w: 18, h: 15 }) }),
+  pick: (x, y, vx, vy) => shot({ x, y, vx, vy, g: 420, r: 4, t: 4, art: 'pick', c: '#d9c9a3', cut: true, pop: s => { FX.burst(s.x, s.y, 6, ['#a5b4c4', '#cdbb9b'], 70, .3); } }),
+  swell: (x, y, dir) => shot({ x, y, base: y, vx: dir * 140, wave: true, art: 'swell', t: 1.7, box: s => ({ x: s.x - 6, y: s.y - 14, w: 12, h: 14 }) }),
+  ember: (x, y, wait) => shot({ x, y, vy: 110, g: 300, wait, r: 5, t: wait + 3, art: 'cinder', c: '#ff9f5a', cut: true }),
+  scorch: (x, y, dir) => shot({ x, y, base: y, vx: dir * 150, wave: true, art: 'fire', t: 1.6, box: s => ({ x: s.x - 6, y: s.y - 16, w: 12, h: 16 }) }),
+  gust: (x, y, dir, vy) => shot({ x, y, vx: dir * 130, vy, r: 6, t: 2.2, art: 'gust', c: '#e6f4ff', cut: true }),
   coal: (x, y, vx, vy) => shot({ x, y, vx, vy, g: 420, r: 4, t: 4, art: 'coal', c: '#ff9f5a', cut: true, pop: s => { FX.burst(s.x, s.y, 8, ['#ff9f5a', '#ffe0a8', '#7c1f22'], 80, .4); } }),
   cinder: (x, wait) => shot({ x: clamp(x, LEFT, RIGHT), y: FLOOR - 172, vy: 110, g: 300, wait, r: 5, t: wait + 3, art: 'cinder', c: '#ff9f5a', cut: true }),
   fire: (x, dir, sp = 150) => shot({ x, y: FLOOR, base: FLOOR, vx: dir * sp, wave: true, art: 'fire', t: 3, box: s => ({ x: s.x - 6, y: s.y - 16, w: 12, h: 16 }) }),
@@ -1174,6 +1962,7 @@ function drawBones(c, x, y, face, L, q, alpha = 1) {
   const hy = -6 + q.sit * 4.5 + q.bob, sx = q.lean * 3, sy = hy - 5, R = k => RAMP[L[k]]; const leg = (a, k, front) => { const kx = Math.sin(a) * 3.2, ky = Math.cos(a) * 3, fx = kx + Math.sin(a - k) * 3.4, fy = Math.min(-.5 - hy, ky + Math.cos(a - k) * 3.2); limb(c, 0 + front, hy, front + kx, hy + ky, 1, R('legs')); limb(c, front + kx, hy + ky, front + fx, hy + fy, 1, R('legs')); c.fillStyle = INK; c.fillRect(Math.round(front + fx) - 2, Math.round(hy + fy) - 1, 5, 3); c.fillStyle = R('legs')[3]; c.fillRect(Math.round(front + fx) - 1, Math.round(hy + fy) - 1, 3, 1); };
   const arm = (a, b, off, hold) => { const w = L.big && hold !== undefined ? 1.6 : 1, ex = sx + off + Math.sin(a) * 3.4, ey = sy + 1 + Math.cos(a) * 3.4, hx = ex + Math.sin(b) * 3.8, hY = ey + Math.cos(b) * 3.8; limb(c, sx + off, sy + 1, ex, ey, w, R('arms')); limb(c, ex, ey, hx, hY, w, R('arms')); if (hold !== undefined && L.weapon && !q.back) { const s = weaponSprite(L.weapon); c.save(); c.translate(Math.round(hx), Math.round(hY)); c.rotate(hold); c.drawImage(s, -s.ax, -s.ay); c.restore(); } c.fillStyle = INK; c.fillRect(Math.round(hx) - 2, Math.round(hY) - 2, 4, 4); c.fillStyle = R('hands')[3]; c.fillRect(Math.round(hx) - 1, Math.round(hY) - 1, 2, 2); };
   if (q.back && L.weapon) { const s = weaponSprite(L.weapon), hx = sx - 1.5 + Math.sin(q.a1) * 3.4 + Math.sin(q.b1) * 3.8, hY = sy + 1 + Math.cos(q.a1) * 3.4 + Math.cos(q.b1) * 3.8; c.save(); c.translate(Math.round(hx), Math.round(hY)); c.rotate(q.w); c.drawImage(s, -s.ax, -s.ay); c.restore(); }
+  if (q.cloak) { const Y = Math.round(sy) - 10; c.fillStyle = '#2c4a5c'; c.fillRect(-9, Y, 18, 2); c.fillRect(-7, Y - 1, 14, 1); c.fillStyle = '#4f7f93'; c.fillRect(-8, Y, 16, 1); c.fillStyle = '#2c4a5c'; for (let i = -9; i < 9; i += 3) c.fillRect(i, Y + 2, 2, 1 + ((i + 9) % 2)); c.fillStyle = '#e6f4ff'; c.fillRect(-1, Y - 1, 2, 1); } // the Gale Cloak, held up like a sail
   arm(q.a2, q.b2, 1.5); leg(q.l2, q.k2, 1);
   limb(c, 0, hy, sx, sy, 1, R('spine')); c.fillStyle = INK; c.fillRect(Math.round(sx) - 4, Math.round(sy) - 1, 8, 6); for (let i = 0; i < 2; i++) { c.fillStyle = R('ribs')[3]; c.fillRect(Math.round(sx) - 3, Math.round(sy) + i * 2, 6, 1); c.fillStyle = R('ribs')[4]; c.fillRect(Math.round(sx) - 3, Math.round(sy) + i * 2, 2, 1); } c.fillStyle = '#5fe3d0'; c.fillRect(Math.round(sx), Math.round(sy) + 1, 2, 2); c.fillStyle = R('legs')[2]; c.fillRect(-2, Math.round(hy) - 1, 4, 2);
   leg(q.l1, q.k1, -1);
@@ -1195,6 +1984,7 @@ function heroPose(P, t) {
   if (P.atk) { q.back = false; const A = P.atk, k = clamp(A.t / .13, 0, 1), e = 1 - (1 - k) * (1 - k); if (A.dir === 'side') { const a = P.combo ? lerp(-2.4, 1.1, e) : lerp(1.5, -1.3, e); q.w = a; q.a1 = Math.PI / 2 - a * .5; q.b1 = Math.PI / 2 - a * .8; q.lean = .5; q.hx = 1; } else if (A.dir === 'up') { q.w = lerp(-.1, -2, e); q.a1 = q.b1 = lerp(1.6, 3.6, e); q.tilt = -.25; } else { q.w = lerp(.1, 1.95, e); q.a1 = q.b1 = lerp(1.2, -.4, e); q.tilt = .25; } }
   if (P.hurt > 0) { q.tilt = -.4; q.lean = -.6; q.jaw = 1; q.a1 = 2.2; q.a2 = 2.4; q.w = -.4; q.back = false; }
   if (P.cling) { q.lean = .4; q.hx = 1; q.tilt = -.12; q.a1 = 2.1; q.b1 = 2.5; q.a2 = 1.7; q.b2 = 2.2; q.l1 = 1.1; q.k1 = 1.4; q.l2 = .5; q.k2 = 1; }
+  if (P.glide) { q.a1 = q.a2 = 2.75; q.b1 = q.b2 = 2.95; q.l1 = .5; q.l2 = -.3; q.k1 = q.k2 = .6; q.tilt = .05; q.cloak = 1; }
   if (P.slam > 0) { q.back = false; q.l1 = .5; q.k1 = 1; q.l2 = -.35; q.k2 = .9; q.a1 = q.a2 = .3; q.b1 = q.b2 = .1; q.w = 1.6; q.hy = 1; q.eye = '#ff9f5a'; }
   if (P.blow > 0) { q.back = false; q.jaw = 1; q.lean = .45; q.hx = 2; q.tilt = -.08; q.a1 = -.9; q.b1 = -1; q.a2 = -.7; q.b2 = -.9; q.w = -2.6; q.eye = '#dfb6ee'; }
   if (P.dash > 0) { q.lean = 1.1; q.hx = 2; q.tilt = .2; q.l1 = -1.3; q.l2 = -1.1; q.k1 = q.k2 = .3; q.a1 = q.a2 = -1.3; q.b1 = q.b2 = -1.4; q.w = -2.9; q.eye = '#dfb6ee'; }
@@ -1232,6 +2022,11 @@ function updPlayer(dt) {
     else if (has('leap') && !P.leapt) { P.leapt = true; P.vy = -MOVE.leap; P.jumping = true; P.buffer = 0; P.squash = .35; Snd.play('leap'); FX.ring(P.x, P.y, 18, '#83dccb', .35, 3); FX.soul(P.x, P.y, '#83dccb', 8); }
   }
   if (P.vy >= 0) P.jumping = false; const lift = P.jumping && !isDown('jump') ? MOVE.cut : P.vy > 0 ? MOVE.fall : 1; P.vy = Math.min(wears('drift') && free && isDown('jump') && !P.jumping ? 95 : P.wet ? Math.max(85, P.vy * .9) : P.cling ? MOVE.slide : MOVE.maxFall, P.vy + MOVE.grav * (P.wet && !P.jumping ? .33 : lift) * dt); if (P.dash > 0) P.vy = 0;
+  // ---- the three skills of the outer wilds ----
+  if (P.wet && deepAt(P.x, P.y - 7)) { if (!has('lung')) { if (wetAt(P.x, P.y - 15) && !P.slam) { P.vy = Math.min(P.vy, -125); if (chance(.15)) FX.soul(P.x, P.y - 12, '#91cde2', 1); } } else if (on('down')) { P.vy = Math.min(P.vy + 700 * dt, 210); if (chance(.3)) FX.soul(P.x, P.y - 14, '#bdf1ff', 1); } } // without the Tide Lung, deep water floats you back up
+  P.glide = has('gale') && free && isDown('jump') && !P.jumping && !P.wet && !P.ground && !P.cling && P.dash <= 0;
+  if (P.glide) { if (draftAt(P)) { P.vy = Math.max(-200, P.vy - 1500 * dt); if (chance(.4)) FX.soul(P.x + rnd(-5, 5), P.y, '#e6f4ff', 1); } else if (P.vy > 48) P.vy = 48; }
+  P.ember = has('ember');
   if (P.slam) { P.slam += dt; P.vx = 0; P.vy = P.slam < .13 ? -50 : MOVE.slam; FX.soul(P.x + rnd(-4, 4), P.y - 8, P.slam < .13 ? '#ffd9a0' : '#ff9f5a', 1); if (P.wet || P.slam > 1.5) P.slam = 0; } // hangs for a moment, then falls like a stone
   // ---- tumble ----
   if (hit('dodge') && P.ground && !P.rollCd) { if (mx) P.face = mx; P.roll = MOVE.rollT; P.atk = null; P.charge = 0; P.mend = 0; Snd.play('dash'); FX.smoke(P.x, P.y, 5, '#4b4f63'); }
@@ -1246,7 +2041,7 @@ function updPlayer(dt) {
     else if (hit('special') && has('breaker') && isDown('down') && !P.ground && !P.wet) { P.slam = .001; P.atk = null; P.charge = 0; P.jumping = false; P.squash = -.25; Snd.play('leap'); FX.ring(P.x, P.y - 7, 18, '#ff9f5a', .25, 3); }
     else if (hit('special') && has('burst')) { if (s.soul >= burstCost()) burst(P); else { Snd.play('no'); P.dry = .3; } }
   }
-  P.dry = Math.max(0, (P.dry || 0) - dt); if (P.atk) updSwing(P, dt); if (P.blow) updBreath(P, dt);
+  P.dry = Math.max(0, (P.dry || 0) - dt); if (P.atk) updSwing(P, dt); updTosses(P, dt); if (P.blow) updBreath(P, dt);
   // ---- mend: stand still, spend soul ----
   if (free && P.ground && isDown('mend') && !P.atk && s.health < S.hp && s.soul >= MENDCOST && Math.abs(P.vx) < 40) { P.mend += dt; if (chance(.4)) FX.soul(P.x + rnd(-10, 10), P.y, '#83dccb', 1); if (P.mend >= (wears('sap') ? .55 : .85)) { P.mend = .001; s.soul -= MENDCOST; s.health++; Snd.play('mend'); FX.ring(P.x, P.y - 8, 26, '#d9fff0', .4, 3); FX.soul(P.x, P.y - 6, '#d9fff0', 12); } } else P.mend = 0;
   if (hit('shift') && has('shift') && !P.shiftCd) soulShift(P);
@@ -1265,10 +2060,15 @@ function swing(P, heavy) {
   const S = G.st, W = S.weapon, dir = isDown('up') ? 'up' : isDown('down') && !P.ground ? 'down' : 'side', rate = W.rate / (1 + S.asp / 100) * (heavy ? 1.35 : 1); P.combo ^= 1; P.idle = 0; P.sit = 0;
   P.atk = { t: 0, T: rate, dir, heavy, seen: new Set(), face: P.face, on: .035, off: heavy ? .16 : .12 }; P.atkCd = rate; Snd.play(heavy ? 'heavy' : 'swing'); if (heavy) { P.vx += dir === 'side' ? P.face * 120 : 0; }
   const r = (W.reach + (heavy ? 9 : 0)) * (1 + S.reach / 100), a = dir === 'up' ? -Math.PI / 2 : dir === 'down' ? Math.PI / 2 : P.face > 0 ? 0 : Math.PI; P.atk.r = r; FX.slash(P.x, P.y - 8, a, r, heavy ? 3 : 2.3, heavy ? '#fff7d0' : '#bff5ea', (P.combo ? 1 : -1) * P.face, heavy ? .22 : .15); const L = FX.l[FX.l.length - 1]; if (L && L.k === 'slash') L.on = P;
+  if (W.both && dir === 'side') { FX.slash(P.x, P.y - 8, a + Math.PI, r, 2.3, '#ffd98a', -(P.combo ? 1 : -1) * P.face, .17); const B = FX.l[FX.l.length - 1]; if (B && B.k === 'slash') B.on = P; }
+  if (W.throw) toss(P, a, heavy);
 }
+// the Rib Sling: a little bone flies on ahead of every swing, and hits the first thing in its way
+function toss(P, a, heavy) { const sp = 260, f = FX.bones ? { k: 'bone', x: P.x + Math.cos(a) * 8, y: P.y - 10 + Math.sin(a) * 8, z: 0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 0, c: '#efe4c6', t: .7, a: 0, va: 22, w: 5 } : null; FX.add(f); (P.tosses || (P.tosses = [])).push({ fx: f, x: f.x, y: f.y, vx: f.vx, vy: f.vy, t: .7, dmg: Math.max(1, Math.round(G.st.dmg * (heavy ? 1.6 : .8))), seen: new Set() }); }
+function updTosses(P, dt) { if (!P.tosses || !P.tosses.length) return; for (const q of P.tosses) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; const hit = q.t > 0 && strike({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 }, q.dmg, { seen: q.seen, dir: Math.sign(q.vx), noSoul: false, toss: true }); if (hit || q.t <= 0 || boxHits(q.x, q.y + 2, 2, 2)) { q.t = 0; if (q.fx) q.fx.t = 0; if (hit) FX.burst(q.x, q.y, 4, '#efe4c6', 60, .25); } } P.tosses = P.tosses.filter(q => q.t > 0); }
 function updSwing(P, dt) {
   const A = P.atk; A.t += dt; if (A.t >= A.on && A.t <= A.off) {
-    const r = A.r, b = A.dir === 'side' ? { x: A.face > 0 ? P.x - 4 : P.x - r, y: P.y - 20, w: r + 4, h: 22 } : A.dir === 'up' ? { x: P.x - 13, y: P.y - 10 - r, w: 26, h: r + 2 } : { x: P.x - 11, y: P.y - 8, w: 22, h: r };
+    const r = A.r, b = A.dir === 'side' ? (G.st.weapon.both ? { x: P.x - r, y: P.y - 20, w: r * 2, h: 22 } : { x: A.face > 0 ? P.x - 4 : P.x - r, y: P.y - 20, w: r + 4, h: 22 }) : A.dir === 'up' ? { x: P.x - 13, y: P.y - 10 - r, w: 26, h: r + 2 } : { x: P.x - 11, y: P.y - 8, w: 22, h: r };
     const h = strike(b, Math.round(G.st.dmg * (A.heavy ? 2.4 : 1)), { seen: A.seen, dir: A.dir === 'side' ? A.face : 0, down: A.dir === 'down', up: A.dir === 'up', heavy: A.heavy, breaks: A.heavy });
     if (h && !A.done) { A.done = true; if (A.dir === 'down') { P.vy = -270; P.jumping = false; refillAir(P); P.squash = .25; if (h === 'spike') { Snd.play('clink'); FX.burst(P.x, P.y + 10, 5, '#dbe6ee'); } } else if (A.dir === 'side' && h !== 'prop' && h !== 'block') P.vx = -A.face * (A.heavy ? 30 : 70); else if (A.dir === 'up' && P.vy < 0) P.vy *= .5; }
   } if (A.t >= A.T) P.atk = null;
@@ -1476,10 +2276,19 @@ function updKing(f, P, dt) {
 // ===== enemies/foes.js =====
 // ---------- the ordinary dead. Every attack shows itself before it can hurt ----------
 function makeFoe(k, x, y, o = {}) {
-  const d = FOES[k], tough = G.co ? G.co.tough(d.boss) : 1, hp = Math.round(d.hp * (o.elite ? 2 : 1) * tough); return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp, max: hp, tough, face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: k === 'fuse' ? 0 : 1, home: { x, y }, soft: !!d.soft, fly: !!d.fly, shield: k === 'guard', lid: k === 'crab', heavy: d.heavy || d.boss, realm: d.realm, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
+  const d = FOES[k], tough = G.co ? G.co.tough(d.boss) : 1, hp = Math.round(d.hp * (o.elite ? 2 : 1) * tough); return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp, max: hp, tough, face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: k === 'fuse' ? 0 : 1, home: { x, y }, soft: !!d.soft, fly: !!d.fly, shield: k === 'guard', shell: k === 'mossback', node: k === 'mossback', lid: k === 'crab', heavy: d.heavy || d.boss, realm: d.realm, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
 }
 const to = (f, st, t) => { f.st = st; f.t = t; };
 const AI = {
+  mossback(f, P, dt) { // slow, and slow to turn. The shell faces you; the soft back and the lamp on its head do not
+    const dx = P.x - f.x, d = Math.abs(dx), side = Math.sign(dx) || 1, lvl = Math.abs(P.y - f.y) < 40, q = f.elite ? .75 : 1;
+    if (f.st === 'idle') { f.vx += (f.face * 16 - f.vx) * Math.min(1, dt * 4); if (f.ground && (f.wall || !floorAhead(f, f.face, 4))) { f.face *= -1; f.vx = 0; }
+      if (d < 150 && lvl) { if (side !== f.face) { f.turn = (f.turn || 0) + dt; if (f.turn > .95 * q) { f.face = side; f.turn = 0; f.vx = 0; Snd.play('bonk'); } } else { f.turn = 0; if (d < 96 && f.t <= 0) { to(f, 'brace', .6 * q); f.vx = 0; Snd.play('warn'); } } } else f.turn = 0; }
+    else if (f.st === 'brace') { f.vx = -f.face * 10; if (f.t <= 0) { to(f, 'ram', .75); Snd.play('heavy'); } }
+    else if (f.st === 'ram') { f.vx = f.face * (f.elite ? 150 : 125); if (chance(.5)) FX.smoke(f.x - f.face * 12, f.y, 1, '#3f6b55'); reach({ x: f.face > 0 ? f.x + 8 : f.x - 32, y: f.y - 28, w: 24, h: 26 }, 1, f.x); if (f.t <= 0 || f.wall || !floorAhead(f, f.face, 4)) { if (f.wall) { quake(3); Snd.play('boom'); } f.vx = 0; to(f, 'tired', 1.1 * q); } }
+    else if (f.st === 'stun') { f.vx *= .85; if (f.t <= 0) { to(f, 'tired', .4); Snd.play('bone'); } }
+    else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', .6); }
+  },
   crawler(f, P, dt, near) {
     if (f.st === 'idle') { f.vx += (f.face * 24 - f.vx) * Math.min(1, dt * 8); if (f.ground && (f.wall || !floorAhead(f, f.face, 2))) f.face *= -1, f.vx = 0; const d = (P.x - f.x) * f.face; if (f.ground && d > 0 && d < 78 && Math.abs(P.y - f.y) < 20 && f.t <= 0) { to(f, 'shiver', .42); f.vx = 0; Snd.play('bone'); } }
     else if (f.st === 'shiver') { f.vx *= .8; if (f.t <= 0) { to(f, 'rush', .62); f.vx = f.face * 150; Snd.play('dash'); } }
@@ -1492,6 +2301,76 @@ const AI = {
     else if (f.st === 'shiver') { f.vx *= .86; f.vy = f.vy * .86 - 1; if (f.t <= 0) { to(f, 'dive', .5); f.vx = dx / d * 205; f.vy = dy / d * 205; Snd.play('dash'); } }
     else if (f.st === 'dive') { if (!G.sim && chance(.6)) FX.soul(f.x, f.y - 6, '#83dccb', 1); if (f.t <= 0 || f.wall || f.ground || f.ceil) to(f, 'tired', .7); }
     else { f.vx *= .93; f.vy = f.vy * .93 - 1.4; if (f.t <= 0) to(f, 'idle', rnd(.5, 1.1)); }
+  },
+  pickwight(f, P, dt) { // walks its beat, throws its pick from afar, swings it up close. It always winds up first
+    const dx = P.x - f.x, d = Math.abs(dx), see = d < 170 && Math.abs(P.y - f.y) < 70 && sees(f.x, f.y - 12, P.x, P.y - 8); f.thrown = Math.max(0, (f.thrown || 0) - dt);
+    if (f.st === 'idle') { if (see) f.face = Math.sign(dx) || 1; const go = see ? (d > 90 ? 34 : d < 30 ? 0 : 20) : 18; if (f.ground && (f.wall || !floorAhead(f, f.face, 4))) { if (!see) f.face *= -1; f.vx = 0; } else f.vx += (f.face * go - f.vx) * Math.min(1, dt * 6);
+      if (see && f.t <= 0 && f.ground) { if (d < 40) { f.vx = 0; to(f, 'raise', .45); Snd.play('warn'); } else if (d > 60) { f.vx = 0; to(f, 'aim', .6); Snd.play('bone'); } } }
+    else if (f.st === 'raise') { f.vx *= .7; if (f.t <= 0) { to(f, 'swing', .2); Snd.play('heavy'); } }
+    else if (f.st === 'swing') { reach({ x: f.face > 0 ? f.x : f.x - 34, y: f.y - 26, w: 34, h: 26 }, 1, f.x); if (f.t <= 0) to(f, 'tired', .7); }
+    else if (f.st === 'aim') { f.vx = 0; if (f.t <= 0) { const T = .8; shoot('pick', f.x + f.face * 6, f.y - 22, dx / T, -(420 * T / 2) + (P.y - f.y + 14) / T); Snd.play('toss'); f.thrown = 1.1; to(f, 'tired', 1.1); } }
+    else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.5, 1)); }
+  },
+  dockhand(f, P, dt) { // walks the wharf with a boathook. Close up it draws back, then thrusts low and long. Jump it
+    const dx = P.x - f.x, d = Math.abs(dx), see = d < 150 && Math.abs(P.y - f.y) < 40 && sees(f.x, f.y - 12, P.x, P.y - 8);
+    if (f.st === 'idle') { if (see) f.face = Math.sign(dx) || 1; const go = see ? (d < 36 ? 0 : 30) : 16; if (f.ground && (f.wall || !floorAhead(f, f.face, 4))) { if (!see) f.face *= -1; f.vx = 0; } else f.vx += (f.face * go - f.vx) * Math.min(1, dt * 6);
+      if (see && f.t <= 0 && f.ground && d < 64) { f.vx = 0; to(f, 'draw', .5); Snd.play('warn'); } }
+    else if (f.st === 'draw') { f.vx *= .7; if (f.t <= 0) { to(f, 'thrust', .22); Snd.play('heavy'); f.vx = f.face * 90; } }
+    else if (f.st === 'thrust') { f.vx *= .85; reach({ x: f.face > 0 ? f.x : f.x - 48, y: f.y - 13, w: 48, h: 11 }, 1, f.x); if (f.t <= 0) to(f, 'tired', .75); }
+    else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.4, .8)); }
+  },
+  bargeman(f, P, dt) { // a drowned bargeman with an anchor on a chain. He heaves it up, slams it down, and the slam runs along the floor both ways
+    const dx = P.x - f.x, d = Math.abs(dx), see = d < 190 && Math.abs(P.y - f.y) < 80;
+    if (f.st === 'idle') { if (see) f.face = Math.sign(dx) || 1; const go = see ? (d < 50 ? 0 : 26) : 12; if (f.ground && (f.wall || !floorAhead(f, f.face, 6))) { if (!see) f.face *= -1; f.vx = 0; } else f.vx += (f.face * go - f.vx) * Math.min(1, dt * 4);
+      if (see && f.t <= 0 && f.ground) { if (d < 64 || d < 170 && chance(.5)) { f.vx = 0; to(f, 'heave', .72); Snd.play('warn'); } else f.t = .5; } }
+    else if (f.st === 'heave') { f.vx *= .7; if (f.t <= 0) { to(f, 'slam', .5); quake(4); Snd.play('heavy'); const X = f.x + f.face * 22; reach({ x: X - 16, y: f.y - 20, w: 32, h: 20 }, 1, f.x); shoot('swell', X, f.y, 1); shoot('swell', X, f.y, -1); FX.burst(X, f.y, 10, ['#91cde2', '#e0f8ff', '#565562'], 120, .5); } }
+    else if (f.st === 'slam') { f.vx = 0; if (f.t <= 0) to(f, 'tired', .9); }
+    else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.6, 1.1)); }
+  },
+  slagling(f, P, dt) { // lives in the slag. It comes up, spits a glob of it at you, and sinks again
+    f.vx = 0; f.vy = 0; const dx = P.x - f.x, d = Math.abs(dx), see = d < 160 && P.y < f.y + 20 && f.y - P.y < 130;
+    if (f.st === 'idle') { f.y = f.home.y; if (see && f.t <= 0) { f.face = Math.sign(dx) || 1; to(f, 'rise', .5); Snd.play('flare'); } else if (!see) f.x += (f.home.x + Math.sin(f.age * .7) * 20 - f.x) * Math.min(1, dt); }
+    else if (f.st === 'rise') { if (chance(.5)) FX.burst(f.x + rnd(-5, 5), f.y - 2, 1, ['#ff9f5a', '#ffe0a8'], 40, .3); if (f.t <= 0) { to(f, 'spit', .35); const T = .9; shoot('coal', f.x, f.y - 14, dx / T, -(420 * T / 2) + (P.y - f.y + 10) / T); Snd.play('toss'); } }
+    else if (f.st === 'spit') { if (f.t <= 0) to(f, 'tired', .7); }
+    else { if (f.t <= 0) to(f, 'idle', rnd(1, 1.8)); }
+  },
+  cinderhulk(f, P, dt) { // a furnace that learned to walk on four legs. It lowers its head and charges, and the wall it hits rains embers. Close up it stamps
+    const dx = P.x - f.x, d = Math.abs(dx), see = d < 200 && Math.abs(P.y - f.y) < 60;
+    if (f.st === 'idle') { if (see) f.face = Math.sign(dx) || 1; const go = see ? 20 : 12; if (f.ground && (f.wall || !floorAhead(f, f.face, 6))) { if (!see) f.face *= -1; f.vx = 0; } else f.vx += (f.face * go - f.vx) * Math.min(1, dt * 4);
+      if (see && f.t <= 0 && f.ground) { f.vx = 0; if (d > 44) { to(f, 'brace', .7); Snd.play('warn'); } else { to(f, 'stamp', .6); Snd.play('warn'); } } }
+    else if (f.st === 'brace') { f.vx = -f.face * 10; if (f.t <= 0) { to(f, 'charge', 1.4); Snd.play('heavy'); } }
+    else if (f.st === 'charge') { f.vx = f.face * 190; reach({ x: f.x - f.w / 2 - 4, y: f.y - f.h, w: f.w + 8, h: f.h }, 1, f.x); if (chance(.5)) FX.burst(f.x - f.face * 10, f.y - 4, 1, ['#ff9f5a', '#565562'], 50, .3);
+      if (f.wall || !floorAhead(f, f.face, 4) || f.t <= 0) { const hit = f.wall; f.vx = 0; to(f, 'tired', 1.2); if (hit) { quake(5); Snd.play('heavy'); for (let i = 0; i < 4; i++) shoot('ember', P.x + rnd(-70, 70), f.y - 170, i * .2); } } }
+    else if (f.st === 'stamp') { f.vx = 0; if (f.t <= 0) { to(f, 'tired', .8); quake(3); Snd.play('heavy'); shoot('scorch', f.x + 14, f.y, 1); shoot('scorch', f.x - 14, f.y, -1); } }
+    else { f.vx *= .8; if (f.t <= 0) to(f, 'idle', rnd(.5, 1)); }
+  },
+  kite(f, P, dt) { // a kite of bone and old sailcloth that flies itself. It circles, lines you up, then dives along a straight line
+    const dx = P.x - f.x, dy = P.y - 8 - f.y, d = Math.hypot(dx, dy) || 1;
+    if (f.st === 'idle') { const tx = f.home.x + Math.sin(f.age * .8) * 40, ty = f.home.y + Math.sin(f.age * 1.6) * 12; f.vx += ((tx - f.x) * 1.5 - f.vx) * Math.min(1, dt * 2); f.vy += ((ty - f.y) * 1.5 - f.vy) * Math.min(1, dt * 2); f.face = Math.sign(f.vx) || f.face; if (d < 130 && f.t <= 0 && sees(f.x, f.y, P.x, P.y - 8)) { to(f, 'aim', .55); f.dx2 = dx / d; f.dy2 = dy / d; Snd.play('warn'); } }
+    else if (f.st === 'aim') { f.vx *= .85; f.vy = f.vy * .85 - 20 * dt; f.face = Math.sign(dx) || 1; if (f.t <= 0) { to(f, 'dive', .65); f.vx = f.dx2 * 220; f.vy = f.dy2 * 220; Snd.play('dash'); } }
+    else if (f.st === 'dive') { reach({ x: f.x - 7, y: f.y - 10, w: 14, h: 12 }, 1, f.x); if (f.wall || f.ceil || f.ground || f.t <= 0) to(f, 'tired', .8); }
+    else { f.vx *= .92; f.vy = f.vy * .92 - 40 * dt; if (f.t <= 0) to(f, 'idle', rnd(.8, 1.4)); }
+  },
+  gustwarden(f, P, dt) { // a hooded keeper of the heights. It hovers, gathers the wind into its sleeves, and throws it at you three at a time
+    const dx = P.x - f.x, d = Math.abs(dx), see = d < 200 && Math.abs(P.y - f.y) < 90; f.vy = (f.home.y - 6 + Math.sin(f.age * 2) * 4 - f.y) * 3;
+    if (f.st === 'idle') { if (see) f.face = Math.sign(dx) || 1; const go = see ? (d < 70 ? -20 : d > 130 ? 24 : 0) : Math.sin(f.age * .5) * 14; f.vx += (f.face * go - f.vx) * Math.min(1, dt * 3); if (f.wall) f.vx = 0; if (see && f.t <= 0) { to(f, 'gather', .6); Snd.play('warn'); } }
+    else if (f.st === 'gather') { f.vx *= .8; if (chance(.5)) FX.soul(f.x + rnd(-10, 10), f.y - 14 + rnd(-8, 8), '#e6f4ff', 1); if (f.t <= 0) { to(f, 'cast', .4); for (const k of [-1, 0, 1]) shoot('gust', f.x + f.face * 10, f.y - 14, f.face, k * 40); Snd.play('breath'); } }
+    else if (f.st === 'cast') { f.vx = -f.face * 30; if (f.t <= 0) to(f, 'tired', .9); }
+    else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.6, 1.2)); }
+  },
+  skater(f, P, dt) { // a skeleton on bone skates. It glides its beat fast, and when you are ahead of it, it crouches and rams
+    const dx = P.x - f.x, d = Math.abs(dx), ahead = Math.sign(dx) === f.face && d < 130 && Math.abs(P.y - f.y) < 30;
+    if (f.st === 'idle') { if (f.ground && (f.wall || !floorAhead(f, f.face, 6))) { f.face *= -1; f.vx *= -.3; } f.vx += (f.face * 70 - f.vx) * Math.min(1, dt * 2); if (ahead && f.t <= 0 && f.ground) { to(f, 'crouch', .45); Snd.play('warn'); } else if (!ahead && d < 90 && f.t <= 0 && Math.abs(P.y - f.y) < 30) f.face = Math.sign(dx) || f.face; }
+    else if (f.st === 'crouch') { f.vx *= .9; if (f.t <= 0) { to(f, 'ram', .8); f.vx = f.face * 240; Snd.play('dash'); } }
+    else if (f.st === 'ram') { f.vx = f.face * 240; reach({ x: f.x - 8, y: f.y - 20, w: 16, h: 20 }, 1, f.x); if (chance(.4)) FX.burst(f.x, f.y, 1, ['#c3e6f4', '#ffffff'], 40, .3); if (f.wall || !floorAhead(f, f.face, 4) || f.t <= 0) { f.vx = 0; to(f, 'tired', .9); } }
+    else { f.vx *= .9; if (f.t <= 0) to(f, 'idle', rnd(.4, .8)); }
+  },
+  bogmaw(f, P, dt) { // sits on the bottom of the bog, comes up in bubbles, lunges, then lies on the surface for a moment
+    const dx = P.x - f.x, d = Math.abs(dx);
+    if (f.st === 'idle') { f.vx = 0; if (d < 46 && P.y < f.y + 4 && f.y - P.y < 110 && f.t <= 0) { f.face = Math.sign(dx) || 1; to(f, 'rise', .55); Snd.play('splash'); } }
+    else if (f.st === 'rise') { f.vx = 0; if (chance(.6)) FX.burst(f.x + rnd(-8, 8), f.y - 14 - rnd(0, 20), 1, '#9fb8a8', 30, .4); if (f.t <= 0) { to(f, 'lunge', .7); f.vy = -330; f.y -= 1; f.ground = false; f.vx = f.face * Math.min(90, d * 1.6); Snd.play('heavy'); } }
+    else if (f.st === 'lunge') { reach({ x: f.x - 13, y: f.y - 16, w: 26, h: 18 }, 1, f.x); if (f.ground && f.t < .55) { f.vx = 0; to(f, 'tired', 1.3); Snd.play('land'); } }
+    else { f.vx *= .8; if (f.t <= 0) { f.vx = 0; to(f, 'idle', .9); } }
   },
   archer(f, P, dt, near) {
     const dx = P.x - f.x, d = Math.abs(dx), see = d < 215 && Math.abs(P.y - f.y) < 90 && sees(f.x, f.y - 14, P.x, P.y - 8);
@@ -1614,7 +2493,7 @@ function followFoes(dt) { // a friend runs this room's enemies: move them toward
 function updFoes(dt) {
   if (G.co) { if (!G.co.owns()) return followFoes(dt); G.co.scope = 'foe'; } const P = G.P; for (const f of G.foes) {
     if (f.dead && !f.boss) continue; f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); f.hurtT = Math.max(0, f.hurtT - dt); if (f.rise > 0) { f.rise -= dt; if (chance(.5)) FX.burst(f.x + rnd(-8, 8), f.y, 1, '#565562', 60, .4); continue; }
-    if (!f.boss && (G.co ? G.co.far(f) : Math.abs(f.x - G.cam.x - 240) > 420)) continue; // far outside the picture: rest
+    if (!f.boss && (G.co ? G.co.far(f) : Math.abs(f.x - G.cam.x - G.vw / 2) > G.vw / 2 + 180)) continue; // far outside the picture: rest
     if (f.hurtT <= 0 || f.boss) AI[f.k](f, G.co ? G.co.target(f) : P, dt); if (!f.fly) f.vy = Math.min(330, f.vy + (f.g ?? 900) * dt); if (!f.ghosty) { if (!f.fly && !f.boss && f.ground && f.hurtT > 0 && !floorAhead(f, Math.sign(f.vx), 1)) f.vx = 0; moveBody(f, dt); if (f.x < 12 || f.x > G.room.pw - 12) { f.x = clamp(f.x, 12, G.room.pw - 12); f.wall = f.x < 100 ? -1 : 1; f.vx = 0; } }
     if (!f.fly && onSpikes(f)) f.hp = 0; if (f.hp <= 0 && !f.dead) f.dead = true;
     touching(f, P);
@@ -1629,6 +2508,14 @@ const BIOME = {
   yard: { rock: ['#0d0e18', '#161a29', '#222a3d', '#334057', '#4b5d74', '#7389a0'], top: ['#1d3230', '#2f4b3e', '#4b6b4c', '#7c9a63'], back: ['#141a2a', '#1a2234', '#202b3f'], sky: ['#0b1020', '#14203a', '#223757', '#3a5a78', '#6a8a98'], amb: '#b3bfdc', lamp: '#ffc27a', fog: '#7fa0b4' },
   high: { rock: ['#0d1019', '#15202b', '#21323c', '#335059', '#4d7273', '#7fa394'], top: ['#1f3a30', '#33593f', '#578052', '#98b56c'], back: ['#152231', '#1b2c3c', '#223747'], sky: ['#0d1a2e', '#17304a', '#275267', '#4b8088', '#9bbf9f'], amb: '#bccbd8', lamp: '#ffd08a', fog: '#a4c4b4' },
   crypt: { rock: ['#0c0a14', '#181422', '#262034', '#3a304a', '#574866', '#867390'], top: ['#241d33', '#3a2f4a', '#574866', '#867390'], back: ['#15111e', '#1b1626', '#231c30'], sky: ['#0c0a13', '#120f1c', '#191526', '#211b31', '#2b2340'], amb: '#a79cce', lamp: '#ff9f5a', fog: '#66578a' },
+  moss: { rock: ['#0a0f0e', '#131c1a', '#1e2b27', '#2f423a', '#4a6352', '#77957a'], top: ['#1c3b30', '#2e6049', '#4f9a6a', '#a6e08a'], back: ['#0f1a18', '#142320', '#1b2e29'], sky: ['#060c0b', '#0b1714', '#11241e', '#1a352b', '#2b5442'], amb: '#9fc9b4', lamp: '#d8f08a', fog: '#6fae8f' },
+  city: { rock: ['#0d0e16', '#181a26', '#262a3a', '#3b4055', '#5c6278', '#8d93a8'], top: ['#2a2c3c', '#44485c', '#6b7088', '#a3a8bc'], back: ['#121522', '#181c2c', '#1f2436'], sky: ['#070a16', '#0e1426', '#18213c', '#2c3a5c', '#5a6c90'], amb: '#b9c2e0', lamp: '#ffc27a', fog: '#8090b8' },
+  quarry: { rock: ['#14110f', '#231e1a', '#3a3029', '#5a4a3c', '#86705a', '#c2a988'], top: ['#4a3f33', '#776650', '#a89275', '#d8c6a4'], back: ['#1c1814', '#241f1a', '#2e2721'], sky: ['#0d0b0a', '#1a1612', '#2a221b', '#3e3226', '#5e4c38'], amb: '#d2c2a8', lamp: '#ffc27a', fog: '#a08a6c' },
+  docks: { rock: ['#0a0f12', '#121b20', '#1c2b31', '#2b4148', '#43636a', '#6f969a'], top: ['#3a2e22', '#5c4a35', '#86704f', '#b49a6e'], back: ['#0f171b', '#141e23', '#1a262c'], sky: ['#070b0f', '#0d151b', '#142029', '#1d2d38', '#2b4250'], amb: '#a8c8d0', lamp: '#ffd08a', fog: '#6f8f9a' },
+  slag: { rock: ['#0f0a0a', '#1c1212', '#2c1c19', '#45291f', '#6b3a26', '#a35a33'], top: ['#2a1f1d', '#4a3530', '#6e5048', '#9a7466'], back: ['#180f0e', '#1f1412', '#271916'], sky: ['#0c0707', '#170d0c', '#261412', '#3a1c16', '#5a2a1c'], amb: '#e8b89a', lamp: '#ff9f5a', fog: '#8a4a30' },
+  gale: { rock: ['#0e1118', '#191e29', '#28303e', '#3e4a5c', '#5e6e84', '#93a5ba'], top: ['#3d4a3a', '#5e7056', '#8a9e7a', '#c2d0aa'], back: ['#151a24', '#1b222e', '#222a38'], sky: ['#141a2a', '#223048', '#34486a', '#52688e', '#8296b4'], amb: '#d8e4f0', lamp: '#ffd8a0', fog: '#a8bcd0' },
+  bay: { rock: ['#0b1014', '#141c22', '#203038', '#324a54', '#4d6e78', '#86aab0'], top: ['#6a5e48', '#948466', '#bcab88', '#e0d4b0'], back: ['#10181e', '#152028', '#1c2a32'], sky: ['#080d16', '#101a2a', '#1a2a40', '#2a405a', '#466078'], amb: '#c8dce4', lamp: '#ffd08a', fog: '#7894a4' },
+  fen: { rock: ['#0b0f0d', '#141a17', '#202924', '#323d34', '#4c5a4a', '#748268'], top: ['#25331f', '#3c5230', '#5e7a45', '#9ab06a'], back: ['#121a16', '#18221d', '#1f2b25'], sky: ['#0a0f0d', '#121b17', '#1c2a23', '#2e4237', '#5a7364'], amb: '#b2c4b8', lamp: '#e8f0a0', fog: '#9fb8a8' },
   grove: { rock: ['#0c100f', '#161b17', '#262a20', '#3b3c2b', '#565339', '#83794f'], top: ['#1a3a2a', '#2c5a37', '#4f8246', '#a3c763'], back: ['#13231f', '#1a2f27', '#234034'], sky: ['#08130f', '#0e2019', '#173327', '#275241', '#4d8a62'], amb: '#a9c9b0', lamp: '#d8f08a', fog: '#7fb88f' },
   sea: { rock: ['#0a0f18', '#121b2a', '#1c2b3d', '#2b4256', '#426175', '#7497a3'], top: ['#143a44', '#1f5a5e', '#3b8580', '#8cc7b0'], back: ['#101d2e', '#16283b', '#1e354a'], sky: ['#07101c', '#0b1a2b', '#112a40', '#1c4660', '#3f7f98'], amb: '#a3bfd8', lamp: '#a8dcf0', fog: '#6fa6c2' },
   ash: { rock: ['#100b0e', '#1d1518', '#2f2220', '#4a332b', '#704a38', '#a87350'], top: ['#2a2526', '#4a4240', '#756a62', '#b3a596'], back: ['#1c1316', '#25191a', '#32211f'], sky: ['#120b0f', '#241317', '#40201c', '#743a26', '#c26a36'], amb: '#c9a49c', lamp: '#ff9f5a', fog: '#a0705a' },
@@ -1654,6 +2541,38 @@ function backdrop(biome) { // three slow layers behind the room, painted once pe
   } else if (biome === 'ash') { // a hall of furnaces, their mouths still lit
     const S = B.sky; L.push([layer((x, y) => S[clamp(Math.floor(Math.pow(y / H, 1.6) * 3.4 + Math.max(0, N(x / 60 + y / 70, y / 34) - .5) * 3.2 + dith(x, y) * .9), 0, 4)])[0], .06]);
     for (const [col, lit, n, sp, base, seed] of [['#2a1719', '#472622', 8, .2, 96, 41], ['#1a0f12', '#331b1a', 5, .42, 128, 53]]) { const [c, g] = layer(() => null), r = rng(seed); for (let i = 0; i < n; i++) { const w = 46 + r() * 34, x = (i + r() * .3) * W / n, y = base + r() * 50, cw = 12 + r() * 8, cx = x + w * (.2 + r() * .4); g.fillStyle = col; g.fillRect(cx, 0, cw, H); g.fillRect(cx - 3, 30 + r() * 30, cw + 6, 5); g.fillRect(x, y, w, H); g.beginPath(); g.arc(x + w / 2, y, w / 2, Math.PI, 0); g.fill(); g.fillStyle = lit; g.fillRect(x, y, 2, H); g.fillRect(cx, 0, 2, y); g.fillRect(x, y + 14, w, 2); const m = y + 46, on = r() < .7; g.fillStyle = on ? S[3] : S[0]; g.beginPath(); g.arc(x + w / 2, m, w * .27, Math.PI, 0); g.fill(); g.fillRect(x + w / 2 - w * .27, m, w * .54, 18); if (on) { g.fillStyle = S[4]; g.beginPath(); g.arc(x + w / 2, m + 8, w * .16, Math.PI, 0); g.fill(); g.fillRect(x + w / 2 - w * .16, m + 8, w * .32, 10); } g.fillStyle = col; for (let k = -2; k < 3; k++) g.fillRect(x + w / 2 + k * w * .1 - 1, m - w * .27, 2, w * .27 + 18); if (i % 2) { g.fillRect(x + w, y + 24, W / n, 7); g.fillStyle = lit; g.fillRect(x + w, y + 24, W / n, 1); } } L.push([c, sp]); }
+  } else if (biome === 'moss') { // a cavern of hanging roots and stone teeth, lit green from pools far below
+    const S = B.sky; L.push([layer((x, y) => S[clamp(Math.floor((y / H) * 2.2 + Math.max(0, N(x / 60, y / 40) - .45) * 3 + Math.max(0, 1 - Math.abs(y - 230) / 60) * 1.4 + dith(x, y) * .9), 0, 4)])[0], .08]);
+    for (const [col, lit, n, sp, seed] of [['#10221c', '#1f4a36', 11, .22, 44], ['#0a1612', '#16352a', 7, .44, 57]]) { const [c, g] = layer(() => null), r = rng(seed); for (let i = 0; i < n; i++) { const x = (i + r() * .6) * W / n, w = 10 + r() * 22, h = 50 + r() * 110; g.fillStyle = col; g.beginPath(); g.moveTo(x - w, 0); g.lineTo(x + w, 0); g.lineTo(x + r() * 6 - 3, h); g.fill(); for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? lit : col; g.fillRect(Math.round(x - w * .6 + k * w * .25), 0, 1, Math.round(20 + r() * h * .7)); } const bx = (i + .5 + r() * .3) * W / n, bw = 14 + r() * 26, bh = 30 + r() * 70; g.fillStyle = col; g.beginPath(); g.moveTo(bx - bw, H); g.lineTo(bx + bw, H); g.lineTo(bx, H - bh); g.fill(); if (r() < .6) { g.fillStyle = lit; g.globalAlpha = .7; g.beginPath(); g.ellipse(bx + bw * 1.4, H - 6, 16 + r() * 18, 3, 0, 0, TAU); g.fill(); g.globalAlpha = 1; } } L.push([c, sp]); }
+  } else if (biome === 'city') { // a city of tombs under the night, and far off the great stair, with a line of lights still on it
+    const S = B.sky, stars = rng(19), st = new Set(); for (let i = 0; i < 120; i++) st.add(Math.floor(stars() * W) + ',' + Math.floor(stars() * 150));
+    L.push([layer((x, y) => { const d = Math.hypot(x - 560, y - 52); if (d < 20) return d > 18 ? '#c7d2dd' : N(x / 6, y / 6) > .64 ? '#b4c0cc' : '#e2e9ef'; if (st.has(x + ',' + y) && d > 34) return '#a9b8d0'; return S[clamp(Math.floor(y / H * 3.4 + Math.max(0, 1 - d / 140) * 1.4 + dith(x, y) * .9), 0, 4)]; })[0], .05]);
+    for (const [col, lit, n, base, sp, seed] of [['#161c30', '#ffd08a', 14, 150, .16, 23], ['#10152a', '#ffc27a', 9, 178, .32, 37], ['#0b0f1f', '#ffb45e', 6, 208, .5, 51]]) { const [c, g] = layer(() => null), r = rng(seed);
+      if (seed === 23) { g.fillStyle = col; for (let k = 0; k < 30; k++) g.fillRect(500 - k * 9, 150 - k * 5, 22, 6); for (let k = 0; k < 30; k += 2) { g.fillStyle = '#bff5ea'; g.globalAlpha = .7; g.fillRect(509 - k * 9, 146 - k * 5, 2, 2); g.globalAlpha = 1; } }
+      for (let i = 0; i < n; i++) { const w = 22 + r() * 30, x = (i + r() * .4) * W / n, top = base - r() * 70, k = r(); g.fillStyle = col; g.fillRect(x, top, w, H - top); if (k < .4) { g.beginPath(); g.moveTo(x - 3, top); g.lineTo(x + w / 2, top - w * 1.2); g.lineTo(x + w + 3, top); g.fill(); } else if (k < .75) { g.beginPath(); g.arc(x + w / 2, top, w / 2, Math.PI, 0); g.fill(); g.fillRect(x + w / 2 - 1, top - w / 2 - 8, 2, 8); } else { g.beginPath(); g.moveTo(x - 2, top + 2); g.lineTo(x + w / 2, top - 12); g.lineTo(x + w + 2, top + 2); g.fill(); }
+        for (let j = 0; j < 4; j++) if (r() < .45) { g.fillStyle = lit; g.globalAlpha = .55 + r() * .4; g.fillRect(Math.round(x + 4 + r() * (w - 8)), Math.round(top + 8 + j * 14), 2, 3); g.globalAlpha = 1; } } L.push([c, sp]); }
+  } else if (biome === 'quarry') { // terraced cut faces, a giant rib cage half dug out, and a crane
+    const S = B.sky; L.push([layer((x, y) => S[clamp(Math.floor(y / H * 2.6 + Math.max(0, N(x / 50, y / 30) - .5) * 2.4 + dith(x, y) * .9), 0, 4)])[0], .07]);
+    { const [c, g] = layer(() => null); g.fillStyle = '#2e261f'; for (let i = 0; i < 6; i++) g.fillRect(0, 70 + i * 34, W, 4); g.strokeStyle = '#4a3d30'; g.lineWidth = 9; for (let i = 0; i < 9; i++) { const x = 140 + i * 52; g.beginPath(); g.moveTo(x, 270); g.quadraticCurveTo(x - 10, 130, x + 50, 76 + Math.abs(i - 4) * 8); g.stroke(); } g.lineWidth = 14; g.beginPath(); g.moveTo(120, 80); g.lineTo(640, 74); g.stroke(); L.push([c, .2]); }
+    { const [c, g] = layer(() => null), r = rng(71); g.fillStyle = '#1e1914'; for (let i = 0; i < 5; i++) { const x = i * 170 + r() * 40, w = 90 + r() * 60, top = 150 + r() * 60; g.beginPath(); g.moveTo(x, H); g.lineTo(x + 10, top); g.lineTo(x + w * .4, top - 14); g.lineTo(x + w, top + 8); g.lineTo(x + w + 10, H); g.fill(); } g.fillStyle = '#16120f'; g.fillRect(520, 40, 6, 236); g.fillRect(470, 40, 140, 5); g.fillRect(600, 45, 2, 70); g.fillRect(592, 115, 18, 12); L.push([c, .42]); }
+  } else if (biome === 'docks') { // a harbour under the sea: masts of sunken ships, their lanterns still lit, and pilings in the murk
+    const S = B.sky; L.push([layer((x, y) => S[clamp(Math.floor((1 - y / H) * 2.2 + Math.max(0, N(x / 70, y / 26) - .45) * 2.6 + dith(x, y) * .9), 0, 4)])[0], .06]);
+    { const [c, g] = layer(() => null), r = rng(131); for (let i = 0; i < 7; i++) { const x = 40 + i * 110 + r() * 40, top = 30 + r() * 60, tilt = (r() - .5) * .25; g.save(); g.translate(x, H); g.rotate(tilt); g.fillStyle = '#121c22'; g.fillRect(-3, -(H - top), 6, H - top); g.fillRect(-40, -(H - top) + 30, 80, 4); if (r() < .6) g.fillRect(-28, -(H - top) + 80, 56, 3); g.strokeStyle = '#121c22'; g.lineWidth = 1; g.beginPath(); g.moveTo(-40, -(H - top) + 32); g.lineTo(0, -(H - top)); g.lineTo(40, -(H - top) + 32); g.stroke(); g.fillStyle = '#ffd08a'; g.globalAlpha = .8; g.fillRect(-38, -(H - top) + 36, 3, 4); g.globalAlpha = 1; g.restore(); } L.push([c, .2]); }
+    { const [c, g] = layer(() => null), r = rng(149); g.fillStyle = '#0c1418'; for (let x = 0; x < W; x += 34 + Math.floor(r() * 20)) g.fillRect(x, 190 + r() * 20, 7, H); g.fillRect(0, 196, W, 6); for (let i = 0; i < 4; i++) { const x = i * 220 + r() * 60; g.beginPath(); g.moveTo(x, H); g.quadraticCurveTo(x + 60, 150 + r() * 30, x + 150, H); g.fill(); } L.push([c, .42]); }
+  } else if (biome === 'slag') { // slag falling from the forges far above in slow bright ropes, and the glow of the pits below
+    const S = B.sky; L.push([layer((x, y) => S[clamp(Math.floor((y / H) * 2.8 + Math.max(0, N(x / 60, y / 30) - .5) * 2.2 + dith(x, y) * .9), 0, 4)])[0], .06]);
+    { const [c, g] = layer(() => null), r = rng(167); for (let i = 0; i < 6; i++) { const x = 60 + i * 120 + r() * 50, w = 3 + r() * 4; for (let y = 0; y < H; y += 2) { const k = Math.sin(y * .05 + i) * .5 + .5; g.fillStyle = k > .7 ? '#ffbf69' : k > .3 ? '#e8713a' : '#b83d2a'; g.globalAlpha = .55; g.fillRect(Math.round(x + Math.sin(y * .02 + i) * 3), y, Math.round(w), 2); } g.globalAlpha = .25; g.fillStyle = '#ff8a3c'; g.beginPath(); g.ellipse(x, H - 10, 40, 12, 0, 0, 7); g.fill(); g.globalAlpha = 1; } L.push([c, .18]); }
+    { const [c, g] = layer(() => null), r = rng(173); g.fillStyle = '#120a09'; for (let i = 0; i < 6; i++) { const x = i * 150 + r() * 50, w = 70 + r() * 70, top = 160 + r() * 50; g.beginPath(); g.moveTo(x, H); g.lineTo(x + w * .3, top); g.lineTo(x + w * .7, top + 10); g.lineTo(x + w, H); g.fill(); } L.push([c, .42]); }
+  } else if (biome === 'gale') { // high above the forest at dusk: banks of cloud, far peaks, and the strings of kites going up
+    const S = B.sky; L.push([layer((x, y) => S[clamp(Math.floor((1 - y / H) * 3.2 + Math.max(0, N(x / 90, y / 24) - .45) * 2.4 + dith(x, y) * .9), 0, 4)])[0], .05]);
+    { const [c, g] = layer(() => null), r = rng(181); g.fillStyle = '#2a3448'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 20) g.lineTo(x, 150 - Math.abs(Math.sin(x * .011 + 1)) * 70 - r() * 12); g.lineTo(W, H); g.fill(); g.strokeStyle = '#c9b48a'; g.globalAlpha = .5; g.lineWidth = 1; for (let i = 0; i < 3; i++) { const x = 120 + i * 240; g.beginPath(); g.moveTo(x, H); g.quadraticCurveTo(x + 30, 120, x + 60 + r() * 40, 30 + r() * 30); g.stroke(); } g.globalAlpha = 1; L.push([c, .14]); }
+    { const [c, g] = layer(() => null), r = rng(191); g.fillStyle = '#9aaac0'; g.globalAlpha = .35; for (let i = 0; i < 9; i++) { const x = r() * W, y = 150 + r() * 70, w = 120 + r() * 160; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(x + k * w / 5, y - Math.sin(k) * 8, w / 4, 14, 0, 0, 7); g.fill(); } } g.globalAlpha = 1; L.push([c, .3]); }
+  } else if (biome === 'bay') { // a moonlit sea to the horizon, far islands, and the lighthouse beam turning
+    const S = B.sky; L.push([layer((x, y) => { const d = Math.hypot(x - 180, y - 60); if (d < 16) return d > 14 ? '#c7d2dd' : '#e8eef2'; if (y > 170) return (y + x) % 7 < 1 && N(x / 30, y / 8) > .6 ? '#5a7a90' : '#1a2a3a'; return S[clamp(Math.floor((1 - y / 170) * 3 + dith(x, y) * .9), 0, 4)]; })[0], .04]);
+    { const [c, g] = layer(() => null), r = rng(211); g.fillStyle = '#121c26'; for (let i = 0; i < 4; i++) { const x = r() * W, w = 60 + r() * 90; g.beginPath(); g.moveTo(x, 172); g.quadraticCurveTo(x + w / 2, 150 - r() * 20, x + w, 172); g.fill(); } g.fillStyle = '#ffd08a'; g.globalAlpha = .12; g.beginPath(); g.moveTo(600, 120); g.lineTo(80, 60); g.lineTo(80, 130); g.closePath(); g.fill(); g.globalAlpha = 1; g.fillStyle = '#0e161e'; g.fillRect(596, 110, 8, 62); g.fillStyle = '#ffd08a'; g.fillRect(597, 112, 6, 5); L.push([c, .14]); }
+  } else if (biome === 'fen') { // drooping willows in the fog, and little lights out on the water
+    const S = B.sky; L.push([layer((x, y) => S[clamp(Math.floor((1 - Math.abs(y - 170) / 200) * 2.8 + Math.max(0, N(x / 80, y / 30) - .45) * 2.4 + dith(x, y) * .9), 0, 4)])[0], .06]);
+    for (const [col, leaf, n, base, sp, seed] of [['#1a2620', '#24362b', 7, 190, .2, 83], ['#111b16', '#1a2a21', 5, 215, .4, 97]]) { const [c, g] = layer(() => null), r = rng(seed); for (let i = 0; i < n; i++) { const x = (i + .2 + r() * .5) * W / n, w = 10 + r() * 8, top = 40 + r() * 50; g.fillStyle = col; g.beginPath(); g.moveTo(x - w, H); g.quadraticCurveTo(x - 2, base, x, top + 30); g.quadraticCurveTo(x + 2, base, x + w * 1.6, H); g.fill(); g.fillStyle = leaf; g.beginPath(); g.ellipse(x, top + 20, 60 + r() * 30, 26, 0, 0, TAU); g.fill(); for (let k = 0; k < 40; k++) g.fillRect(Math.round(x - 70 + r() * 140), top + 20, 1, Math.round(30 + r() * 90)); } g.fillStyle = col; g.fillRect(0, base + 40, W, H); for (let k = 0; k < 14; k++) { g.fillStyle = '#e8f0a0'; g.globalAlpha = .5; g.fillRect(Math.round(r() * W), Math.round(base + 30 + r() * 20), 2, 2); g.globalAlpha = 1; } L.push([c, sp]); }
   } else if (biome === 'grove') { // enormous trunks with a green light somewhere behind them
     const S = B.sky; L.push([layer((x, y) => S[clamp(Math.floor((1 - Math.abs(y - 120) / 190) * 2.6 + Math.max(0, N(x / 46 + y / 90, 2) - .5) * 4 + dith(x, y) * .9), 0, 4)])[0], .08]);
     for (const [col, edge, n, wd, sp, seed] of [['#173026', '#204234', 9, 26, .24, 6], ['#0e1f18', '#183327', 6, 40, .44, 15]]) {
@@ -1674,7 +2593,7 @@ function backdrop(biome) { // three slow layers behind the room, painted once pe
 }
 function deadTree(g, x, y, h, col, r) { g.strokeStyle = col; g.lineCap = 'round'; const br = (x, y, a, l, w, d) => { const X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + .3) * l * .5, y + Math.sin(a + .3) * l * .5, X, Y); g.stroke(); if (d > 0) for (let i = 0; i < (d > 2 ? 3 : 2); i++) br(X, Y, a + (r() - .5) * 1.7, l * (.55 + r() * .25), Math.max(1, w * .6), d - 1); }; br(x, y, -Math.PI / 2 + (r() - .5) * .25, h * .42, h * .075, 4); }
 function paintRoom(r) { // { main, over }: everything that never moves
-  const B = BIOME[r.d.biome], W = r.pw, H = r.ph, N = makeNoise(r.d.at[0] * 7 + r.d.at[1] * 13 + 5), N2 = makeNoise(99), R = rng(r.d.at[0] * 31 + r.d.at[1] + 3), main = mkCanvas(W, H), g = main.getContext('2d'), brick = r.d.biome === 'crypt', t = (x, y) => r.g[clamp(y, 0, r.H - 1) * r.W + clamp(x, 0, r.W - 1)], hard = v => v === SOLID;
+  const B = BIOME[r.d.biome], W = r.pw, H = r.ph, N = makeNoise(r.d.at[0] * 7 + r.d.at[1] * 13 + 5), N2 = makeNoise(99), R = rng(r.d.at[0] * 31 + r.d.at[1] + 3), main = mkCanvas(W, H), g = main.getContext('2d'), brick = r.d.biome === 'crypt' || r.d.biome === 'city', t = (x, y) => r.g[clamp(y, 0, r.H - 1) * r.W + clamp(x, 0, r.W - 1)], hard = v => v === SOLID;
   dress(g, r, B, R);
   // distance from every solid pixel to the nearest open one, so edges are lit and the inside falls into the dark
   const D = new Float32Array(W * H), up = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = hard(t(x >> 4, y >> 4)); if (s) { const e = N(x / 5, y / 5) * 2.4, ex = x & 15, ey = y & 15; if ((ex < e - .8 && !hard(t((x >> 4) - 1, y >> 4))) || (15 - ex < e - .8 && !hard(t((x >> 4) + 1, y >> 4))) || (15 - ey < e && !hard(t(x >> 4, (y >> 4) + 1)))) s = false; } D[y * W + x] = s ? 99 : 0; }
@@ -1694,7 +2613,7 @@ function paintRoom(r) { // { main, over }: everything that never moves
     if (v === ICE) { g.fillStyle = '#5c8cac'; g.fillRect(x, y, 16, 16); g.fillStyle = '#8fbcd4'; g.fillRect(x + ((tx * 5 + ty * 7) % 8), y, 5, 16); g.fillStyle = '#c3dfea'; g.fillRect(x + ((tx * 5 + ty * 7) % 8) + 1, y, 1, 16); for (let k = 0; k < 3; k++) { g.fillStyle = k ? '#f4fdff' : '#3f6786'; g.fillRect(x + (tx * 9 + ty * 5 + k * 6) % 14, y + (tx * 3 + ty * 11 + k * 5) % 13, 2, 3); } if (t(tx - 1, ty) !== ICE) { g.fillStyle = '#f4fdff'; g.fillRect(x, y, 2, 16); } if (t(tx + 1, ty) !== ICE) { g.fillStyle = '#3f6786'; g.fillRect(x + 14, y, 2, 16); } }
     if (v === SLAB) { g.fillStyle = '#0d0a12'; g.fillRect(x, y, 16, 16); g.fillStyle = '#2a2233'; g.fillRect(x, y + 1, 16, 2); g.fillStyle = '#6b5a78'; g.fillRect(x + (tx * 5) % 7, y + 1, 6, 1); g.strokeStyle = '#c2512c'; g.lineWidth = 1; const a = (tx * 7 + ty * 3) % 9; g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x + 4 + a * .4, y + 9); g.lineTo(x + 9, y + 5 + a * .4); g.lineTo(x + 16, y + 6); g.moveTo(x + 7, y + 7); g.lineTo(x + 5 + a * .5, y + 16); g.stroke(); g.fillStyle = '#ff9f5a'; g.fillRect(x + 8, y + 5 + Math.floor(a * .4), 2, 1); }
     if (v === CRACK) { g.fillStyle = B.rock[0]; g.fillRect(x, y, 16, 16); for (let k = 0; k < 4; k++) { const a = (k & 1) * 8, b = (k >> 1) * 8; g.fillStyle = B.rock[3 - ((tx + ty + k) % 2)]; g.fillRect(x + a + 1, y + b + 1, 6, 6); g.fillStyle = B.rock[4]; g.fillRect(x + a + 1, y + b + 1, 6, 1); } g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 3, y); g.lineTo(x + 9, y + 6); g.lineTo(x + 5, y + 11); g.lineTo(x + 12, y + 16); g.stroke(); }
-    if (hard(v) && !hard(t(tx, ty - 1)) && t(tx, ty - 1) !== CRACK && t(tx, ty - 1) !== LAVA) { if (!brick) for (let k = 0; k < 7; k++) { const X = x + R() * 16, h = 2 + R() * (R() < .2 ? 8 : 4), b = R() < .5 ? -1 : 1; o.fillStyle = B.top[1 + Math.floor(R() * 3)]; for (let q = 0; q < h; q++) o.fillRect(Math.round(X + (q > h * .6 ? b : 0)), y - q + 1, 1, 1); if (h > 7) { o.fillStyle = R() < .5 ? '#cfe3d2' : '#a9b7e6'; o.fillRect(Math.round(X + b) - 1, Math.round(y - h), 2, 2); } } else if (R() < .35) { const X = Math.floor(x + R() * 12); g.fillStyle = B.rock[3]; g.fillRect(X, y - 2, 3, 2); g.fillStyle = B.rock[4]; g.fillRect(X, y - 2, 2, 1); } }
+    if (hard(v) && !hard(t(tx, ty - 1)) && t(tx, ty - 1) !== CRACK && t(tx, ty - 1) !== LAVA && t(tx, ty - 1) !== SLAG) { if (!brick) for (let k = 0; k < 7; k++) { const X = x + R() * 16, h = 2 + R() * (R() < .2 ? 8 : 4), b = R() < .5 ? -1 : 1; o.fillStyle = B.top[1 + Math.floor(R() * 3)]; for (let q = 0; q < h; q++) o.fillRect(Math.round(X + (q > h * .6 ? b : 0)), y - q + 1, 1, 1); if (h > 7) { o.fillStyle = R() < .5 ? '#cfe3d2' : '#a9b7e6'; o.fillRect(Math.round(X + b) - 1, Math.round(y - h), 2, 2); } } else if (R() < .35) { const X = Math.floor(x + R() * 12); g.fillStyle = B.rock[3]; g.fillRect(X, y - 2, 3, 2); g.fillStyle = B.rock[4]; g.fillRect(X, y - 2, 2, 1); } }
     if (hard(v) && !hard(t(tx, ty + 1)) && ty < r.H - 1 && R() < .5) { const X = x + R() * 14, L = 5 + R() * 16; if (brick) { if (R() < .3) { g.fillStyle = RAMP.iron[1]; for (let q = 0; q < L * 1.6; q += 3) { g.fillRect(X, y + 15 + q, q % 2 ? 1 : 2, 2); } } } else { g.fillStyle = B.top[0]; for (let q = 0; q < L; q++) g.fillRect(Math.round(X + Math.sin(q * .5) * 1), y + 14 + q, 1, 1); g.fillStyle = B.top[1]; g.fillRect(Math.round(X), y + 14, 1, L * .5); } }
   }
   return { main, over };
@@ -1725,6 +2644,43 @@ function dress(g, r, B, R) { // graves, crosses, fences and niches just behind w
     for (let ty = 3; ty < r.H; ty++) for (let tx = 2; tx < r.W - 2; tx++) { if (r.g[ty * r.W + tx] !== SOLID || r.g[(ty - 1) * r.W + tx] !== AIR || R() < .6) continue; const x = tx * TS + R() * 6, w = 12 + R() * 16; g.fillStyle = B.top[1]; g.beginPath(); g.ellipse(x + w / 2, ty * TS + 1, w / 2, 3 + R() * 5, 0, Math.PI, 0); g.fill(); g.fillStyle = B.top[2]; g.fillRect(x + w * .3, ty * TS - 3, w * .3, 1); if (R() < .3) { g.fillStyle = '#ff9f5a'; g.fillRect(x + w * .5, ty * TS - 2, 1, 1); } }
     return;
   }
+  if (r.d.biome === 'moss') { // moss hanging from every ceiling, and small glowing caps on every ledge
+    for (let ty = 2; ty < r.H - 1; ty++) for (let tx = 2; tx < r.W - 2; tx++) { if (r.g[ty * r.W + tx] !== SOLID || r.g[(ty + 1) * r.W + tx] !== AIR || R() < .5) continue; const x = tx * TS + Math.floor(R() * 12), n = 3 + Math.floor(R() * 4); for (let k = 0; k < n; k++) { const L = 6 + Math.floor(R() * 22); g.fillStyle = k % 2 ? B.top[1] : B.top[2]; g.fillRect(x + k * 2, (ty + 1) * TS, 1, L); if (R() < .3) { g.fillStyle = '#d8f08a'; g.fillRect(x + k * 2, (ty + 1) * TS + L, 1, 1); } } }
+    for (let ty = 3; ty < r.H; ty++) for (let tx = 2; tx < r.W - 2; tx++) { if (r.g[ty * r.W + tx] !== SOLID || r.g[(ty - 1) * r.W + tx] !== AIR || R() < .5) continue; const x = Math.round(tx * TS + R() * 10), y = ty * TS; g.fillStyle = B.top[2]; g.fillRect(tx * TS, y - 1, TS, 2); if (R() < .45) { const h = 3 + Math.floor(R() * 7), w = 2 + Math.floor(R() * 3); g.fillStyle = B.rock[4]; g.fillRect(x, y - h, 1, h); g.fillStyle = R() < .5 ? '#5fa58a' : '#8fd06a'; g.beginPath(); g.ellipse(x + .5, y - h, w, w * .6, 0, Math.PI, 0); g.fill(); g.fillStyle = '#e8ffc4'; g.fillRect(x, y - h - 1, 1, 1); } }
+    return;
+  }
+  if (r.d.biome === 'city') { // rows of burial niches between columns, behind the street
+    for (let x = 40; x < r.pw - 40; x += 88) { const y = floor(Math.floor((x + 12) / TS)); if (!y || y < 90) continue; const top = Math.max(32, y - 150); g.fillStyle = b; g.fillRect(x, top, 64, y - top); g.fillStyle = c; g.fillRect(x, top, 64, 4); g.fillRect(x - 4, top - 6, 72, 6); for (let ny = top + 14; ny < y - 22; ny += 26) for (let nx = x + 6; nx < x + 58; nx += 18) { g.fillStyle = a; g.fillRect(nx, ny, 12, 16); g.beginPath(); g.arc(nx + 6, ny, 6, Math.PI, 0); g.fill(); if (R() < .12) { g.fillStyle = '#ffc27a'; g.globalAlpha = .5; g.fillRect(nx + 5, ny + 6, 2, 3); g.globalAlpha = 1; } } g.fillStyle = c; g.fillRect(x + 66, top, 10, y - top); g.fillStyle = B.rock[3]; g.fillRect(x + 66, top, 2, y - top); }
+    return;
+  }
+  if (r.d.biome === 'docks' || r.d.biome === 'bay') { // pilings under the boards, hanging ropes and nets, and barnacles on the ledges
+    if (r.d.biome === 'docks') for (let x = 30; x < r.pw - 30; x += 64 + Math.floor(R() * 40)) { const y = floor(Math.floor(x / TS)); if (!y || y < 90) continue; g.fillStyle = B.top[0]; g.fillRect(x, 32, 5, y - 32); g.fillStyle = B.top[1]; g.fillRect(x + 1, 32, 1, y - 32); for (let q = 60; q < y; q += 48) { g.fillStyle = B.top[0]; g.fillRect(x - 3, q, 11, 3); } }
+    for (let i = 0; i < r.W / 12; i++) { const x = Math.floor(30 + R() * (r.pw - 60)), n = 20 + R() * 70; if (r.g[2 * r.W + Math.floor(x / TS)] !== AIR) continue; g.fillStyle = '#5c4a35'; g.fillRect(x, 32, 1, n); if (R() < .3) { g.globalAlpha = .5; for (let k = 0; k < 6; k++) g.fillRect(x - 6 + k * 2, 32 + n - 10 + (k & 1) * 3, 1, 10); g.fillRect(x - 6, 32 + n - 4, 12, 1); g.globalAlpha = 1; } }
+    for (let ty = 3; ty < r.H; ty++) for (let tx = 2; tx < r.W - 2; tx++) { if (r.g[ty * r.W + tx] !== SOLID || r.g[(ty - 1) * r.W + tx] !== AIR || R() < .7) continue; const x = tx * TS + R() * 10, y = ty * TS; g.fillStyle = '#8fa8a8'; g.fillRect(Math.round(x), y - 2, 2, 2); g.fillRect(Math.round(x) + 3, y - 1, 2, 1); g.fillStyle = '#d8e4e0'; g.fillRect(Math.round(x), y - 2, 1, 1); }
+    return;
+  }
+  if (r.d.biome === 'slag') { // drips of cooled slag hanging from every ceiling, and hot cracks in the walls
+    for (let tx = 2; tx < r.W - 2; tx++) { if (r.g[2 * r.W + tx] !== AIR || r.g[1 * r.W + tx] !== SOLID || R() < .55) continue; const x = tx * TS + R() * 10, n = 4 + R() * 16; g.fillStyle = B.top[0]; g.fillRect(Math.round(x), 32, 3, n); g.fillRect(Math.round(x) + 1, 32 + n, 1, 3); if (R() < .3) { g.fillStyle = '#e8713a'; g.fillRect(Math.round(x) + 1, 32 + n + 2, 1, 1); } }
+    for (let ty = 2; ty < r.H - 1; ty++) for (let tx = 2; tx < r.W - 2; tx++) { if (r.g[ty * r.W + tx] !== SOLID || R() < .985) continue; const x = tx * TS + 3, y = ty * TS + 4; g.fillStyle = '#b83d2a'; g.fillRect(x, y, 6, 1); g.fillRect(x + 5, y + 1, 1, 4); g.fillStyle = '#ff8a3c'; g.fillRect(x + 1, y, 3, 1); }
+    return;
+  }
+  if (r.d.biome === 'gale') { // strings of prayer rags between posts, and grass bent flat by the wind
+    for (let x = 40; x < r.pw - 80; x += 120 + Math.floor(R() * 60)) { const y = floor(Math.floor(x / TS)); if (!y || y < 80) continue; const y2 = floor(Math.floor((x + 70) / TS)); if (!y2) continue; g.fillStyle = B.top[0]; g.fillRect(x, y - 40, 2, 40); g.fillRect(x + 70, y2 - 40, 2, 40); for (let k = 0; k < 8; k++) { const X = x + 4 + k * 8, Y = y - 38 + Math.sin(k / 7 * Math.PI) * 10 + (y2 - y) * k / 8; g.fillStyle = ['#8a3a2e', '#c9b48a', '#4f7f93', '#d8c6a4'][k % 4]; g.fillRect(Math.round(X), Math.round(Y), 4, 5); } }
+    for (let ty = 3; ty < r.H; ty++) for (let tx = 2; tx < r.W - 2; tx++) { if (r.g[ty * r.W + tx] !== SOLID || r.g[(ty - 1) * r.W + tx] !== AIR || R() < .5) continue; const x = tx * TS + R() * 12, y = ty * TS; g.fillStyle = B.top[2]; g.fillRect(Math.round(x), y - 3, 4, 1); g.fillRect(Math.round(x) + 2, y - 2, 3, 1); }
+    return;
+  }
+  if (r.d.biome === 'quarry') { // scaffolds and ropes against the cut face, and chips of bone on every ledge
+    for (let x = 50; x < r.pw - 50; x += 140) { const y = floor(Math.floor((x + 10) / TS)); if (!y || y < 90) continue; const top = Math.max(34, y - 120 - R() * 60); g.fillStyle = B.top[0]; for (const o of [0, 40]) g.fillRect(x + o, top, 4, y - top); for (let q = top + 10; q < y; q += 34) { g.fillRect(x - 6, q, 56, 3); g.save(); g.translate(x + 2, q + 3); g.rotate(.7); g.fillRect(0, 0, 50, 2); g.restore(); } }
+    for (let i = 0; i < r.W / 10; i++) { const x = Math.floor(30 + R() * (r.pw - 60)), n = 30 + R() * 90; if (r.g[2 * r.W + Math.floor(x / TS)] !== AIR) continue; g.fillStyle = B.top[1]; g.fillRect(x, 32, 1, n); if (R() < .4) { g.fillStyle = RAMP.iron[2]; g.fillRect(x - 2, 32 + n, 5, 4); } }
+    for (let ty = 3; ty < r.H; ty++) for (let tx = 2; tx < r.W - 2; tx++) { if (r.g[ty * r.W + tx] !== SOLID || r.g[(ty - 1) * r.W + tx] !== AIR || R() < .6) continue; const x = tx * TS + R() * 10, y = ty * TS; for (let k = 0; k < 3; k++) { g.fillStyle = B.top[2 + (k & 1)]; g.fillRect(Math.round(x + k * 3), y - 2 - (k & 1), 3, 2); } }
+    return;
+  }
+  if (r.d.biome === 'fen') { // willow strands from every ceiling, reeds along every ledge, and trunks in the back
+    for (let x = 80; x < r.pw - 80; x += 170) { const y = floor(Math.floor(x / TS)); if (!y || y < 100) continue; const w = 14 + R() * 10; g.fillStyle = b; g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x, y - 60, x + 2, 34); g.lineTo(x + w * .6, 34); g.quadraticCurveTo(x + w * .5, y - 60, x + w * 1.5, y); g.fill(); g.fillStyle = c; g.fillRect(x + 2, 34, 2, y - 40); }
+    for (let ty = 2; ty < r.H - 1; ty++) for (let tx = 2; tx < r.W - 2; tx++) { if (r.g[ty * r.W + tx] !== SOLID || r.g[(ty + 1) * r.W + tx] !== AIR || R() < .6) continue; const x = tx * TS + Math.floor(R() * 12); for (let k = 0; k < 4; k++) { const L = 10 + Math.floor(R() * 34); g.fillStyle = k % 2 ? B.top[1] : B.top[2]; g.fillRect(x + k * 3, (ty + 1) * TS, 1, L); } }
+    for (let ty = 3; ty < r.H; ty++) for (let tx = 2; tx < r.W - 2; tx++) { if (r.g[ty * r.W + tx] !== SOLID || r.g[(ty - 1) * r.W + tx] !== AIR || R() < .45) continue; const x = Math.round(tx * TS + R() * 10), y = ty * TS; for (let k = 0; k < 4; k++) { const h = 8 + Math.floor(R() * 18); g.fillStyle = B.top[1 + (k % 3)]; g.fillRect(x + k * 2, y - h, 1, h); if (R() < .3) { g.fillStyle = '#6b4a2e'; g.fillRect(x + k * 2 - 1, y - h, 3, 5); } } }
+    return;
+  }
   if (r.d.biome === 'grove') { // roots across the back, ferns and small mushrooms along every ledge
     for (let i = 0; i < r.W / 6; i++) { let x = R() * r.pw, y = 0, a = Math.PI / 2 + (R() - .5); const w = 3 + R() * 6, n = r.ph / 5; for (let k = 0; k < n; k++) { a += (R() - .5) * .35 + (Math.PI / 2 - a) * .06; x += Math.cos(a) * 5; y += Math.sin(a) * 5; g.fillStyle = k % 9 < 2 ? c : b; g.fillRect(Math.round(x), Math.round(y), Math.round(w * (1 - k / n * .6)), 6); } }
     for (let ty = 3; ty < r.H; ty++) for (let tx = 2; tx < r.W - 2; tx++) { if (r.g[ty * r.W + tx] !== SOLID || r.g[(ty - 1) * r.W + tx] !== AIR || R() < .45) continue; const x = Math.round(tx * TS + R() * 10), y = ty * TS; if (R() < .5) { g.fillStyle = B.top[1]; for (const s of [-1, 1]) for (let q = 0; q < 3; q++) for (let k = 0; k < 9; k++) g.fillRect(x + Math.round(s * k * (.5 + q * .35)), y - Math.round(Math.sin(k / 9 * 2.4) * (12 - q * 3)), 1, 2); } else { const h = 5 + Math.floor(R() * 12), w = 3 + Math.floor(R() * 5); g.fillStyle = B.rock[4]; g.fillRect(x, y - h, 2, h + 1); g.fillStyle = R() < .5 ? '#7a4a5e' : '#4d7a62'; g.beginPath(); g.ellipse(x + 1, y - h + 1, w, w * .7, 0, Math.PI, 0); g.fill(); g.fillStyle = '#d8e8a8'; g.fillRect(x - 1, y - h - 1, 1, 1); } }
@@ -1738,6 +2694,9 @@ function dress(g, r, B, R) { // graves, crosses, fences and niches just behind w
 
 // ===== world/propart.js =====
 // ---------- altars, chests, lanterns and the people of the graveyard ----------
+const SHRINE = { lung: '#91cde2', gale: '#e6f4ff', ember: '#ff9f5a' }; // the colour of each skill's shrine
+// a tomb in Hallowmere: dark and shut, or lit, with somebody living in it
+const tombS = lit => memo('tomb' + (lit ? 1 : 0), () => { const q = new Paint(64, 78), R = RAMP.rock; q.rect(0, 71, 64, 7, R[1]); q.rect(0, 71, 64, 1, R[3]); q.rect(6, 24, 52, 47, R[2]); q.rect(6, 24, 52, 2, R[3]); q.poly([[2, 25], [32, 5], [62, 25]], (a, b) => b < 15 ? R[3] : R[2]); q.rect(2, 24, 60, 2, R[1]); for (const X of [8, 50]) { q.rect(X, 26, 6, 45, R[3]); q.rect(X, 26, 1, 45, R[4]); q.rect(X + 5, 26, 1, 45, R[1]); } q.blob(32, 42, 12, 9, lit ? ['#ffe0a8'] : [INK]); q.rect(20, 42, 24, 29, lit ? '#ffc27a' : INK); if (lit) { q.rect(22, 46, 20, 25, '#e8a45c'); q.rect(25, 52, 14, 19, '#ffc27a'); } else { q.rect(20, 56, 24, 2, R[1]); q.rect(31, 42, 2, 29, R[0]); } q.blob(32, 16, 3.4, 3.4, lit ? ['#ffe0a8'] : [R[0]]); for (let i = 0; i < 4; i++) q.px(18 + i * 9, 30, R[1]); return q.outline().done(32, 77); });
 const shardSprite = () => memo('shard', () => { const p = new Paint(9, 9); p.poly([[4.5, .8], [7.5, 4.5], [4.5, 8.2], [1.5, 4.5]], (x, y) => x + y < 7 ? RAMP.bone[4] : x + y < 9 ? RAMP.bone[3] : RAMP.bone[2]); return p.outline().done(4.5, 4.5); });
 const altar = () => memo('altar', () => { const p = new Paint(48, 46); p.blob(24, 40, 21, 6, RAMP.rock); p.rect(4, 38, 40, 7, RAMP.rock[1]); for (let i = 0; i < 40; i++) p.px(4 + i, 38, RAMP.rock[3]); p.cap(11, 38, 8, 18, 2.6, RAMP.old, 2); p.cap(8, 18, 14, 6, 2, RAMP.bone, .8); p.cap(37, 38, 40, 18, 2.6, RAMP.old, 2); p.cap(40, 18, 34, 6, 2, RAMP.bone, .8); p.blob(24, 34, 9, 6, RAMP.old); for (const x of [20, 27]) p.blob(x, 34, 2, 2.2, [INK]); for (let i = 0; i < 6; i++) p.px(21 + i, 39, i & 1 ? INK : RAMP.bone[4]); return p.outline().done(24, 45); });
 const chestS = o => memo('chest' + o, () => { const p = new Paint(26, 24); const W = RAMP.wood; p.rect(3, 13, 20, 9, W[2]); p.rect(3, 13, 20, 1, W[4]); p.rect(3, 21, 20, 1, W[1]); if (o) { p.rect(4, 11, 18, 3, INK); p.rect(3, 3, 20, 6, W[1]); p.rect(3, 3, 20, 1, W[3]); } else { p.blob(13, 12, 10, 6, W); p.rect(3, 12, 20, 2, RAMP.bone[2]); } for (const x of [5, 19]) p.rect(x, o ? 3 : 8, 2, o ? 6 : 5, RAMP.bone[3]), p.rect(x, 14, 2, 8, RAMP.bone[3]); if (!o) { p.blob(13, 14, 3, 3.2, RAMP.bone); p.px(12, 14, INK); p.px(14, 14, INK); } return p.outline().done(13, 22); });
@@ -1771,6 +2730,7 @@ function drawProp(c, p, x, y, t) {
     case 'cache': blit(c, memo('cache', () => { const q = new Paint(26, 18); for (const [a, b] of [[8, 13], [18, 13], [13, 7]]) { q.blob(a, b, 4.6, 4.2, RAMP.bone); q.px(a - 2, b, INK); q.px(a + 1, b, INK); } return q.outline().done(13, 17); }), x, y); shine(x, y - 8, '#fff0a8', 14, .25 + Math.sin(t * 3) * .1); break;
     case 'shards': for (const [a, b] of [[-5, -4], [5, -4], [0, -5], [0, -10]]) blit(c, shardSprite(), x + a, y + b + Math.sin(t * 3 + a) * .8); shine(x, y - 6, '#fff0a8', 14, .3); break;
     case 'chest': blit(c, chestS(p.open), x, y); if (!p.open) shine(x, y - 9, '#fff0a8', 24, .3 + Math.sin(t * 2.5) * .12); break;
+    case 'target': { c.fillStyle = INK; c.fillRect(Math.round(x) - 1, Math.round(y) - 30, 2, 22); const k = [['#120f1a', 8], [p.on ? '#56705a' : '#d8f08a', 6.5], ['#2f5a4e', 4.5], [p.on ? '#56705a' : '#fffbea', 2]]; for (const [col, rr] of k) { c.fillStyle = col; c.beginPath(); c.arc(Math.round(x), Math.round(y), rr, 0, 7); c.fill(); } if (!p.on) shine(x, y, '#d8f08a', 14, .5 + Math.sin(t * 3) * .15); break; }
     case 'lever': { blit(c, memo('leverb', () => { const q = new Paint(18, 9); q.blob(9, 7, 7, 4, RAMP.rock); q.rect(2, 7, 14, 2, RAMP.rock[1]); return q.outline().done(9, 8); }), x, y); const a = p.on ? .8 : -.8; limb(c, x, y - 5, x + Math.sin(a) * 13, y - 5 - Math.cos(a) * 13, 1, RAMP.iron); c.fillStyle = INK; c.fillRect(x + Math.sin(a) * 13 - 3, y - 8 - Math.cos(a) * 13, 6, 6); c.fillStyle = p.on ? '#9fd98a' : '#ff9f5a'; c.fillRect(x + Math.sin(a) * 13 - 2, y - 7 - Math.cos(a) * 13, 4, 4); shine(x + Math.sin(a) * 13, y - 5 - Math.cos(a) * 13, p.on ? '#9fd98a' : '#ff9f5a', 14, .5); break; }
     case 'memory': case 'fragment': { const m = p.k === 'memory', col = m ? '#c08bff' : '#83dccb', Y = y - 15 + Math.sin(t * 2) * 2.5; const s = memo('orb' + m, () => { const q = new Paint(13, 13); if (m) { q.poly([[6.5, .5], [11, 5], [8.5, 12], [4, 12], [2, 5]], (a, b) => a + b < 9 ? RAMP.curse[4] : a + b < 14 ? RAMP.curse[3] : RAMP.curse[2]); } else q.poly([[3, 1], [10, 3], [8, 6], [11, 11], [2, 10]], (a, b) => a + b < 9 ? RAMP.spirit[4] : a + b < 13 ? RAMP.spirit[3] : RAMP.spirit[2]); return q.outline().done(6.5, 6.5); }); blit(c, s, x, Y); shine(x, Y, col, 30, .6); lampAt(x, Y, 60, col); break; }
     case 'pedestal': blit(c, memo('ped', () => { const q = new Paint(26, 24); q.rect(6, 6, 14, 14, RAMP.rock[2]); q.rect(6, 6, 3, 14, RAMP.rock[3]); q.rect(17, 6, 3, 14, RAMP.rock[1]); q.rect(3, 3, 20, 4, RAMP.rock[3]); q.rect(3, 3, 20, 1, RAMP.rock[4]); q.rect(2, 19, 22, 4, RAMP.rock[1]); q.rect(2, 19, 22, 1, RAMP.rock[3]); return q.outline().done(13, 23); }), x, y); if (!p.gone) { const Y = y - 32 + Math.sin(t * 2) * 2; blitRot(c, memo('key', () => { const q = new Paint(20, 11); q.blob(5, 5.5, 4, 4, RAMP.gold); q.blob(5, 5.5, 1.6, 1.6, [INK]); q.rect(8, 5, 10, 2, RAMP.gold[3]); q.rect(14, 7, 2, 2, RAMP.gold[2]); q.rect(17, 7, 1, 3, RAMP.gold[2]); return q.outline().done(10, 5.5); }), x, Y, -.5); shine(x, Y, '#fff0a8', 30, .7); lampAt(x, Y, 70, '#fff0a8'); } break;
@@ -1780,6 +2740,17 @@ function drawProp(c, p, x, y, t) {
     case 'gate': { c.fillStyle = INK; c.fillRect(x - 12, y - 68, 5, 68); c.fillRect(x + 7, y - 68, 5, 68); c.fillStyle = RAMP.rock[2]; c.fillRect(x - 11, y - 67, 3, 67); c.fillRect(x + 8, y - 67, 3, 67); break; }
     case 'door': { blit(c, memo('rootdoor', () => { const q = new Paint(66, 74); q.blob(33, 40, 30, 38, RAMP.wood); q.blob(33, 44, 21, 30, [INK, '#0e1a14', '#142a1d']); for (const [a, b, d, e, r] of [[6, 72, 12, 20, 4], [12, 20, 30, 5, 3], [60, 72, 54, 20, 4], [54, 20, 36, 4, 3], [20, 72, 26, 30, 2], [26, 30, 40, 18, 1.5], [46, 72, 42, 36, 2], [42, 36, 27, 22, 1.4]]) q.cap(a, b, d, e, r, RAMP.wood, r * .7); for (const [a, b] of [[10, 26], [22, 9], [48, 12], [56, 30], [14, 50], [52, 54]]) q.blob(a, b, 4, 2.6, RAMP.leaf); q.rect(0, 72, 66, 2, null); return q.outline().done(33, 73); }), x, y + 1); for (let i = 0; i < 5; i++) { const a = t * .5 + i * 1.7; c.fillStyle = '#b9e08a'; c.fillRect(Math.round(x + Math.sin(a) * 14), Math.round(y - 30 + Math.cos(a * 1.3) * 18), 1, 1); } shine(x, y - 30, '#9fd98a', 46, .45); lampAt(x, y - 30, 100, '#b9e08a'); break; }
     case 'npc': drawPerson(c, p.npc, x, y, t, G.P ? Math.sign(G.P.x - p.x) || 1 : 1); break;
+    case 'tomb': { const lit = !!p.home && HOMES[p.home](); blit(c, tombS(lit), x, y + 1); if (lit) { shine(x, y - 22, '#ffc27a', 44, .45 + Math.sin(t * 3) * .06); lampAt(x, y - 22, 120, '#ffc98c'); } break; }
+    case 'shrine': { const col = SHRINE[p.skill] || '#83dccb', on = !!p.use; blit(c, memo('shrineS', () => { const q = new Paint(34, 52), R = RAMP.rock; q.rect(3, 44, 28, 8, R[2]); q.rect(3, 44, 28, 1, R[4]); q.rect(6, 6, 22, 38, R[1]); q.rect(6, 6, 22, 1, R[3]); q.rect(10, 12, 14, 30, INK); q.poly([[6, 6], [17, 0], [28, 6]], () => R[3]); q.rect(4, 42, 26, 2, R[3]); return q.outline().done(17, 52); }), x, y + 1);
+      const b = Math.sin(t * 2) * 2, Y = y - 26 + b; c.globalAlpha = on ? 1 : .35; if (p.skill === 'lung') { c.fillStyle = col; for (const [dx, dy, r] of [[0, 0, 3], [-3, -7, 2], [2, -12, 1.5]]) c.fillRect(Math.round(x + dx - r), Math.round(Y + dy - r), Math.round(r * 2), Math.round(r * 2)); c.fillStyle = '#e0f8ff'; c.fillRect(x - 2, Math.round(Y - 2), 1, 1); }
+      else if (p.skill === 'gale') { c.fillStyle = '#4f7f93'; c.fillRect(x - 8, Math.round(Y - 4), 16, 2); c.fillStyle = col; c.fillRect(x - 7, Math.round(Y - 4), 14, 1); c.fillStyle = '#2c4a5c'; for (let i = -8; i < 8; i += 3) c.fillRect(x + i, Math.round(Y - 2), 2, 2 + (i & 1)); }
+      else { c.fillStyle = '#ff8a3c'; c.fillRect(x - 3, Math.round(Y - 3), 6, 6); c.fillStyle = '#ffd08a'; c.fillRect(x - 1, Math.round(Y - 5), 2, 4); c.fillStyle = '#7c1f22'; c.fillRect(x - 3, Math.round(Y + 3), 6, 1); }
+      c.globalAlpha = 1; if (on) { shine(x, Y, col, 50, .55 + Math.sin(t * 3) * .1); lampAt(x, Y, 120, col); for (let i = 0; i < 3; i++) { const a = (t * .6 + i / 3) % 1; c.globalAlpha = 1 - a; c.fillStyle = col; c.fillRect(Math.round(x + Math.sin(t * 2 + i * 2) * 7), Math.round(Y + 10 - a * 30), 1, 1); } c.globalAlpha = 1; } break; }
+    case 'plaque': blit(c, memo('plaqueS', () => { const q = new Paint(22, 28), R = RAMP.rock; q.rect(9, 12, 4, 16, R[1]); q.rect(1, 1, 20, 13, R[2]); q.rect(1, 1, 20, 1, R[4]); q.rect(1, 13, 20, 1, R[0]); for (let i = 0; i < 3; i++) q.rect(4, 4 + i * 3, 14 - i * 3, 1, R[0]); return q.outline().done(11, 27); }), x, y + 1); break;
+    case 'well': { blit(c, memo('wellS', () => { const q = new Paint(64, 70), W = RAMP.wood; for (const X of [4, 56]) { q.rect(X, 10, 4, 58, W[2]); q.rect(X, 10, 1, 58, W[4]); } q.poly([[0, 14], [32, 1], [64, 14], [58, 16], [32, 6], [6, 16]], (a, b) => b < 8 ? W[4] : W[3]); q.rect(8, 18, 48, 3, W[1]); q.rect(31, 21, 2, 18, RAMP.iron[2]); q.rect(26, 39, 12, 8, W[2]); q.rect(26, 39, 12, 1, W[4]); return q.outline().done(32, 69); }), x, y + 1); break; }
+    case 'stair': { const on = flag('stair.' + p.id), X = Math.round(x), Y = Math.round(y); c.fillStyle = INK; c.fillRect(X - 1, Y - 520, 3, 466); c.fillStyle = RAMP.wood[3]; c.fillRect(X, Y - 520, 1, 466);
+      blit(c, memo('stairS', () => { const q = new Paint(44, 58), I = RAMP.iron; q.rect(2, 51, 40, 6, I[2]); q.rect(2, 51, 40, 1, I[4]); q.rect(4, 5, 36, 3, I[2]); q.rect(4, 5, 36, 1, I[4]); for (const a of [4, 13, 22, 31, 38]) q.rect(a, 7, 2, 45, I[3]); q.blob(22, 4, 9, 4, I); return q.outline().done(22, 57); }), x, y + 1);
+      c.fillStyle = INK; c.fillRect(X - 5, Y - 33, 10, 14); c.fillStyle = on ? '#ffe0a8' : '#3a4658'; c.fillRect(X - 4, Y - 32, 8, 12); if (on) { c.fillStyle = '#ffc27a'; c.fillRect(X - 2, Y - 28, 4, 6); shine(x, y - 26, '#ffc27a', 44, .6 + Math.sin(t * 2.4) * .08); lampAt(x, y - 26, 140, '#ffc98c'); } break; }
     case 'headstone': case 'mural': if (p.k === 'headstone') blit(c, memo('hs', () => { const q = new Paint(22, 26); q.blob(11, 10, 8, 8, RAMP.rock); q.rect(3, 10, 16, 15, RAMP.rock[2]); q.rect(3, 10, 2, 15, RAMP.rock[3]); for (let i = 0; i < 3; i++) q.rect(7, 9 + i * 4, 8 - i * 2, 1, RAMP.rock[0]); return q.outline().done(11, 25); }), x, y + 1); else { const m = memo('mural', () => { const q = new Paint(70, 44); q.rect(2, 2, 66, 40, '#2b2340'); for (let i = 0; i < 9; i++) { const h = 6 + (i * 7) % 11; q.rect(6 + i * 7, 40 - h, 5, h, '#574866'); q.px(8 + i * 7, 34 - (i * 5) % 9, '#83dccb'); q.px(8 + i * 7, 26 - (i * 3) % 7, '#5fe3d0'); } q.blob(35, 12, 8, 6.5, RAMP.frost); for (let a = 0; a < 12; a++) q.px(35 + Math.cos(a / 12 * 6.28) * 12, 13 + Math.sin(a / 12 * 6.28) * 9, '#5398c1'); for (let i = 0; i < 160; i++) q.px((i * 37) % 66 + 2, (i * 23) % 40 + 2, i % 3 ? '#231c30' : '#3a304a'); return q.outline().done(35, 43); }); blit(c, m, x, y - 20); shine(x, y - 52, '#5398c1', 26, .25); } break;
   }
 }
@@ -1797,6 +2768,29 @@ function drawPerson(c, who, x, y, t, face = 1) {
   else if (who === 'bram') { cloth(c, 0, -17, 0, 14, 19, RAMP.shade, t * .3, .4, 2); c.fillStyle = RAMP.wood[2]; c.fillRect(-5, -15, 10, 12); c.fillStyle = RAMP.wood[4]; c.fillRect(-5, -15, 10, 1); limb(c, 5, -14, 11, -15 + b, 2, RAMP.old); limb(c, -5, -14, 9, -10, 2, RAMP.old); c.fillStyle = INK; c.fillRect(11, -33, 3, 33); c.fillStyle = RAMP.wood[3]; c.fillRect(12, -32, 1, 26); c.fillStyle = INK; c.fillRect(8, -7, 10, 8); c.fillStyle = RAMP.iron[2]; c.fillRect(9, -6, 8, 6); c.fillStyle = RAMP.iron[4]; c.fillRect(9, -6, 8, 1); const h = headSprite(15, 13, 'old'); blit(c, h, 0, -16 + b); c.fillStyle = INK; c.fillRect(-8, Math.round(-28 + b), 17, 5); c.fillStyle = RAMP.iron[1]; c.fillRect(-7, Math.round(-27 + b), 15, 3); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ff9f5a'; c.fillRect(Math.round(ex - h.ax), Math.round(-16 + b + ey - h.ay), 2, 2); } }
   else if (who === 'mags') { cloth(c, 0, -15, 0, 11, 20, RAMP.dragon, t * .4, .6, 4); limb(c, -4, -13, 7, -10 + b, 1.5, RAMP.bone); limb(c, 4, -13, 12, -10 + b, 1.5, RAMP.bone); c.fillStyle = INK; c.fillRect(3, Math.round(-11 + b), 18, 4); c.fillStyle = RAMP.wood[3]; c.fillRect(4, Math.round(-10 + b), 16, 2); for (const [i, col] of [[5, '#ff9f5a'], [10, '#a5b4c4'], [15, '#efe4c6']]) { c.fillStyle = INK; c.fillRect(i - 1, Math.round(-15 + b), 5, 4); c.fillStyle = col; c.fillRect(i, Math.round(-14 + b), 3, 3); } const h = headSprite(12, 11, 'bone', '', 'hood', false, 'dragon'); blit(c, h, 0, -14 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ffe0a8'; c.fillRect(Math.round(ex - h.ax), Math.round(-14 + b + ey - h.ay), 2, 2); } }
   else if (who === 'nettle') { cloth(c, 0, -15, 0, 9, 17, RAMP.flesh, t * .5, .8, 3); limb(c, -3, -13, -8, -8, 1.5, RAMP.bone); limb(c, 3, -13, 9, -11 + b, 1.5, RAMP.bone); c.fillStyle = '#dbe6ee'; c.fillRect(9, Math.round(-17 + b), 1, 8); c.fillStyle = INK; c.fillRect(-16, -9, 11, 9); c.fillStyle = RAMP.wood[3]; c.fillRect(-15, -8, 9, 7); c.fillStyle = RAMP.blood[3]; c.fillRect(-13, -10, 4, 3); const h = headSprite(12, 11, 'bone', '', 'hood', false, 'flesh'); blit(c, h, 0, -14 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#b9e08a'; c.fillRect(Math.round(ex - h.ax), Math.round(-14 + b + ey - h.ay), 2, 2); } }
+  else if (who === 'smith') { cloth(c, 0, -17, 0, 15, 19, RAMP.soot, t * .3, .4, 2); c.fillStyle = RAMP.wood[1]; c.fillRect(-6, -16, 12, 14); c.fillStyle = RAMP.wood[3]; c.fillRect(-6, -16, 12, 1); limb(c, -5, -14, -9, -6, 2.2, RAMP.bone); limb(c, 5, -14, 10, -19 + b * 2, 2.2, RAMP.bone); c.fillStyle = INK; c.fillRect(8, Math.round(-27 + b * 2), 7, 6); c.fillStyle = RAMP.iron[3]; c.fillRect(9, Math.round(-26 + b * 2), 5, 4); c.fillStyle = RAMP.wood[3]; c.fillRect(10, Math.round(-21 + b * 2), 2, 6); const h = headSprite(16, 13, 'bone'); blit(c, h, 0, -16 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ffb45e'; c.fillRect(Math.round(ex - h.ax), Math.round(-16 + b + ey - h.ay), 2, 2); } c.fillStyle = INK; c.fillRect(-13, -9, 9, 9); c.fillStyle = RAMP.iron[2]; c.fillRect(-12, -8, 7, 3); c.fillStyle = RAMP.iron[1]; c.fillRect(-10, -5, 3, 5); }
+  else if (who === 'surveyor') { // a tall walker with a pack of rolled maps and a measuring staff
+    c.fillStyle = INK; c.fillRect(-12, Math.round(-27 + b), 9, 17); c.fillStyle = RAMP.wood[2]; c.fillRect(-11, Math.round(-26 + b), 7, 15); for (const [i, col] of [[0, '#dccfae'], [3, '#c9b98f'], [6, '#efe4c6']]) { c.fillStyle = INK; c.fillRect(-13 + i, Math.round(-32 + b), 4, 7); c.fillStyle = col; c.fillRect(-12 + i, Math.round(-31 + b), 2, 5); }
+    cloth(c, 0, -20, 0, 13, 22, RAMP.leaf, t * .45, .6, 3); limb(c, -3, -16, -7, -9, 1.5, RAMP.old); limb(c, 4, -16, 10, -13 + b, 1.5, RAMP.old); c.fillStyle = INK; c.fillRect(10, Math.round(-30 + b), 3, 31); c.fillStyle = RAMP.wood[3]; c.fillRect(11, Math.round(-29 + b), 1, 29); for (let k = 0; k < 4; k++) { c.fillStyle = k & 1 ? '#efe4c6' : RAMP.blood[2]; c.fillRect(11, Math.round(-27 + k * 6 + b), 1, 3); }
+    const h = headSprite(13, 12, 'old', '', 'hood', false, 'leaf'); blit(c, h, 0, -19 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#d8f08a'; c.fillRect(Math.round(ex - h.ax), Math.round(-19 + b + ey - h.ay), 2, 2); } c.fillStyle = INK; c.fillRect(-10, Math.round(-31 + b), 20, 3); c.fillStyle = RAMP.leaf[1]; c.fillRect(-9, Math.round(-30 + b), 18, 1); }
+  else if (who === 'sorrel') { // very old and a little see-through, still holding a ticket for the line
+    c.globalAlpha = .9; cloth(c, 0, -20, 0, 11, 23, RAMP.spirit, t * .3, .4, 3); limb(c, -3, -16, -6, -9, 1.4, RAMP.old); limb(c, 3, -16, 9, -14 + b, 1.4, RAMP.old); c.fillStyle = INK; c.fillRect(8, Math.round(-19 + b), 7, 9); c.fillStyle = '#efe4c6'; c.fillRect(9, Math.round(-18 + b), 5, 7); c.fillStyle = RAMP.blood[2]; c.fillRect(10, Math.round(-16 + b), 3, 1);
+    const h = headSprite(13, 12, 'old', '', 'hood', false, 'spirit'); blit(c, h, 0, -19 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#d9fff0'; c.fillRect(Math.round(ex - h.ax), Math.round(-19 + b + ey - h.ay), 2, 2); } c.globalAlpha = 1; }
+  else if (who === 'mason') { // broad, in a leather apron, with a hammer over the shoulder
+    for (const s2 of [-1, 1]) limb(c, s2 * 3, -8, s2 * 4, -1, 2, RAMP.bone); cloth(c, 0, -18, -6, 15, 18, RAMP.old, t * .3, .3, 2); c.fillStyle = RAMP.wood[1]; c.fillRect(-6, -15, 12, 13); c.fillStyle = RAMP.wood[3]; c.fillRect(-6, -15, 12, 1); limb(c, -5, -15, -9, -7, 2.2, RAMP.bone); limb(c, 5, -15, 8, -22 + b, 2.2, RAMP.bone);
+    c.fillStyle = INK; c.fillRect(6, Math.round(-35 + b), 3, 16); c.fillRect(1, Math.round(-38 + b), 13, 6); c.fillStyle = RAMP.wood[3]; c.fillRect(7, Math.round(-34 + b), 1, 14); c.fillStyle = RAMP.iron[3]; c.fillRect(2, Math.round(-37 + b), 11, 4); c.fillStyle = RAMP.iron[4]; c.fillRect(2, Math.round(-37 + b), 11, 1);
+    const h = headSprite(14, 12, 'bone'); blit(c, h, 0, -19 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ffc27a'; c.fillRect(Math.round(ex - h.ax), Math.round(-19 + b + ey - h.ay), 2, 2); } c.fillStyle = INK; c.fillRect(-7, Math.round(-26 + b), 14, 3); c.fillStyle = RAMP.blood[2]; c.fillRect(-6, Math.round(-25 + b), 12, 1); }
+  else if (who === 'chartist') { // short and round, with a stack of rolled charts under one arm and a lantern hat
+    cloth(c, 0, -17, 0, 11, 17, RAMP.wood, t * .3, .3, 3); limb(c, -3, -12, -7, -7, 1.4, RAMP.bone); for (let k = 0; k < 3; k++) { c.fillStyle = k & 1 ? '#d8c6a4' : '#b49a6e'; c.fillRect(3, Math.round(-15 + k * 3 + b), 9, 2); } const h = headSprite(11, 10, 'bone'); blit(c, h, 0, -19); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ffd08a'; c.fillRect(ex - h.ax, -19 + ey - h.ay, 2, 2); }
+    c.fillStyle = INK; c.fillRect(-6, -28, 12, 3); c.fillStyle = '#5c4a35'; c.fillRect(-5, -27, 10, 1); c.fillStyle = '#ffd08a'; c.fillRect(-1, -32, 3, 4); shine(x, y - 30, '#ffd08a', 22, .5);
+  } else if (who === 'keeper') { // tall and stooped, a long coat, and a lamp on a pole that is never quite lit
+    cloth(c, 0, -24, 0, 11, 24, RAMP.frost, t * .3, .4, 4); limb(c, -3, -19, -8, -13, 1.4, RAMP.bone); limb(c, -8, -38, -8, 0, 1, RAMP.wood); c.fillStyle = INK; c.fillRect(-11, -42, 7, 7); c.fillStyle = '#ffd08a'; c.globalAlpha = .5 + Math.sin(t * 3) * .3; c.fillRect(-10, -41, 5, 5); c.globalAlpha = 1;
+    const h = headSprite(11, 10, 'bone'); blit(c, h, 1, -26); for (const [ex, ey] of h.eyes) { c.fillStyle = '#bdf1ff'; c.fillRect(1 + ex - h.ax, -26 + ey - h.ay, 2, 2); } c.fillStyle = '#9fb8c8'; c.fillRect(2, -24, 4, 4); shine(x - face * 8, y - 38, '#ffd08a', 30, .45);
+  } else if (who === 'mourner') { // tall, veiled, with an armful of dry reeds
+    cloth(c, 0, -22, 0, 12, 24, RAMP.curse, t * .35, .6, 4); limb(c, -3, -17, 4, -12, 1.4, RAMP.bone); limb(c, 3, -17, 7, -13 + b, 1.4, RAMP.bone);
+    for (let k = 0; k < 5; k++) { c.fillStyle = k & 1 ? RAMP.old[3] : RAMP.old[2]; c.fillRect(3 + k * 1.5 | 0, Math.round(-32 + b - (k % 3) * 2), 1, 22); c.fillStyle = RAMP.old[4]; c.fillRect(2 + k * 1.5 | 0, Math.round(-33 + b - (k % 3) * 2), 2, 2); }
+    const h = headSprite(13, 13, 'bone', '', 'hood', false, 'shade'); blit(c, h, 0, -21 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#c9a4ee'; c.fillRect(Math.round(ex - h.ax), Math.round(-21 + b + ey - h.ay), 2, 2); } c.fillStyle = 'rgba(18,15,26,.55)'; c.fillRect(-7, Math.round(-28 + b), 14, 6); }
+  else if (who === 'collector') { cloth(c, 0, -19, 0, 12, 21, RAMP.curse, t * .5, .7, 3); limb(c, -4, -16, -10, -12 + b, 1.5, RAMP.old); limb(c, 4, -16, 11, -13, 1.5, RAMP.old); c.fillStyle = INK; c.fillRect(-17, -16, 11, 14); c.fillStyle = RAMP.wood[2]; c.fillRect(-16, -15, 9, 12); for (const [i, j, col] of [[-15, -13, '#f0c457'], [-11, -13, '#a5d8ee'], [-15, -8, '#efe4c6'], [-11, -8, '#ff8b74']]) { c.fillStyle = col; c.fillRect(i, j, 2, 2); } const h = headSprite(13, 12, 'old', '', 'hood', false, 'curse'); blit(c, h, 0, -19 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#f0c457'; c.fillRect(Math.round(ex - h.ax), Math.round(-19 + b + ey - h.ay), 2, 2); } c.fillStyle = INK; c.fillRect(-7, Math.round(-33 + b), 14, 3); c.fillRect(-4, Math.round(-38 + b), 8, 6); c.fillStyle = RAMP.curse[2]; c.fillRect(-3, Math.round(-37 + b), 6, 4); }
   else { cloth(c, -1, -20, 0, 14, 24, RAMP.blood, t * .4, .6, 3); limb(c, 4, -17, 11, -14, 1.5, RAMP.old); limb(c, -4, -17, 9, -11, 1.5, RAMP.old); blitRot(c, memo('scroll', () => { const p = new Paint(24, 17); p.rect(2, 3, 20, 11, '#dccfae'); p.rect(2, 3, 20, 1, '#fffbea'); p.rect(1, 1, 3, 15, RAMP.old[3]); p.rect(20, 1, 3, 15, RAMP.old[3]); p.line(6, 6, 11, 9, RAMP.blood[2]); p.line(11, 9, 17, 6, RAMP.blood[2]); p.rect(7, 10, 4, 2, RAMP.iron[2]); return p.outline().done(12, 8); }), 13, -12, -.12 + b * .03); const h = headSprite(14, 13, 'old', '', 'crown'); blit(c, headSprite(14, 13, 'old'), 0, -20 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#c08bff'; c.fillRect(Math.round(ex - h.ax), Math.round(-20 + b + ey - h.ay), 2, 2); } c.fillStyle = '#f0c457'; c.fillRect(4, -26 + b | 0, 5, 1); c.fillRect(4, -22 + b | 0, 5, 1); c.fillRect(4, -26 + b | 0, 1, 5); c.fillRect(8, -26 + b | 0, 1, 5); }
   c.restore(); if (who === 'apprentice' && G.room) { shine(x + face * 11, y - 9, '#ffb45e', 30, .6); lampAt(x + face * 11, y - 9, 110, '#ffc98c'); }
 }
@@ -1811,41 +2805,57 @@ function initScene(cv) { Scene.cv = cv; cv.width = VW; cv.height = VH; Scene.c =
 function flashDraw(c, f, x, y, t, faint) { // the whole enemy turns white for a moment, or shows only faintly from the other world
   const w = Scene.wc; w.setTransform(1, 0, 0, 1, 0, 0); w.globalCompositeOperation = 'source-over'; w.clearRect(0, 0, 160, 120); w.save(); w.translate(80 - Math.round(x), 100 - Math.round(y)); const n = glows.length; drawFoe(w, f, x, y, t); glows.length = n; w.restore(); w.globalCompositeOperation = 'source-atop'; w.fillStyle = faint ? f.realm ? '#c08bff66' : '#f0c45766' : '#fffbea'; w.fillRect(0, 0, 160, 120); c.globalAlpha = faint || 1; c.drawImage(Scene.white, Math.round(x) - 80, Math.round(y) - 100); c.globalAlpha = 1;
 }
-function drawBack(c, biome, camx, t) { const L = backdrop(biome); for (const [s, k] of L) c.drawImage(s, -Math.round(camx * k) % 760 - (biome === 'menu' ? 0 : 6), 0); }
-function drawFog(c, camx, t, col, a, y = 150) { c.save(); for (let i = 0; i < 2; i++) { c.globalAlpha = a * (i ? .7 : 1); const X = -(((camx * (.5 + i * .4) + t * (6 + i * 7)) % 512) + 512) % 512, Y = y + i * 34; for (let k = X; k < VW; k += 512) c.drawImage(Scene.fog, Math.round(k), Y, 512, 70); } c.restore(); }
+function drawBack(c, biome, camx, t) { const L = backdrop(biome), z = Math.max(1, G.vh / VH), w = G.vw / z; c.save(); c.scale(z, z); for (const [s, k] of L) for (let x = -Math.round(camx * k / z) % 760 - (biome === 'menu' ? 0 : 6); x < w; x += 760) c.drawImage(s, x, 0); c.restore(); } // a wider view sees the same far scene, a little larger
+function viewSize(w, h) { const cv = Scene.cv; if (cv.width === w && cv.height === h) return; cv.width = w; cv.height = h; Scene.c.imageSmoothingEnabled = false; Scene.light = mkCanvas(w / 2, h / 2); Scene.lc = Scene.light.getContext('2d'); }
+function drawFog(c, camx, t, col, a, y = 150) { c.save(); for (let i = 0; i < 2; i++) { c.globalAlpha = a * (i ? .7 : 1); const X = -(((camx * (.5 + i * .4) + t * (6 + i * 7)) % 512) + 512) % 512, Y = y + i * 34; for (let k = X; k < G.vw; k += 512) c.drawImage(Scene.fog, Math.round(k), Y, 512, 70); } c.restore(); }
 function render(al, dt) {
-  const c = Scene.c, r = G.room, P = G.P, B = BIOME[r.d.biome]; Scene.t += dt; const t = Scene.t; if (Scene.id !== r || r.dirty) { Scene.paint = paintRoom(r); Scene.id = r; r.dirty = false; }
-  glows = []; lamps = []; const sh = SET.shake * G.shake, cx = Math.round(clamp(lerp(G.cam.px, G.cam.x, al) + Math.sin(t * 71) * sh, 0, r.pw - VW)), cy = Math.round(lerp(G.cam.py, G.cam.y, al) + Math.cos(t * 83) * sh), I = (e, k) => lerp(e['p' + k] ?? e[k], e[k], al);
+  viewSize(G.vw, G.vh); const c = Scene.c, r = G.room, P = G.P, B = BIOME[r.d.biome]; Scene.t += dt; const t = Scene.t; if (Scene.id !== r || r.dirty) { Scene.paint = paintRoom(r); Scene.id = r; r.dirty = false; }
+  glows = []; lamps = []; const sh = SET.shake * G.shake, cx = Math.round(clamp(lerp(G.cam.px, G.cam.x, al) + Math.sin(t * 71) * sh, 0, r.pw - G.vw)), cy = Math.round(lerp(G.cam.py, G.cam.y, al) + Math.cos(t * 83) * sh), I = (e, k) => lerp(e['p' + k] ?? e[k], e[k], al);
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; drawBack(c, r.d.biome, cx + (r.d.biome === 'crypt' ? 0 : r.d.at[0] * .4), t); drawFog(c, cx, t, B.fog, r.d.biome === 'crypt' ? .1 : .22, 120);
-  c.setTransform(1, 0, 0, 1, -cx, -cy); const on = (x, w = 60) => x > cx - w && x < cx + VW + w; const behind = p => ['tree', 'mural', 'lamp', 'glow', 'orb', 'brazier', 'candle', 'mirror', 'soulheart', 'loom', 'choir', 'anvil', 'font', 'door', 'gate'].includes(p.k);
-  for (const p of G.props) if (p.k === 'tree' && on(p.x, 90)) drawProp(c, p, p.x, p.y, t + p.x); c.drawImage(Scene.paint.main, cx, Math.max(0, cy), VW, VH, cx, Math.max(0, cy), VW, VH);
+  c.setTransform(1, 0, 0, 1, -cx, -cy); const on = (x, w = 60) => x > cx - w && x < cx + G.vw + w; const behind = p => ['tree', 'mural', 'lamp', 'glow', 'orb', 'brazier', 'candle', 'mirror', 'soulheart', 'loom', 'choir', 'anvil', 'font', 'door', 'gate'].includes(p.k);
+  for (const p of G.props) if (p.k === 'tree' && on(p.x, 90)) drawProp(c, p, p.x, p.y, t + p.x); c.drawImage(Scene.paint.main, cx, Math.max(0, cy), G.vw, G.vh, cx, Math.max(0, cy), G.vw, G.vh);
   for (const p of G.props) if (behind(p) && p.k !== 'tree' && on(p.x)) drawProp(c, p, p.x, p.y, t);
   for (const v of r.veils) drawVeil(c, v, t); for (const o of r.doors) drawDoor(c, o); for (const p of G.props) if (!behind(p) && on(p.x)) drawProp(c, p, p.x, p.y, t + (p.age || 0));
-  Scene.sh += ((P.shift ? 1 : 0) - Scene.sh) * Math.min(1, dt * 12); if (Scene.sh > .02) { c.globalCompositeOperation = 'color'; c.globalAlpha = Scene.sh * .6; c.fillStyle = '#7a3fc0'; c.fillRect(cx, cy, VW, VH); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; } /* only the room changes color, never what can hurt */ for (const q of r.twin) drawTwin(c, q, P.shift, t);
+  Scene.sh += ((P.shift ? 1 : 0) - Scene.sh) * Math.min(1, dt * 12); if (Scene.sh > .02) { c.globalCompositeOperation = 'color'; c.globalAlpha = Scene.sh * .6; c.fillStyle = '#7a3fc0'; c.fillRect(cx, cy, G.vw, G.vh); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; } /* only the room changes color, never what can hurt */ for (const q of r.twin) drawTwin(c, q, P.shift, t);
   for (const a of r.ash) drawAsh(c, a, t); for (const q of r.glaze) drawGlaze(c, q, cx, t);
-  for (const m of G.movers) { const x = Math.round(I(m, 'x')); c.fillStyle = INK; c.fillRect(x - 1, m.y - 1, m.w + 2, 9); for (let i = 0; i < m.w; i += 12) { c.fillStyle = RAMP.old[2]; c.fillRect(x + i, m.y, 11, 7); c.fillStyle = RAMP.old[4]; c.fillRect(x + i, m.y, 11, 1); c.fillStyle = RAMP.old[1]; c.fillRect(x + i, m.y + 5, 11, 2); } c.fillStyle = '#5fe3d0'; c.fillRect(x + m.w / 2 - 2, m.y + 2, 4, 3); shine(x + m.w / 2, m.y + 4, '#5fe3d0', 26, .5); lampAt(x + m.w / 2, m.y, 70, '#8fe8dc'); }
+  for (const m of G.movers) { const x = Math.round(I(m, 'x')), my = Math.round(I(m, 'y')); if (m.lift) { for (const ox of [3, m.w - 5]) { c.fillStyle = INK; c.fillRect(x + ox, m.ya - 48, 2, my - m.ya + 48); c.fillStyle = RAMP.old[3]; c.fillRect(x + ox, m.ya - 48, 1, my - m.ya + 48); } } c.fillStyle = INK; c.fillRect(x - 1, my - 1, m.w + 2, 9); for (let i = 0; i < m.w; i += 12) { c.fillStyle = RAMP.old[2]; c.fillRect(x + i, my, 11, 7); c.fillStyle = RAMP.old[4]; c.fillRect(x + i, my, 11, 1); c.fillStyle = RAMP.old[1]; c.fillRect(x + i, my + 5, 11, 2); } c.fillStyle = '#5fe3d0'; c.fillRect(x + m.w / 2 - 2, my + 2, 4, 3); shine(x + m.w / 2, my + 4, '#5fe3d0', 26, .5); lampAt(x + m.w / 2, my, 70, '#8fe8dc'); }
   for (const f of G.foes) if (on(f.x, 80) && !f.gone) { const x = I(f, 'x'), y = I(f, 'y'); if (Number.isFinite(f.realm)) { const col = f.realm ? '#c08bff' : '#f0c457'; shine(x, y - f.h / 2, col, f.h * 1.1, .5); if (f.boss) { c.globalAlpha = .5 + Math.sin(t * 4) * .15; c.strokeStyle = col; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, 24, 4, 0, 0, TAU); c.stroke(); c.globalAlpha = 1; } } f.flash > 0 ? flashDraw(c, f, x, y, t) : away(f) ? flashDraw(c, f, x, y, t, .38) : drawFoe(c, f, x, y, t); if (f.k === 'wisp') lampAt(x, y - 7, 66, '#8fe8dc'); if (f.boss) lampAt(x - f.face * 8, y - 24, 130, f.mad ? '#ffb27a' : '#8fe8dc'); }
   Scene.cx = cx; Scene.cy = cy; if (G.co) for (const m of G.co.here()) { const x = I(m, 'x'), y = I(m, 'y'), h = drawHero(c, x, y, m, m.bones, t, m.shift !== P.shift && !m.dead ? .45 : m.inv && !m.dead ? .7 : 1); if (!m.dead) { shine(h.x, h.y, m.eye, 12, .4); lampAt(x, y - 8, 80, '#bfe9e0'); } }
   FX.draw(c, 1); const L = lookOf(G.save), hx = I(P, 'x'), hy = I(P, 'y'); if (!(P.inv > 0 && !P.hurt && Math.floor(t * 16) & 1 && G.stop <= 0 && !P.lock) || P.roll) { const h = drawHero(c, hx, hy, P, L, t); if (!P.dead) shine(h.x, h.y, P.full ? '#fff7d0' : P.shift ? '#c08bff' : P.eye || '#5fe3d0', 12, .4); } if (!P.dead) lampAt(hx, hy - 8, P.mend > 0 ? 130 : 92, '#bfe9e0');
   for (const s of G.shots) if (on(s.x)) drawShot(c, s, I(s, 'x'), I(s, 'y'), t); for (const s of G.picks) { blit(c, shardSprite(), I(s, 'x'), I(s, 'y') - 3); shine(s.x, s.y - 3, '#fff0a8', 7, .4); }
-  for (const q of r.wind) drawWind(c, q, cx, cy, t); drawLava(c, r, cx, t); drawWater(c, r, cx, cy, t); c.drawImage(Scene.paint.over, cx, Math.max(0, cy), VW, VH, cx, Math.max(0, cy), VW, VH);
+  for (const q of r.wind) drawWind(c, q, cx, cy, t); drawLava(c, r, cx, t); drawSlag(c, r, cx, t); drawWater(c, r, cx, cy, t); drawDeep(c, r, cx, cy, t); for (const q of r.draft) drawDraft(c, q, cx, cy, t); c.drawImage(Scene.paint.over, cx, Math.max(0, cy), G.vw, G.vh, cx, Math.max(0, cy), G.vw, G.vh);
   // ---- light: a soft dark over everything, with holes where things glow ----
-  const l = Scene.lc; l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'source-over'; l.globalAlpha = 1; l.fillStyle = B.amb; l.fillRect(0, 0, VW / 2, VH / 2); l.setTransform(.5, 0, 0, .5, -cx / 2, -cy / 2); l.globalCompositeOperation = 'lighter'; for (let i = 0; i < lamps.length; i += 4) if (on(lamps[i], lamps[i + 2])) drawGlow(l, lamps[i + 3], lamps[i], lamps[i + 1], lamps[i + 2], .42); for (const f of [G.flashL]) if (f) drawGlow(l, '#83dccb', f.x, f.y, 160, f.t * 2);
-  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.imageSmoothingEnabled = true; c.drawImage(Scene.light, 0, 0, VW, VH); c.imageSmoothingEnabled = false; c.globalCompositeOperation = 'lighter'; c.setTransform(1, 0, 0, 1, -cx, -cy); for (let i = 0; i < glows.length; i += 5) if (on(glows[i])) drawGlow(c, glows[i + 2], glows[i], glows[i + 1], glows[i + 3], glows[i + 4] * .6); c.globalCompositeOperation = 'source-over'; FX.draw(c, 2);
+  const l = Scene.lc; l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'source-over'; l.globalAlpha = 1; l.fillStyle = B.amb; l.fillRect(0, 0, G.vw / 2, G.vh / 2); l.setTransform(.5, 0, 0, .5, -cx / 2, -cy / 2); l.globalCompositeOperation = 'lighter'; for (let i = 0; i < lamps.length; i += 4) if (on(lamps[i], lamps[i + 2])) drawGlow(l, lamps[i + 3], lamps[i], lamps[i + 1], lamps[i + 2], .42); for (const f of [G.flashL]) if (f) drawGlow(l, '#83dccb', f.x, f.y, 160, f.t * 2);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.imageSmoothingEnabled = true; c.drawImage(Scene.light, 0, 0, G.vw, G.vh); c.imageSmoothingEnabled = false; c.globalCompositeOperation = 'lighter'; c.setTransform(1, 0, 0, 1, -cx, -cy); for (let i = 0; i < glows.length; i += 5) if (on(glows[i])) drawGlow(c, glows[i + 2], glows[i], glows[i + 1], glows[i + 3], glows[i + 4] * .6); c.globalCompositeOperation = 'source-over'; FX.draw(c, 2);
   c.setTransform(1, 0, 0, 1, 0, 0); drawFog(c, cx * 1.2, t + 40, B.fog, r.d.biome === 'crypt' ? .07 : .14, 180);
-  for (let i = 0; i < 26; i++) { const a = i * 97.3, X = ((a * 13 + t * (4 + i % 5) - cx * (.6 + (i % 4) * .2)) % VW + VW) % VW, Y = ((a * 7 - t * (5 + i % 7)) % VH + VH) % VH; c.globalAlpha = .25 + Math.sin(t * 2 + i) * .2; c.fillStyle = r.d.biome === 'crypt' || r.d.biome === 'ash' ? '#ffb27a' : r.d.biome === 'grove' ? '#c9ea8c' : r.d.biome === 'sea' ? '#a8dcf0' : r.d.biome === 'frost' ? '#f4fdff' : r.d.biome === 'soul' ? i & 1 ? '#ffe0a8' : '#c9a4ee' : '#bff5ea'; c.fillRect(Math.round(X), Math.round(Y), 1, 1); } c.globalAlpha = 1;
-  if (G.save && G.save.flags['end.soul']) for (let i = 0; i < 16; i++) { const X = ((i * 173.7 + Math.sin(t * .7 + i) * 14 - cx * .8) % VW + VW) % VW, Y = ((i * 91.3 - t * (11 + i % 6 * 3)) % (VH + 20) + VH + 20) % (VH + 20) - 10; c.globalAlpha = .55 + Math.sin(t * 3 + i) * .3; c.fillStyle = '#d9fff0'; c.fillRect(Math.round(X), Math.round(Y), 2, 2); c.globalAlpha *= .4; c.fillStyle = '#83dccb'; c.fillRect(Math.round(X), Math.round(Y) + 2, 2, 5); } c.globalAlpha = 1; // the souls are going home
+  for (let i = 0; i < 26; i++) { const a = i * 97.3, X = ((a * 13 + t * (4 + i % 5) - cx * (.6 + (i % 4) * .2)) % G.vw + G.vw) % G.vw, Y = ((a * 7 - t * (5 + i % 7)) % G.vh + G.vh) % G.vh; c.globalAlpha = .25 + Math.sin(t * 2 + i) * .2; c.fillStyle = r.d.biome === 'crypt' || r.d.biome === 'ash' || r.d.biome === 'slag' ? '#ffb27a' : r.d.biome === 'grove' || r.d.biome === 'moss' ? '#c9ea8c' : r.d.biome === 'quarry' ? '#e6d7b0' : r.d.biome === 'fen' ? '#e8f0a0' : r.d.biome === 'sea' || r.d.biome === 'docks' || r.d.biome === 'bay' ? '#a8dcf0' : r.d.biome === 'frost' || r.d.biome === 'gale' ? '#f4fdff' : r.d.biome === 'soul' ? i & 1 ? '#ffe0a8' : '#c9a4ee' : '#bff5ea'; c.fillRect(Math.round(X), Math.round(Y), 1, 1); } c.globalAlpha = 1;
+  if (G.save && G.save.flags['end.soul']) for (let i = 0; i < 16; i++) { const X = ((i * 173.7 + Math.sin(t * .7 + i) * 14 - cx * .8) % G.vw + G.vw) % G.vw, Y = ((i * 91.3 - t * (11 + i % 6 * 3)) % (G.vh + 20) + G.vh + 20) % (G.vh + 20) - 10; c.globalAlpha = .55 + Math.sin(t * 3 + i) * .3; c.fillStyle = '#d9fff0'; c.fillRect(Math.round(X), Math.round(Y), 2, 2); c.globalAlpha *= .4; c.fillStyle = '#83dccb'; c.fillRect(Math.round(X), Math.round(Y) + 2, 2, 5); } c.globalAlpha = 1; // the souls are going home
   veil(c);
 }
 let vig = null;
-function veil(c) { if (!vig) { vig = mkCanvas(VW, VH); const g = vig.getContext('2d'), a = g.createRadialGradient(VW / 2, VH / 2, 120, VW / 2, VH / 2, 300); a.addColorStop(0, 'rgba(6,5,12,0)'); a.addColorStop(1, 'rgba(6,5,12,.5)'); g.fillStyle = a; g.fillRect(0, 0, VW, VH); } c.drawImage(vig, 0, 0); const F = SET.flashes ? 1 : .25; if (G.red > 0) { c.fillStyle = `rgba(140,24,30,${G.red * .3 * F})`; c.fillRect(0, 0, VW, VH); } if (G.white > 0) { c.fillStyle = `rgba(217,255,240,${G.white * .6 * F})`; c.fillRect(0, 0, VW, VH); } if (G.fade > 0) { c.fillStyle = `rgba(7,6,12,${G.fade})`; c.fillRect(0, 0, VW, VH); } }
+function veil(c) { if (!vig || vig.width !== G.vw || vig.height !== G.vh) { vig = mkCanvas(G.vw, G.vh); const g = vig.getContext('2d'), a = g.createRadialGradient(G.vw / 2, G.vh / 2, 120, G.vw / 2, G.vh / 2, 300); a.addColorStop(0, 'rgba(6,5,12,0)'); a.addColorStop(1, 'rgba(6,5,12,.5)'); g.fillStyle = a; g.fillRect(0, 0, G.vw, G.vh); } c.drawImage(vig, 0, 0); const F = SET.flashes ? 1 : .25; if (G.red > 0) { c.fillStyle = `rgba(140,24,30,${G.red * .3 * F})`; c.fillRect(0, 0, G.vw, G.vh); } if (G.white > 0) { c.fillStyle = `rgba(217,255,240,${G.white * .6 * F})`; c.fillRect(0, 0, G.vw, G.vh); } if (G.fade > 0) { c.fillStyle = `rgba(7,6,12,${G.fade})`; c.fillRect(0, 0, G.vw, G.vh); } }
 function drawWater(c, r, cx, cy, t) { // tinted where the room is open, with a moving line of light on the surface
-  for (const q of r.water) { const x0 = Math.max(q.x, Math.floor(cx / TS)), x1 = Math.min(q.x + q.w, Math.ceil((cx + VW) / TS)), y0 = Math.max(Math.floor(q.y), Math.floor(cy / TS)), y1 = Math.min(q.y + q.h, Math.ceil((cy + VH) / TS)), open = (x, y) => { const v = r.g[y * r.W + x]; return v !== 1 && v !== 6; }; c.fillStyle = '#2a78a8'; c.globalAlpha = .34; for (let y = y0; y < y1; y++) { let s = -1; const top = Math.max(y, q.y) * TS, h = Math.min(y + 1, q.y + q.h) * TS - top; for (let x = x0; x <= x1; x++) { const o = x < x1 && open(x, y); if (o && s < 0) s = x; if (!o && s >= 0) { c.fillRect(s * TS, Math.round(top), (x - s) * TS, Math.ceil(h)); s = -1; } } }
-    const above = Math.floor(q.y) - 1, Y = q.y * TS; if (above >= 0) for (let x = x0; x < x1; x++) if (open(x, Math.floor(q.y)) && open(x, above)) for (let i = 0; i < 16; i += 2) { const X = x * TS + i, w = Math.sin(t * 2.2 + X * .07) + Math.sin(t * 1.3 - X * .031); c.globalAlpha = .75; c.fillStyle = w > .9 ? '#e0f8ff' : '#91cde2'; c.fillRect(X, Math.round(Y + w), 2, 1); c.globalAlpha = .25; c.fillRect(X, Math.round(Y + w) + 1, 2, 3); } c.globalAlpha = .1; c.fillStyle = '#e0f8ff'; for (let i = 0; i < 14; i++) { const X = q.x * TS + ((i * 97 + t * 6) % (q.w * TS)); if (X > cx - 20 && X < cx + VW) for (let j = 0; j < Math.min(70, q.h * TS); j += 6) { const tx = Math.floor((X - j * .3) / TS), ty = Math.floor((Y + j) / TS); if (tx >= 0 && ty < r.H && open(tx, ty)) c.fillRect(Math.round(X - j * .3), Math.round(Y + j), 5, 6); } } c.globalAlpha = 1; }
+  for (const q of r.water) { const x0 = Math.max(q.x, Math.floor(cx / TS)), x1 = Math.min(q.x + q.w, Math.ceil((cx + G.vw) / TS)), y0 = Math.max(Math.floor(q.y), Math.floor(cy / TS)), y1 = Math.min(q.y + q.h, Math.ceil((cy + G.vh) / TS)), open = (x, y) => { const v = r.g[y * r.W + x]; return v !== 1 && v !== 6; }; c.fillStyle = '#2a78a8'; c.globalAlpha = .34; for (let y = y0; y < y1; y++) { let s = -1; const top = Math.max(y, q.y) * TS, h = Math.min(y + 1, q.y + q.h) * TS - top; for (let x = x0; x <= x1; x++) { const o = x < x1 && open(x, y); if (o && s < 0) s = x; if (!o && s >= 0) { c.fillRect(s * TS, Math.round(top), (x - s) * TS, Math.ceil(h)); s = -1; } } }
+    const above = Math.floor(q.y) - 1, Y = q.y * TS; if (above >= 0) for (let x = x0; x < x1; x++) if (open(x, Math.floor(q.y)) && open(x, above)) for (let i = 0; i < 16; i += 2) { const X = x * TS + i, w = Math.sin(t * 2.2 + X * .07) + Math.sin(t * 1.3 - X * .031); c.globalAlpha = .75; c.fillStyle = w > .9 ? '#e0f8ff' : '#91cde2'; c.fillRect(X, Math.round(Y + w), 2, 1); c.globalAlpha = .25; c.fillRect(X, Math.round(Y + w) + 1, 2, 3); } c.globalAlpha = .1; c.fillStyle = '#e0f8ff'; for (let i = 0; i < 14; i++) { const X = q.x * TS + ((i * 97 + t * 6) % (q.w * TS)); if (X > cx - 20 && X < cx + G.vw) for (let j = 0; j < Math.min(70, q.h * TS); j += 6) { const tx = Math.floor((X - j * .3) / TS), ty = Math.floor((Y + j) / TS); if (tx >= 0 && ty < r.H && open(tx, ty)) c.fillRect(Math.round(X - j * .3), Math.round(Y + j), 5, 6); } } c.globalAlpha = 1; }
 }
 function drawLava(c, r, cx, t) { // slow, bright, and never quite level
-  for (const q of r.lava) { const x0 = Math.max(q.x * TS, cx - 8), x1 = Math.min((q.x + q.w) * TS, cx + VW + 8), Y = q.y * TS + 5; if (x1 <= x0) continue; for (let X = x0; X < x1; X += 2) { const w = Math.sin(t * 1.1 + X * .06) + Math.sin(t * .7 - X * .025), y = Math.round(Y + w * 1.2), k = Math.sin(X * .11 + t * .5) + Math.sin(X * .043 - t * .33); c.fillStyle = '#7c1f22'; c.fillRect(X, y, 2, (q.y + q.h) * TS - y); c.fillStyle = '#b83d2a'; c.fillRect(X, y, 2, 9 + Math.round(k * 2)); c.fillStyle = '#e8713a'; c.fillRect(X, y, 2, 4 + Math.round(k)); c.fillStyle = w > .8 ? '#ffe0a8' : '#ffbf69'; c.fillRect(X, y, 2, 1); }
+  for (const q of r.lava) { const x0 = Math.max(q.x * TS, cx - 8), x1 = Math.min((q.x + q.w) * TS, cx + G.vw + 8), Y = q.y * TS + 5; if (x1 <= x0) continue; for (let X = x0; X < x1; X += 2) { const w = Math.sin(t * 1.1 + X * .06) + Math.sin(t * .7 - X * .025), y = Math.round(Y + w * 1.2), k = Math.sin(X * .11 + t * .5) + Math.sin(X * .043 - t * .33); c.fillStyle = '#7c1f22'; c.fillRect(X, y, 2, (q.y + q.h) * TS - y); c.fillStyle = '#b83d2a'; c.fillRect(X, y, 2, 9 + Math.round(k * 2)); c.fillStyle = '#e8713a'; c.fillRect(X, y, 2, 4 + Math.round(k)); c.fillStyle = w > .8 ? '#ffe0a8' : '#ffbf69'; c.fillRect(X, y, 2, 1); }
     for (let i = 0; i < q.w / 3; i++) { const a = (t * .5 + i * .37) % 1, X = q.x * TS + (i * 53 + Math.floor(t * .5 + i * .37) * 31) % (q.w * TS), b = a * 9; c.globalAlpha = 1 - a; c.fillStyle = '#ffbf69'; c.fillRect(Math.round(X + Math.sin(t * 2 + i) * 3), Math.round(Y - b * 4), 1, 2); } c.globalAlpha = 1; for (let X = q.x * TS + 20; X < (q.x + q.w) * TS; X += 44) { shine(X, Y + 2, '#e8713a', 44, .55); lampAt(X, Y - 4, 96, '#ff9f5a'); } }
+}
+function drawSlag(c, r, cx, t) { // a black crust over something still red. Its cracks breathe
+  for (const q of r.slag) { const x0 = Math.max(q.x * TS, cx - 8), x1 = Math.min((q.x + q.w) * TS, cx + G.vw + 8), Y = q.y * TS; if (x1 <= x0) continue; c.fillStyle = '#2e1412'; c.fillRect(x0, Y + 3, x1 - x0, q.h * TS - 3); c.fillStyle = '#4a1a15'; c.fillRect(x0, Y + 4, x1 - x0, 5); c.fillStyle = '#26191a'; c.fillRect(x0, Y, x1 - x0, 5); c.fillStyle = '#3d2a28'; c.fillRect(x0, Y, x1 - x0, 2); c.fillStyle = '#5b4440'; c.fillRect(x0, Y, x1 - x0, 1);
+    for (let X = q.x * TS + 3; X < x1; X += 11) { if (X < x0) continue; const k = Math.sin(t * 1.6 + X * .21) * .5 + .5, w = 2 + (X * 7) % 5; c.fillStyle = k > .6 ? '#ffbf69' : '#e8713a'; c.fillRect(X, Y + 2, w, 1); c.fillRect(X + w - 1, Y + 3, 1, 2); c.globalAlpha = .4 + k * .4; c.fillStyle = '#ff8a3c'; c.fillRect(X - 1, Y + 1, w + 2, 1); c.globalAlpha = 1; }
+    for (let X = q.x * TS + 20; X < (q.x + q.w) * TS; X += 52) { shine(X, Y + 3, '#e8713a', 40, .35); lampAt(X, Y - 2, 70, '#ff8a3c'); }
+    for (let i = 0; i < q.w / 4; i++) { const a = (t * .35 + i * .41) % 1, X = q.x * TS + (i * 61) % (q.w * TS); c.globalAlpha = (1 - a) * .7; c.fillStyle = '#8a7a76'; c.fillRect(Math.round(X + Math.sin(t + i) * 4), Math.round(Y - a * 22), 2, 2); } c.globalAlpha = 1; }
+}
+function drawDeep(c, r, cx, cy, t) { // deep water is darker, with a slow pull downward
+  for (const q of r.water) { if (!q.deep) continue; const x0 = Math.max(q.x * TS, cx - 4), x1 = Math.min((q.x + q.w) * TS, cx + G.vw + 4), y0 = Math.max(q.y * TS + 6, cy), y1 = Math.min((q.y + q.h) * TS, cy + G.vh); if (x1 <= x0 || y1 <= y0) continue; c.globalAlpha = .32; c.fillStyle = '#0c2c48'; for (let ty = Math.floor(y0 / TS); ty * TS < y1; ty++) for (let tx = Math.floor(x0 / TS); tx * TS < x1; tx++) { const v = r.g[ty * r.W + tx]; if (v !== 1 && v !== 6 && tx >= q.x && tx < q.x + q.w && ty >= q.y) c.fillRect(tx * TS, ty * TS, TS, TS); }
+    c.globalAlpha = .2; c.fillStyle = '#bdf1ff'; for (let i = 0; i < q.w; i++) { const X = q.x * TS + (i * 73) % (q.w * TS), Y = q.y * TS + 8 + ((i * 41 + t * (10 + i % 5 * 3)) % Math.max(1, q.h * TS - 10)); if (X > cx - 4 && X < cx + G.vw && Y > cy && Y < cy + G.vh) c.fillRect(Math.round(X), Math.round(Y), 1, 3); } c.globalAlpha = 1; }
+}
+function drawDraft(c, q, cx, cy, t) { // rising air: pale streaks climbing, and a shimmer at the bottom
+  const W = q.w * TS, H = q.h * TS, X0 = q.x * TS, Y0 = q.y * TS; if (X0 > cx + G.vw || X0 + W < cx || Y0 > cy + G.vh || Y0 + H < cy) return; c.fillStyle = '#e6f4ff';
+  for (let i = 0; i < q.w * q.h / 3; i++) { const v = 70 + (i * 37) % 90, X = X0 + (i * 53 + Math.sin(t * 1.3 + i) * 3) % W, Y = Y0 + H - (((i * 97 + t * v) % H) + H) % H, n = 5 + (i % 3) * 4; c.globalAlpha = .1 + (i % 4) * .06; c.fillRect(Math.round(X), Math.round(Y), 1, n); }
+  c.globalAlpha = .12 + Math.sin(t * 3) * .04; c.fillRect(X0, Y0 + H - 2, W, 2); c.globalAlpha = 1;
 }
 function drawTwin(c, q, shift, t) { // gold blocks and violet blocks. Only one of the two is ever really there
   const x = q.x * TS, y = q.y * TS, w = q.w * TS, h = q.h * TS, on = q.k === shift, K = q.k ? ['#1d1030', '#4b2a69', '#7a479f', '#c08bff', '#f0dcff'] : ['#2b1c0c', '#6e4a1c', '#a87a30', '#f0c457', '#fff6c8'];
@@ -1854,10 +2864,10 @@ function drawTwin(c, q, shift, t) { // gold blocks and violet blocks. Only one o
   lampAt(x + w / 2, y + h / 2, Math.max(w, h) * .8 + 30, K[3]);
 }
 function drawGlaze(c, q, cx, t) { // blue-white ice over the floor, with a slow glint
-  const x0 = Math.max(q.x * TS, cx - 4), x1 = Math.min((q.x + q.w) * TS, cx + VW + 4), y = q.y * TS; if (x1 <= x0) return; c.fillStyle = '#5c9cc4'; c.globalAlpha = .75; c.fillRect(x0, y - 1, x1 - x0, 5); c.globalAlpha = 1; c.fillStyle = '#c3e6f4'; c.fillRect(x0, y - 1, x1 - x0, 2); for (let X = q.x * TS + 6; X < x1; X += 23) if (X > x0) { const k = Math.sin(t * 1.4 + X * .05); c.fillStyle = '#ffffff'; if (k > .2) c.fillRect(X, y - 1, 7, 1); c.fillStyle = '#8fc4dc'; c.fillRect(X + 9, y + 2, 5, 1); }
+  const x0 = Math.max(q.x * TS, cx - 4), x1 = Math.min((q.x + q.w) * TS, cx + G.vw + 4), y = q.y * TS; if (x1 <= x0) return; c.fillStyle = '#5c9cc4'; c.globalAlpha = .75; c.fillRect(x0, y - 1, x1 - x0, 5); c.globalAlpha = 1; c.fillStyle = '#c3e6f4'; c.fillRect(x0, y - 1, x1 - x0, 2); for (let X = q.x * TS + 6; X < x1; X += 23) if (X > x0) { const k = Math.sin(t * 1.4 + X * .05); c.fillStyle = '#ffffff'; if (k > .2) c.fillRect(X, y - 1, 7, 1); c.fillStyle = '#8fc4dc'; c.fillRect(X + 9, y + 2, 5, 1); }
 }
 function drawWind(c, q, cx, cy, t) { // streaks that thicken as the gust comes
-  const k = gust(G.time), W = q.w * TS, H = q.h * TS; if (k <= .02) return; c.fillStyle = '#e4f4fb'; for (let i = 0; i < 46; i++) { const v = 190 + (i * 37) % 130, X = q.x * TS + (((i * 131 + t * v * q.dir) % W) + W) % W, Y = q.y * TS + (i * 59 + Math.sin(t * 1.6 + i) * 7) % H, n = 9 + (i % 4) * 5; if (X < cx - 30 || X > cx + VW + 30) continue; c.globalAlpha = k * (.16 + (i % 3) * .1); c.fillRect(Math.round(X), Math.round(Y), n, 1); } c.globalAlpha = 1;
+  const k = gust(G.time), W = q.w * TS, H = q.h * TS; if (k <= .02) return; c.fillStyle = '#e4f4fb'; for (let i = 0; i < 46; i++) { const v = 190 + (i * 37) % 130, X = q.x * TS + (((i * 131 + t * v * q.dir) % W) + W) % W, Y = q.y * TS + (i * 59 + Math.sin(t * 1.6 + i) * 7) % H, n = 9 + (i % 4) * 5; if (X < cx - 30 || X > cx + G.vw + 30) continue; c.globalAlpha = k * (.16 + (i % 3) * .1); c.fillRect(Math.round(X), Math.round(Y), n, 1); } c.globalAlpha = 1;
 }
 function drawAsh(c, a, t) { // pressed ash, glowing where it is about to break
   if (a.gone) { if (a.gone < .5) { c.globalAlpha = .35 * (1 - a.gone / .5); c.fillStyle = '#b3a596'; c.fillRect(a.x * TS, a.y * TS, a.w * TS, 5); c.globalAlpha = 1; } return; } const k = a.t / .65, j = k ? Math.sin(t * 70) * k * 1.3 : 0, x = Math.round(a.x * TS + j), y = a.y * TS + (k ? 1 : 0), w = a.w * TS; c.fillStyle = INK; c.fillRect(x - 1, y - 1, w + 2, 8); c.fillStyle = '#4a4240'; c.fillRect(x, y, w, 6); c.fillStyle = '#756a62'; c.fillRect(x, y, w, 3); c.fillStyle = '#b3a596'; c.fillRect(x, y, w, 1); for (let i = 5; i < w; i += 9) { c.fillStyle = k ? '#ff9f5a' : '#2a2526'; c.fillRect(x + i, y + 2, 1, 4); c.fillRect(x + i - 2, y + 3, 3, 1); } if (k) shine(x + w / 2, y + 3, '#ff9f5a', w * .7, k * .5);
@@ -1875,7 +2885,7 @@ function drawDoor(c, o) { // iron bars that slide
 const eye = (c, x, y, col, w = 2) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, w); };
 const ribcage = () => memo('ribshell', () => { const p = new Paint(26, 18); p.blob(13, 10, 9, 6.5, RAMP.old); for (let i = 0; i < 4; i++) p.line(7 + i * 4, 5, 6 + i * 4, 15, INK); p.cap(5, 5, 20, 4, 1.3, RAMP.old); return p.outline().done(13, 15); });
 function drawFoe(c, f, x, y, t) {
-  c.save(); c.translate(Math.round(x), Math.round(y)); if (f.rise > 0) { c.beginPath(); c.rect(-30, -40, 60, 40); c.clip(); c.translate(0, f.rise / .9 * 24); } if (f.elite) c.scale(1.25, 1.25); c.scale(f.face, 1); DRAW[f.k](c, f, f.age, x, y); c.restore();
+  c.save(); c.translate(Math.round(x), Math.round(y)); if (f.rise > 0) { c.beginPath(); c.rect(-30, -40, 60, 40); c.clip(); c.translate(0, f.rise / .9 * 24); } if (f.elite) c.scale(1.25, 1.25); if (f.k === 'mossback') c.scale(1.5, 1.5); c.scale(f.face, 1); DRAW[f.k](c, f, f.age, x, y); c.restore();
 }
 const DRAW = {
   crawler(c, f, t, x, y) {
@@ -1901,6 +2911,15 @@ const DRAW = {
     const hot = f.st === 'shiver', zap = f.st === 'shock', p = Math.sin(t * (hot ? 30 : 3)) * .08; for (let i = -2; i <= 2; i++) for (let j = 0; j < 9; j++) { c.fillStyle = j & 1 ? RAMP.frost[2] : RAMP.frost[1]; c.fillRect(Math.round(i * 2.6 + Math.sin(t * 4 + j * .6 + i) * 1.6 - f.vx * f.face * .02 * j), -5 + j * 2, 1, 2); }
     blitRot(c, memo('jelly', () => { const q = new Paint(24, 20); q.blob(12, 10, 9.5, 8, RAMP.frost); q.rect(1, 13, 22, 6, null); q.rect(4, 12, 16, 2, RAMP.iron[2]); q.rect(9, 6, 6, 6, '#fff0a8'); q.rect(10, 7, 4, 4, '#fffbea'); q.rect(10, 0, 4, 2, RAMP.iron[3]); return q.outline().done(12, 13); }), 0, -5, 0, 1 + p, 1 - p); if (zap) { c.strokeStyle = '#e0f8ff'; c.lineWidth = 1; for (let i = 0; i < 7; i++) { const a = i * .9 + Math.floor(t * 30); c.beginPath(); c.moveTo(0, -7); c.lineTo(Math.cos(a) * 18 + 4, -7 + Math.sin(a) * 18); c.lineTo(Math.cos(a + .2) * 34, -7 + Math.sin(a + .2) * 32); c.stroke(); } } shine(x, y - 9, hot || zap ? '#fffbea' : '#ffe0a8', zap ? 60 : hot ? 34 : 24, .7);
   },
+  mossback(c, f, t, x, y) { // front (+x) is the shell's face plate, the back (-x) is the soft grub, the lamp sits on a stalk over the face
+    const walk = Math.abs(f.vx) > 4 ? t * (f.st === 'ram' ? 26 : 9) : 0, st = f.st === 'stun', br = f.st === 'brace' ? 1 : 0, tilt = st ? -.32 : br ? .08 : 0;
+    for (const [ox, k] of [[-11, 0], [-5, 2], [3, 1], [9, 3]]) limb(c, ox, -5, ox + 2, -1 - Math.max(0, Math.sin(walk + k)) * 3, 1.6, RAMP.chitin);
+    blit(c, memo('mossgrub', () => { const p = new Paint(18, 14); p.blob(9, 8, 8, 5.5, RAMP.flesh); for (let i = 0; i < 3; i++) p.line(5 + i * 4, 4, 4 + i * 4, 12, RAMP.flesh[1]); return p.outline().done(15, 12); }), -6, -2 + (st ? 2 : 0));
+    c.save(); c.translate(2, -4); c.rotate(tilt); blit(c, memo('mossshell', () => { const p = new Paint(36, 26); p.blob(17, 14, 15, 11, RAMP.rock); p.blob(17, 9, 13, 6, RAMP.leaf); for (const [a, b2] of [[8, 6], [15, 4], [23, 5], [28, 9], [11, 10]]) p.blob(a, b2, 2.4, 1.6, RAMP.leaf); p.poly([[27, 8], [34, 12], [33, 22], [26, 22]], (a, b2) => b2 < 13 ? RAMP.iron[3] : RAMP.iron[2]); p.line(29, 12, 29, 21, RAMP.iron[1]); return p.outline().done(17, 22); }), 0, 0);
+    const bx = 9, by = -29 + (st ? 6 : 0) + Math.sin(t * 3) * 1.2, lit = st ? .25 : 1; c.strokeStyle = INK; c.lineWidth = 2.4; c.beginPath(); c.moveTo(6, -14); c.quadraticCurveTo(12, -20, bx, by); c.stroke(); c.strokeStyle = RAMP.leaf[2]; c.lineWidth = 1.2; c.stroke();
+    c.fillStyle = INK; c.beginPath(); c.arc(bx, by - 4, 5, 0, TAU); c.fill(); c.fillStyle = st ? '#56705a' : '#d8f08a'; c.beginPath(); c.arc(bx, by - 4, 3.6, 0, TAU); c.fill(); c.fillStyle = '#fffbea'; c.globalAlpha = lit; c.fillRect(bx - 2, by - 7, 2, 2); c.globalAlpha = 1; c.restore();
+    const e = f.st === 'ram' || br ? '#ffb27a' : '#d8f08a'; if (!st) { eye(c, 14, -9, e, 2); } const k = 1.5 * (f.elite ? 1.25 : 1); shine(x + f.face * 9 * k, y - 33 * k, '#d8f08a', 22, .55 * lit);
+  },
   crab(c, f, t, x, y) {
     const run = f.st === 'rush', w = t * (run ? 30 : 8), up = f.st === 'raise' ? 4 : 0, low = f.st === 'tired' ? 3 : 0; for (const [ox, k] of [[-8, 0], [-4, 2], [4, 1], [8, 3]]) limb(c, ox, -5, ox + Math.sign(ox) * 4, -1 - Math.max(0, Math.sin(w + k)) * 3, 1, RAMP.blood);
     blit(c, memo('coffin', () => { const p = new Paint(32, 20); p.poly([[3, 12], [7, 3], [25, 3], [29, 12], [26, 18], [6, 18]], (a, b) => b < 6 ? RAMP.wood[4] : b < 11 ? RAMP.wood[3] : RAMP.wood[2]); p.line(4, 12, 28, 12, RAMP.wood[1]); p.rect(15, 5, 2, 6, RAMP.gold[3]); p.rect(13, 7, 6, 2, RAMP.gold[3]); return p.outline().done(16, 18); }), 0, -2 + low); for (const s of [-1, 1]) { const cx = s * 13 + (s > 0 ? 2 : 0), cy = -8 - up * (s > 0 ? 2.4 : 1) + low; limb(c, s * 9, -5 + low, cx, cy, 1, RAMP.blood); blitRot(c, memo('claw', () => { const p = new Paint(12, 10); p.blob(6, 5, 4.6, 3.8, RAMP.blood); p.rect(7, 4, 5, 2, null); return p.outline().done(4, 5); }), cx, cy, -.3 * up * .3, s, 1); } const e = f.st === 'raise' || run ? '#ff7a4a' : '#ffc46a'; eye(c, 5, -7 + low, e, 2); eye(c, 9, -7 + low, e, 2); shine(x + f.face * 8, y - 6, e, 9, .4);
@@ -1918,6 +2937,67 @@ const DRAW = {
     // a bell in the front hand, and the anchor in the back one until he throws it
     if (st !== 'hauling') { limb(c, -6, sy + 6, -14, sy + 20, 2.5, RAMP.spirit); blitRot(c, memo('ganchor', () => { const p = new Paint(24, 30); p.cap(12, 3, 12, 25, 1.7, RAMP.iron); p.blob(12, 3, 3, 3, RAMP.iron); p.cap(7, 8, 17, 8, 1.4, RAMP.iron); p.cap(12, 26, 4, 19, 2.2, RAMP.iron, 1); p.cap(12, 26, 20, 19, 2.2, RAMP.iron, 1); return p.outline().done(12, 4); }), -14, Math.min(-25, sy + 19), st === 'haul' ? k * 2 : .1); }
     const bx = 9 + Math.cos(arm) * 16, by = Math.min(-29, sy + 9 + Math.sin(arm) * 16); limb(c, 7, sy + 7, bx, by, 2.5, RAMP.spirit); blitRot(c, memo('gbell', () => { const p = new Paint(30, 32); p.poly([[10, 5], [20, 5], [23, 18], [28, 26], [2, 26], [7, 18]], a => a < 9 ? RAMP.gold[4] : a < 16 ? RAMP.gold[3] : a < 22 ? RAMP.gold[2] : RAMP.gold[1]); p.rect(12, 1, 6, 4, RAMP.gold[2]); p.line(4, 23, 26, 23, RAMP.gold[1]); p.blob(15, 28, 2.6, 2.6, RAMP.iron); return p.outline().done(15, 3); }), bx, by, (st === 'swung' || st === 'swing' ? arm - .8 : 0) + bell); shine(x + f.face * bx, y + by + 12, st === 'toll' ? '#e0f8ff' : '#f0c457', st === 'toll' ? 30 + k * 30 : 18, .45);
+  },
+  dockhand(c, f, t) { // a drowned dockhand in an oilskin, with a long boathook
+    const mv = Math.abs(f.vx) > 4 ? Math.sin(t * 9) : 0, k = f.st === 'draw' ? -6 : f.st === 'thrust' ? 12 : 0;
+    for (const s2 of [-1, 1]) limb(c, s2 * 2.5, -9, s2 * 3 + mv * s2 * 2, 0, 1.6, RAMP.bone); cloth(c, 0, -20, -8, 9, 13, RAMP.frost, t * .5, .35, 2);
+    limb(c, -2, -15, 3 + k * .5, -9, 1.4, RAMP.bone); limb(c, -12 + k, -9, 24 + k, -9, 1.1, RAMP.wood); c.fillStyle = INK; c.fillRect(22 + k, -12, 4, 6); c.fillStyle = RAMP.iron[3]; c.fillRect(23 + k, -11, 2, 4); c.fillRect(25 + k, -13, 2, 2);
+    const h = headSprite(11, 10, 'bone'); blit(c, h, 0, -21); for (const [ex, ey] of h.eyes) eye(c, ex - h.ax, -21 + ey - h.ay, f.st === 'draw' ? '#ffb45e' : '#bdf1ff');
+    c.fillStyle = INK; c.fillRect(-8, -29, 15, 4); c.fillStyle = '#c9a646'; c.fillRect(-7, -28, 13, 2); c.fillRect(-9, -26, 4, 1);
+  },
+  bargeman(c, f, t) { // broad and drowned, chains round his shoulders and an anchor that drags behind him
+    const mv = Math.abs(f.vx) > 4 ? Math.sin(t * 6) : 0, up = f.st === 'heave' ? Math.min(1, (.72 - f.t) / .5) : 0, down = f.st === 'slam' || f.st === 'tired';
+    for (const s2 of [-1, 1]) limb(c, s2 * 5, -12, s2 * 6 + mv * s2 * 2, 0, 2.6, RAMP.bone); cloth(c, 0, -32, -13, 14, 22, RAMP.old, t * .3, .25, 3);
+    c.fillStyle = INK; c.fillRect(-12, -30, 24, 4); c.fillStyle = RAMP.iron[2]; for (let i = -11; i < 11; i += 3) c.fillRect(i, -29, 2, 2);
+    const ax = down ? 22 : 8 - up * 4, ay = down ? -6 : -24 - up * 20; limb(c, 6, -26, ax, ay, 2.2, RAMP.bone); limb(c, ax, ay, ax + 2, ay + (down ? 2 : 6), 1, RAMP.iron);
+    const X = ax + 2, Y = ay + (down ? 4 : 10); c.fillStyle = INK; c.fillRect(X - 7, Y - 2, 14, 10); c.fillStyle = RAMP.iron[2]; c.fillRect(X - 1, Y - 1, 3, 8); c.fillRect(X - 6, Y + 4, 13, 2); c.fillStyle = RAMP.iron[4]; c.fillRect(X - 6, Y + 3, 3, 2); c.fillRect(X + 4, Y + 3, 3, 2);
+    limb(c, -6, -26, -10, -14 + mv, 2.2, RAMP.bone); const h = headSprite(14, 12, 'bone'); blit(c, h, 0, -33); for (const [ex, ey] of h.eyes) eye(c, ex - h.ax, -33 + ey - h.ay, f.st === 'heave' ? '#ffb45e' : '#91cde2');
+    if (f.elite) shine(f.x, f.y - 30, '#91cde2', 40, .4);
+  },
+  slagling(c, f, t) { // a lump of slag with two hot eyes. Under the crust only the eyes show
+    const up = f.st === 'rise' ? Math.min(1, (.5 - f.t) / .5) : f.st === 'spit' || f.st === 'tired' ? 1 : 0, h = 3 + up * 9, w = 12 - up * 2;
+    c.fillStyle = INK; c.fillRect(-w / 2 - 1, -h - 1, w + 2, h + 2); c.fillStyle = '#3a2420'; c.fillRect(-w / 2, -h, w, h); c.fillStyle = '#5a1c18'; c.fillRect(-w / 2 + 1, -h + 2, w - 2, h - 2);
+    for (let i = 0; i < 3; i++) { c.fillStyle = Math.sin(t * 5 + i * 2) > 0 ? '#ffbf69' : '#e8713a'; c.fillRect(-w / 2 + 2 + i * 3, -h + 3 + (i & 1) * 2, 2, 1); }
+    eye(c, -3, -h + 1, f.st === 'rise' ? '#fff3c8' : '#ffbf69'); eye(c, 2, -h + 1, f.st === 'rise' ? '#fff3c8' : '#ffbf69'); if (up > .5) { c.fillStyle = '#ff8a3c'; c.fillRect(-1, -h + 5, 3, 2); } shine(f.x, f.y - h, '#ff8a3c', 18 + up * 14, .45);
+  },
+  cinderhulk(c, f, t) { // a squat furnace on four legs, with a grate for a face and a chimney on its back
+    const mv = Math.abs(f.vx) > 4 ? Math.sin(t * (f.st === 'charge' ? 18 : 8)) : 0, low = f.st === 'brace' || f.st === 'charge' ? 3 : 0, hot = f.st === 'brace' || f.st === 'charge' || f.st === 'stamp';
+    for (const [lx, ph] of [[-11, 0], [-5, 1], [5, 0], [11, 1]]) limb(c, lx, -8, lx + (ph ? mv : -mv) * 2, 0, 2.4, RAMP.iron);
+    c.fillStyle = INK; c.fillRect(-15, -23 + low, 30, 16); c.fillStyle = RAMP.iron[1]; c.fillRect(-14, -22 + low, 28, 14); c.fillStyle = RAMP.iron[2]; c.fillRect(-14, -22 + low, 28, 2); c.fillStyle = INK; c.fillRect(-11, -30 + low, 6, 8); c.fillStyle = RAMP.iron[2]; c.fillRect(-10, -29 + low, 4, 7);
+    c.fillStyle = INK; c.fillRect(8, -21 + low, 10, 11); for (let i = 0; i < 3; i++) { c.fillStyle = hot ? '#ffd08a' : '#e8713a'; c.fillRect(9 + i * 3, -19 + low, 2, 7); } c.fillStyle = RAMP.bone[3]; c.fillRect(16, -24 + low, 4, 2); c.fillRect(19, -26 + low, 2, 3);
+    if (chance(.3)) { c.fillStyle = '#8a7a76'; c.globalAlpha = .6; c.fillRect(-9 + Math.sin(t * 3) * 2, -34 + low - (t * 20 % 10), 2, 2); c.globalAlpha = 1; } shine(f.x + f.face * 13, f.y - 15, '#ff8a3c', hot ? 40 : 24, hot ? .7 : .4);
+  },
+  kite(c, f, t) { // a diamond of sailcloth on a frame of finger bones, with a long tail of rags and a painted eye
+    const tilt = f.st === 'dive' ? .6 : f.st === 'aim' ? -.3 : Math.sin(t * 3) * .15; c.save(); c.rotate(tilt); c.fillStyle = INK; c.beginPath(); c.moveTo(0, -17); c.lineTo(9, -8); c.lineTo(0, 2); c.lineTo(-9, -8); c.closePath(); c.fill();
+    c.fillStyle = '#c9b48a'; c.beginPath(); c.moveTo(0, -15); c.lineTo(7, -8); c.lineTo(0, 0); c.lineTo(-7, -8); c.closePath(); c.fill(); c.fillStyle = '#8a3a2e'; c.fillRect(-7, -9, 14, 2); c.fillStyle = RAMP.bone[3]; c.fillRect(-.5, -15, 1, 15); c.fillRect(-7, -8.5, 14, 1);
+    eye(c, -1, -12, f.st === 'aim' ? '#ff8b74' : '#2a2030'); c.restore(); c.fillStyle = '#8a7a62'; for (let i = 0; i < 5; i++) c.fillRect(Math.round(-f.face * (2 + i * 3) + Math.sin(t * 6 + i) * 2), 2 + i * 3, 3, 1);
+  },
+  gustwarden(c, f, t) { // a tall hood with nothing in it but two eyes, sleeves full of wind, and no feet
+    const g = f.st === 'gather', cast = f.st === 'cast'; cloth(c, 0, -26, -9, 9, 22, RAMP.frost, t * .8, .5, 3); c.fillStyle = INK; c.fillRect(-6, -30, 12, 10); c.fillStyle = '#1b2633'; c.fillRect(-5, -29, 10, 8);
+    eye(c, -3, -26, g ? '#ffffff' : '#bde4ff'); eye(c, 2, -26, g ? '#ffffff' : '#bde4ff'); for (const s2 of [-1, 1]) { const ax = s2 * (cast ? 12 : g ? 8 : 9), ay = cast ? -18 : g ? -22 : -14; c.fillStyle = RAMP.frost[2]; c.fillRect(Math.round(ax) - 2, ay, 5, 5); }
+    if (g) { c.globalAlpha = .5; c.strokeStyle = '#e6f4ff'; c.lineWidth = 1; c.beginPath(); c.arc(f.face * 10, -18, 4 + Math.sin(t * 20) * 2, 0, 7); c.stroke(); c.globalAlpha = 1; } c.fillStyle = '#e6f4ff'; c.globalAlpha = .4; for (let i = 0; i < 3; i++) c.fillRect(Math.round(Math.sin(t * 4 + i * 2) * 6), -3 + i * 2, 2, 1); c.globalAlpha = 1; shine(f.x, f.y - 24, '#bde4ff', 26, .35);
+  },
+  skater(c, f, t) { // a skeleton bent low over bone skates, with a long red scarf streaming behind
+    const low = f.st === 'crouch' || f.st === 'ram' ? 3 : 0, sw = Math.sin(t * 6) * (Math.abs(f.vx) > 20 ? 2 : 0);
+    c.fillStyle = INK; c.fillRect(-8, -2, 16, 3); c.fillStyle = RAMP.frost[4]; c.fillRect(-7, -1, 14, 1); for (const s2 of [-1, 1]) limb(c, s2 * 2 + sw * s2, -9 + low, s2 * 3 + sw * s2, -2, 1.5, RAMP.bone);
+    limb(c, 0, -9 + low, 3, -17 + low * 1.5, 1.8, RAMP.bone); limb(c, 2, -15 + low, 8, -12 + low, 1.3, RAMP.bone); limb(c, 1, -15 + low, -5, -10 + low, 1.3, RAMP.bone);
+    const h = headSprite(11, 10, 'bone'); blit(c, h, 4, -21 + low * 1.5); for (const [ex, ey] of h.eyes) eye(c, 4 + ex - h.ax, -21 + low * 1.5 + ey - h.ay, f.st === 'crouch' ? '#ffffff' : '#9fd8ff');
+    c.fillStyle = '#b83d2a'; for (let i = 0; i < 4; i++) c.fillRect(Math.round(-1 - i * 4), Math.round(-15 + low + Math.sin(t * 9 + i) * 1.5 + i), 4, 2);
+  },
+  pickwight(c, f, t) { // a quarry worker in a dented helmet, with a pick it is not ready to put down
+    const mv = Math.abs(f.vx) > 4 ? Math.sin(t * 9) : 0, a = f.st === 'aim' ? -2.4 : f.st === 'raise' ? -2 : f.st === 'swing' ? .6 : -.5;
+    for (const s2 of [-1, 1]) limb(c, s2 * 2.5, -9, s2 * 3 + mv * s2 * 2, 0, 1.6, RAMP.bone); cloth(c, 0, -19, -8, 9, 11, RAMP.old, t * .4, .3, 2); limb(c, -3, -16, -6, -10, 1.4, RAMP.bone);
+    const hx = Math.cos(a) * 9, hy = -16 + Math.sin(a) * 9; limb(c, 2, -16, hx, hy, 1.5, RAMP.bone);
+    if (!f.thrown) { const ex = hx + Math.cos(a) * 12, ey = hy + Math.sin(a) * 12; limb(c, hx, hy, ex, ey, 1.2, RAMP.wood); limb(c, ex - Math.sin(a) * 7, ey + Math.cos(a) * 7, ex + Math.sin(a) * 7, ey - Math.cos(a) * 7, 1.4, RAMP.iron); }
+    const h = headSprite(11, 10, 'bone'); blit(c, h, 0, -20); for (const [ex, ey] of h.eyes) eye(c, ex - h.ax, -20 + ey - h.ay, f.st === 'raise' || f.st === 'aim' ? '#ffb45e' : '#ffe0a8');
+    c.fillStyle = INK; c.fillRect(-7, -29, 14, 5); c.fillStyle = RAMP.gold[2]; c.fillRect(-6, -28, 12, 3); c.fillStyle = RAMP.gold[4]; c.fillRect(-6, -28, 12, 1); c.fillStyle = '#ffe0a8'; c.fillRect(4, -28, 3, 3); shine(f.x + f.face * 5, f.y - 27, '#ffe0a8', 26, .5);
+  },
+  bogmaw(c, f, t) { // a wide mouth with eyes on top. On the bottom of the bog, only the eyes show
+    const open = f.st === 'lunge' ? 1 : f.st === 'rise' ? .35 : f.st === 'tired' ? .2 : 0;
+    if (f.st === 'idle') { for (const ex of [-6, 5]) { c.fillStyle = INK; c.fillRect(ex - 2, -6, 5, 5); c.fillStyle = '#e8f0a0'; c.fillRect(ex - 1, -5, 2, 2); } return; }
+    blit(c, memo('bogmawJ', () => { const q = new Paint(30, 10); q.blob(15, 4, 13, 5, RAMP.flesh); for (let i = 0; i < 6; i++) q.px(6 + i * 3.5, 1, RAMP.bone[3]); return q.outline().done(15, 9); }), 0, 0);
+    c.save(); c.translate(-12, -6); c.rotate(-open * .5); blit(c, memo('bogmawU', () => { const q = new Paint(30, 14); q.blob(15, 7, 13, 6, RAMP.flesh); q.blob(15, 4, 9, 3, RAMP.leaf); for (let i = 0; i < 6; i++) q.px(6 + i * 3.5, 12, RAMP.bone[4]); return q.outline().done(3, 12); }), 0, 0); c.restore();
+    for (const ex of [-5, 5]) { c.fillStyle = INK; c.fillRect(ex - 2, -16 - open * 8, 5, 5); c.fillStyle = '#e8f0a0'; c.fillRect(ex - 1, -15 - open * 8, 2, 2); }
   },
   hound(c, f, t, x, y) {
     const st = f.st, air = st === 'pounce', run = Math.abs(f.vx) > 40 && !air, w = t * (run ? 20 : 7), low = st === 'shiver' ? 3 : st === 'tired' ? 2 : 0, sh = st === 'shiver' ? Math.sin(t * 60) : 0, mv = Math.abs(f.vx) > 5 || air; for (const [ox, k] of [[-7, 0], [-4, 2.4], [5, 1], [8, 3.4]]) { const s = air ? (ox > 0 ? 1 : -1) : mv ? Math.sin(w + k) : 0; limb(c, ox, -7 + low, ox + s * 3 - 1, -4 + low * .5, 1, RAMP.old); limb(c, ox + s * 3 - 1, -4 + low * .5, ox + s * 4, air ? -3 : -1, 1, RAMP.old); }
@@ -2022,6 +3102,9 @@ function drawShot(c, s, x, y, t) {
   if (s.art === 'arrow') { c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(Math.atan2(s.vy, s.vx)); c.fillStyle = INK; c.fillRect(-9, -2, 17, 4); c.fillStyle = '#e6d7b0'; c.fillRect(-8, -1, 12, 1); c.fillStyle = '#a5b4c4'; c.fillRect(4, -1, 3, 2); c.fillStyle = '#bd4a41'; c.fillRect(-9, -1, 3, 2); c.restore(); shine(x, y, '#ffe0a8', 9, .4); }
   else if (s.art === 'wave') { const k = Math.min(1, (s.age || 0) * 6), d = Math.sign(s.vx); for (let i = 0; i < 6; i++) { const h = (15 - i * 2.3) * k * (.8 + Math.sin(t * 22 + i) * .2); c.fillStyle = i ? ['#3fa9a6', '#23707c', '#174352'][Math.min(2, i >> 1)] : '#83dccb'; c.fillRect(Math.round(x + d * (4 - i * 3)) - 2, Math.round(y - h), 4, Math.ceil(h)); c.fillStyle = '#d9fff0'; if (i < 3) c.fillRect(Math.round(x + d * (4 - i * 3)) - 1, Math.round(y - h), 2, 2); } shine(x, y - 7, '#83dccb', 24, .8); }
   else if (s.art === 'flame') { for (let i = 4; i >= 0; i--) { c.fillStyle = ['#d9fff0', '#83dccb', '#3fa9a6', '#23707c', '#174352'][i]; const r = 4.5 - i * .7; c.beginPath(); c.arc(x - s.vx * .012 * i, y - s.vy * .012 * i, r, 0, TAU); c.fill(); } shine(x, y, '#83dccb', 26, .9); }
+  else if (s.art === 'gust') { const k = (s.age || 0) * 8; c.strokeStyle = '#e6f4ff'; c.globalAlpha = .75; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 5 + Math.sin(k) * 1.2, 0, 7); c.stroke(); c.globalAlpha = .35; c.beginPath(); c.arc(x - Math.sign(s.vx) * 6, y, 3, 0, 7); c.stroke(); c.globalAlpha = 1; }
+  else if (s.art === 'swell') { const k = Math.sin(t * 20) * 1.5; c.fillStyle = '#2a78a8'; c.globalAlpha = .7; c.fillRect(Math.round(x) - 6, Math.round(y) - 10 - k, 12, 10 + k); c.globalAlpha = 1; c.fillStyle = '#91cde2'; c.fillRect(Math.round(x) - 5, Math.round(y) - 12 - k, 10, 3); c.fillStyle = '#e0f8ff'; c.fillRect(Math.round(x) - 3, Math.round(y) - 13 - k, 6, 1); }
+  else if (s.art === 'pick') { c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(t * 14); c.fillStyle = INK; c.fillRect(-1.5, -8, 3, 16); c.fillRect(-7, -10, 14, 5); c.fillStyle = RAMP.wood[3]; c.fillRect(-.5, -7, 1, 14); c.fillStyle = RAMP.iron[3]; c.fillRect(-6, -9, 12, 2); c.fillStyle = RAMP.iron[4]; c.fillRect(-6, -9, 12, 1); c.restore(); }
   else if (s.art === 'coal') { for (let i = 4; i >= 0; i--) { c.fillStyle = ['#ffe0a8', '#ffbf69', '#e8713a', '#b83d2a', '#7c1f22'][i]; c.beginPath(); c.arc(x - s.vx * .013 * i, y - s.vy * .013 * i, 4.8 - i * .7, 0, TAU); c.fill(); } shine(x, y, '#ff9f5a', 28, .9); }
   else if (s.art === 'cinder') { if (s.wait > 0) { c.fillStyle = '#ffbf69'; c.globalAlpha = .5 + Math.sin(t * 24) * .25; c.fillRect(Math.round(x) - 7, Math.round(y) + 170, 14, 2); c.globalAlpha = 1; shine(x, y + 170, '#ff9f5a', 14, .5); } c.fillStyle = INK; c.beginPath(); c.arc(x, y, 6, 0, TAU); c.fill(); c.fillStyle = '#4a4240'; c.beginPath(); c.arc(x, y, 5, 0, TAU); c.fill(); c.fillStyle = '#ff9f5a'; c.fillRect(Math.round(x) - 3, Math.round(y), 6, 1); c.fillRect(Math.round(x), Math.round(y) - 3, 1, 6); if (!(s.wait > 0)) fireColumn(c, x, y - 4, 18, 3, t); shine(x, y, '#ff9f5a', 24, .7); }
   else if (s.art === 'fire') { const k = Math.min(1, (s.age || 0) * 6), d = Math.sign(s.vx); for (let i = 0; i < 6; i++) { const h = (17 - i * 2.5) * k * (.8 + Math.sin(t * 24 + i) * .2); c.fillStyle = ['#ffbf69', '#e8713a', '#e8713a', '#b83d2a', '#b83d2a', '#7c1f22'][i]; c.fillRect(Math.round(x + d * (4 - i * 3)) - 2, Math.round(y - h), 4, Math.ceil(h)); if (i < 3) { c.fillStyle = '#ffe0a8'; c.fillRect(Math.round(x + d * (4 - i * 3)) - 1, Math.round(y - h * .6), 2, Math.ceil(h * .6)); } } shine(x, y - 7, '#ff9f5a', 26, .8); }
@@ -2050,23 +3133,25 @@ function spawnThings(r) {
   G.props = []; G.foes = []; G.movers = []; G.picks = []; G.shots = []; G.boss = null;
   for (const [k, tx, ty, o = {}] of r.d.things) {
     const x = px(tx), y = py(ty), key = `${r.id}.${k}.${o.id || tx}`;
+    if ((o.home && k !== 'tomb' && !HOMES[o.home]()) || (o.not && flag(o.not))) continue; // home: only once they live here. not: gone once that flag is set
     if (FOES[k]) { if (!G.felled.has(key) && !(o.elite && flag('elite.' + r.id))) G.foes.push(makeFoe(k, x, y, { ...o, key })); continue; }
     if (k === 'boss') { if (!flag('boss.' + o.id)) G.foes.push(makeFoe(o.id, x, y, { asleep: true, key })); else if (BOSSES[o.id].give) { if (!flag('got.relic.' + o.id)) G.props.push(relicOf(o.id, x, y)); } else if (!has('leap')) G.props.push({ k: 'leap', x, y, use: 'Take what he was guarding', age: 0 }); continue; }
-    if (k === 'mover') { G.movers.push({ x: tx * TS, y: (ty + 1) * TS, w: o.w * TS, a: tx * TS, b: o.to * TS, vx: o.sp, sp: o.sp, px: tx * TS, t: 0 }); continue; }
+    if (k === 'mover') { const Y = (ty + 1) * TS, up = (o.up || 0) * TS; G.movers.push({ x: tx * TS, y: Y, w: o.w * TS, a: tx * TS, b: (o.to ?? tx) * TS, vx: o.to === undefined ? 0 : o.sp, sp: o.sp, px: tx * TS, py: Y, t: 0, lift: up > 0, ya: Y - up, yb: Y, vy: up ? -o.sp : 0, wait: 0 }); continue; } // up: a lift that rides that many tiles up and back, resting at each end
     const p = { k, x, y, key, age: rnd(9), ...o }, once = flag('got.' + key);
     if (k === 'urn') { if (G.felled.has(key)) continue; p.hit = true; } if (['shards', 'cache', 'memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'toyCrown', 'pedestal', 'ambush'].includes(k) && once) { if (k === 'pedestal') { p.gone = true; } else continue; }
-    if (k === 'chest') { p.open = once; if (!once) p.use = 'Open'; } if (k === 'altar') p.use = 'Rest'; if (k === 'lever') { p.on = flag('door.' + o.door); p.hit = !p.on; if (!p.on) p.use = 'Pull'; }
-    if (o.npc) p.use = NPCS[o.npc].silent ? 'Look closer' : 'Talk'; if (k === 'gate' && !flag('door.' + o.door)) p.use = 'Open the gate'; if (k === 'door' && !flag('door.' + (o.id || 'forest'))) p.use = o.id === 'cathedral' ? 'Listen at the door' : 'Touch the door'; if (k === 'choir' && !has('cling')) p.use = 'Sing the last note'; if (k === 'anvil' && !has('breaker')) p.use = 'Strike the anvil'; if (k === 'mirror' && !has('shift')) p.use = 'Touch the glass'; if (k === 'soulheart') p.use = flag('end.soul') ? 'Listen' : 'Come home'; if (k === 'font' && !has('breath')) p.use = 'Breathe in'; if (k === 'icicle') { p.home = y; p.vy = 0; p.st = 0; p.w = 0; } if (k === 'loom' && !has('dash')) p.use = 'Touch the threads'; if (['memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(k)) p.use = 'Take'; if (k === 'pedestal' && !once) p.use = 'Take the key';
-    if (k === 'cache') p.hit = true; G.props.push(p);
+    if (k === 'chest') { p.open = once; if (!once) p.use = 'Open'; } if (k === 'altar') p.use = 'Rest'; if (k === 'lever') { p.on = flag('door.' + o.door); p.hit = !p.on; if (!p.on) p.use = 'Pull'; } if (k === 'target') { p.on = flag('door.' + o.door); p.hit = !p.on; } // a target only something thrown can hit
+    if (o.npc) p.use = NPCS[o.npc].silent ? 'Look closer' : 'Talk'; if (k === 'gate' && !flag('door.' + o.door)) p.use = 'Open the gate'; if (k === 'door' && !flag('door.' + (o.id || 'forest'))) p.use = o.id === 'cathedral' ? 'Listen at the door' : 'Touch the door'; if (k === 'choir' && !has('cling')) p.use = 'Sing the last note'; if (k === 'anvil' && !has('breaker')) p.use = 'Strike the anvil'; if (k === 'mirror' && !has('shift')) p.use = 'Touch the glass'; if (k === 'soulheart') p.use = flag('end.soul') ? 'Listen' : 'Come home'; if (k === 'font' && !has('breath')) p.use = 'Breathe in'; if (k === 'icicle') { p.home = y; p.vy = 0; p.st = 0; p.w = 0; } if (k === 'loom' && !has('dash')) p.use = 'Touch the threads'; if (k === 'shrine' && !has(o.skill)) p.use = { lung: 'Breathe the black water', gale: 'Take up the cloak', ember: 'Step into the embers' }[o.skill]; if (['memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(k)) p.use = 'Take'; if (k === 'pedestal' && !once) p.use = 'Take the key';
+    if (k === 'cache') p.hit = true; if (k === 'stair') p.use = 'Ride the Lantern Stair'; G.props.push(p);
   }
   const m = G.save.remains; if (m && m.room === r.id && m.n > 0) G.props.push({ k: 'remains', x: m.x, y: m.y, n: m.n, age: 0 });
 }
 const take = p => { setFlag('got.' + p.key); p.gone = true; };
 function useProp(p) {
   switch (p.k) {
-    case 'altar': { if (p.use === 'Travel') { UI.travel(); break; } const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); if (G.co) G.co.tell('rest'); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; if (store()) UI.toast('Rested. Your journey is saved', '#5fe3d0'); else UI.toast('Rested, but this browser would not save', '#ff8b74'); setFlag('altar.' + p.id); if (UI.altars().length > 1) p.use = 'Travel'; break; }
+    case 'altar': { if (p.use === 'Travel') { UI.travel(); break; } const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); if (G.co) G.co.tell('rest'); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; const drew = sketch(true); if (store()) UI.toast('Rested. Your journey is saved', '#5fe3d0'); if (drew) UI.toast(`Your Quill sketched ${drew} room${drew > 1 ? 's' : ''} onto your maps`, '#d9c9a3'); else if (!G.save.hasQuill && unsketched()) UI.toast('Without a Quill, nothing new goes onto your maps', '#a79d8c'); else UI.toast('Rested, but this browser would not save', '#ff8b74'); setFlag('altar.' + p.id); if (UI.altars().length > 1) p.use = 'Travel'; break; }
     case 'chest': p.open = true; p.use = null; setFlag('got.' + p.key); Snd.play('gate'); FX.burst(p.x, p.y - 10, 16, ['#f0c457', '#fff0a8'], 110, .6); G.P.joy = 1.2; award(...p.give); break;
     case 'lever': pullLever(p); break;
+    case 'stair': ride(p.id); break;
     case 'gate': if (G.save.keys.includes('cryptKey')) { setFlag('door.' + p.door); setDoors(G.room); G.room.dirty = true; p.use = null; Snd.play('gate'); Snd.play('lever'); quake(4); UI.toast('The Yard Key turns', '#f0c457'); store(); } else { Snd.play('no'); UI.toast('Locked. The keyhole is as big as your head', '#ff8b74'); } break;
     case 'memory': take(p); award('memory', p.id); break;
     case 'fragment': take(p); award('fragment', p.id); break;
@@ -2082,6 +3167,7 @@ function useProp(p) {
     case 'anvil': p.use = null; G.white = .9; Snd.play('forge'); quake(7); award('ability', 'breaker'); quest('ash', 2); store(); break;
     case 'choir': p.use = null; G.white = .9; award('ability', 'cling'); quest('sea', 2); store(); break;
     case 'relic': take(p); G.white = .5; award(...p.give); break;
+    case 'shrine': p.use = null; G.white = .9; Snd.play('altar'); FX.ring(p.x, p.y - 20, 70, SHRINE[p.skill], .8, 6); award('ability', p.skill); store(); break;
     case 'loom': p.use = null; G.white = .9; award('ability', 'dash'); quest('forest', 2); store(); break;
     case 'pedestal': setFlag('got.' + p.key); p.gone = true; p.use = null; award('key', 'cryptKey'); award('ability', 'burst'); G.save.player.soul = Math.max(G.save.player.soul, 66); quest('gate', 2); break;
     case 'leap': p.gone = true; G.white = .9; award('ability', 'leap'); quest('gate', 3); store(); break;
@@ -2093,10 +3179,10 @@ function useProp(p) {
     default: if (p.npc) { if (!NPCS[p.npc].silent) G.P.face = Math.sign(p.x - G.P.x) || 1; UI.talk(p.npc); }
   }
 }
-function pullLever(p) { if (p.on || G.room.fight.size) return; p.on = true; p.use = null; p.hit = false; setFlag('door.' + p.door); Snd.play('lever'); quake(4); FX.burst(p.x, p.y - 10, 8, '#f0c457', 90, .3); if (setDoors(G.room)) { G.room.dirty = true; Snd.play('gate'); } UI.toast(p.door === 'hatch' ? 'Something opens far above' : p.door === 'loomHatch' ? 'The boards to the village swing open' : 'A door grinds open', '#f0c457'); store(); }
+function pullLever(p) { if (p.on || G.room.fight.size) return; p.on = true; p.use = null; p.hit = false; setFlag('door.' + p.door); Snd.play('lever'); quake(4); FX.burst(p.x, p.y - 10, 8, '#f0c457', 90, .3); if (setDoors(G.room)) { G.room.dirty = true; Snd.play('gate'); } UI.toast(p.door === 'hatch' ? 'Something opens far above' : p.door === 'loomHatch' ? 'The boards to the village swing open' : p.door === 'stairDoor' ? 'The bar lifts. Hallowmere is through the doors' : p.door === 'culvert' ? 'The grate swings open onto the old graves' : p.door === 'galeGate' ? 'The gate to the Galestep swings open, and the wind comes in' : 'A door grinds open', '#f0c457'); store(); }
 function breakUrn(p) { p.gone = true; G.felled.add(p.key); Snd.play('bone'); Snd.play('block'); FX.burst(p.x, p.y - 7, 12, ['#6f4d37', '#96704b', '#4a3229'], 110, .5); spill(p.x, p.y - 4, irnd(1, 3)); }
 function hitProp(p) {
-  if (p.k === 'urn') { breakUrn(p); if (G.co) G.co.tell('urn', p.key); } else if (p.k === 'cache') { take(p); Snd.play('crit'); FX.burst(p.x, p.y - 7, 16, ['#efe4c6', '#cdbb9b'], 130, .6); spill(p.x, p.y - 6, p.n); if (G.co) G.co.tell('loot', p.n, p.x, p.y - 6); } else if (p.k === 'lever') pullLever(p);
+  if (p.k === 'urn') { breakUrn(p); if (G.co) G.co.tell('urn', p.key); } else if (p.k === 'cache') { take(p); Snd.play('crit'); FX.burst(p.x, p.y - 7, 16, ['#efe4c6', '#cdbb9b'], 130, .6); spill(p.x, p.y - 6, p.n); if (G.co) G.co.tell('loot', p.n, p.x, p.y - 6); } else if (p.k === 'lever' || p.k === 'target') pullLever(p);
 }
 function updProps(dt) {
   const P = G.P, party = G.co ? G.co.everyone() : [P], lead = !G.co || G.co.owns(); G.near = null; let best = 26;
@@ -2114,7 +3200,7 @@ function updProps(dt) {
     if (p.k === 'vent') { const c = p.age % 3.4; p.sw = c < 1.8 ? 0 : c < 2.5 ? (c - 1.8) / .7 : -1; if (p.sw < 0) { if (!p.puffed) { p.puffed = true; if (d < 260) Snd.play('flare'); } if (d < 11 && P.y > p.y - 58 && P.y < p.y + 8) hurtPlayer(1, p.x); } else p.puffed = false; } // smokes, then throws up a tongue of fire
     if (p.k === 'shards' && d < 10 && Math.abs(P.y - p.y) < 14) { take(p); spill(p.x, p.y, 12); if (G.co) G.co.tell('loot', 12, p.x, p.y); Snd.play('item'); }
     if (p.k === 'remains' && d < 14 && Math.abs(P.y - p.y) < 24) { p.gone = true; addShards(p.n); G.save.remains = null; Snd.play('legend'); FX.soul(p.x, p.y - 10, '#d9fff0', 24); UI.toast(`${p.n} Bone Shards returned to you`, '#5fe3d0'); P.joy = 1; store(); }
-    if (p.k === 'ambush' && lead && G.save.keys.includes('cryptKey') && party.some(q => q.x > p.x - 4 && !q.dead) && !P.lock) { if (!p.on) { p.on = true; G.room.fight.add(p.door); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('warn'); quake(5); for (const [k, x] of p.foes) G.foes.push(makeFoe(k, px(x), p.y, { rise: .9, key: p.key + k })); } }
+    if (p.k === 'ambush' && lead && (p.free || G.save.keys.includes('cryptKey')) && party.some(q => (p.span ? Math.abs(q.x - p.x) < p.span * TS : p.left ? q.x < p.x + 4 : q.x > p.x - 4) && !q.dead) && !P.lock) { if (!p.on) { p.on = true; G.room.fight.add(p.door); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('warn'); quake(5); for (const [k, x, e] of p.foes) G.foes.push(makeFoe(k, px(x), p.y, { rise: .9, key: p.key + k + (e ? 'E' : ''), elite: !!e })); } }
     if (p.k === 'ambush' && lead && p.on && !G.foes.length) { take(p); G.room.fight.clear(); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('win'); store(); }
   }
   G.props = G.props.filter(p => !p.gone || p.k === 'pedestal');
@@ -2122,7 +3208,7 @@ function updProps(dt) {
   if (G.room.d.tide) { const b = G.boss, want = b && b.k === 'ringer' && b.turned && !b.dead ? 5 : 0, r = G.room; r.tide += clamp(want - r.tide, -dt * 2.2, dt * 2.2); r.water = r.tide > .05 ? [{ x: 2, y: 13 - r.tide, w: r.W - 4, h: r.tide }] : []; } // the boss lets the sea in
   if (G.room.d.rime) { const b = G.boss; G.room.glaze = b && b.k === 'abbess' && b.turned && !b.dead ? [{ x: 2, y: 13, w: G.room.W - 4 }] : []; } // the floor freezes over halfway through
   const boss = G.foes.find(f => f.boss); if (lead && boss && boss.asleep && party.some(q => q.x > 9 * TS && !q.dead)) startBoss(boss);
-  for (const m of G.movers) { m.px = m.x; m.x += m.vx * dt; if (m.x > m.b) { m.x = m.b; m.vx = -m.sp; } if (m.x < m.a) { m.x = m.a; m.vx = m.sp; } }
+  for (const m of G.movers) { m.px = m.x; m.py = m.y; if (m.lift) { if (m.wait > 0) { m.wait -= dt; continue; } m.y += m.vy * dt; if (m.y < m.ya) { m.y = m.ya; m.vy = m.sp; m.wait = 1.4; } if (m.y > m.yb) { m.y = m.yb; m.vy = -m.sp; m.wait = 1.4; } continue; } m.x += m.vx * dt; if (m.x > m.b) { m.x = m.b; m.vx = -m.sp; } if (m.x < m.a) { m.x = m.a; m.vx = m.sp; } }
   for (const s of G.picks) { s.px = s.x; s.py = s.y; s.t += dt; const dx = P.x - s.x, dy = P.y - 8 - s.y, d = Math.hypot(dx, dy) || 1, R = wears('magnet') ? 150 : 34; if (s.t > .35 && d < R && !P.dead) { s.fly = true; s.vx += dx / d * 900 * dt; s.vy += dy / d * 900 * dt; s.vx *= .94; s.vy *= .94; s.x += s.vx * dt; s.y += s.vy * dt; } else { s.fly = false; s.vy += 700 * dt; const v = s.vy; moveBody(s, dt); if (s.ground) { s.vx *= .8; if (v > 60) { s.vy = -v * .4; Snd.play('bone'); } } } if (s.t > .25 && d < 12 && !P.dead) { s.got = true; addShards(s.v); Snd.play('clink'); FX.burst(s.x, s.y, 3, '#fffbea', 50, .25); } if (s.t > 25) s.got = true; }
   G.picks = G.picks.filter(s => !s.got);
 }
@@ -2130,14 +3216,22 @@ function updProps(dt) {
 // ===== world/world.js =====
 // ---------- which room is alive, moving between rooms, the camera, and one tick of the world ----------
 FX.solid = (x, y) => !!G.room && solidPx(x, y);
-const roomAt = (wx, wy) => Object.keys(ROOMS).find(k => { const [x, y] = ROOMS[k].at, [w, h] = ROOMS[k].size; return wx >= x * TS && wx < (x + w) * TS && wy >= y * TS && wy < (y + h) * TS; });
-const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy', grove: 'forest', sea: 'deep', ash: 'ember', frost: 'rime', soul: 'vesper' }[r.d.biome]);
+const roomAt = (wx, wy) => Object.keys(ROOMS).find(k => { if ((ROOMS[k].act || 1) > (G.save.actState || 1)) return false; const [x, y] = ROOMS[k].at, [w, h] = ROOMS[k].size; return wx >= x * TS && wx < (x + w) * TS && wy >= y * TS && wy < (y + h) * TS; });
+const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy', grove: 'forest', moss: 'crypt', city: 'canopy', quarry: 'crypt', fen: 'forest', docks: 'deep', slag: 'ember', gale: 'canopy', bay: 'deep', sea: 'deep', ash: 'ember', frost: 'rime', soul: 'vesper' }[r.d.biome]);
 function enterRoom(id, x, y) {
-  if (G.co) G.co.entered(id); G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; P.shift = 0; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; snapCam(); const s = G.save;
-  if (!s.rooms[id]) { s.rooms[id] = 1; if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGIONS.yard : id === 'rootgate' ? REGIONS.forest : id === 'landing' ? REGIONS.sea : id === 'kilngate' ? REGIONS.ash : id === 'rimegate' ? REGIONS.frost : id === 'vestibule' ? REGIONS.soul : ''); } Snd.music(songOf(r));
+  if (G.co) G.co.entered(id); G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; P.shift = 0; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; G.look = 0; if (G.zoom > zoomGoal()) setZoom(zoomGoal()); snapCam(); const s = G.save;
+  if (!s.rooms[id]) { s.rooms[id] = 1; sketch(SET.mapSync); if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGIONS.yard : id === 'rootgate' ? REGIONS.forest : id === 'landing' ? REGIONS.sea : id === 'kilngate' ? REGIONS.ash : id === 'rimegate' ? REGIONS.frost : id === 'vestibule' ? REGIONS.soul : r.d.town || newArea(id)); } Snd.music(songOf(r));
 }
-const camGoal = () => { const P = G.P, r = G.room, f = G.focus; const x = f ? f.x : P.x + P.face * 26 + P.vx * .16, y = f ? f.y : P.y - 26; return [clamp(x - VW / 2, 0, r.pw - VW), clamp(y - VH / 2, 0, Math.max(0, r.ph - VH))]; };
+// the camera pulls back in rooms big enough to hold the wider view, so it never shows past a room's edge. Settings, Camera: 1 close, 2 up to 1.4, 3 up to 1.7
+const zoomGoal = (r = G.room) => { const z = r ? Math.min([1, 1, 1.4, 1.7][SET.cam] || 1, r.pw / VW, r.ph / VH) : 1; return z < 1.1 ? 1 : z; }; // rooms barely bigger than the screen keep the normal view
+const setZoom = z => { G.zoom = z; G.vw = Math.round(VW * z / 2) * 2; G.vh = Math.round(G.vw * VH / VW); };
+const newArea = id => { const a = AREA[ROOMS[id].region || 'yard']; return a && a.sketch && !Object.keys(G.save.rooms).some(k => k !== id && ROOMS[k] && (ROOMS[k].region || 'yard') === a.id) ? a.n : ''; }; // the first room you enter in a new area announces it
+const camGoal = () => { const P = G.P, r = G.room, f = G.focus, W = G.vw, H = G.vh; const x = f ? f.x : P.x + P.face * 26 + P.vx * .16, y = f ? f.y : P.y - 26 + G.look; return [clamp(x - W / 2, 0, Math.max(0, r.pw - W)), clamp(y - H / 2, 0, Math.max(0, r.ph - H))]; };
+function lookAhead(dt) { // hold Up or Down while standing still to look, and the camera leads you down a long fall
+  const P = G.P; let goal = 0; if (P.ground && !P.lock && Math.abs(P.vx) < 5 && !P.atk) { const u = isDown('up'), d = isDown('down'); P.lookT = u || d ? (P.lookT || 0) + dt : 0; if (P.lookT > .4) goal = u ? -78 : d ? 78 : 0; } else P.lookT = 0; if (!P.ground && P.vy > 240) goal = Math.min(90, (P.vy - 240) * .6);
+  G.look += (goal - G.look) * Math.min(1, dt * (goal ? 3 : 5)); }
 const snapCam = () => { const [x, y] = camGoal(), c = G.cam; c.x = c.px = x; c.y = c.py = y; };
+function updZoom(dt) { const g = zoomGoal(); if (g < G.zoom) setZoom(g); else if (g > G.zoom) setZoom(Math.min(g, G.zoom + (g - G.zoom) * Math.min(1, dt * 2.2) + dt * .02)); }
 function cross() { // walked, fell or jumped out of the room
   const P = G.P, r = G.room, cy = P.y - P.h / 2; if (P.dead || (P.x >= 0 && P.x < r.pw && cy >= 0 && cy < r.ph)) return; const wx = r.x + P.x, wy = r.y + cy, id = roomAt(wx, wy); if (!id) { P.x = clamp(P.x, 4, r.pw - 4); if (cy < 0) P.vy = Math.max(0, P.vy); if (cy >= r.ph) { P.x = P.safe.x; P.y = P.safe.y; P.vy = 0; } return; }
   const n = ROOMS[id], x = wx - n.at[0] * TS, up = cy < 0; let y = wy + P.h / 2 - n.at[1] * TS; const side = cy >= 0 && cy < r.ph; enterRoom(id, side ? clamp(x, 6, n.size[0] * TS - 6) : x, y); if (up) { P.vy = Math.min(P.vy, -400); P.jumping = false; P.leapt = false; } if (side) P.safe = { x: P.x < 100 ? 8 : G.room.pw - 8, y }; P.inv = Math.max(P.inv, .35); store();
@@ -2149,6 +3243,15 @@ function dieNow() {
   const P = G.P, s = G.save; P.dead = .01; P.atk = null; s.deaths++; if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; G.boss = null; Snd.music('none'); Snd.play('over'); G.stop = .3; FX.bones(P.x, P.y - 8, 16); FX.soul(P.x, P.y - 8, '#83dccb', 20); store(); UI.banner('You came apart', s.remains ? 'Your shards are waiting where you fell' : 'It has happened before', 1);
   G.reborn = 2.4;
 }
+// ---------- the Lantern Stair: a cage on a great rope between stations. The Hallowmere end only works once the quarry end is found ----------
+const stairSpot = id => { for (const rid in ROOMS) for (const [k, x, y, o] of ROOMS[rid].things) if (k === 'stair' && o.id === id) return [rid, x * TS + 8 - 30, (y + 1) * TS]; return null; };
+function ride(id) {
+  const P = G.P, other = id === 'hm' ? 'quarry' : 'hm'; setFlag('stair.' + id); if (P.dead || G.fadeTo || G.room.fight.size) return false;
+  if (!flag('stair.' + other) && id === 'hm') { Snd.play('no'); UI.toast('The rope runs down into the dark. Nobody has opened the far end', '#a79d8c'); return false; }
+  P.vx = 0; P.lock = 9; P.inv = 2; Snd.play('lever'); Snd.play('gate'); quakeLite();
+  G.fadeTo = { t: .7, fn: () => { const [room, x, y] = stairSpot(other); setFlag('stair.' + other); enterRoom(room, x, y); P.vx = P.vy = 0; P.lock = .5; P.inv = 1; P.face = 1; Snd.play('gate'); if (other === 'hm' && !flag('door.stairDoor')) UI.toast('The doors are barred from this side. There is a lever', '#f0c457'); store(); } }; return true;
+}
+const quakeLite = () => { G.shake = Math.max(G.shake, 2); };
 const canTravel = id => id !== G.save.player.altar && flag('altar.' + id) && altarSpot(id)[0] !== 'grave';
 function travel(id) { // from the altar you rest at to any other you have rested at
   const P = G.P, s = G.save; if (!canTravel(id) || P.dead || G.fadeTo || G.room.fight.size || !G.props.some(p => p.k === 'altar' && Math.abs(p.x - P.x) < 48)) return false; P.vx = 0; P.lock = 9; P.inv = 2; P.sit = 1; Snd.play('altar'); FX.soul(P.x, P.y - 8, '#83dccb', 26); FX.ring(P.x, P.y - 12, 40, '#83dccb', .5, 4);
@@ -2162,7 +3265,7 @@ function tick(dt = TICK) {
   G.time += dt; G.save.played += dt; for (let i = G.later.length - 1; i >= 0; i--) { const q = G.later[i]; if (!q) continue; q.t -= dt; if (q.t <= 0) { G.later.splice(i, 1); q.fn(); } }
   if (G.reborn > 0) { G.reborn -= dt; if (G.reborn < .5 && !G.fadeTo) G.fadeTo = { t: .4, fn: rebirth }; if (G.fadeTo) G.reborn = 0; }
   updProps(dt); if (G.co) G.co.scope = 'me'; updPlayer(dt); if (G.co) G.co.scope = null; if (G.near && wasHit('use') && !G.P.lock && !G.P.hurt && !G.P.dead) useProp(G.near); updFoes(dt); updShots(dt); FX.upd(dt); for (const o of G.room.doors) o.t = Math.min(1, o.t + dt * 4); cross(); if (G.co) G.co.tick(dt);
-  if (G.focus && (G.focus.t -= dt) <= 0) G.focus = null; const [x, y] = camGoal(), k = 1 - Math.pow(.004, dt); c.x += (x - c.x) * k; c.y += (y - c.y) * k;
+  if (G.focus && (G.focus.t -= dt) <= 0) G.focus = null; lookAhead(dt); updZoom(dt); const [x, y] = camGoal(), k = 1 - Math.pow(.004, dt); c.x += (x - c.x) * k; c.y += (y - c.y) * k;
 }
 
 // ===== net/net.js =====
@@ -2172,7 +3275,7 @@ function tick(dt = TICK) {
 // so everyone still sees everyone. Without it, those two would each be missing from the other's game.
 const TRYSTERO = 'https://esm.sh/trystero@0.27.0'; // pinned: its API changes between versions
 const APP = 'bonesoul-adventure-coop-1';
-const PARTY_MAX = 4, NET_V = 3; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const PARTY_MAX = 4, NET_V = 4; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
 const cleanName = s => String(s || '').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 const randomId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => CODE_ABC[b % CODE_ABC.length]).join('');
@@ -2267,11 +3370,11 @@ const Co = {
   // ---------- sending ----------
   push(e) { if (!this.here().length) return; if (this.ev.length < 90 || e[0] !== 'f') this.ev.push(e); },
   threw(k, a) { const id = Net.me.slice(0, 6) + (++this.shotId); this.push(['shot', k, a.map(r1), id]); return id; },
-  hit(f, dmg, o) { this.tell('hit', f.key, dmg, bits(o.dir > 0, o.dir < 0, o.down, o.up, o.heavy, o.breaks), r1(G.P.x)); },
+  hit(f, dmg, o) { this.tell('hit', f.key, dmg, bits(o.dir > 0, o.dir < 0, o.down, o.up, o.heavy, o.breaks, o.node), r1(G.P.x)); },
   spot: () => Net.seat(Net.me) * 9, still() { for (const m of Co.mates.values()) { m.px = m.x; m.py = m.y; } },
   tell(k, ...a) { Net.send('ev', [k, G.room.id, ...a]); },
-  pose() { const P = G.P; return [P.x, P.y, P.vx, P.vy, P.face, bits(P.ground, P.full, P.combo, P.inv > 0, P.look > 0, P.look < 0, P.fear > .5, P.dash > 0, P.cling, P.slam > 0, P.blow > 0, P.shift), P.roll, P.sit, P.mend, P.charge, P.hurt, P.joy, P.dead, P.atk ? P.atk.t : -1, P.atk ? DIRS.indexOf(P.atk.dir) : 0, P.squash, P.walk, Math.max(0, G.save.player.health), G.st.hp, P.safe.x, P.safe.y].map(r1); },
-  snapshot() { return { f: G.foes.map(f => [f.key, ...FOEKEYS.map(k => r1(f[k] ?? null))]), d: [...G.room.fight], m: G.movers.map(m => [r1(m.x), m.vx]) }; },
+  pose() { const P = G.P; return [P.x, P.y, P.vx, P.vy, P.face, bits(P.ground, P.full, P.combo, P.inv > 0, P.look > 0, P.look < 0, P.fear > .5, P.dash > 0, P.cling, P.slam > 0, P.blow > 0, P.shift, P.glide), P.roll, P.sit, P.mend, P.charge, P.hurt, P.joy, P.dead, P.atk ? P.atk.t : -1, P.atk ? DIRS.indexOf(P.atk.dir) : 0, P.squash, P.walk, Math.max(0, G.save.player.health), G.st.hp, P.safe.x, P.safe.y].map(r1); },
+  snapshot() { return { f: G.foes.map(f => [f.key, ...FOEKEYS.map(k => r1(f[k] ?? null))]), d: [...G.room.fight], m: G.movers.map(m => [r1(m.x), m.vx, r1(m.y), m.vy, m.wait > 0 ? 1 : 0]) }; },
   clock() { // called twenty times a second by Net
     if (!G.co) return; if (document.hidden && G.mode === 'play') for (let i = 0; i < 3; i++) tick(STEP); if (!G.co || !G.room) return;
     const now = JSON.stringify(this.prog()); if (now !== this.last || Net.isHost && nowMs() - this.progAt > 5000) { this.last = now; this.progAt = nowMs(); Net.send('prog', { wid: G.save.wid, p: this.prog() }); }
@@ -2286,7 +3389,7 @@ const Co = {
   },
   update(d, from) {
     const p = d.p, m = this.mate(from); if (!Array.isArray(p) || p.length < 21 || !p.every(Number.isFinite) || !Object.hasOwn(ROOMS, d.r)) return; const jump = !m.on || m.room !== d.r || Math.hypot(p[0] - m.x, p[1] - m.y) > 90;
-    Object.assign(m, { on: true, seen: nowMs(), room: d.r, rank: fin(d.k, 99), tx: p[0], ty: p[1], vx: p[2], vy: p[3], face: p[4] < 0 ? -1 : 1, ground: !!(p[5] & 1), full: !!(p[5] & 2), combo: p[5] & 4 ? 1 : 0, inv: p[5] & 8 ? 1 : 0, look: p[5] & 16 ? 1 : p[5] & 32 ? -1 : 0, fear: p[5] & 64 ? 1 : 0, dash: p[5] & 128 ? 1 : 0, cling: p[5] & 256 ? 1 : 0, slam: p[5] & 512 ? 1 : 0, blow: p[5] & 1024 ? 1 : 0, shift: p[5] & 2048 ? 1 : 0, roll: p[6], sit: p[7], mend: p[8], charge: p[9], hurt: p[10], joy: p[11], dead: p[12], atk: p[13] >= 0 ? { t: p[13], dir: DIRS[p[14]] || 'side' } : null, squash: p[15], walk: p[16], hp: p[17], max: p[18], safe: { x: p[19], y: p[20] } });
+    Object.assign(m, { on: true, seen: nowMs(), room: d.r, rank: fin(d.k, 99), tx: p[0], ty: p[1], vx: p[2], vy: p[3], face: p[4] < 0 ? -1 : 1, ground: !!(p[5] & 1), full: !!(p[5] & 2), combo: p[5] & 4 ? 1 : 0, inv: p[5] & 8 ? 1 : 0, look: p[5] & 16 ? 1 : p[5] & 32 ? -1 : 0, fear: p[5] & 64 ? 1 : 0, dash: p[5] & 128 ? 1 : 0, cling: p[5] & 256 ? 1 : 0, slam: p[5] & 512 ? 1 : 0, blow: p[5] & 1024 ? 1 : 0, shift: p[5] & 2048 ? 1 : 0, glide: p[5] & 4096 ? 1 : 0, roll: p[6], sit: p[7], mend: p[8], charge: p[9], hurt: p[10], joy: p[11], dead: p[12], atk: p[13] >= 0 ? { t: p[13], dir: DIRS[p[14]] || 'side' } : null, squash: p[15], walk: p[16], hp: p[17], max: p[18], safe: { x: p[19], y: p[20] } });
     if (jump) { m.x = m.px = m.tx; m.y = m.py = m.ty; } if (this.arrive) { if (nowMs() > this.arrive) this.arrive = 0; else if (!m.dead) { this.arrive = 0; this.goTo(m.id); } }
     if (!G.room || d.r !== G.room.id) return; if (Array.isArray(d.e)) for (const e of d.e.slice(0, 120)) try { this.show(e); } catch (x) { /* a friend with another version */ } if (d.w && !this.owns() && !this.here().some(q => q !== m && (q.rank < m.rank || q.rank === m.rank && q.id < m.id))) this.world(d.w);
   },
@@ -2300,11 +3403,11 @@ const Co = {
       const fl = f.flash; FOEKEYS.forEach((k, i) => { const v = a[i + 1]; if (k === 'x') f.tx = fin(v); else if (k === 'y') f.ty = fin(v); else if (k !== 'k') f[k] = v === null ? undefined : v; }); f.flash = Math.max(fl, fin(f.flash)); if (fresh || Math.hypot(f.tx - f.x, f.ty - f.y) > 70) { f.x = f.px = f.tx; f.y = f.py = f.ty; }
       if (f.boss && !f.asleep && !G.boss) { G.boss = f; if (f.st !== 'intro') Snd.music('boss'); } }
     G.foes = G.foes.filter(f => seen.has(f) || f.dead && f.boss); if (Array.isArray(w.d)) { const n = w.d.map(String).sort().join(), r = G.room; if (n !== [...r.fight].sort().join()) { r.fight = new Set(n ? n.split(',') : []); this.doors(); } for (const p of G.props) if (p.k === 'ambush' && r.fight.has(p.door)) p.on = true; }
-    if (Array.isArray(w.m)) w.m.forEach((q, i) => { const m = G.movers[i]; if (m && Array.isArray(q) && Number.isFinite(q[0] + q[1])) { const e = q[0] - m.x; if (Math.sign(q[1]) === Math.sign(m.vx)) m.x += Math.abs(e) > 40 ? e : e * .15; else if (Math.abs(e) > 24) { m.x = q[0]; m.vx = q[1]; } } });
+    if (Array.isArray(w.m)) w.m.forEach((q, i) => { const m = G.movers[i]; if (m && Array.isArray(q) && Number.isFinite(q[0] + q[1])) { if (m.lift) { if (Number.isFinite(q[2] + q[3]) && Math.abs(q[2] - m.y) > 3) { m.y = q[2]; m.vy = q[3]; m.wait = q[4] ? .3 : 0; } return; } const e = q[0] - m.x; if (Math.sign(q[1]) === Math.sign(m.vx)) m.x += Math.abs(e) > 40 ? e : e * .15; else if (Math.abs(e) > 24) { m.x = q[0]; m.vx = q[1]; } } });
   },
   event([k, room, ...a], from) {
     const same = G.room && room === G.room.id, who = (Net.people.get(from) || {}).name || 'A friend';
-    if (k === 'hit') { const f = same && this.owns() && G.foes.find(q => q.key === a[0]); if (!f || f.dead || f.asleep || !Number.isFinite(a[1] + a[3])) return; const b = a[2] | 0; this.scope = 'foe'; try { hurtFoe(f, clamp(a[1], 0, 200), { by: from, sx: a[3], dir: b & 1 ? 1 : b & 2 ? -1 : 0, down: !!(b & 4), up: !!(b & 8), heavy: !!(b & 16), breaks: !!(b & 32), noSoul: true }); } finally { this.scope = null; } }
+    if (k === 'hit') { const f = same && this.owns() && G.foes.find(q => q.key === a[0]); if (!f || f.dead || f.asleep || !Number.isFinite(a[1] + a[3])) return; const b = a[2] | 0; this.scope = 'foe'; try { hurtFoe(f, clamp(a[1], 0, 200), { by: from, sx: a[3], dir: b & 1 ? 1 : b & 2 ? -1 : 0, down: !!(b & 4), up: !!(b & 8), heavy: !!(b & 16), breaks: !!(b & 32), node: !!(b & 64), noSoul: true }); } finally { this.scope = null; } }
     else if (k === 'kill') { const key = String(a[0]); if (same) { const f = G.foes.find(q => q.key === key); if (f && !f.dead) { fellFoe(f); if (!f.boss) G.foes = G.foes.filter(q => q !== f); } } G.felled.add(key); }
     else if (k === 'rest') G.felled.clear();
     else if (k === 'urn') { const p = same && G.props.find(q => q.key === a[0] && q.k === 'urn' && !q.gone); if (p) breakUrn(p); else G.felled.add(String(a[0])); }
@@ -2330,11 +3433,11 @@ const Co = {
     if (G.P.dead) this.fallen(dt);
   },
   // ---------- shared progress ----------
-  prog() { const s = G.save; return { f: Object.keys(s.flags).filter(k => s.flags[k]).sort(), a: s.abilities, b: s.bones, w: s.weapons, c: s.charms, m: s.memories, k: s.keys, r: Object.keys(s.rooms), q: s.quests, d: !!s.done }; },
+  prog() { const s = G.save; return { f: Object.keys(s.flags).filter(k => s.flags[k]).sort(), a: s.abilities, b: s.bones, w: s.weapons, c: s.charms, m: s.memories, k: s.keys, r: Object.keys(s.rooms), q: s.quests, d: !!s.done, x: s.relics, t: [...s.trinkets, ...s.sold] }; }, // trinkets: each player gets a copy of what anyone finds, and sells their own
   merge(p, who) {
     if (!p || typeof p !== 'object') return; const s = G.save, quiet = who === '', news = [], ids = (v, T) => Array.isArray(v) ? v.filter(k => typeof k === 'string' && Object.hasOwn(T, k)) : [];
     for (const k of Array.isArray(p.f) ? p.f.slice(0, 400) : []) if (typeof k === 'string' && k.length < 60 && /^[\w.]+$/.test(k) && k !== '__proto__') s.flags[k] = s.flags[k] || 1;
-    for (const [L, T, v] of [[s.bones, BONES, p.b], [s.weapons, WEAPONS, p.w], [s.charms, CHARMS, p.c], [s.abilities, ABILITIES, p.a], [s.memories, MEMORIES, p.m], [s.keys, KEYITEMS, p.k]]) for (const id of ids(v, T)) if (!L.includes(id)) { if (id === 'bell' && T === KEYITEMS && s.flags['q.bell.done'] || ['jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(id) && T === KEYITEMS && s.flags[`q.${id}.done`]) continue; L.push(id); news.push([T, id]); }
+    for (const [L, T, v] of [[s.bones, BONES, p.b], [s.weapons, WEAPONS, p.w], [s.charms, CHARMS, p.c], [s.abilities, ABILITIES, p.a], [s.memories, MEMORIES, p.m], [s.keys, KEYITEMS, p.k], [s.relics, RELICS, p.x], [s.trinkets, TRINKETS, p.t]]) for (const id of ids(v, T)) if (!L.includes(id)) { if (T === TRINKETS && s.sold.includes(id) || id === 'bell' && T === KEYITEMS && s.flags['q.bell.done'] || ['jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(id) && T === KEYITEMS && s.flags[`q.${id}.done`]) continue; L.push(id); news.push([T, id]); }
     if (s.flags['q.bell.done']) s.keys = s.keys.filter(k => k !== 'bell'); s.keys = s.keys.filter(k => !['jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(k) || !s.flags[`q.${k === 'toyCrown' ? 'toy' : k}.done`]); for (const r of ids(p.r, ROOMS)) s.rooms[r] = 1; if (p.q && typeof p.q === 'object') for (const k in QUESTS) if (Number.isInteger(p.q[k]) && (s.quests[k] ?? -1) < p.q[k]) s.quests[k] = Math.min(p.q[k], QUESTS[k].steps.length - 1);
     if (p.d && !s.done) { s.done = true; if (!quiet) UI.toast(`${who || 'A friend'} opened the door to Hollowroot Forest`, '#5fe3d0'); }
     const frag = Object.keys(s.flags).filter(k => /^got\.\w+\.fragment\./.test(k)).length, more = frag > s.fragments; s.fragments = Math.max(s.fragments, frag); if (quiet) return; refresh(); if (more && s.fragments % 2 === 0 && !G.P.dead) s.player.health = G.st.hp; if (more) UI.toast(`${who || 'A friend'} found a Soul Fragment for the party`, '#5fe3d0');
@@ -2347,13 +3450,13 @@ const Co = {
   },
   // item cards would cover the screen while the others play on, so finds are announced instead
   found(kind, it, id) { if (kind === 'ability') return this.learned(id); UI.banner(it.n, kind === 'memory' ? 'A memory. Read it in your journal' : kind === 'fragment' ? it.d : 'For the whole party'); if (['bone', 'weapon', 'charm'].includes(kind)) this.tip(); },
-  learned(id) { const a = ABILITIES[id]; UI.banner(a.n, `${keyLabel(a.key)}${id === 'leap' || id === 'dash' ? ' in midair' : id === 'cling' ? ' on a wall' : id === 'breaker' ? ' with ' + keyLabel('down') + ' in midair' : id === 'breath' ? ' with ' + keyLabel('up') : ''}. ${a.d}`); },
+  learned(id) { const a = ABILITIES[id]; if (!a.key || id === 'lung' || id === 'gale') return UI.banner(a.n, `${id === 'lung' ? 'Hold ' + keyLabel('down') + ' in deep water to dive' : id === 'gale' ? 'Hold ' + keyLabel('jump') + ' while you fall to glide' : 'Nothing to press'}. ${a.d}`); UI.banner(a.n, `${keyLabel(a.key)}${id === 'leap' || id === 'dash' ? ' in midair' : id === 'cling' ? ' on a wall' : id === 'breaker' ? ' with ' + keyLabel('down') + ' in midair' : id === 'breath' ? ' with ' + keyLabel('up') : ''}. ${a.d}`); },
   tip() { if (!this.tipped) { this.tipped = true; UI.toast(`Press ${keyLabel('inv')} to wear what the party finds`, '#5fe3d0'); } },
   // ---------- names and party list ----------
   hud(cx, cy) {
     this.names(cx, cy); const t = nowMs(); if (t - (this.hudAt || 0) < 200) return; this.hudAt = t; const P = G.P, h = [...this.mates.values()].filter(m => m.on).sort((a, b) => Net.seat(a.id) - Net.seat(b.id)).map(m => `<div class="${m.dead ? 'down' : ''}" style="--c:${m.eye}"><b>${esc(m.name)}</b> <span>${m.dead ? 'Down' : Math.round(m.hp) + ' / ' + Math.round(m.max)}</span>${G.room && m.room !== G.room.id ? `<small>${esc(ROOMS[m.room].n)}</small>` : ''}</div>`).join('') + (P.dead && this.alive().length ? `<p>${P.rev > 0 ? 'Being put back together' : 'Waiting for a friend'}</p>` : ''); if (h !== this.hudWas) { this.hudWas = h; document.getElementById('h-party').innerHTML = SET.hud || P.dead ? h : ''; }
   },
-  names(cx, cy) { const box = document.getElementById('h-names'), L = G.co && !UI.open ? this.here() : []; while (box.children.length > L.length) box.lastChild.remove(); while (box.children.length < L.length) box.append(document.createElement('span')); L.forEach((m, i) => { const e = box.children[i]; const n = m.dead ? `Stand by ${m.name} to help` : m.name; if (e.textContent !== n) e.textContent = n; e.style.color = m.eye; e.style.left = (m.x - cx) / VW * 100 + '%'; e.style.top = (m.y - 26 - 9 * L.slice(0, i).filter(q => Math.abs(q.x - m.x) < 50 && Math.abs(q.y - m.y) < 20).length - cy) / VH * 100 + '%'; }); }
+  names(cx, cy) { const box = document.getElementById('h-names'), L = G.co && !UI.open ? this.here() : []; while (box.children.length > L.length) box.lastChild.remove(); while (box.children.length < L.length) box.append(document.createElement('span')); L.forEach((m, i) => { const e = box.children[i]; const n = m.dead ? `Stand by ${m.name} to help` : m.name; if (e.textContent !== n) e.textContent = n; e.style.color = m.eye; e.style.left = (m.x - cx) / G.vw * 100 + '%'; e.style.top = (m.y - 26 - 9 * L.slice(0, i).filter(q => Math.abs(q.x - m.x) < 50 && Math.abs(q.y - m.y) < 20).length - cy) / G.vh * 100 + '%'; }); }
 };
 // ---------- hooks: what others should see and hear is written down while my own player or my room's enemies move ----------
 for (const n of FXOK) { const f = FX[n]; FX[n] = function (...a) { if (G.co && Co.scope && !(Co.scope === 'me' && (n === 'soul' || n === 'smoke'))) Co.push(['f', n, a.map(r1)]); return f.apply(FX, a); }; }
@@ -2397,19 +3500,58 @@ addEventListener('pagehide', () => Send.stop());
 
 // ===== ui/map.js =====
 // ---------- the map, drawn from the same shapes the rooms are built from ----------
+// Two views: the area you are in, or the whole world. Scroll or use + and - to zoom, drag to pan.
+// The first six regions draw every room you walk through. The new areas need their map, and a Quill to sketch what you have seen (see sketch() in progress.js).
+const MAPV = { view: 'area', k: 1, px: 0, py: 0, chests: true, area: null };
 const _shape = {};
 const shape = id => _shape[id] || (_shape[id] = (() => { const r = buildRoom(id), a = []; for (let y = 0; y < r.H; y++) for (let x = 0; x < r.W; x++) { const v = r.g[y * r.W + x]; if (v !== SOLID && v !== 4 && v !== 6 && v !== 8 && v < 10) a.push([x, y, v === PLAT]); } return a; })());
-function drawMap(c) {
-  const g = c.getContext('2d'), reg = (G.room && G.room.d.region) || 'yard', L = Object.values(ROOMS).filter(R => (R.region || 'yard') === reg), x0 = Math.min(...L.map(R => R.at[0])), y0 = Math.min(...L.map(R => R.at[1])), w = Math.max(...L.map(R => R.at[0] + R.size[0])) - x0, h = Math.max(...L.map(R => R.at[1] + R.size[1])) - y0, Z = Math.min(4, Math.floor(Math.min((c.width - 10) / w, (c.height - 44) / h))), ox = Math.round((c.width - w * Z) / 2) - x0 * Z, oy = Math.round((c.height + 24 - h * Z) / 2) - y0 * Z; g.clearRect(0, 0, c.width, c.height); const s = G.save, known = s.keys.includes({ yard: 'map', forest: 'rootMap', sea: 'seaMap', ash: 'ashMap', frost: 'frostMap', soul: 'soulMap' }[reg]); g.font = '600 13px "Iowan Old Style", Palatino, Georgia, serif'; g.textAlign = 'center'; g.fillStyle = '#a79d8c'; g.textAlign = 'left'; g.fillText(REGIONS[reg], 8, 16); g.textAlign = 'center'; const names = [];
-  for (const id in ROOMS) { const R = ROOMS[id], seen = s.rooms[id]; if ((R.region || 'yard') !== reg) continue; if (!seen && (!known || R.secret)) continue; const X = ox + R.at[0] * Z, Y = oy + R.at[1] * Z, W = R.size[0] * Z, H = R.size[1] * Z, here = G.room && G.room.id === id;
-    g.globalAlpha = seen ? 1 : .35; const C = { yard: ['#3d4d66', '#5d7391'], high: ['#3a5f60', '#5d8a86'], crypt: ['#4a3d5c', '#6e5d84'], grove: ['#38573f', '#5d8a5a'], sea: ['#2f5674', '#4f86a8'], ash: ['#6b3f2e', '#a8623c'], frost: ['#56728c', '#8fb4cc'], soul: ['#6b5596', '#a88bd0'] }[R.biome]; for (const [x, y, p] of shape(id)) { g.fillStyle = p ? C[1] : here ? C[1] : C[0]; g.fillRect(X + x * Z, Y + y * Z, Z, p ? 2 : Z); } g.globalAlpha = 1; if (!seen) continue;
-    const dot = (x, y, col, r = 5) => { g.fillStyle = '#120f1a'; g.beginPath(); g.arc(X + x * Z, Y + y * Z, r + 2, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(X + x * Z, Y + y * Z, r, 0, 7); g.fill(); };
-    for (const [k, x, y, o] of R.things) { if (k === 'altar') dot(x, y - 1, '#ffc27a'); if (k === 'npc') dot(x, y - 1, '#ad78cc'); if (k === 'boss' && !flag('boss.' + o.id)) dot(x, y - 2, '#ff8b74', 6); } for (const q of R.shape) if (q[0] === 'D' && !['arenaL', 'arenaR', 'keyL', 'loomL', 'briarL', 'briarR', 'choirL', 'ringL', 'ringR', 'anvilL', 'smithL', 'smithR', 'fontL', 'abbessL', 'abbessR', 'mirrorL', 'kingL', 'kingR'].includes(q[5]) && !flag('door.' + q[5])) dot(q[1] + q[3] / 2, q[2] + q[4] / 2, '#f0c457', 4); if (s.remains && s.remains.room === id) dot(s.remains.x / TS, s.remains.y / TS - 1, '#fffbea', 4);
-    if (G.co) for (const m of G.co.mates.values()) if (m.on && m.room === id) dot(m.x / TS, m.y / TS - .8, m.eye); if (here && G.P) dot(G.P.x / TS, G.P.y / TS - .8, '#5fe3d0', 6); if (known || here) names[here ? 'unshift' : 'push']([R.n, X + W / 2, Y, H, here]); }
-  const used = []; for (const [n, x, y, h, here] of names) { // each name takes the nearest free place. The room you are in goes first
-    const w = g.measureText(n).width / 2 + 3, X = clamp(x, w, c.width - w), at = [y - 3, y + h + 12, y - 17, y + h + 26, y - 31, y + h + 40, y - 45].find(Y => Y > 28 && Y < c.height - 3 && !used.some(u => Math.abs(u[0] - X) < u[2] + w && Math.abs(u[1] - Y) < 13)); if (!at) continue; used.push([X, at, w]); g.fillStyle = here ? '#efe4c6' : '#a79d8c'; g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = '#120f1a'; g.strokeText(n, X, at); g.fillText(n, X, at);
-  }
+const COL = { yard: ['#3d4d66', '#5d7391'], high: ['#3a5f60', '#5d8a86'], crypt: ['#4a3d5c', '#6e5d84'], grove: ['#38573f', '#5d8a5a'], sea: ['#2f5674', '#4f86a8'], ash: ['#6b3f2e', '#a8623c'], frost: ['#56728c', '#8fb4cc'], soul: ['#6b5596', '#a88bd0'], moss: ['#2f5a4e', '#5fa58a'], city: ['#3b4055', '#8d93a8'], quarry: ['#5a4a3c', '#c2a988'], fen: ['#323d34', '#748268'], docks: ['#2b4148', '#6f969a'], slag: ['#5a2a22', '#c8603a'], gale: ['#4a5a6e', '#a8bcd0'], bay: ['#2e4a5c', '#8ab4c4'] };
+const FIGHT = ['arenaL', 'arenaR', 'keyL', 'loomL', 'briarL', 'briarR', 'choirL', 'ringL', 'ringR', 'anvilL', 'smithL', 'smithR', 'fontL', 'abbessL', 'abbessR', 'mirrorL', 'kingL', 'kingR', 'mossL', 'mossR', 'works', 'hull', 'furnace', 'eyrie'];
+// how a room shows: 2 seen or drawn, 1 faint (on a map you own, not walked yet), 0 not at all
+function showsAs(id) {
+  const R = ROOMS[id], s = G.save, a = areaOf(R); if (!a || !onMap(R)) return 0; const here = G.room && G.room.id === id;
+  if (!a.sketch) { if (s.rooms[id]) return 2; return s.keys.includes(a.map) && !R.secret ? 1 : 0; }
+  if (!mapOwned(a.id)) return 0; if (drawn(id)) return 2; return R.secret && !here ? 0 : 1;
 }
+const areaHere = () => MAPV.area || (G.room && G.room.d.region) || 'yard';
+function mapFrame(c, list) { // the zoom and offset that fit these rooms, times the player's own zoom and pan
+  const x0 = Math.min(...list.map(R => R.at[0])), y0 = Math.min(...list.map(R => R.at[1])), w = Math.max(...list.map(R => R.at[0] + R.size[0])) - x0, h = Math.max(...list.map(R => R.at[1] + R.size[1])) - y0;
+  const fit = Math.min((c.width - 10) / w, (c.height - 44) / h), base = MAPV.view === 'area' ? Math.min(4, Math.max(1, Math.floor(fit))) : fit, Z = clamp(base * MAPV.k, .15, 12);
+  return { Z, ox: Math.round(c.width / 2 - (x0 + w / 2 + MAPV.px) * Z), oy: Math.round((c.height + 24) / 2 - (y0 + h / 2 + MAPV.py) * Z) };
+}
+function drawMap(c) {
+  if (!c) return; const g = c.getContext('2d'), s = G.save, reg = areaHere(), world = MAPV.view === 'world'; g.clearRect(0, 0, c.width, c.height);
+  const ids = Object.keys(ROOMS).filter(id => (world || (ROOMS[id].region || 'yard') === reg) && showsAs(id)); const all = Object.keys(ROOMS).filter(id => world || (ROOMS[id].region || 'yard') === reg);
+  g.font = '600 13px "Iowan Old Style", Palatino, Georgia, serif'; g.textAlign = 'left'; g.fillStyle = '#a79d8c'; const A = AREA[reg];
+  g.fillText(world ? 'The whole world' : `${A.n}  ·  ${TIERS[A.tier]}${A.act > 1 ? `  ·  Act ${A.act}` : ''}`, 8, 16);
+  if (!ids.length) { g.textAlign = 'center'; g.fillStyle = '#a79d8c'; g.fillText(A.sketch && !mapOwned(reg) ? `You have no map of ${A.n} yet. ${A.src} sells one.` : 'Nothing here is on a map yet.', c.width / 2, c.height / 2); return; }
+  const { Z, ox, oy } = mapFrame(c, (ids.length ? ids : all).map(id => ROOMS[id])); MAPV.Z = Z; const names = [], tiny = Z < 1.6;
+  for (const id of ids) { const R = ROOMS[id], how = showsAs(id), X = ox + R.at[0] * Z, Y = oy + R.at[1] * Z, W = R.size[0] * Z, H = R.size[1] * Z, here = G.room && G.room.id === id, C = COL[R.biome] || COL.yard;
+    if (X > c.width || Y > c.height || X + W < 0 || Y + H < 0) continue; g.globalAlpha = how === 2 ? 1 : .35;
+    if (tiny) { g.fillStyle = here ? C[1] : C[0]; g.fillRect(X, Y, Math.max(1, W), Math.max(1, H)); } else for (const [x, y, p] of shape(id)) { g.fillStyle = p ? C[1] : here ? C[1] : C[0]; g.fillRect(X + x * Z, Y + y * Z, Z, p ? Math.min(2, Z) : Z); }
+    g.globalAlpha = 1; if (how < 2 && !here) continue;
+    const dot = (x, y, col, r = 5) => { r = Math.max(2, Math.min(r, r * Z / 3)); g.fillStyle = '#120f1a'; g.beginPath(); g.arc(X + x * Z, Y + y * Z, r + 2, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(X + x * Z, Y + y * Z, r, 0, 7); g.fill(); };
+    const box = (x, y, col) => { const r = Math.max(3, Math.min(6, 2 * Z)); g.fillStyle = '#120f1a'; g.fillRect(X + x * Z - r - 2, Y + y * Z - r - 2, r * 2 + 4, r * 2 + 4); g.fillStyle = col; g.fillRect(X + x * Z - r, Y + y * Z - r, r * 2, r * 2); };
+    for (const [k, x, y, o] of R.things) { if (k === 'altar') { dot(x, y - 1, '#ffc27a'); if (flag('altar.' + o.id)) { g.strokeStyle = '#ffc27a'; g.lineWidth = 1.5; g.beginPath(); g.arc(X + x * Z, Y + (y - 1) * Z, Math.max(5, Math.min(9, 3 * Z)), 0, 7); g.stroke(); } }
+      if (k === 'npc') { if (o.npc === 'smith') box(x, y - 1, '#ff9a52'); else if (o.npc === 'collector') box(x, y - 1, '#f0c457'); else dot(x, y - 1, '#ad78cc'); }
+      if (k === 'boss' && !flag('boss.' + o.id)) dot(x, y - 2, '#ff8b74', 6); if (k === 'stair') box(x, y - 2, flag('stair.' + o.id) ? '#9fd0ff' : '#4a5a70'); if (k === 'chest' && MAPV.chests && G.save.keys.includes('pinChests') && !flag('got.' + id + '.chest.' + o.id)) box(x, y - 1, '#d9c9a3'); }
+    for (const q of R.shape) if (q[0] === 'D' && !FIGHT.includes(q[5]) && !(/^act\d/.test(q[5]) ? (s.actState || 1) >= +q[5][3] : flag('door.' + q[5]))) dot(q[1] + q[3] / 2, q[2] + q[4] / 2, /^act\d/.test(q[5]) ? '#9fd0ff' : '#f0c457', 4);
+    if (s.remains && s.remains.room === id) dot(s.remains.x / TS, s.remains.y / TS - .8, '#fffbea', 5);
+    if (G.co) for (const m of G.co.mates.values()) if (m.on && m.room === id) dot(m.x / TS, m.y / TS - .8, m.eye); if (here && G.P) { dot(G.P.x / TS, G.P.y / TS - .8, '#fffbea', 8); dot(G.P.x / TS, G.P.y / TS - .8, '#5fe3d0', 6); } // you: ringed in white, so a friend in the same colour never looks like you if (!tiny && how === 2) names[here ? 'unshift' : 'push']([R.n, X + W / 2, Y, H, here]);
+  }
+  if (G.co) for (const m of G.co.mates.values()) if (m.on && m.room && ROOMS[m.room] && !ids.includes(m.room) && (world || (ROOMS[m.room].region || 'yard') === reg)) { const R = ROOMS[m.room], X = ox + R.at[0] * Z + m.x / TS * Z, Y = oy + R.at[1] * Z + m.y / TS * Z; g.fillStyle = m.eye; g.beginPath(); g.arc(X, Y, 5, 0, 7); g.fill(); } // a friend in a room you cannot see yet still shows
+  const used = []; g.textAlign = 'center'; const label = (n, x, y, h, here, col) => { const w = g.measureText(n).width / 2 + 3, X = clamp(x, w, c.width - w), at = [y - 3, y + h + 12, y - 17, y + h + 26, y - 31, y + h + 40, y - 45].find(Y => Y > 28 && Y < c.height - 3 && !used.some(u => Math.abs(u[0] - X) < u[2] + w && Math.abs(u[1] - Y) < 13)); if (!at) return; used.push([X, at, w]); g.fillStyle = col || (here ? '#efe4c6' : '#a79d8c'); g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = '#120f1a'; g.strokeText(n, X, at); g.fillText(n, X, at); };
+  if (world && Z < 2.2) { for (const a of AREAS) { const L = ids.filter(id => (ROOMS[id].region || 'yard') === a.id).map(id => ROOMS[id]); if (!L.length) continue; const x0 = Math.min(...L.map(R => R.at[0])), x1 = Math.max(...L.map(R => R.at[0] + R.size[0])), y0 = Math.min(...L.map(R => R.at[1])), y1 = Math.max(...L.map(R => R.at[1] + R.size[1])); label(a.n, ox + (x0 + x1) / 2 * Z, oy + y0 * Z, (y1 - y0) * Z, a.id === (G.room && G.room.d.region), a.id === (G.room && G.room.d.region) ? '#efe4c6' : '#c9b98f'); } }
+  else for (const [n, x, y, h, here] of names) label(n, x, y, h, here); // each name takes the nearest free place. The room you are in goes first
+}
+function wireMap(c, redraw) { // scroll to zoom, drag to pan
+  if (!c || c.wired) return; c.wired = 1; let drag = null; const k = () => c.width / c.getBoundingClientRect().width;
+  c.addEventListener('wheel', e => { e.preventDefault(); MAPV.k = clamp(MAPV.k * (e.deltaY < 0 ? 1.2 : 1 / 1.2), .3, 8); redraw(); }, { passive: false });
+  c.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, px: MAPV.px, py: MAPV.py }; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', e => { if (!drag || !MAPV.Z) return; MAPV.px = drag.px - (e.clientX - drag.x) * k() / MAPV.Z; MAPV.py = drag.py - (e.clientY - drag.y) * k() / MAPV.Z; redraw(); });
+  c.addEventListener('pointerup', () => { drag = null; });
+}
+const mapReset = () => { MAPV.k = 1; MAPV.px = MAPV.py = 0; MAPV.area = null; };
 
 // ===== ui/ui.js =====
 // ---------- every screen: menu, dialogue, shop, pause tabs, item cards, map ----------
@@ -2423,8 +3565,8 @@ const UI = {
   banner(t, sub = '', boss) { if (G.sim) return; const b = $('#banner'); b.className = ''; void b.offsetWidth; b.innerHTML = `<h1>${esc(t)}</h1><p>${esc(sub)}</p>`; b.className = 'go' + (boss ? ' boss' : ''); },
   // ---- item cards ----
   got(kind, it, id) { if (G.co) return G.co.found(kind, it, id); this.queue.push({ kind, it, id }); if (!this.open) setTimeout(() => { if (!this.open && this.queue.length) this.next(); }, G.sim ? 0 : 450); },
-  next() { const q = this.queue.shift(); if (!q) return; const { kind, it, id } = q, K = { bone: 'New bone for your ' + (kind === 'bone' ? SLOTS[it.slot].toLowerCase() : ''), charm: 'New charm', weapon: 'New weapon', ability: 'New ability', memory: 'A memory that is not yours', fragment: 'Soul Fragment', key: 'You found' }[kind], wearable = kind === 'bone' || kind === 'weapon' || (kind === 'charm' && CHARMS[id].cost <= notchesLeft());
-    this.show('got', `<div class="got ${kind}"><p class="kind">${K}</p><canvas class="px" data-icon="${kind}:${id || ''}" width="64" height="64"></canvas><h2>${esc(it.n)}</h2><p>${esc(it.d)}</p>${it.st ? this.stat(it.st) : ''}${kind === 'charm' ? `<p class="note">Takes ${it.cost} of your ${NOTCHES} charm notches</p>` : ''}${kind === 'ability' ? `<p class="how">${it.key === 'mend' ? 'Hold ' : ''}${kb(it.key)}${id === 'leap' || id === 'dash' ? ' in midair' : id === 'cling' ? ' on a wall' : id === 'breaker' ? ' with ' + kb('down') + ' in midair' : id === 'breath' ? ' with ' + kb('up') : ''}</p>` : ''}<div class="acts">${wearable ? btn('wear', kind === 'bone' ? 'Attach it now' : kind === 'charm' ? 'Wear it now' : 'Hold it now', 'pri', `data-kind="${kind}" data-id="${id}"`) + btn('close', 'Keep it for later') : btn('close', 'Continue', 'pri')}</div></div>`, 'soft'); this.icons(); },
+  next() { const q = this.queue.shift(); if (!q) return; const { kind, it, id } = q, K = { bone: 'New bone for your ' + (kind === 'bone' ? SLOTS[it.slot].toLowerCase() : ''), charm: 'New charm', weapon: 'New weapon', ability: 'New ability', memory: 'A memory that is not yours', fragment: 'Soul Fragment', key: 'You found', relic: 'A relic', trinket: 'A trinket for the Collector' }[kind], wearable = kind === 'bone' || kind === 'weapon' || (kind === 'charm' && CHARMS[id].cost <= notchesLeft());
+    this.show('got', `<div class="got ${kind}"><p class="kind">${K}</p><canvas class="px" data-icon="${kind}:${id || ''}" width="64" height="64"></canvas><h2>${esc(it.n)}</h2><p>${esc(it.d)}</p>${it.st ? this.stat(it.st) : ''}${kind === 'charm' ? `<p class="note">Takes ${it.cost} of your ${NOTCHES} charm notches</p>` : ''}${kind === 'ability' && (id === 'lung' || id === 'gale' || id === 'ember') ? `<p class="how">${id === 'lung' ? 'Hold ' + kb('down') + ' in deep water' : id === 'gale' ? 'Hold ' + kb('jump') + ' while you fall' : 'Nothing to press'}</p>` : ''}${kind === 'ability' && id !== 'lung' && id !== 'gale' && id !== 'ember' ? `<p class="how">${it.key === 'mend' ? 'Hold ' : ''}${kb(it.key)}${id === 'leap' || id === 'dash' ? ' in midair' : id === 'cling' ? ' on a wall' : id === 'breaker' ? ' with ' + kb('down') + ' in midair' : id === 'breath' ? ' with ' + kb('up') : ''}</p>` : ''}<div class="acts">${wearable ? btn('wear', kind === 'bone' ? 'Attach it now' : kind === 'charm' ? 'Wear it now' : 'Hold it now', 'pri', `data-kind="${kind}" data-id="${id}"`) + btn('close', 'Keep it for later') : btn('close', 'Continue', 'pri')}</div></div>`, 'soft'); this.icons(); },
   stat: st => `<p class="st">${statText(st).map(s => `<span class="${s.good ? 'up' : 'dn'}">${esc(s.t)}</span>`).join('')}</p>`,
   icons() { document.querySelectorAll('[data-icon]').forEach(c => { const [k, id] = c.dataset.icon.split(':'); drawIcon(c, k, id); }); },
   // ---- menu ----
@@ -2439,18 +3581,26 @@ const UI = {
   talk(id) { const n = NPCS[id], T = n.talk.find(t => t.when()); this.talking = { id, n, T, i: 0, at: 0, done: false }; if (n.shop) quietly(() => setFlag('met.' + id)); this.line(); },
   line() { const k = this.talking; k.at = 0; k.done = false; this.show('talk', `<div class="talk panel" data-a="talkNext"><canvas class="px" id="tface" width="72" height="72"></canvas><div><h3>${esc(k.n.n)}</h3><p id="tline"></p></div><small>${kb('use')}</small></div>`, 'low'); const c = $('#tface'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (!k.n.silent) { g.setTransform(2, 0, 0, 2, 0, 0); drawPerson(g, k.id, 16, 38, 0); } else c.hidden = true; },
   talkNext() { const k = this.talking; if (!k) return; if (!k.done) { k.at = 1e4; return; } if (++k.i < k.T.lines.length) return this.line(); this.talking = null; this.close(); G.save.npcs[k.id] = (G.save.npcs[k.id] || 0) + 1; setFlag('met.' + k.id);
-    if (k.T.then === 'gateQuest') { quest('gate', 1); } if (k.T.then === 'askBell') { quest('bell', 0); } if (k.T.then === 'forestQuest') quest('forest', 1); if (k.T.then === 'askJar') quest('jar', 0); if (k.T.then === 'giveJar') { setFlag('q.jar.done'); G.save.keys = G.save.keys.filter(q => q !== 'jar'); quest('jar', 2); award('charm', 'sap'); } if (k.T.then === 'seaQuest') quest('sea', 1); if (k.T.then === 'askPearl') quest('pearl', 0); if (k.T.then === 'givePearl') { setFlag('q.pearl.done'); G.save.keys = G.save.keys.filter(q => q !== 'pearl'); quest('pearl', 2); award('charm', 'tide'); } if (k.T.then === 'soulQuest') quest('soul', 1); if (k.T.then === 'askToy') quest('toy', 0); if (k.T.then === 'giveToy') { setFlag('q.toy.done'); G.save.keys = G.save.keys.filter(q => q !== 'toyCrown'); quest('toy', 2); award('charm', 'twin'); } if (k.T.then === 'frostQuest') quest('frost', 1); if (k.T.then === 'askLocket') quest('locket', 0); if (k.T.then === 'giveLocket') { setFlag('q.locket.done'); G.save.keys = G.save.keys.filter(q => q !== 'locket'); quest('locket', 2); award('charm', 'skate'); } if (k.T.then === 'ashQuest') quest('ash', 1); if (k.T.then === 'askWhistle') quest('whistle', 0); if (k.T.then === 'giveWhistle') { setFlag('q.whistle.done'); G.save.keys = G.save.keys.filter(q => q !== 'whistle'); quest('whistle', 2); award('charm', 'coal'); } if (k.T.then === 'giveBell') { setFlag('q.bell.done'); G.save.keys = G.save.keys.filter(q => q !== 'bell'); quest('bell', 2); award('charm', 'breath'); } store(); if (k.n.shop) { this.shopOf = k.id; this.shop(); } },
+    if (k.T.then === 'gateQuest') { quest('gate', 1); } if (k.T.then === 'hallowQuest') quest('hallow', homesLit()); if (k.T.then && k.T.then.startsWith('free:')) { setFlag('freed.' + k.T.then.slice(5)); UI.toast(`${k.n.n.split(',')[0]} sets off for Hallowmere`, '#d9c9a3'); } if (flag('met.sorrel') && homesLit()) quest('hallow', homesLit()); if (k.T.then === 'askBell') { quest('bell', 0); } if (k.T.then === 'forestQuest') quest('forest', 1); if (k.T.then === 'askJar') quest('jar', 0); if (k.T.then === 'giveJar') { setFlag('q.jar.done'); G.save.keys = G.save.keys.filter(q => q !== 'jar'); quest('jar', 2); award('charm', 'sap'); } if (k.T.then === 'seaQuest') quest('sea', 1); if (k.T.then === 'askPearl') quest('pearl', 0); if (k.T.then === 'givePearl') { setFlag('q.pearl.done'); G.save.keys = G.save.keys.filter(q => q !== 'pearl'); quest('pearl', 2); award('charm', 'tide'); } if (k.T.then === 'soulQuest') quest('soul', 1); if (k.T.then === 'askToy') quest('toy', 0); if (k.T.then === 'giveToy') { setFlag('q.toy.done'); G.save.keys = G.save.keys.filter(q => q !== 'toyCrown'); quest('toy', 2); award('charm', 'twin'); } if (k.T.then === 'frostQuest') quest('frost', 1); if (k.T.then === 'askLocket') quest('locket', 0); if (k.T.then === 'giveLocket') { setFlag('q.locket.done'); G.save.keys = G.save.keys.filter(q => q !== 'locket'); quest('locket', 2); award('charm', 'skate'); } if (k.T.then === 'ashQuest') quest('ash', 1); if (k.T.then === 'askWhistle') quest('whistle', 0); if (k.T.then === 'giveWhistle') { setFlag('q.whistle.done'); G.save.keys = G.save.keys.filter(q => q !== 'whistle'); quest('whistle', 2); award('charm', 'coal'); } if (k.T.then === 'giveBell') { setFlag('q.bell.done'); G.save.keys = G.save.keys.filter(q => q !== 'bell'); quest('bell', 2); award('charm', 'breath'); } store(); if (k.n.shop) { this.shopOf = k.id; this.shop(); } if (k.n.smith) this.smith(); if (k.n.collector) this.collector(); },
   altars: () => Object.keys(ROOMS).flatMap(k => ROOMS[k].things.filter(t => t[0] === 'altar' && flag('altar.' + t[3].id)).map(t => ({ id: t[3].id, n: ROOMS[k].n, reg: ROOMS[k].region || 'yard' }))),
   travel() { const L = this.altars(), at = G.save.player.altar, first = L.find(a => a.id !== at); this.show('travel', `<section class="panel"><header><h2>Travel to another altar</h2>${btn('close', 'Stay')}</header><div class="body">${Object.keys(REGIONS).filter(g => L.some(a => a.reg === g)).map(g => `<h3>${esc(REGIONS[g])}</h3><div class="list two">${L.filter(a => a.reg === g).map(a => `<div class="row ${a.id === at ? 'done' : ''}"><div><b>${esc(a.n)}</b></div>${a.id === at ? '<span class="note">You are here</span>' : btn('travel', 'Travel', 'sm', `data-id="${a.id}" ${a === first ? 'data-first' : ''}`)}</div>`).join('')}</div>`).join('')}<p class="note">You can travel to every altar where you have rested.</p></div></section>`); },
-  shop() { const s = G.save; const rows = SHOPS[this.shopOf].map(q => { const T = { bone: BONES, charm: CHARMS, key: KEYITEMS }[q.kind][q.id], own = { bone: s.bones, charm: s.charms, key: s.keys }[q.kind].includes(q.id), poor = s.player.shards < q.price; return `<div class="row ${own ? 'done' : ''}"><canvas class="px ic" data-icon="${q.kind}:${q.id}" width="64" height="64"></canvas><div><b>${esc(T.n)}</b><p>${esc(q.d || T.d)}</p>${T.st ? this.stat(T.st) : ''}</div>${own ? '<span class="note">Yours</span>' : btn('buy', `${q.price} shards`, poor ? 'sm' : 'pri sm', `data-id="${q.id}" ${poor ? 'disabled' : ''}`)}</div>`; }).join(''); this.show('shop', `<section class="panel"><header><h2>${esc(NPCS[this.shopOf].wares)}</h2><div><span class="purse">${s.player.shards} Bone Shards</span>${btn('close', 'Leave')}</div></header><div class="body"><div class="list">${rows}</div></div></section>`); this.icons(); },
+  shop() { const s = G.save; const rows = SHOPS[this.shopOf].map(q => { const T = { bone: BONES, charm: CHARMS, key: KEYITEMS, relic: RELICS }[q.kind][q.id], own = { bone: s.bones, charm: s.charms, key: s.keys, relic: s.relics }[q.kind].includes(q.id), poor = s.player.shards < q.price; return `<div class="row ${own ? 'done' : ''}"><canvas class="px ic" data-icon="${q.kind}:${q.id}" width="64" height="64"></canvas><div><b>${esc(T.n)}</b><p>${esc(q.d || T.d)}</p>${T.st ? this.stat(T.st) : ''}</div>${own ? '<span class="note">Yours</span>' : btn('buy', `${q.price} shards`, poor ? 'sm' : 'pri sm', `data-id="${q.id}" ${poor ? 'disabled' : ''}`)}</div>`; }).join(''); this.show('shop', `<section class="panel"><header><h2>${esc(NPCS[this.shopOf].wares)}</h2><div><span class="purse">${s.player.shards} Bone Shards</span>${btn('close', 'Leave')}</div></header><div class="body"><div class="list">${rows}</div></div></section>`); this.icons(); },
   // ---- pause and its tabs ----
-  pause(tab) { this.tab = tab || 'pause'; const T = [['pause', G.co ? 'Party' : 'Paused'], ['inv', 'Skeleton'], ['abil', 'Abilities'], ['map', 'Map'], ['journal', 'Journal'], ['set', 'Settings']]; const tabs = `<nav class="tabs">${T.map(([k, n]) => `<button class="tab ${k === this.tab ? 'on' : ''}" data-a="tab" data-t="${k}">${n}</button>`).join('')}</nav>`; this.show('pause', `<section class="panel wide">${tabs}<div class="body">${this['t_' + this.tab]()}</div></section>`, 'still'); this.icons(); if (this.tab === 'inv') this.doll(); if (this.tab === 'map') drawMap($('#bigmap')); if (this.tab === 'journal') this.beasts(); document.querySelector('.tab.on').focus(); },
+  pause(tab) { this.tab = tab || 'pause'; const T = [['pause', G.co ? 'Party' : 'Paused'], ['inv', 'Skeleton'], ['abil', 'Abilities'], ['rel', 'Relics'], ['map', 'Map'], ['journal', 'Journal'], ['set', 'Settings']]; const tabs = `<nav class="tabs">${T.map(([k, n]) => `<button class="tab ${k === this.tab ? 'on' : ''}" data-a="tab" data-t="${k}">${n}</button>`).join('')}</nav>`; this.show('pause', `<section class="panel wide">${tabs}<div class="body">${this['t_' + this.tab]()}</div></section>`, 'still'); this.icons(); if (this.tab === 'inv') this.doll(); if (this.tab === 'map') { const m = $('#bigmap'); drawMap(m); wireMap(m, () => drawMap(m)); const a = $('#maparea'); if (a) a.onchange = () => { MAPV.area = a.value; MAPV.px = MAPV.py = 0; MAPV.k = 1; UI.redraw(); }; const ch = $('#mapchests'); if (ch) ch.onchange = () => { MAPV.chests = ch.checked; drawMap(m); }; } if (this.tab === 'journal') this.beasts(); document.querySelector('.tab.on').focus(); },
   t_pause() { const s = G.save; return `<div class="center">${Object.entries(s.quests).filter(([k, v]) => QUESTS[k] && v < QUESTS[k].steps.length - 1).map(([k, v]) => `<p class="quote">${esc(QUESTS[k].steps[v])}</p>`).join('')}<div class="stack">${btn('close', 'Resume', 'pri')}${btn('quit', G.co ? 'Save and leave the party' : 'Save and return to the main menu')}</div>${G.co ? this.partyList() : ''}<p class="note">${mmss(s.played)} played, ${s.deaths} ${s.deaths === 1 ? 'death' : 'deaths'}. ${G.co ? 'The game goes on while this is open.' : 'You return to the last altar where you rested.'}</p></div>`; },
   t_inv() { const s = G.save, S = G.st, e = s.equipment; const slot = k => { const L = s.bones.filter(b => BONES[b].slot === k); return `<div class="slotrow"><b>${SLOTS[k]}</b><div class="picks"><button class="pick ${e[k] ? '' : 'on'}" data-a="own" data-s="${k}" title="Your own ${SLOTS[k].toLowerCase()}"><canvas class="px" data-icon="own:${k}" width="64" height="64"></canvas><span>Your own</span></button>${L.map(b => `<button class="pick ${e[k] === b ? 'on' : ''}" data-a="bone" data-id="${b}"><canvas class="px" data-icon="bone:${b}" width="64" height="64"></canvas><span>${esc(BONES[b].n)}</span>${this.stat(BONES[b].st).replace(/<\/?p[^>]*>/g, '')}</button>`).join('')}</div></div>`; };
-    return `<div class="inv"><div><canvas class="px" id="doll" width="64" height="60"></canvas><table class="stats">${[['Health', `${s.player.health} / ${S.hp}`], ['Soul Energy', `${Math.floor(s.player.soul)} / ${S.soul}`], ['Attack damage', S.dmg], ['Move speed', `${100 + S.spd}%`], ['Attack speed', `${Math.round(100 + S.asp)}%`], ['Soul from hits', `${100 + S.gain}%`], ['Bone Shards', s.player.shards]].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div><div><h3>Bones</h3>${Object.keys(SLOTS).map(slot).join('')}</div><div><h3>Weapon</h3><div class="picks">${s.weapons.map(w => `<button class="pick ${e.weapon === w ? 'on' : ''}" data-a="weapon" data-id="${w}"><canvas class="px" data-icon="weapon:${w}" width="64" height="64"></canvas><span>${esc(WEAPONS[w].n)}</span><small>${WEAPONS[w].dmg} damage, ${(1 / WEAPONS[w].rate).toFixed(1)} per second</small></button>`).join('')}</div><h3>Charms <small>${notchesLeft()} of ${NOTCHES} notches free</small></h3>${s.charms.length ? `<div class="list">${s.charms.map(c => { const on = s.worn.includes(c), no = !on && CHARMS[c].cost > notchesLeft(); return `<button class="row ${on ? 'on' : ''}" data-a="charm" data-id="${c}" ${no ? 'disabled' : ''}><canvas class="px ic" data-icon="charm:${c}" width="64" height="64"></canvas><div><b>${esc(CHARMS[c].n)}</b> <small>${CHARMS[c].cost} ${CHARMS[c].cost > 1 ? 'notches' : 'notch'}</small><p>${esc(CHARMS[c].d)}</p></div></button>`; }).join('')}</div>` : '<p class="note">None yet. Chests and people have them.</p>'}</div></div>`; },
+    return `<div class="inv"><div><canvas class="px" id="doll" width="64" height="60"></canvas><table class="stats">${[['Health', `${s.player.health} / ${S.hp}`], ['Soul Energy', `${Math.floor(s.player.soul)} / ${S.soul}`], ['Attack damage', S.dmg], ['Move speed', `${100 + S.spd}%`], ['Attack speed', `${Math.round(100 + S.asp)}%`], ['Soul from hits', `${100 + S.gain}%`], ['Bone Shards', s.player.shards]].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div><div><h3>Bones</h3>${Object.keys(SLOTS).map(slot).join('')}</div><div><h3>Weapon</h3><div class="picks">${s.weapons.map(w => `<button class="pick ${e.weapon === w ? 'on' : ''}" data-a="weapon" data-id="${w}"><canvas class="px" data-icon="weapon:${w}" width="64" height="64"></canvas><span>${esc(WEAPONS[w].n)}${s.wlv[w] ? ` +${s.wlv[w]}` : ''}</span><small>${sharper(w, s.wlv[w] || 0)} damage, ${(1 / WEAPONS[w].rate).toFixed(1)} per second</small></button>`).join('')}</div><h3>Charms <small>${notchesLeft()} of ${NOTCHES} notches free</small></h3>${s.charms.length ? `<div class="list">${s.charms.map(c => { const on = s.worn.includes(c), no = !on && CHARMS[c].cost > notchesLeft(); return `<button class="row ${on ? 'on' : ''}" data-a="charm" data-id="${c}" ${no ? 'disabled' : ''}><canvas class="px ic" data-icon="charm:${c}" width="64" height="64"></canvas><div><b>${esc(CHARMS[c].n)}</b> <small>${CHARMS[c].cost} ${CHARMS[c].cost > 1 ? 'notches' : 'notch'}</small><p>${esc(CHARMS[c].d)}</p></div></button>`; }).join('')}</div>` : '<p class="note">None yet. Chests and people have them.</p>'}</div></div>`; },
   doll() { const c = $('#doll'); if (!c) return; const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 64, 60); g.imageSmoothingEnabled = false; g.setTransform(2, 0, 0, 2, 0, 0); drawBones(g, 14, 28, 1, lookOf(G.save), restPose(performance.now() / 1000)); },
-  t_abil() { return `<div class="list two">${Object.entries(ABILITIES).map(([k, a]) => has(k) ? `<div class="row"><canvas class="px ic" data-icon="ability:${k}" width="64" height="64"></canvas><div><b>${a.n}</b> ${kb(a.key)}<p>${esc(a.d)}</p></div></div>` : `<div class="row unk"><div><b>Not found yet</b><p>Somewhere in ${{ dash: 'Hollowroot Forest', cling: 'the Sunken Kingdom', breaker: 'the Ashen Depths', breath: 'the Frozen Reliquary', shift: 'the Soul Cathedral' }[k] || 'the graveyard'}.</p></div></div>`).join('')}</div><h3>What your body already knows</h3><p class="keys">${kb('attack')} strike, held for a heavy blow. ${kb('up')} or, in midair, ${kb('down')} with ${kb('attack')} to strike up or down. A downward hit bounces you, even off spikes. ${kb('down')} with ${kb('jump')} drops through boards.</p>`; },
-  t_map() { return `<canvas id="bigmap" class="px" width="1136" height="400"></canvas><p class="legend"><i style="--c:#5fe3d0"></i>You <i style="--c:#ffc27a"></i>Altar <i style="--c:#ad78cc"></i>Person <i style="--c:#ff8b74"></i>Boss <i style="--c:#f0c457"></i>Locked door <i style="--c:#fffbea"></i>Your lost shards</p><p class="note">${G.save.keys.includes({ forest: 'rootMap', sea: 'seaMap', ash: 'ashMap', frost: 'frostMap', soul: 'soulMap' }[G.room && G.room.d.region] || 'map') ? 'Faint rooms are ones you have only heard about.' : 'You remember where you have been. Someone nearby may sell a map of the rest.'}</p>`; },
+  t_abil() { return `<div class="list two">${Object.entries(ABILITIES).map(([k, a]) => has(k) ? `<div class="row"><canvas class="px ic" data-icon="ability:${k}" width="64" height="64"></canvas><div><b>${a.n}</b> ${a.key ? kb(a.key) : ''}<p>${esc(a.d)}</p></div></div>` : `<div class="row unk"><div><b>Not found yet</b><p>Somewhere in ${{ dash: 'Hollowroot Forest', cling: 'the Sunken Kingdom', breaker: 'the Ashen Depths', breath: 'the Frozen Reliquary', shift: 'the Soul Cathedral', lung: 'the Tidewrack Docks', gale: 'the Galestep Heights', ember: 'the Slagfall Pits' }[k] || 'the graveyard'}.</p></div></div>`).join('')}</div><h3>What your body already knows</h3><p class="keys">${kb('attack')} strike, held for a heavy blow. ${kb('up')} or, in midair, ${kb('down')} with ${kb('attack')} to strike up or down. A downward hit bounces you, even off spikes. ${kb('down')} with ${kb('jump')} drops through boards.</p>`; },
+  t_rel() { const s = G.save, n = Object.keys(RELICS).length; return `<div class="cols"><div><h3>Relics <small>${s.relics.length} of ${n}. Always at work, no notch needed</small></h3>${s.relics.length ? `<div class="list">${s.relics.map(k => `<div class="row"><canvas class="px ic" data-icon="relic:${k}" width="64" height="64"></canvas><div><b>${esc(RELICS[k].n)}</b><p>${esc(RELICS[k].d)}</p>${RELICS[k].st ? this.stat(RELICS[k].st) : ''}</div></div>`).join('')}</div>` : '<p class="note">None yet. Two are hidden in every region, often where nobody looks.</p>'}</div><div><h3>Materials</h3><div class="list">${Object.entries(MATS).map(([k, m]) => `<div class="row"><canvas class="px ic" data-icon="mat:${k}" width="64" height="64"></canvas><div><b>${m.n} <small>${s.mats[k]}</small></b><p>${esc(m.d)}</p></div></div>`).join('')}</div><h3>Trinkets <small>the Collector buys these</small></h3>${s.trinkets.length ? `<div class="list">${s.trinkets.map(k => `<div class="row"><canvas class="px ic" data-icon="trinket:${k}" width="64" height="64"></canvas><div><b>${esc(TRINKETS[k].n)}</b> <small>${TRINKETS[k].price} shards</small><p>${esc(TRINKETS[k].d)}</p></div></div>`).join('')}</div>` : `<p class="note">${s.sold.length ? 'All sold.' : 'None yet.'} The Collector keeps a stall wherever there is an altar.</p>`}</div></div>`; },
+  smith() { const s = G.save, m = s.mats, wares = [['sling', 150], ['flail', 220]].filter(([w]) => !s.weapons.includes(w)), cost = c => `${c.shards} shards, ${c.dust} dust${c.ember ? `, ${c.ember} ${c.ember > 1 ? 'embers' : 'ember'}` : ''}`;
+    const rows = s.weapons.map(w => { const lv = s.wlv[w] || 0, c = UPGRADES[lv], can = c && s.player.shards >= c.shards && m.dust >= c.dust && m.ember >= c.ember; return `<div class="row"><canvas class="px ic" data-icon="weapon:${w}" width="64" height="64"></canvas><div><b>${esc(WEAPONS[w].n)}${lv ? ` +${lv}` : ''}</b><p>${sharper(w, lv)} damage${c ? `. Next: ${sharper(w, lv + 1)}` : ''}</p></div>${c ? btn('upgrade', cost(c), can ? 'pri sm' : 'sm', `data-id="${w}" ${can ? '' : 'disabled'}`) : '<span class="note">As sharp as it gets</span>'}</div>`; }).join('');
+    const buy = wares.map(([w, p]) => `<div class="row"><canvas class="px ic" data-icon="weapon:${w}" width="64" height="64"></canvas><div><b>${esc(WEAPONS[w].n)}</b><p>${esc(WEAPONS[w].d)}</p><p class="note">${WEAPONS[w].dmg} damage, ${(1 / WEAPONS[w].rate).toFixed(1)} per second</p></div>${btn('buyWeapon', `${p} shards`, s.player.shards >= p ? 'pri sm' : 'sm', `data-id="${w}" data-p="${p}" ${s.player.shards >= p ? '' : 'disabled'}`)}</div>`).join('');
+    this.show('smith', `<section class="panel"><header><h2>Hob's forge</h2><div><span class="purse">${s.player.shards} shards, ${m.dust} dust, ${m.ember} ${m.ember === 1 ? 'ember' : 'embers'}</span>${btn('close', 'Leave')}</div></header><div class="body"><h3>Sharpen</h3><div class="list">${rows}</div><div class="list"><div class="row"><canvas class="px ic" data-icon="mat:ember" width="64" height="64"></canvas><div><b>Make a Soul Ember</b><p>Hob presses ${DUST_PER_EMBER} Grave Dust into one ember.</p></div>${btn('forgeEmber', `${DUST_PER_EMBER} dust`, m.dust >= DUST_PER_EMBER ? 'sm' : 'sm', m.dust >= DUST_PER_EMBER ? '' : 'disabled')}</div></div>${m.moss || s.relics.includes(MOSS_RECIPE.relic) || flag('seen.moss') ? `<h3>Weave</h3><div class="list"><div class="row ${s.relics.includes(MOSS_RECIPE.relic) ? 'done' : ''}"><canvas class="px ic" data-icon="relic:${MOSS_RECIPE.relic}" width="64" height="64"></canvas><div><b>${esc(RELICS[MOSS_RECIPE.relic].n)}</b><p>${esc(RELICS[MOSS_RECIPE.relic].d)}</p>${this.stat(RELICS[MOSS_RECIPE.relic].st)}</div>${s.relics.includes(MOSS_RECIPE.relic) ? '<span class="note">Woven</span>' : btn('weave', `${MOSS_RECIPE.shards} shards, ${MOSS_RECIPE.moss} moss`, s.player.shards >= MOSS_RECIPE.shards && m.moss >= MOSS_RECIPE.moss ? 'pri sm' : 'sm', s.player.shards >= MOSS_RECIPE.shards && m.moss >= MOSS_RECIPE.moss ? '' : 'disabled')}</div></div>` : ''}${buy ? `<h3>For sale</h3><div class="list">${buy}</div>` : ''}</div></section>`); this.icons(); },
+  collector() { const s = G.save, L = s.trinkets; this.show('collector', `<section class="panel"><header><h2>Mister Penny's stall</h2><div><span class="purse">${s.player.shards} Bone Shards</span>${btn('close', 'Leave')}</div></header><div class="body">${s.mats.moss ? `<div class="list"><div class="row"><canvas class="px ic" data-icon="mat:moss" width="64" height="64"></canvas><div><b>Grotto Moss <small>(${s.mats.moss})</small></b><p>He pays ${MOSS_PRICE} shards a handful. He says it is for his pillow.</p></div>${btn('sellMoss', `Sell all for ${s.mats.moss * MOSS_PRICE}`, 'pri sm')}</div></div>` : ''}${L.length ? `<div class="list">${L.map(k => `<div class="row"><canvas class="px ic" data-icon="trinket:${k}" width="64" height="64"></canvas><div><b>${esc(TRINKETS[k].n)}</b><p>${esc(TRINKETS[k].d)}</p></div>${btn('sell', `Sell for ${TRINKETS[k].price}`, 'pri sm', `data-id="${k}"`)}</div>`).join('')}</div>` : '<p class="note">Nothing to sell yet. Small lost things hide all over the kingdom.</p>'}<p class="note">${s.sold.length} of ${Object.keys(TRINKETS).length} sold to him so far.</p></div></section>`); this.icons(); },
+  t_map() { const s = G.save, here = areaHere(), list = AREAS.filter(a => Object.keys(ROOMS).some(id => (ROOMS[id].region || 'yard') === a.id && showsAs(id)) || a.id === (G.room && G.room.d.region)), A = AREA[here];
+    const tip = MAPV.view === 'world' ? 'Scroll or use the + and − buttons to zoom, and drag to look around.' : !A.sketch ? (s.keys.includes(A.map) ? 'Faint rooms are ones you have only heard about.' : 'You remember where you have been. Someone nearby may sell a map of the rest.') : !mapOwned(A.id) ? `Rooms here go on a map only once you own it. ${A.src} sells it.` : s.hasQuill ? `Faint rooms are on the map but not yet walked. Your Quill sketches what you have seen whenever you rest${SET.mapSync ? ', and at once with Map sync on' : ''}.` : 'Faint rooms are on the map but not yet walked. Without a Quill, nothing you see is added.';
+    return `<div class="mapbar">${btn('mapView', MAPV.view === 'world' ? 'This area' : 'Whole world', 'sm')}${MAPV.view === 'area' ? `<select id="maparea" aria-label="Area">${list.map(a => `<option value="${a.id}" ${a.id === here ? 'selected' : ''}>${esc(a.n)}</option>`).join('')}</select>` : ''}${btn('mapZoom', '−', 'sm', 'data-id="-1" aria-label="Zoom out"')}${btn('mapZoom', '+', 'sm', 'data-id="1" aria-label="Zoom in"')}${btn('mapCenter', 'Center', 'sm')}${s.keys.includes('pinChests') ? `<label class="opt mini"><input type="checkbox" id="mapchests" ${MAPV.chests ? 'checked' : ''}> Chests</label>` : '<span class="note">Chest pins: Linnet sells them</span>'}${s.hasQuill ? '<span class="quill">Quill</span>' : ''}</div><canvas id="bigmap" class="px" width="1136" height="400"></canvas><p class="legend"><i class="you" style="--c:#5fe3d0"></i>You <i style="--c:#ffc27a"></i>Altar (ringed: you can travel there) <i style="--c:#ad78cc"></i>Person <i class="sq" style="--c:#ff9a52"></i>Forge <i class="sq" style="--c:#f0c457"></i>Stall <i class="sq" style="--c:#d9c9a3"></i>Chest <i class="sq" style="--c:#9fd0ff"></i>Lantern Stair <i style="--c:#ff8b74"></i>Boss <i style="--c:#f0c457"></i>Locked door <i style="--c:#9fd0ff"></i>Sealed until a later act <i style="--c:#fffbea"></i>Your lost shards${G.co ? ' <i style="--c:#a79d8c"></i>Friends, each in their own colour' : ''}</p><p class="note">${tip}</p>`; },
   t_journal() { const s = G.save; return `<div class="cols"><div><h3>Quests</h3>${Object.entries(s.quests).map(([k, v]) => QUESTS[k] ? `<div class="row ${v >= QUESTS[k].steps.length - 1 ? 'done' : ''}"><div><b>${QUESTS[k].n}</b><p>${esc(QUESTS[k].steps[clamp(v, 0, 9)])}</p></div></div>` : '').join('')}<h3>Memories <small>${s.memories.length} of ${Object.keys(MEMORIES).length}</small></h3>${s.memories.map(m => `<div class="row"><canvas class="px ic" data-icon="memory:${m}" width="64" height="64"></canvas><div><b>${MEMORIES[m].t}</b><p>${esc(MEMORIES[m].d)}</p></div></div>`).join('') || '<p class="note">None yet. They glow violet.</p>'}</div><div><h3>The dead <small>${Object.keys(FOES).filter(k => s.foes[k]).length} of ${Object.keys(FOES).length}</small></h3>${Object.entries(FOES).map(([k, f]) => s.foes[k] ? `<div class="row"><canvas class="px beast" data-foe="${k}" width="64" height="56"></canvas><div><b>${f.n}</b> <small>beaten ${s.foes[k]} ${s.foes[k] === 1 ? 'time' : 'times'}</small><p>${esc(f.d)}</p><p class="up">${esc(f.tip)}</p></div></div>` : '<div class="row unk"><div><b>Unknown</b><p>Defeat it to learn about it.</p></div></div>').join('')}</div></div>`; },
   beasts() { document.querySelectorAll('[data-foe]').forEach(c => { const g = c.getContext('2d'), f = makeFoe(c.dataset.foe, 0, 0); f.face = 1; f.age = 1; g.imageSmoothingEnabled = false; const k = f.boss ? 1 : 1.6; g.setTransform(k, 0, 0, k, 0, 0); drawFoe(g, f, 28 / k, 52 / k, 1); }); },
   t_set() { return settingsHtml(); },
@@ -2462,7 +3612,7 @@ const UI = {
       : `<p>Room code <b class="code">${esc(Net.code)}</b> ${btn('partyLink', partyLink() ? 'Copy invite link' : 'Copy code', 'sm', 'data-first')}</p><div class="list">${L.map(([id, n]) => `<div class="row"><div><b style="color:${SEATCOL[Net.seat(id)]}">${esc(n)}</b></div>${id === Net.lead.host ? '<span class="note">Leads</span>' : ''}</div>`).join('')}</div>${!on ? '' : Net.isHost ? `<div class="acts">${s ? btn('partyGo', `Continue <small>${slotLine(s)}</small>`, 'pri', 'data-first') : ''}${btn('partyNew', 'Start a new journey', s ? '' : 'pri')}</div>` : `<p>${going ? 'The journey is already going. You are being let in.' : `Waiting for ${esc(boss)} to start.`}</p>`}<p class="leave">${btn('partyLeave', 'Leave the room', 'sm')}</p>`;
     this.show('party', `<section class="panel"><header><h2>Play together</h2>${btn('partyBack', 'Back')}</header><div class="body"><p class="${Net.bad ? 'dn' : 'note'}" role="status">${esc(Net.note) || 'Two to four players, each on their own computer.'}</p>${body}<p class="note">A shared journey is kept apart from your own save slots. Everything you find counts for the whole party.</p></div></section>`); },
   settings() { this.show('settings', `<section class="panel"><header><h2>Settings</h2>${btn('menu', 'Back')}</header><div class="body">${settingsHtml()}</div></section>`); },
-  redraw() { const b = $('#screen .body'), y = b ? b.scrollTop : 0, k = this.open, a = document.activeElement, sel = a && a.dataset.a ? `[data-a="${a.dataset.a}"]` + ['id', 's', 'key', 'set'].filter(q => a.dataset[q]).map(q => `[data-${q}="${a.dataset[q]}"]`).join('') : null; if (k === 'pause') this.pause(this.tab); else if (k === 'settings') this.settings(); else if (k === 'shop') this.shop(); else if (k === 'party') this.party(); const n = $('#screen .body'); if (n) n.scrollTop = y; const f = sel && $('#screen ' + sel); if (f) f.focus({ preventScroll: true }); },
+  redraw() { const b = $('#screen .body'), y = b ? b.scrollTop : 0, k = this.open, a = document.activeElement, sel = a && a.dataset.a ? `[data-a="${a.dataset.a}"]` + ['id', 's', 'key', 'set'].filter(q => a.dataset[q]).map(q => `[data-${q}="${a.dataset[q]}"]`).join('') : null; if (k === 'pause') this.pause(this.tab); else if (k === 'settings') this.settings(); else if (k === 'shop') this.shop(); else if (k === 'smith') this.smith(); else if (k === 'collector') this.collector(); else if (k === 'party') this.party(); const n = $('#screen .body'); if (n) n.scrollTop = y; const f = sel && $('#screen ' + sel); if (f) f.focus({ preventScroll: true }); },
   ending() { Snd.music('end'); const s = G.save; this.show('ending', `<div class="got"><p class="kind">The end of the story</p><h2>One</h2><p>You put your hand on the Soulheart. It does not take anything. It counts, one last time, slowly, the way you count stairs in the dark. Then it reaches the number it has been waiting for.</p><p>It beats.</p><p>All over Elarion, small lights come on. In the abbey a pen is picked up, and at the bottom of a very long page somebody writes a name. It is a short name. It fits.</p><p class="note">${mmss(s.played)}, ${s.deaths} ${s.deaths === 1 ? 'death' : 'deaths'}, ${s.bones.length} of ${Object.keys(BONES).length} bones, ${s.charms.length} of ${Object.keys(CHARMS).length} charms, ${s.memories.length} of ${Object.keys(MEMORIES).length} memories</p><div class="acts">${btn('stay', 'Keep exploring', 'pri')}${btn('quit', 'Main menu')}</div></div>`, 'soft'); },
   tick(dt) { if (this.open === 'talk') { const k = this.talking, l = k.T.lines[k.i], b = Math.floor(k.at); k.at += dt * 52; const n = Math.min(l.length, Math.floor(k.at)); if (n > b && n % 3 === 0 && !k.n.silent && n < l.length) Snd.play('talk'); k.done = n >= l.length; const e = $('#tline'); if (e) { const t = l.slice(0, n); if (e.textContent !== t) e.textContent = t; } } if (this.open === 'pause' && this.tab === 'inv') this.doll(); }
 };
@@ -2470,15 +3620,18 @@ const quietly = f => { try { f(); } catch (e) { } };
 const slotLine = s => `${s.flags['end.soul'] ? 'The Soulheart is beating' : s.flags['boss.king'] ? 'Beat King Oswin' : s.rooms.vestibule ? 'In the Soul Cathedral' : s.flags['end.frost'] ? 'Reached the cathedral doors' : s.flags['boss.abbess'] ? 'Beat the Abbess of Names' : s.rooms.rimegate ? 'In the Frozen Reliquary' : s.flags['end.ash'] ? 'Reached the frosted door' : s.flags['boss.smith'] ? 'Beat the Last Smith' : s.rooms.kilngate ? 'In the Ashen Depths' : s.flags['boss.ringer'] ? 'Beat the Drowned Bellringer' : s.rooms.landing ? 'In the Sunken Kingdom' : s.flags['boss.briar'] ? 'Beat Old Briar' : s.rooms.rootgate ? 'In Hollowroot Forest' : s.done ? 'Reached the forest door' : has2(s, 'leap') ? 'Beat the Gravekeeper' : s.keys.includes('cryptKey') ? 'Carrying the Yard Key' : 'In the Forgotten Graveyard'}, ${mmss(s.played)}`, has2 = (s, a) => s.abilities.includes(a);
 function settingsHtml() {
   const R = (k, n) => `<label class="opt"><span>${n}</span><input type="range" min="0" max="1" step=".05" value="${SET[k]}" data-set="${k}"></label>`, C = (k, n, d) => `<label class="opt"><span>${n}${d ? `<small>${d}</small>` : ''}</span><input type="checkbox" data-set="${k}" ${SET[k] ? 'checked' : ''}></label>`;
-  return `<div class="cols"><div><h3>Sound</h3>${R('master', 'Everything')}${R('music', 'Music')}${R('sfx', 'Effects')}<h3>Picture</h3>${R('shake', 'Camera shake')}<label class="opt"><span>Picture size</span><select data-set="scale"><option value="1" ${SET.scale === 1 ? 'selected' : ''}>Fill the window</option><option value="2" ${SET.scale === 2 ? 'selected' : ''}>Exact pixels</option></select></label>${C('flashes', 'Full-strength flashes', 'Turn off to soften bright flashes')}${C('hud', 'Show health and Soul Energy')}<div class="opt"><span>Fullscreen</span>${btn('full', document.fullscreenElement ? 'Leave' : 'Enter', 'sm')}</div><h3>Help</h3>${C('assist', 'Gentle mode', 'Three more health, every hit takes only one, and spikes never hurt')}</div><div><h3>Keys</h3><div class="keysg">${Object.keys(KEYDEF).map(a => `<span>${KEYNAME[a]}</span>${btn('bind', In.bind === a ? 'Press a key' : esc(keyLabel(a)), 'sm' + (In.bind === a ? ' pri' : ''), `data-key="${a}"`)}`).join('')}</div>${btn('unbind', 'Reset keys', 'sm')}<p class="note">Arrow keys also move. The left mouse button attacks and the right one uses Soul Burst. A gamepad works too.</p></div></div>`;
+  return `<div class="cols"><div><h3>Sound</h3>${R('master', 'Everything')}${R('music', 'Music')}${R('sfx', 'Effects')}<h3>Picture</h3>${R('shake', 'Camera shake')}<label class="opt"><span>Picture size</span><select data-set="scale"><option value="1" ${SET.scale === 1 ? 'selected' : ''}>Fill the window</option><option value="2" ${SET.scale === 2 ? 'selected' : ''}>Exact pixels</option></select></label><label class="opt"><span>Camera<small>How far it pulls back in big rooms</small></span><select data-set="cam">${[[1, 'Close'], [2, 'Auto'], [3, 'Far']].map(([v, n]) => `<option value="${v}" ${SET.cam === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>${C('flashes', 'Full-strength flashes', 'Turn off to soften bright flashes')}${C('hud', 'Show health and Soul Energy')}<div class="opt"><span>Fullscreen</span>${btn('full', document.fullscreenElement ? 'Leave' : 'Enter', 'sm')}</div><h3>Map</h3>${C('mapSync', 'Map sync', 'With a Quill, rooms go onto your maps as you enter them, not only when you rest')}<h3>Help</h3>${C('assist', 'Gentle mode', 'Three more health, every hit takes only one, and spikes never hurt')}</div><div><h3>Keys</h3><div class="keysg">${Object.keys(KEYDEF).map(a => `<span>${KEYNAME[a]}</span>${btn('bind', In.bind === a ? 'Press a key' : esc(keyLabel(a)), 'sm' + (In.bind === a ? ' pri' : ''), `data-key="${a}"`)}`).join('')}</div>${btn('unbind', 'Reset keys', 'sm')}<p class="note">Arrow keys also move. The left mouse button attacks and the right one uses Soul Burst. A gamepad works too.</p></div></div>`;
 }
 function drawIcon(c, k, id) {
   const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 64, 64); g.imageSmoothingEnabled = false; const put = (s, z = 2, a = 0) => { g.save(); g.translate(32, 32); g.rotate(a); g.scale(z, z); g.drawImage(s, -Math.round(s.width / 2), -Math.round(s.height / 2)); g.restore(); };
   if (k === 'bone' || k === 'own') { const slot = k === 'own' ? id : BONES[id].slot, R = RAMP[k === 'own' ? 'bone' : BONES[id].ramp]; put(boneIcon(slot, k === 'own' ? 'bone' : BONES[id].ramp, k === 'bone' ? BONES[id].look : ''), slot === 'skull' ? 2 : 2.4); }
   else if (k === 'weapon') put(weaponSprite(id), 2, -.75); else if (k === 'charm') put(memo('ch' + id, () => { const p = new Paint(24, 26), R = RAMP[CHARMS[id].icon]; p.line(6, 0, 12, 6, RAMP.old[2]); p.line(18, 0, 12, 6, RAMP.old[2]); p.blob(12, 14, 8, 9, RAMP.old); p.blob(12, 14, 5.4, 6.4, R); if (id === 'fragile') p.line(12, 8, 10, 13, INK).line(10, 13, 14, 16, INK).line(14, 16, 12, 20, INK); if (id === 'magnet') { p.rect(9, 12, 2, 5, INK); p.rect(13, 12, 2, 5, INK); p.rect(9, 11, 6, 2, INK); } if (id === 'collector') p.blob(12, 14, 2, 3, [R[4]]); if (id === 'breath') { p.line(8, 14, 16, 14, R[4]); p.line(12, 9, 12, 19, R[4]); } return p.outline().done(); }), 2);
   else if (k === 'key') put(id === 'pearl' ? memo('pearli', () => { const p = new Paint(20, 20); p.blob(10, 10, 8, 8, RAMP.frost); p.blob(7, 7, 2, 2, ['#ffffff']); return p.outline().done(); }) : id === 'jar' ? memo('jari', () => { const p = new Paint(18, 22); p.rect(5, 2, 8, 3, RAMP.wood[3]); p.blob(9, 13, 6.5, 7.5, RAMP.spirit); for (const [a, b] of [[7, 11], [11, 14], [8, 16], [10, 9]]) p.rect(a, b, 2, 2, '#fff0a8'); return p.outline().done(); }) : ['map', 'rootMap', 'seaMap'].includes(id) ? memo('mapi', () => { const p = new Paint(26, 22); p.rect(3, 3, 20, 16, '#dccfae'); p.rect(3, 3, 20, 1, '#fffbea'); p.rect(9, 3, 1, 16, '#b3a583'); p.rect(16, 3, 1, 16, '#b3a583'); p.line(5, 14, 11, 8, RAMP.blood[2]); p.line(11, 8, 19, 12, RAMP.blood[2]); p.rect(18, 11, 3, 3, RAMP.blood[3]); return p.outline().done(); }) : id === 'bell' ? memo('belli', () => { const p = new Paint(20, 20); p.poly([[7, 4], [13, 4], [15, 13], [18, 16], [2, 16], [5, 13]], (a) => a < 8 ? RAMP.gold[4] : a < 12 ? RAMP.gold[3] : RAMP.gold[2]); p.blob(10, 17, 2, 2, RAMP.gold); return p.outline().done(); }) : memo('keyi', () => { const p = new Paint(24, 13); p.blob(6, 6.5, 5, 5, RAMP.gold); p.blob(6, 6.5, 2, 2, [INK]); p.rect(10, 6, 11, 2, RAMP.gold[3]); p.rect(16, 8, 2, 3, RAMP.gold[2]); p.rect(20, 8, 1, 4, RAMP.gold[2]); return p.outline().done(); }), 2.4);
+  else if (k === 'relic') put(memo('rel' + id, () => { const p = new Paint(24, 26), R = RAMP[RELICS[id].icon], q = Object.keys(RELICS).indexOf(id); p.line(12, 0, 12, 5, RAMP.old[2]); p.blob(12, 6, 2, 2, RAMP.gold); if (q % 3 === 0) p.poly([[12, 7], [21, 15], [12, 25], [3, 15]], (x, y) => R[clamp(4 - Math.floor((x + y) / 10), 1, 4)]); else if (q % 3 === 1) p.blob(12, 16, 8, 8, R); else p.poly([[5, 8], [19, 8], [17, 24], [7, 24]], (x, y) => R[clamp(4 - Math.floor(y / 6), 1, 4)]); p.blob(10, 13, 2, 2, [R[4]]); p.px(12 + (q % 4) - 2, 18, INK); return p.outline().done(); }), 2);
+  else if (k === 'trinket') put(memo('tr' + id, () => { const p = new Paint(20, 20), R = RAMP[TRINKETS[id].icon], q = Object.keys(TRINKETS).indexOf(id); if (q % 2) p.blob(10, 10, 7, 7, R); else p.rect(3, 5, 14, 10, R[3]); p.rect(5, 7, 4, 2, R[4]); p.px(12, 12, INK); return p.outline().done(); }), 2);
+  else if (k === 'mat') put(memo('mat' + id, () => { const p = new Paint(22, 20); if (id === 'ember') { p.blob(11, 11, 7, 8, RAMP.dragon); p.blob(11, 12, 4, 5, ['#ffe0a8']); p.blob(11, 13, 2, 2, ['#ffffff']); } else if (id === 'moss') { p.blob(11, 14, 9, 5, RAMP.leaf); p.blob(8, 10, 4, 3, RAMP.leaf); p.blob(14, 10, 3, 3, RAMP.leaf); p.rect(10, 9, 2, 2, ['#d8f08a']); } else { p.blob(11, 15, 9, 4, RAMP.old); p.blob(9, 12, 5, 3, RAMP.old); p.blob(13, 11, 3, 2, RAMP.bone); } return p.outline().done(); }), 2);
   else if (k === 'memory' || k === 'fragment') { const R = k === 'memory' ? RAMP.curse : RAMP.spirit; put(memo('gem' + k, () => { const p = new Paint(20, 22); p.poly([[10, 1], [18, 8], [13, 21], [6, 20], [2, 8]], (a, b) => R[clamp(5 - Math.floor((a + b) / 8), 1, 4)]); return p.outline().done(); }), 2.4); }
-  else if (k === 'ability') { g.fillStyle = '#174352'; g.beginPath(); g.arc(32, 32, 28, 0, 7); g.fill(); g.strokeStyle = '#5fe3d0'; g.lineWidth = 3; g.stroke(); g.save(); g.scale(2, 2); const q = restPose(0); if (id === 'leap') { q.l1 = .7; q.k1 = 1.2; q.l2 = -.5; q.a2 = 2.5; q.b2 = 2.6; g.fillStyle = '#83dccb'; g.fillRect(9, 26, 14, 1); g.fillRect(12, 28, 8, 1); drawBones(g, 15, 24, 1, PLAIN, q); } else if (id === 'dash') { g.fillStyle = '#ad78cc'; for (const [x, y, w] of [[3, 14, 9], [5, 18, 7], [2, 22, 8]]) g.fillRect(x, y, w, 1); q.lean = 1.1; q.hx = 2; q.l1 = -1.3; q.l2 = -1.1; q.a1 = q.a2 = -1.3; q.b1 = q.b2 = -1.4; q.eye = '#dfb6ee'; drawBones(g, 17, 24, 1, { ...PLAIN, weapon: null }, q); } else if (id === 'cling') { g.fillStyle = '#718096'; g.fillRect(21, 4, 4, 24); q.a1 = 2.1; q.b1 = 2.5; q.a2 = 1.7; q.b2 = 2.2; q.l1 = 1.1; q.k1 = 1.4; q.l2 = .5; drawBones(g, 14, 24, 1, { ...PLAIN, weapon: null }, q); } else if (id === 'shift') { q.a1 = 1.2; q.a2 = -1.2; q.eye = '#c08bff'; drawBones(g, 17, 26, 1, { ...PLAIN, weapon: null }, q, .4); q.eye = '#f0c457'; drawBones(g, 11, 26, 1, { ...PLAIN, weapon: null }, q); } else if (id === 'breath') { q.jaw = 1; q.lean = .5; q.a1 = .2; q.b1 = .4; q.eye = '#dfb6ee'; for (const [x, y, w, h, col] of [[17, 14, 5, 3, '#ad78cc'], [21, 11, 6, 8, '#7a479f'], [25, 9, 4, 12, '#4b2a69']]) { g.fillStyle = col; g.fillRect(x, y, w, h); } drawBones(g, 11, 25, 1, { ...PLAIN, weapon: null }, q); } else if (id === 'breaker') { g.fillStyle = '#ff9f5a'; for (const [x, y, w] of [[8, 27, 16], [5, 24, 3], [24, 24, 3], [3, 20, 2], [27, 20, 2]]) g.fillRect(x, y, w, 2); q.l1 = .5; q.l2 = -.4; q.a1 = q.a2 = 2.9; q.b1 = q.b2 = 3; q.eye = '#ffd9a0'; drawBones(g, 16, 24, 1, { ...PLAIN, weapon: null }, q); } else if (id === 'tumble') { q.sit = 1; q.l1 = q.l2 = 1.9; q.k1 = q.k2 = 2; q.spin = 1.1; drawBones(g, 16, 24, 1, { ...PLAIN, weapon: null }, q); } else if (id === 'mend') { q.sit = .6; q.l1 = 1.2; q.l2 = 1; q.shut = true; q.a1 = q.a2 = 1.9; q.b1 = q.b2 = 2.8; drawBones(g, 15, 26, 1, { ...PLAIN, weapon: null }, q); } else { g.strokeStyle = '#d9fff0'; for (const r of [5, 8.5, 12]) { g.lineWidth = 1.4; g.beginPath(); g.arc(16, 16, r, 0, 7); g.stroke(); } } g.restore(); }
+  else if (k === 'ability') { g.fillStyle = '#174352'; g.beginPath(); g.arc(32, 32, 28, 0, 7); g.fill(); g.strokeStyle = '#5fe3d0'; g.lineWidth = 3; g.stroke(); g.save(); g.scale(2, 2); const q = restPose(0); if (id === 'leap') { q.l1 = .7; q.k1 = 1.2; q.l2 = -.5; q.a2 = 2.5; q.b2 = 2.6; g.fillStyle = '#83dccb'; g.fillRect(9, 26, 14, 1); g.fillRect(12, 28, 8, 1); drawBones(g, 15, 24, 1, PLAIN, q); } else if (id === 'dash') { g.fillStyle = '#ad78cc'; for (const [x, y, w] of [[3, 14, 9], [5, 18, 7], [2, 22, 8]]) g.fillRect(x, y, w, 1); q.lean = 1.1; q.hx = 2; q.l1 = -1.3; q.l2 = -1.1; q.a1 = q.a2 = -1.3; q.b1 = q.b2 = -1.4; q.eye = '#dfb6ee'; drawBones(g, 17, 24, 1, { ...PLAIN, weapon: null }, q); } else if (id === 'cling') { g.fillStyle = '#718096'; g.fillRect(21, 4, 4, 24); q.a1 = 2.1; q.b1 = 2.5; q.a2 = 1.7; q.b2 = 2.2; q.l1 = 1.1; q.k1 = 1.4; q.l2 = .5; drawBones(g, 14, 24, 1, { ...PLAIN, weapon: null }, q); } else if (id === 'shift') { q.a1 = 1.2; q.a2 = -1.2; q.eye = '#c08bff'; drawBones(g, 17, 26, 1, { ...PLAIN, weapon: null }, q, .4); q.eye = '#f0c457'; drawBones(g, 11, 26, 1, { ...PLAIN, weapon: null }, q); } else if (id === 'breath') { q.jaw = 1; q.lean = .5; q.a1 = .2; q.b1 = .4; q.eye = '#dfb6ee'; for (const [x, y, w, h, col] of [[17, 14, 5, 3, '#ad78cc'], [21, 11, 6, 8, '#7a479f'], [25, 9, 4, 12, '#4b2a69']]) { g.fillStyle = col; g.fillRect(x, y, w, h); } drawBones(g, 11, 25, 1, { ...PLAIN, weapon: null }, q); } else if (id === 'breaker') { g.fillStyle = '#ff9f5a'; for (const [x, y, w] of [[8, 27, 16], [5, 24, 3], [24, 24, 3], [3, 20, 2], [27, 20, 2]]) g.fillRect(x, y, w, 2); q.l1 = .5; q.l2 = -.4; q.a1 = q.a2 = 2.9; q.b1 = q.b2 = 3; q.eye = '#ffd9a0'; drawBones(g, 16, 24, 1, { ...PLAIN, weapon: null }, q); } else if (id === 'tumble') { q.sit = 1; q.l1 = q.l2 = 1.9; q.k1 = q.k2 = 2; q.spin = 1.1; drawBones(g, 16, 24, 1, { ...PLAIN, weapon: null }, q); } else if (id === 'mend') { q.sit = .6; q.l1 = 1.2; q.l2 = 1; q.shut = true; q.a1 = q.a2 = 1.9; q.b1 = q.b2 = 2.8; drawBones(g, 15, 26, 1, { ...PLAIN, weapon: null }, q); } else if (id === 'lung') { g.fillStyle = '#1d5d78'; g.fillRect(4, 18, 24, 10); q.lean = .6; q.tilt = .3; q.l1 = -.6; q.l2 = -.9; q.a1 = q.a2 = -2.6; q.b1 = q.b2 = -2.9; drawBones(g, 16, 25, 1, { ...PLAIN, weapon: null }, q); g.fillStyle = '#bdf1ff'; for (const [x, y, r] of [[22, 13, 2], [25, 8, 1.5], [21, 5, 1]]) g.fillRect(x - r, y - r, r * 2, r * 2); } else if (id === 'gale') { q.a1 = q.a2 = 2.75; q.b1 = q.b2 = 2.95; q.l1 = .5; q.l2 = -.3; q.k1 = q.k2 = .6; q.cloak = 1; drawBones(g, 16, 27, 1, { ...PLAIN, weapon: null }, q); g.fillStyle = '#e6f4ff'; for (const [x, y] of [[6, 22], [26, 18], [8, 12]]) g.fillRect(x, y, 1, 4); } else if (id === 'ember') { g.fillStyle = '#3a2420'; g.fillRect(3, 26, 26, 3); g.fillStyle = '#ff8a3c'; for (const x of [5, 11, 18, 24]) g.fillRect(x, 27, 3, 1); drawBones(g, 16, 26, 1, { ...PLAIN, weapon: null }, q); g.fillStyle = '#ffd08a'; g.fillRect(13, 25, 2, 1); g.fillRect(18, 25, 2, 1); } else { g.strokeStyle = '#d9fff0'; for (const r of [5, 8.5, 12]) { g.lineWidth = 1.4; g.beginPath(); g.arc(16, 16, r, 0, 7); g.stroke(); } } g.restore(); }
 }
 const boneIcon = (slot, ramp, look) => slot === 'skull' ? headSprite(17, 16, ramp, look || '') : memo('bi' + slot + ramp, () => { const p = new Paint(24, 24), R = RAMP[ramp]; if (slot === 'arms') { p.bone(5, 5, 12, 11, 2.2, R); p.bone(13, 12, 18, 19, 2, R); } if (slot === 'legs') { p.bone(9, 3, 9, 11, 2.2, R); p.bone(9, 13, 10, 19, 2, R); p.cap(9, 21, 16, 21, 1.6, R); } if (slot === 'spine') for (let i = 0; i < 5; i++) { p.blob(12 + Math.sin(i) * 1.2, 4 + i * 4, 3.4, 1.9, R); p.px(7, 4 + i * 4, R[2]); p.px(17, 4 + i * 4, R[2]); } if (slot === 'ribs') { p.rect(11, 3, 2, 18, R[3]); for (let i = 0; i < 4; i++) { const w = 9 - Math.abs(i - 1) * 1.4; p.line(12, 5 + i * 4, 12 - w, 7 + i * 4, R[4]); p.line(12, 5 + i * 4, 12 + w, 7 + i * 4, R[2]); p.line(12 - w, 7 + i * 4, 12 - w + 2, 9 + i * 4, R[3]); p.line(12 + w, 7 + i * 4, 12 + w - 2, 9 + i * 4, R[1]); } } if (slot === 'hands') { p.blob(12, 15, 5, 4.6, R); for (const [a, b] of [[6, 7], [10, 4], [14, 4], [18, 7]]) p.cap(12 + (a - 12) * .5, 12, a, b, 1.3, R); p.cap(8, 16, 4, 14, 1.3, R); } return p.outline().done(); });
 // ---- what buttons do ----
@@ -2496,7 +3649,7 @@ const DO = {
   fileIn: d => { const f = document.createElement('input'); f.type = 'file'; f.accept = '.bonesoul,.txt,text/plain'; f.onchange = () => { const x = f.files[0]; if (!x) return; if (x.size > 2e6) return ioSay('That file is too big to be a Bonesoul journey.', true); x.text().then(t => { importSlot(sid(d.i), t); kept(d.i, 'Loaded from the file.'); }).catch(() => ioSay('That file is not a Bonesoul journey.', true)); }; f.click(); },
   sendIn: d => { io(`<h3>Receive into ${slotName(d.i)}</h3><p>On the computer that has the journey, choose Move, then Send to another computer. Type the code it shows:</p><div class="acts"><input id="takecode" maxlength="8" placeholder="Code" autocapitalize="characters" autocomplete="off">${btn('takeGo', 'Receive', 'pri', `data-i="${d.i}"`)}</div>`); $('#takecode').focus(); },
   takeGo: d => Send.take($('#takecode').value, t => importSlot(sid(d.i), t), { wait: 'Waiting for the other computer', say: ioSay, done: () => kept(d.i, 'Received.') }),
-  introNext: () => UI.intro(UI.introI + 1), introSkip: () => UI.intro(INTRO.length), close: () => UI.close(), stay: () => { UI.close(); Snd.music(songOf(G.room)); }, talkNext: () => UI.talkNext(), tab: d => UI.pause(d.t), quit: () => { store(); if (G.co) Net.leave(); else UI.menu(); },
+  introNext: () => UI.intro(UI.introI + 1), introSkip: () => UI.intro(INTRO.length), close: () => UI.close(), stay: () => { UI.close(); Snd.music(songOf(G.room)); }, talkNext: () => UI.talkNext(), tab: d => { if (d.t === 'map') mapReset(); UI.pause(d.t); }, mapView: () => { MAPV.view = MAPV.view === 'world' ? 'area' : 'world'; MAPV.k = 1; MAPV.px = MAPV.py = 0; UI.redraw(); }, mapZoom: d => { MAPV.k = Math.min(8, Math.max(.3, MAPV.k * (+d.id > 0 ? 1.25 : .8))); drawMap($('#bigmap')); }, mapCenter: () => { MAPV.k = 1; MAPV.px = MAPV.py = 0; drawMap($('#bigmap')); }, quit: () => { store(); if (G.co) Net.leave(); else UI.menu(); },
   party: () => { Net.note = ''; UI.party(); }, partyBack: () => { Net.leave(); UI.menu(); }, partyMake: () => Net.enter(randomId(5), true, Co.hello), partyLeave: () => Net.leave('You left the room'), partyNew: d => { if (partySave() && !armed(d, 'Sure? This replaces the last one')) return; Co.lead(false); }, partyGo: () => Co.lead(true),
   partyJoin: () => { const c = cleanCode($('#pcode').value); if (c.length < 3) { Net.say('Type the code your friend sent you', true); return; } Net.enter(c, false, Co.hello); },
   partyLink: d => { const t = partyLink() || Net.code, done = () => { d.el.textContent = 'Copied'; }; Promise.resolve(navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(done, () => { prompt('Copy this and send it to your friends', t); }); },
@@ -2504,7 +3657,13 @@ const DO = {
   goTo: d => { UI.close(); if (!Co.goTo(d.id)) Snd.play('no'); },
   wear: d => { if (d.kind === 'bone') { if (G.save.equipment[BONES[d.id].slot] !== d.id) equipBone(d.id); } else if (d.kind === 'weapon') { G.save.equipment.weapon = d.id; refresh(); store(); } else if (!G.save.worn.includes(d.id)) wearCharm(d.id); Snd.play('forge'); UI.close(); },
   bone: d => { equipBone(d.id); Snd.play('bone'); UI.redraw(); }, own: d => { delete G.save.equipment[d.s]; refresh(); store(); Snd.play('bone'); UI.redraw(); }, weapon: d => { G.save.equipment.weapon = d.id; refresh(); store(); Snd.play('forge'); UI.redraw(); }, charm: d => { if (!wearCharm(d.id)) Snd.play('no'); else Snd.play('clink'); UI.redraw(); },
-  buy: d => { const q = SHOPS[UI.shopOf].find(s => s.id === d.id), s = G.save; if (s.player.shards < q.price || { bone: s.bones, charm: s.charms, key: s.keys }[q.kind].includes(q.id)) return; s.player.shards -= q.price; award(q.kind, q.id, true); Snd.play('buy'); UI.toast((q.n || { bone: BONES, charm: CHARMS }[q.kind][q.id].n) + ' is yours', '#f0c457'); UI.redraw(); },
+  upgrade: d => { const s = G.save, lv = s.wlv[d.id] || 0, c = UPGRADES[lv]; if (!c || !s.weapons.includes(d.id) || s.player.shards < c.shards || s.mats.dust < c.dust || s.mats.ember < c.ember) return; s.player.shards -= c.shards; s.mats.dust -= c.dust; s.mats.ember -= c.ember; s.wlv[d.id] = lv + 1; refresh(); store(); Snd.play('forge'); Snd.play('legend'); UI.toast(`${WEAPONS[d.id].n} +${lv + 1}`, '#ffb45e'); UI.redraw(); },
+  forgeEmber: () => { const m = G.save.mats; if (m.dust < DUST_PER_EMBER) return; m.dust -= DUST_PER_EMBER; m.ember++; store(); Snd.play('forge'); UI.toast('One Soul Ember', '#ffb45e'); UI.redraw(); },
+  buyWeapon: d => { const s = G.save, p = +d.p; if (!['sling', 'flail'].includes(d.id) || s.weapons.includes(d.id) || s.player.shards < p) return; s.player.shards -= p; award('weapon', d.id, true); Snd.play('buy'); UI.toast(`${WEAPONS[d.id].n} is yours`, '#f0c457'); UI.redraw(); },
+  weave: () => { const s = G.save, R = MOSS_RECIPE; if (s.relics.includes(R.relic) || s.player.shards < R.shards || s.mats.moss < R.moss) return; s.player.shards -= R.shards; s.mats.moss -= R.moss; Snd.play('forge'); award('relic', R.relic); },
+  sellMoss: () => { const s = G.save, n = s.mats.moss; if (!n) return; s.mats.moss = 0; s.player.shards += n * MOSS_PRICE; store(); Snd.play('buy'); UI.toast(`${n * MOSS_PRICE} Bone Shards`, '#f0c457'); UI.redraw(); },
+  sell: d => { const s = G.save, i = s.trinkets.indexOf(d.id); if (i < 0) return; s.trinkets.splice(i, 1); s.sold.push(d.id); s.player.shards += TRINKETS[d.id].price; store(); Snd.play('buy'); UI.toast(`${TRINKETS[d.id].price} Bone Shards`, '#f0c457'); UI.redraw(); },
+  buy: d => { const q = SHOPS[UI.shopOf].find(s => s.id === d.id), s = G.save; if (s.player.shards < q.price || { bone: s.bones, charm: s.charms, key: s.keys, relic: s.relics }[q.kind].includes(q.id)) return; s.player.shards -= q.price; award(q.kind, q.id, true); Snd.play('buy'); UI.toast((q.n || { bone: BONES, charm: CHARMS, relic: RELICS }[q.kind][q.id].n) + ' is yours', '#f0c457'); UI.redraw(); },
   bind: d => { In.bind = d.key; UI.redraw(); }, unbind: () => { SET.keys = {}; storeSettings(); UI.redraw(); }, full: () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); Promise.resolve(p).then(() => UI.redraw(), () => { }); }
 };
 // moving journeys: d.i is a slot number, or 'coop' for the shared journey
@@ -2569,11 +3728,11 @@ function fit() { const w = innerWidth, h = innerHeight; let k = Math.min(w / VW,
 let lastT = 0, acc = 0;
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (now - lastT) / 1000 || 0); lastT = now; pollPad(); Snd.tick(); UI.tick(dt);
-  if (G.mode === 'play' && !G.sim) { if (!UI.open || G.co) { acc += dt; let n = 0; while (acc >= TICK && n++ < 6) { tick(TICK); endTick(); acc -= TICK; if (G.mode !== 'play') return; if (UI.open && !G.co) { acc = 0; break; } } if (n > 6) acc = 0; } render(UI.open && !G.co ? 1 : acc / TICK, dt); hud(dt); } else if (!G.sim) { endTick(); paintMenu(Scene.c, dt); }
+  if (G.mode === 'play' && !G.sim) { if (!UI.open || G.co) { acc += dt; let n = 0; while (acc >= TICK && n++ < 6) { tick(TICK); endTick(); acc -= TICK; if (G.mode !== 'play') return; if (UI.open && !G.co) { acc = 0; break; } } if (n > 6) acc = 0; } render(UI.open && !G.co ? 1 : acc / TICK, dt); hud(dt); } else if (!G.sim) { endTick(); G.vw = VW; G.vh = VH; G.zoom = 1; viewSize(VW, VH); paintMenu(Scene.c, dt); }
 }
 addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.mode === 'play' && G.save) { store(); if (!G.co && !UI.open && !G.P.dead) UI.pause('pause'); } if (Snd.ctx) Snd.ctx.suspend(); } else if (Snd.ctx) Snd.ctx.resume(); });
 addEventListener('pagehide', () => { if (G.mode === 'play') store(); }); addEventListener('pointerdown', () => Snd.wake());
 loadSettings(); fit(); initScene(cv); wireUI(); UI.menu(); bootParty(); requestAnimationFrame(frame);
 
-if (/[?&]dev\b/.test(location.search)) window.BONE = { G, SET, UI, Snd, FX, ROOMS, MOVE, In, tick, endTick, enterRoom, beginPlay, freshSave, repair, buildRoom, newPlayer, updPlayer, award, setFlag, flag, loadSlot, store, refresh, makeFoe, hurtFoe, Scene, render, keyOf, isDown, KEYDEF, DO, drawHero, drawFoe, hurtPlayer, strike, useProp, exportSlot, importSlot, stats, equipBone, wearCharm, notchesLeft, moveBody, Net, Co };
+if (/[?&]dev\b/.test(location.search)) window.BONE = { G, SET, UI, Snd, FX, ROOMS, MOVE, In, tick, endTick, enterRoom, beginPlay, freshSave, repair, buildRoom, newPlayer, updPlayer, award, setFlag, flag, loadSlot, store, refresh, makeFoe, hurtFoe, Scene, render, keyOf, isDown, KEYDEF, DO, drawHero, drawFoe, hurtPlayer, strike, useProp, exportSlot, importSlot, stats, equipBone, wearCharm, notchesLeft, moveBody, Net, Co, sketch, syncWorld, actNow, MAPV, drawMap, showsAs, setZoom, zoomGoal, setDoors, AREAS, hitProp, nodeBox, viewSize, HOMES, ride, stairSpot, grips, travel, NPCS, SHOPS };
 })();

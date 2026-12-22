@@ -8,7 +8,7 @@ import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
 import { keyLabel } from '../core/input.js';
 import { ROOMS } from '../data/rooms.js';
-import { BONES, CHARMS, WEAPONS, ABILITIES, MEMORIES, KEYITEMS, QUESTS, FOES, SLOTS } from '../data/items.js';
+import { BONES, CHARMS, WEAPONS, ABILITIES, MEMORIES, KEYITEMS, QUESTS, FOES, SLOTS, RELICS, TRINKETS } from '../data/items.js';
 import { setDoors, breakCrack, boxHits, onSpikes, moveBody } from '../world/tiles.js';
 import { makeFoe } from '../enemies/foes.js';
 import { wakeShow, BOSSES } from '../enemies/gravekeeper.js';
@@ -56,11 +56,11 @@ export const Co = {
   // ---------- sending ----------
   push(e) { if (!this.here().length) return; if (this.ev.length < 90 || e[0] !== 'f') this.ev.push(e); },
   threw(k, a) { const id = Net.me.slice(0, 6) + (++this.shotId); this.push(['shot', k, a.map(r1), id]); return id; },
-  hit(f, dmg, o) { this.tell('hit', f.key, dmg, bits(o.dir > 0, o.dir < 0, o.down, o.up, o.heavy, o.breaks), r1(G.P.x)); },
+  hit(f, dmg, o) { this.tell('hit', f.key, dmg, bits(o.dir > 0, o.dir < 0, o.down, o.up, o.heavy, o.breaks, o.node), r1(G.P.x)); },
   spot: () => Net.seat(Net.me) * 9, still() { for (const m of Co.mates.values()) { m.px = m.x; m.py = m.y; } },
   tell(k, ...a) { Net.send('ev', [k, G.room.id, ...a]); },
-  pose() { const P = G.P; return [P.x, P.y, P.vx, P.vy, P.face, bits(P.ground, P.full, P.combo, P.inv > 0, P.look > 0, P.look < 0, P.fear > .5, P.dash > 0, P.cling, P.slam > 0, P.blow > 0, P.shift), P.roll, P.sit, P.mend, P.charge, P.hurt, P.joy, P.dead, P.atk ? P.atk.t : -1, P.atk ? DIRS.indexOf(P.atk.dir) : 0, P.squash, P.walk, Math.max(0, G.save.player.health), G.st.hp, P.safe.x, P.safe.y].map(r1); },
-  snapshot() { return { f: G.foes.map(f => [f.key, ...FOEKEYS.map(k => r1(f[k] ?? null))]), d: [...G.room.fight], m: G.movers.map(m => [r1(m.x), m.vx]) }; },
+  pose() { const P = G.P; return [P.x, P.y, P.vx, P.vy, P.face, bits(P.ground, P.full, P.combo, P.inv > 0, P.look > 0, P.look < 0, P.fear > .5, P.dash > 0, P.cling, P.slam > 0, P.blow > 0, P.shift, P.glide), P.roll, P.sit, P.mend, P.charge, P.hurt, P.joy, P.dead, P.atk ? P.atk.t : -1, P.atk ? DIRS.indexOf(P.atk.dir) : 0, P.squash, P.walk, Math.max(0, G.save.player.health), G.st.hp, P.safe.x, P.safe.y].map(r1); },
+  snapshot() { return { f: G.foes.map(f => [f.key, ...FOEKEYS.map(k => r1(f[k] ?? null))]), d: [...G.room.fight], m: G.movers.map(m => [r1(m.x), m.vx, r1(m.y), m.vy, m.wait > 0 ? 1 : 0]) }; },
   clock() { // called twenty times a second by Net
     if (!G.co) return; if (document.hidden && G.mode === 'play') for (let i = 0; i < 3; i++) tick(STEP); if (!G.co || !G.room) return;
     const now = JSON.stringify(this.prog()); if (now !== this.last || Net.isHost && nowMs() - this.progAt > 5000) { this.last = now; this.progAt = nowMs(); Net.send('prog', { wid: G.save.wid, p: this.prog() }); }
@@ -75,7 +75,7 @@ export const Co = {
   },
   update(d, from) {
     const p = d.p, m = this.mate(from); if (!Array.isArray(p) || p.length < 21 || !p.every(Number.isFinite) || !Object.hasOwn(ROOMS, d.r)) return; const jump = !m.on || m.room !== d.r || Math.hypot(p[0] - m.x, p[1] - m.y) > 90;
-    Object.assign(m, { on: true, seen: nowMs(), room: d.r, rank: fin(d.k, 99), tx: p[0], ty: p[1], vx: p[2], vy: p[3], face: p[4] < 0 ? -1 : 1, ground: !!(p[5] & 1), full: !!(p[5] & 2), combo: p[5] & 4 ? 1 : 0, inv: p[5] & 8 ? 1 : 0, look: p[5] & 16 ? 1 : p[5] & 32 ? -1 : 0, fear: p[5] & 64 ? 1 : 0, dash: p[5] & 128 ? 1 : 0, cling: p[5] & 256 ? 1 : 0, slam: p[5] & 512 ? 1 : 0, blow: p[5] & 1024 ? 1 : 0, shift: p[5] & 2048 ? 1 : 0, roll: p[6], sit: p[7], mend: p[8], charge: p[9], hurt: p[10], joy: p[11], dead: p[12], atk: p[13] >= 0 ? { t: p[13], dir: DIRS[p[14]] || 'side' } : null, squash: p[15], walk: p[16], hp: p[17], max: p[18], safe: { x: p[19], y: p[20] } });
+    Object.assign(m, { on: true, seen: nowMs(), room: d.r, rank: fin(d.k, 99), tx: p[0], ty: p[1], vx: p[2], vy: p[3], face: p[4] < 0 ? -1 : 1, ground: !!(p[5] & 1), full: !!(p[5] & 2), combo: p[5] & 4 ? 1 : 0, inv: p[5] & 8 ? 1 : 0, look: p[5] & 16 ? 1 : p[5] & 32 ? -1 : 0, fear: p[5] & 64 ? 1 : 0, dash: p[5] & 128 ? 1 : 0, cling: p[5] & 256 ? 1 : 0, slam: p[5] & 512 ? 1 : 0, blow: p[5] & 1024 ? 1 : 0, shift: p[5] & 2048 ? 1 : 0, glide: p[5] & 4096 ? 1 : 0, roll: p[6], sit: p[7], mend: p[8], charge: p[9], hurt: p[10], joy: p[11], dead: p[12], atk: p[13] >= 0 ? { t: p[13], dir: DIRS[p[14]] || 'side' } : null, squash: p[15], walk: p[16], hp: p[17], max: p[18], safe: { x: p[19], y: p[20] } });
     if (jump) { m.x = m.px = m.tx; m.y = m.py = m.ty; } if (this.arrive) { if (nowMs() > this.arrive) this.arrive = 0; else if (!m.dead) { this.arrive = 0; this.goTo(m.id); } }
     if (!G.room || d.r !== G.room.id) return; if (Array.isArray(d.e)) for (const e of d.e.slice(0, 120)) try { this.show(e); } catch (x) { /* a friend with another version */ } if (d.w && !this.owns() && !this.here().some(q => q !== m && (q.rank < m.rank || q.rank === m.rank && q.id < m.id))) this.world(d.w);
   },
@@ -89,11 +89,11 @@ export const Co = {
       const fl = f.flash; FOEKEYS.forEach((k, i) => { const v = a[i + 1]; if (k === 'x') f.tx = fin(v); else if (k === 'y') f.ty = fin(v); else if (k !== 'k') f[k] = v === null ? undefined : v; }); f.flash = Math.max(fl, fin(f.flash)); if (fresh || Math.hypot(f.tx - f.x, f.ty - f.y) > 70) { f.x = f.px = f.tx; f.y = f.py = f.ty; }
       if (f.boss && !f.asleep && !G.boss) { G.boss = f; if (f.st !== 'intro') Snd.music('boss'); } }
     G.foes = G.foes.filter(f => seen.has(f) || f.dead && f.boss); if (Array.isArray(w.d)) { const n = w.d.map(String).sort().join(), r = G.room; if (n !== [...r.fight].sort().join()) { r.fight = new Set(n ? n.split(',') : []); this.doors(); } for (const p of G.props) if (p.k === 'ambush' && r.fight.has(p.door)) p.on = true; }
-    if (Array.isArray(w.m)) w.m.forEach((q, i) => { const m = G.movers[i]; if (m && Array.isArray(q) && Number.isFinite(q[0] + q[1])) { const e = q[0] - m.x; if (Math.sign(q[1]) === Math.sign(m.vx)) m.x += Math.abs(e) > 40 ? e : e * .15; else if (Math.abs(e) > 24) { m.x = q[0]; m.vx = q[1]; } } });
+    if (Array.isArray(w.m)) w.m.forEach((q, i) => { const m = G.movers[i]; if (m && Array.isArray(q) && Number.isFinite(q[0] + q[1])) { if (m.lift) { if (Number.isFinite(q[2] + q[3]) && Math.abs(q[2] - m.y) > 3) { m.y = q[2]; m.vy = q[3]; m.wait = q[4] ? .3 : 0; } return; } const e = q[0] - m.x; if (Math.sign(q[1]) === Math.sign(m.vx)) m.x += Math.abs(e) > 40 ? e : e * .15; else if (Math.abs(e) > 24) { m.x = q[0]; m.vx = q[1]; } } });
   },
   event([k, room, ...a], from) {
     const same = G.room && room === G.room.id, who = (Net.people.get(from) || {}).name || 'A friend';
-    if (k === 'hit') { const f = same && this.owns() && G.foes.find(q => q.key === a[0]); if (!f || f.dead || f.asleep || !Number.isFinite(a[1] + a[3])) return; const b = a[2] | 0; this.scope = 'foe'; try { hurtFoe(f, clamp(a[1], 0, 200), { by: from, sx: a[3], dir: b & 1 ? 1 : b & 2 ? -1 : 0, down: !!(b & 4), up: !!(b & 8), heavy: !!(b & 16), breaks: !!(b & 32), noSoul: true }); } finally { this.scope = null; } }
+    if (k === 'hit') { const f = same && this.owns() && G.foes.find(q => q.key === a[0]); if (!f || f.dead || f.asleep || !Number.isFinite(a[1] + a[3])) return; const b = a[2] | 0; this.scope = 'foe'; try { hurtFoe(f, clamp(a[1], 0, 200), { by: from, sx: a[3], dir: b & 1 ? 1 : b & 2 ? -1 : 0, down: !!(b & 4), up: !!(b & 8), heavy: !!(b & 16), breaks: !!(b & 32), node: !!(b & 64), noSoul: true }); } finally { this.scope = null; } }
     else if (k === 'kill') { const key = String(a[0]); if (same) { const f = G.foes.find(q => q.key === key); if (f && !f.dead) { fellFoe(f); if (!f.boss) G.foes = G.foes.filter(q => q !== f); } } G.felled.add(key); }
     else if (k === 'rest') G.felled.clear();
     else if (k === 'urn') { const p = same && G.props.find(q => q.key === a[0] && q.k === 'urn' && !q.gone); if (p) breakUrn(p); else G.felled.add(String(a[0])); }
@@ -119,11 +119,11 @@ export const Co = {
     if (G.P.dead) this.fallen(dt);
   },
   // ---------- shared progress ----------
-  prog() { const s = G.save; return { f: Object.keys(s.flags).filter(k => s.flags[k]).sort(), a: s.abilities, b: s.bones, w: s.weapons, c: s.charms, m: s.memories, k: s.keys, r: Object.keys(s.rooms), q: s.quests, d: !!s.done }; },
+  prog() { const s = G.save; return { f: Object.keys(s.flags).filter(k => s.flags[k]).sort(), a: s.abilities, b: s.bones, w: s.weapons, c: s.charms, m: s.memories, k: s.keys, r: Object.keys(s.rooms), q: s.quests, d: !!s.done, x: s.relics, t: [...s.trinkets, ...s.sold] }; }, // trinkets: each player gets a copy of what anyone finds, and sells their own
   merge(p, who) {
     if (!p || typeof p !== 'object') return; const s = G.save, quiet = who === '', news = [], ids = (v, T) => Array.isArray(v) ? v.filter(k => typeof k === 'string' && Object.hasOwn(T, k)) : [];
     for (const k of Array.isArray(p.f) ? p.f.slice(0, 400) : []) if (typeof k === 'string' && k.length < 60 && /^[\w.]+$/.test(k) && k !== '__proto__') s.flags[k] = s.flags[k] || 1;
-    for (const [L, T, v] of [[s.bones, BONES, p.b], [s.weapons, WEAPONS, p.w], [s.charms, CHARMS, p.c], [s.abilities, ABILITIES, p.a], [s.memories, MEMORIES, p.m], [s.keys, KEYITEMS, p.k]]) for (const id of ids(v, T)) if (!L.includes(id)) { if (id === 'bell' && T === KEYITEMS && s.flags['q.bell.done'] || ['jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(id) && T === KEYITEMS && s.flags[`q.${id}.done`]) continue; L.push(id); news.push([T, id]); }
+    for (const [L, T, v] of [[s.bones, BONES, p.b], [s.weapons, WEAPONS, p.w], [s.charms, CHARMS, p.c], [s.abilities, ABILITIES, p.a], [s.memories, MEMORIES, p.m], [s.keys, KEYITEMS, p.k], [s.relics, RELICS, p.x], [s.trinkets, TRINKETS, p.t]]) for (const id of ids(v, T)) if (!L.includes(id)) { if (T === TRINKETS && s.sold.includes(id) || id === 'bell' && T === KEYITEMS && s.flags['q.bell.done'] || ['jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(id) && T === KEYITEMS && s.flags[`q.${id}.done`]) continue; L.push(id); news.push([T, id]); }
     if (s.flags['q.bell.done']) s.keys = s.keys.filter(k => k !== 'bell'); s.keys = s.keys.filter(k => !['jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(k) || !s.flags[`q.${k === 'toyCrown' ? 'toy' : k}.done`]); for (const r of ids(p.r, ROOMS)) s.rooms[r] = 1; if (p.q && typeof p.q === 'object') for (const k in QUESTS) if (Number.isInteger(p.q[k]) && (s.quests[k] ?? -1) < p.q[k]) s.quests[k] = Math.min(p.q[k], QUESTS[k].steps.length - 1);
     if (p.d && !s.done) { s.done = true; if (!quiet) UI.toast(`${who || 'A friend'} opened the door to Hollowroot Forest`, '#5fe3d0'); }
     const frag = Object.keys(s.flags).filter(k => /^got\.\w+\.fragment\./.test(k)).length, more = frag > s.fragments; s.fragments = Math.max(s.fragments, frag); if (quiet) return; refresh(); if (more && s.fragments % 2 === 0 && !G.P.dead) s.player.health = G.st.hp; if (more) UI.toast(`${who || 'A friend'} found a Soul Fragment for the party`, '#5fe3d0');
@@ -136,13 +136,13 @@ export const Co = {
   },
   // item cards would cover the screen while the others play on, so finds are announced instead
   found(kind, it, id) { if (kind === 'ability') return this.learned(id); UI.banner(it.n, kind === 'memory' ? 'A memory. Read it in your journal' : kind === 'fragment' ? it.d : 'For the whole party'); if (['bone', 'weapon', 'charm'].includes(kind)) this.tip(); },
-  learned(id) { const a = ABILITIES[id]; UI.banner(a.n, `${keyLabel(a.key)}${id === 'leap' || id === 'dash' ? ' in midair' : id === 'cling' ? ' on a wall' : id === 'breaker' ? ' with ' + keyLabel('down') + ' in midair' : id === 'breath' ? ' with ' + keyLabel('up') : ''}. ${a.d}`); },
+  learned(id) { const a = ABILITIES[id]; if (!a.key || id === 'lung' || id === 'gale') return UI.banner(a.n, `${id === 'lung' ? 'Hold ' + keyLabel('down') + ' in deep water to dive' : id === 'gale' ? 'Hold ' + keyLabel('jump') + ' while you fall to glide' : 'Nothing to press'}. ${a.d}`); UI.banner(a.n, `${keyLabel(a.key)}${id === 'leap' || id === 'dash' ? ' in midair' : id === 'cling' ? ' on a wall' : id === 'breaker' ? ' with ' + keyLabel('down') + ' in midair' : id === 'breath' ? ' with ' + keyLabel('up') : ''}. ${a.d}`); },
   tip() { if (!this.tipped) { this.tipped = true; UI.toast(`Press ${keyLabel('inv')} to wear what the party finds`, '#5fe3d0'); } },
   // ---------- names and party list ----------
   hud(cx, cy) {
     this.names(cx, cy); const t = nowMs(); if (t - (this.hudAt || 0) < 200) return; this.hudAt = t; const P = G.P, h = [...this.mates.values()].filter(m => m.on).sort((a, b) => Net.seat(a.id) - Net.seat(b.id)).map(m => `<div class="${m.dead ? 'down' : ''}" style="--c:${m.eye}"><b>${esc(m.name)}</b> <span>${m.dead ? 'Down' : Math.round(m.hp) + ' / ' + Math.round(m.max)}</span>${G.room && m.room !== G.room.id ? `<small>${esc(ROOMS[m.room].n)}</small>` : ''}</div>`).join('') + (P.dead && this.alive().length ? `<p>${P.rev > 0 ? 'Being put back together' : 'Waiting for a friend'}</p>` : ''); if (h !== this.hudWas) { this.hudWas = h; document.getElementById('h-party').innerHTML = SET.hud || P.dead ? h : ''; }
   },
-  names(cx, cy) { const box = document.getElementById('h-names'), L = G.co && !UI.open ? this.here() : []; while (box.children.length > L.length) box.lastChild.remove(); while (box.children.length < L.length) box.append(document.createElement('span')); L.forEach((m, i) => { const e = box.children[i]; const n = m.dead ? `Stand by ${m.name} to help` : m.name; if (e.textContent !== n) e.textContent = n; e.style.color = m.eye; e.style.left = (m.x - cx) / VW * 100 + '%'; e.style.top = (m.y - 26 - 9 * L.slice(0, i).filter(q => Math.abs(q.x - m.x) < 50 && Math.abs(q.y - m.y) < 20).length - cy) / VH * 100 + '%'; }); }
+  names(cx, cy) { const box = document.getElementById('h-names'), L = G.co && !UI.open ? this.here() : []; while (box.children.length > L.length) box.lastChild.remove(); while (box.children.length < L.length) box.append(document.createElement('span')); L.forEach((m, i) => { const e = box.children[i]; const n = m.dead ? `Stand by ${m.name} to help` : m.name; if (e.textContent !== n) e.textContent = n; e.style.color = m.eye; e.style.left = (m.x - cx) / G.vw * 100 + '%'; e.style.top = (m.y - 26 - 9 * L.slice(0, i).filter(q => Math.abs(q.x - m.x) < 50 && Math.abs(q.y - m.y) < 20).length - cy) / G.vh * 100 + '%'; }); }
 };
 // ---------- hooks: what others should see and hear is written down while my own player or my room's enemies move ----------
 for (const n of FXOK) { const f = FX[n]; FX[n] = function (...a) { if (G.co && Co.scope && !(Co.scope === 'me' && (n === 'soul' || n === 'smoke'))) Co.push(['f', n, a.map(r1)]); return f.apply(FX, a); }; }
