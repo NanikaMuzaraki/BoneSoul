@@ -25,8 +25,15 @@
 <div id="screen" hidden></div>
 <noscript>Bonesoul needs JavaScript.</noscript>
 <script>
-// Browsers refuse ES modules from a file on disk, so opening this page directly uses the single-file copy (see tools/bundle.py)
-(function () { var s = document.createElement('script'); if (location.protocol === 'file:') s.src = 'play-offline.js'; else { s.type = 'module'; s.src = 'src/main.js'; } document.body.appendChild(s); })();
+// The game is one file, play-offline.js (made by tools/bundle.py). On the web, version.txt is read fresh every time and names the current build, so
+// a browser never keeps running an old copy after an update. Add ?modules to the address to run the separate files in src/ instead, while working on it
+(function () {
+  var add = function (src, mod) { var s = document.createElement('script'); if (mod) s.type = 'module'; s.src = src; document.body.appendChild(s); };
+  if (location.protocol === 'file:') return add('play-offline.js');
+  if (/[?&]modules\b/.test(location.search)) return add('src/main.js', true);
+  fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
+    .then(function (v) { add('play-offline.js?v=' + (String(v).trim().replace(/[^0-9a-z]/gi, '') || Date.now())); });
+})();
 </script>
 </body>
 </html>

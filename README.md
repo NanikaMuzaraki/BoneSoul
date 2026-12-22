@@ -196,9 +196,10 @@ All 320 mapped rooms in the 28 area maps are now built. The whole story, with sp
     src/net             rooms and messages (net.js, `NET_V` 4), playing together (coop.js), sending a journey to another computer (send.js)
     src/ui              menus, HUD, map, title picture
     tools/bundle.py     makes play-offline.js
-    play-offline.js     generated copy for opening the page from disk
+    play-offline.js     generated: the whole game in one file, which is what runs
+    version.txt         generated: names the current build, so browsers always load the newest one
 
-**After changing anything in `src/`, run `python3 tools/bundle.py` (`python` on Windows).** Browsers refuse to load modules from a file on disk, so `index.html` uses `play-offline.js` there and `src/` on a web server.
+**After changing anything in `src/`, run `python3 tools/bundle.py` (`python` on Windows).** `index.html` always runs `play-offline.js`. On the web it first reads `version.txt` fresh and asks for `play-offline.js?v=<build>`, so nobody keeps playing an old copy after an update (GitHub Pages lets browsers keep files for 10 minutes). Push `version.txt` together with `play-offline.js`. To run the separate files in `src/` while working on them, add `?modules` to the address on a web server.
 
 The simulation runs at a fixed 60 updates a second and never depends on drawing. Only the current room is simulated.
 
