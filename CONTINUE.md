@@ -27,6 +27,17 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
+## Phones and tablets (2026-12-23), pushed
+
+- **What it is:** touch controls and menus that fit a phone, lying down or held upright. Left thumb: a stick that appears where the thumb lands. Right thumb: Jump, Attack, Tumble, Mend, and Burst, Shift and Use when they apply. Menu, Map and (in a party) emotes at the top right. Prompts name these buttons.
+- **Where:** `src/ui/touch.js` (new), the `.touch` rules at the end of `styles/main.css`, `touchSet` in `src/core/input.js`.
+- **Detection:** only when the main pointer is a finger (`pointer: coarse`, or a phone's user agent, with touch points). A PC never builds the buttons. A real keyboard or controller hides them until the next touch. Settings has "Buttons on the screen" (phones and tablets, always, never) and "Button size".
+- **New menus must be checked at 780x360 and 390x760** as well.
+- The Game Holder opens it full screen and sideways on phones (`phone: true` in its `games.js`). iPhones do not let a page go full screen, so there the bar only shrinks.
+- `NET_V` stays 7: phones and PCs play together.
+- **Tested in an emulated phone (Chrome):** the whole way from the Game Holder by touch, two thumbs at once, nine screen sizes, a party of two PCs and two phones, and that the menus and the game on a PC are laid out exactly as before (Chrome and Opera GX).
+- **Not tested:** a real phone, Safari on iPhone and iPad, sound and speed on a phone.
+
 ## Every enemy has its own death (2026-12-23), pushed
 
 - **What it is:** all 46 regular enemies (and their elites) now die in their own way: skeletons fall into head, weapon, chest and legs, glass shatters, ghosts rise and dissolve, crabs flip over and kick, moths flutter down, the Cogwheel spins flat like a coin, the Two-Hearted Warden splits in two. Bosses are unchanged.
@@ -455,6 +466,7 @@ Still not tested: the other five bosses in co-op, and anyone playing by hand.
 Questions still open:
 
 - Is the Bonecarver's Ordeal too hard, too easy or about right?
+- Do the touch buttons sit well under real thumbs, on Android and on iPhone?
 - Do the enemy deaths feel right, or are any too long or too busy?
 - Were the bosses too easy, too hard or about right, alone and with a group?
 - Did jumping, attacking, dashing, swimming, climbing, slamming, sliding on ice and shifting worlds feel good?

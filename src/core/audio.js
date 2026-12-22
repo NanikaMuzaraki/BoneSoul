@@ -4,7 +4,7 @@ import { SET } from './state.js';
 // ---------- all sound is synthesised ----------
 export const Snd = {
   ctx: null, track: null,
-  wake() { if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.ctx = new C(); this.out = c.createDynamicsCompressor(); this.out.connect(c.destination); this.sg = c.createGain(); this.mg = c.createGain(); this.sg.connect(this.out);
+  wake() { if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.ctx = new C(); this.out = c.createDynamicsCompressor(); this.out.connect(c.destination); this.sg = c.createGain(); this.mg = c.createGain(); this.sg.connect(this.out);
     this.mg.connect(this.out); const d = c.createDelay(1), f = c.createGain(), lp = c.createBiquadFilter(); d.delayTime.value = .38; f.gain.value = .38; lp.frequency.value = 1600; this.mg.connect(d); d.connect(lp); lp.connect(f); f.connect(d); f.connect(this.out);
     const n = c.createBuffer(1, c.sampleRate, c.sampleRate), a = n.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; this.noise = n; this.vol(); },
   vol() { if (!this.ctx) return; this.sg.gain.value = SET.master * SET.sfx * .5; this.mg.gain.value = SET.master * SET.music * .34; },

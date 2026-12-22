@@ -67,6 +67,8 @@ Pause, **Wardrobe**: hats, something for your back (a scarf, a cape, a lantern o
 
 Hold up on a rope to climb it, and jump to let go. Menus and the map work with a controller too.
 
+On phones and tablets there are buttons on the screen instead: slide the left thumb to move, and use the buttons on the right. Pinch the map to zoom.
+
 Keys can be changed in Settings. S with Space drops through boards. A downward strike bounces off enemies and spikes.
 
 ## What is in 0.6

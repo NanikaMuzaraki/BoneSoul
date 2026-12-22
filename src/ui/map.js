@@ -54,10 +54,11 @@ export function drawMap(c) {
   else for (const [n, x, y, h, here] of names) label(n, x, y, h, here); // each name takes the nearest free place. The room you are in goes first
 }
 export function wireMap(c, redraw) { // scroll to zoom, drag to pan
-  if (!c || c.wired) return; c.wired = 1; let drag = null; const k = () => c.width / c.getBoundingClientRect().width;
+  if (!c || c.wired) return; c.wired = 1; let drag = null, gap = 0; const on = new Map(), k = () => c.width / c.getBoundingClientRect().width;
   c.addEventListener('wheel', e => { e.preventDefault(); MAPV.k = clamp(MAPV.k * (e.deltaY < 0 ? 1.2 : 1 / 1.2), .3, 8); redraw(); }, { passive: false });
-  c.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, px: MAPV.px, py: MAPV.py }; c.setPointerCapture(e.pointerId); });
-  c.addEventListener('pointermove', e => { if (!drag || !MAPV.Z) return; MAPV.px = drag.px - (e.clientX - drag.x) * k() / MAPV.Z; MAPV.py = drag.py - (e.clientY - drag.y) * k() / MAPV.Z; redraw(); });
-  c.addEventListener('pointerup', () => { drag = null; });
+  const apart = () => { const [a, b] = [...on.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }; // two fingers: pinch to zoom
+  c.addEventListener('pointerdown', e => { on.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (on.size === 2) { drag = null; gap = apart(); return; } drag = { x: e.clientX, y: e.clientY, px: MAPV.px, py: MAPV.py }; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', e => { if (on.has(e.pointerId)) on.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (on.size === 2) { const d = apart(); if (gap > 0) MAPV.k = clamp(MAPV.k * d / gap, .3, 8); gap = d; redraw(); return; } if (!drag || !MAPV.Z) return; MAPV.px = drag.px - (e.clientX - drag.x) * k() / MAPV.Z; MAPV.py = drag.py - (e.clientY - drag.y) * k() / MAPV.Z; redraw(); });
+  for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, e => { on.delete(e.pointerId); drag = null; });
 }
 export const mapReset = () => { MAPV.k = 1; MAPV.px = MAPV.py = 0; MAPV.area = null; };
