@@ -57,9 +57,8 @@ export function animate(S, q, P, t) {
   S.hyv += (-140 * S.hy - 13 * S.hyv) * dt; S.hy = clamp(S.hy + S.hyv * dt, -2.2, 2.2);
   S.hxv += (-110 * S.hx - 11 * S.hxv) * dt; S.hx = clamp(S.hx + S.hxv * dt, -2, 2);
   if (!P.dead && !P.roll) { q.hy += S.hy; q.hx += S.hx * .6; q.tilt += S.hx * .07; if (q.back) q.w += S.hx * .12 - S.hy * .06; }
-  // turning round is a quick flip through edge-on, not an instant mirror
-  const f = P.face, sp = quick ? 34 : 16; S.face += clamp(f - S.face, -sp * dt, sp * dt);
-  return Math.sign(S.face || f) * Math.max(.3, Math.abs(S.face));
+  // turning round is an instant mirror: players found a flip through edge-on on every turn distracting
+  S.face = P.face; return P.face;
 }
 export const hookOf = P => { if (P.hook) return P.hook.p; let best = null, bd = 90; for (const p of G.props) if (p.k === 'hook') { const d = Math.hypot(p.x - P.x, p.hy - (P.y - 12)); if (d < bd) { bd = d; best = p; } } return best; };
 export function drawEmote(c, x, y, k, t) { // a small speech bubble over a skeleton's head

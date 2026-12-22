@@ -15,7 +15,7 @@ const WIND = new Set(['shiver', 'raise', 'aim', 'brace', 'crouch', 'gather', 'dr
 function motion(f) {
   const face = f.face || 1, A = f._an || (f._an = { a: f.age, face, st: f.st, s: 9 }); let dt = f.age - A.a; A.a = f.age;
   if (!(dt >= 0 && dt < .25)) { dt = 0; A.face = face; } if (A.st !== f.st) { A.st = f.st; A.s = 0; } A.s += dt;
-  A.face += clamp(face - A.face, -13 * dt, 13 * dt); // turning round is a quick flip, not an instant mirror
+  A.face = face; // turning round is an instant mirror, like the skeletons
   const b = f.boss ? .5 : 1; let sx = 1, sy = 1, ox = 0, oy = 0, rot = 0;
   if (WIND.has(f.st)) { const k = Math.min(1, A.s / .16) * b; sx += .08 * k; sy -= .09 * k; ox -= 1.2 * k + Math.sin(f.age * 55) * .5 * k; } // winding up: crouch, pull back and quiver
   else if (STRIKE.has(f.st)) { const k = Math.max(0, 1 - A.s / .2) * b; sx += .12 * k; sy -= .05 * k; ox += 2 * k; } // the strike snaps forward, then settles
