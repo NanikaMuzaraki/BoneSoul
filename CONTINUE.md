@@ -45,18 +45,19 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## In progress: the Items update (started 2026-12-22, NOT PUSHED)
+## Last thing built: the Items update (2026-12-22), built and tested, NOT PUSHED YET
 
-Being built on the first computer, in stages. If this note is still here and nothing below says a stage is done, the work stopped part way: check `git status` on the first computer.
+The code is on the first computer only, waiting for a yes to push. If this line still says NOT PUSHED, check `git status` on the first computer before building anything else.
 
-1. **Relics:** about 12 rare finds across the six regions, each a small permanent bonus with no slot needed, shown in a new Relics tab. Shared in co-op like charms.
-2. **Materials and the Bone Smith:** Grave Dust from enemies, Soul Embers from chests, elites and bosses. A new character, the Bone Smith, upgrades weapons up to +3 for shards and materials. Materials and upgrades are each player's own.
-3. **More weapons:** about 5 that attack differently (very fast, very heavy, long reach, a throw), in chests and shops.
-4. **The Collector:** trinkets found while exploring, which a new character buys for shards. Each player sells their own.
+- **Relics** (`RELICS` in `src/data/items.js`): 12, one or two per region, in chests. Always on, shown in the new Pause tab **Relics** together with materials and trinkets. Shared in co-op like charms.
+- **Materials:** Grave Dust (1 per enemy, 3 per elite, 10 per boss, doubled by the Glass Chime) and Soul Embers (1 per elite, 2 per boss). Each player's own.
+- **Hob, the Bone Smith** (`smith` in `src/data/npcs.js`), at x6 in Lanternroot: upgrades to +3 (`UPGRADES`, `sharper()`), 30 dust make 1 ember, sells the Rib Sling (150) and the Lantern Flail (220). Upgrades are each player's own.
+- **Weapons:** Bone Needle, Grave Pike, Tomb Maul (chests in rows, thornway, crucible), Rib Sling (`throw`, a flying bone, `toss()` in `player.js`), Lantern Flail (`both`, hits both sides).
+- **Mister Penny, the Collector** (`collector`), in Lanternroot and each town: buys the 8 trinkets (`TRINKETS`). Sold trinkets are listed in `save.sold` and never come back, even from a friend.
+- Some shard piles became chests in the same spot. `NET_V` is 4, and older saves get the new fields when loaded.
+- Tests that passed: all 23 chests give their item, relic stats add up, drops, the forge, buying, selling, the flail behind you, the sling at range, old saves and export/import, 87/87 rooms, and a co-op test over the real servers (shared relics and trinkets, personal materials, upgrades and sales).
 
-`NET_V` goes to 4 with this update, and old saves get the new fields when loaded.
-
-## Last thing built: save options (2026-12-22), pushed and live
+## Before that: save options (2026-12-22), pushed and live
 
 - **Your journeys:** a filled slot has **Move** instead of Export: Download a file (`.bonesoul`), Send to another computer, or Copy as text. An empty slot's **Import** offers Load a file, Receive from another computer, or Paste text.
 - **Play together:** when no room is open, the screen shows **Your shared journey** with Move and Replace (or Bring one in), so shared journeys can be moved too. Before, they could not.
@@ -91,7 +92,7 @@ Still not tested: friends on really different networks, the other five bosses in
 
 1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built, and they are public.
 2. **Graveyard polish**, skipped so far because it needs answers to the questions below.
-3. After that there is no planned region left. Ideas from the plan that are still open: more weapons, relics.
+3. After that there is no planned region left. Ideas from the plan that are still open: more abilities. Also tune item prices and upgrade costs after playing.
 
 Questions still open:
 
