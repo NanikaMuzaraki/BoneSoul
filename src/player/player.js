@@ -12,10 +12,13 @@ import { drawHero } from './art.js';
 export const MOVE = { run: 116, accel: 1050, stop: 1400, air: 780, airStop: 420, grav: 980, cut: 2.3, fall: 1.12, maxFall: 330, jump: 332, leap: 292, coyote: .09, buffer: .11, roll: 225, rollT: .27, rollCd: .42, dash: 330, dashT: .2, slide: 42, kick: 150, swim: 175, surface: 310, slam: 480, slick: .2 };
 export const MENDCOST = 33, BURSTCOST = 33;
 export const newPlayer = (x, y) => ({ x, y, px: x, py: y, w: 8, h: 14, vx: 0, vy: 0, face: 1, ground: false, nudge: true, coyote: 0, buffer: 0, jumping: false, leapt: false, roll: 0, rollCd: 0, dash: 0, dashed: false, slam: 0, blow: 0, shift: 0, shiftCd: 0, wet: false, cling: 0, gripT: 0, gripD: 0, away: 0, atk: null, atkCd: 0, combo: 0, charge: 0, mend: 0, inv: 0, hurt: 0, lock: 0, drop: 0, squash: 0, walk: 0, idle: 0, sit: 0, joy: 0, look: 0, fear: 0, tilt: 0, blink: 2, breath: false, dead: 0, safe: { x, y }, air: 0 });
+export const HOOKR = 56, HOOKMIN = 44, HOOKPUMP = 9, HOOKHOP = 160; // catch reach, how hard leaning pumps the swing, and the hop when letting go
+export const hookNear = (P, far = HOOKR) => { let best = null, bd = far; for (const p of G.props) if (p.k === 'hook') { const d = Math.hypot(p.x - P.x, p.hy - (P.y - 12)); if (d < bd && p.hy < P.y - 12) { bd = d; best = p; } } return best; };
+function unhook(P, fly) { const H = P.hook; P.hook = null; P.hookCd = .3; if (!fly) { P.vx *= .4; P.vy = Math.min(P.vy, 0) * .4; return; } P.vx = H.w * H.L * Math.cos(H.th) * 1.05; P.vy = -H.w * H.L * Math.sin(H.th) - HOOKHOP; P.fling = .45; P.jumping = false; P.squash = .3; refillAir(P); Snd.play('jump'); FX.soul(P.x, P.y - 10, '#ffd08a', 5); }
 const burstCost = () => wears('echo') ? 22 : BURSTCOST;
 export const refillAir = P => { P.leapt = false; P.dashed = false; };
 export function updPlayer(dt) {
-  const P = G.P, s = G.save.player, S = G.st; P.px = P.x; P.py = P.y; for (const k of ['inv', 'hurt', 'lock', 'drop', 'rollCd', 'atkCd', 'buffer', 'coyote', 'shiftCd']) P[k] = Math.max(0, P[k] - dt);
+  const P = G.P, s = G.save.player, S = G.st; P.px = P.x; P.py = P.y; for (const k of ['inv', 'hurt', 'lock', 'drop', 'rollCd', 'atkCd', 'buffer', 'coyote', 'shiftCd', 'hookCd', 'fling']) P[k] = Math.max(0, P[k] - dt);
   P.squash *= Math.pow(.0005, dt); P.joy = Math.max(0, P.joy - dt); if (P.dead) { P.dead += dt; return; }
   const free = !P.lock && !P.hurt && !P.roll && !P.dash && !P.slam && !P.blow, on = a => free && isDown(a), hit = a => free && wasHit(a); let mx = (on('right') ? 1 : 0) - (on('left') ? 1 : 0); if (P.mend > 0) mx = 0;
   const wet = wetAt(P.x, P.y - 7); if (wet !== P.wet) { P.wet = wet; if (Math.abs(P.vy) > 60) { Snd.play('splash'); FX.burst(P.x, P.y - 8, 8, ['#91cde2', '#e0f8ff'], 90, .4); } if (wet) refillAir(P); } if (wet && chance(.05)) FX.soul(P.x, P.y - 12, '#91cde2', 1);
@@ -25,6 +28,7 @@ export function updPlayer(dt) {
   const top = MOVE.run * (1 + S.spd / 100) * (P.charge > .3 ? .55 : 1) * (P.wet ? wears('tide') ? 1.05 : .78 : 1);
   if (P.dash > 0) { P.dash -= dt; P.vx = P.face * MOVE.dash; FX.soul(P.x, P.y - 5, '#cfa3f0', 1); if (P.dash <= 0) { if (boxHits(P.x, P.y, P.w, P.h, false, P.shift) && (P.deep = (P.deep || 0) + dt) < .5) P.dash = .01; else { if (P.deep >= .5) { P.x = P.safe.x; P.y = P.safe.y; } P.dash = 0; P.deep = 0; P.vx = P.face * top; } } } // never stops inside a veil
   else if (P.roll > 0) { P.roll -= dt; P.vx = P.face * MOVE.roll * (P.roll > .07 ? 1 : .6); if (chance(.5)) FX.smoke(P.x, P.y - 1, 1, '#4b4f63'); if (P.roll <= 0) { P.roll = 0; P.rollCd = MOVE.rollCd; } }
+  else if (P.fling > 0 && !P.ground && Math.abs(P.vx) > top && mx !== -Math.sign(P.vx)) { /* flung from a lantern: keep the speed for a moment */ }
   else if (!P.hurt) { const cleats = wears('skate'), W = P.wet || P.ground && !mx ? 0 : windAt(P) * (P.ground ? .5 : 1) * (cleats ? .4 : 1), a = (mx ? (P.ground ? MOVE.accel : MOVE.air) : (P.ground ? MOVE.stop : MOVE.airStop)) * (P.ground && !cleats && slickAt(P) ? MOVE.slick : 1), want = mx * top + W, d = want - P.vx; P.vx += clamp(d, -a * dt * (mx && Math.sign(want) !== Math.sign(P.vx) ? 1.7 : 1), a * dt * (mx && Math.sign(want) !== Math.sign(P.vx) ? 1.7 : 1)); if (mx && !(P.atk && P.atk.t < .12)) P.face = mx; }
   // ---- jump, with a little forgiveness on both sides ----
   if (P.ground) { P.coyote = MOVE.coyote; refillAir(P); } if (free && wasHit('jump')) P.buffer = MOVE.buffer;
@@ -41,6 +45,9 @@ export function updPlayer(dt) {
   P.glide = has('gale') && free && isDown('jump') && !P.jumping && !P.wet && !P.ground && !P.cling && P.dash <= 0;
   if (P.glide) { if (draftAt(P)) { P.vy = Math.max(-200, P.vy - 1500 * dt); if (chance(.4)) FX.soul(P.x + rnd(-5, 5), P.y, '#e6f4ff', 1); } else if (P.vy > 48) P.vy = 48; }
   P.ember = has('ember');
+  // ---- the Lantern Hook: hold jump near a hanging lantern to catch it, lean to swing, let go to fly ----
+  if (!P.hook && has('hook') && free && isDown('jump') && !P.ground && !P.wet && !P.cling && !P.hookCd) { const p = hookNear(P); if (p) { const dx = P.x - p.x, dy = P.y - 12 - p.hy, L = clamp(Math.hypot(dx, dy), 26, HOOKR), th = Math.atan2(dx, dy); P.hook = { p, L, th, w: (P.vx * Math.cos(th) - P.vy * Math.sin(th)) / L }; P.jumping = false; P.squash = .2; P.mend = 0; Snd.play('clink'); FX.burst(p.x, p.hy, 6, ['#ffd08a', '#fff0c0'], 60, .3); } }
+  if (P.hook) { const H = P.hook; if (!isDown('jump') || P.lock || P.hurt || P.dead) unhook(P, !P.hurt && !P.lock); else { H.L = Math.min(H.L + 60 * dt, Math.max(H.L, HOOKMIN)); H.w += (-980 / H.L * Math.sin(H.th) + (mx && Math.sign(H.w || mx) === mx ? mx * HOOKPUMP : 0)) * dt; H.w *= Math.pow(.85, dt); H.th += H.w * dt; if (Math.abs(H.th) > 1.5) { H.th = Math.sign(H.th) * 1.5; H.w = 0; } const tx = H.p.x + Math.sin(H.th) * H.L, ty = H.p.hy + Math.cos(H.th) * H.L + 12; P.vx = (tx - P.x) / dt; P.vy = (ty - P.y) / dt; P.glide = false; P.dash = 0; P.atk = null; P.charge = 0; if (mx) P.face = mx; } }
   if (P.slam) { P.slam += dt; P.vx = 0; P.vy = P.slam < .13 ? -50 : MOVE.slam; FX.soul(P.x + rnd(-4, 4), P.y - 8, P.slam < .13 ? '#ffd9a0' : '#ff9f5a', 1); if (P.wet || P.slam > 1.5) P.slam = 0; } // hangs for a moment, then falls like a stone
   // ---- tumble ----
   if (hit('dodge') && P.ground && !P.rollCd) { if (mx) P.face = mx; P.roll = MOVE.rollT; P.atk = null; P.charge = 0; P.mend = 0; Snd.play('dash'); FX.smoke(P.x, P.y, 5, '#4b4f63'); }
@@ -59,7 +66,7 @@ export function updPlayer(dt) {
   // ---- mend: stand still, spend soul ----
   if (free && P.ground && isDown('mend') && !P.atk && s.health < S.hp && s.soul >= MENDCOST && Math.abs(P.vx) < 40) { P.mend += dt; if (chance(.4)) FX.soul(P.x + rnd(-10, 10), P.y, '#83dccb', 1); if (P.mend >= (wears('sap') ? .55 : .85)) { P.mend = .001; s.soul -= MENDCOST; s.health++; Snd.play('mend'); FX.ring(P.x, P.y - 8, 26, '#d9fff0', .4, 3); FX.soul(P.x, P.y - 6, '#d9fff0', 12); } } else P.mend = 0;
   if (hit('shift') && has('shift') && !P.shiftCd) soulShift(P);
-  P.phase = P.dash > 0; const vy = P.vy, was = P.ground; moveBody(P, dt, P.drop > 0); if (P.slam && P.ground) crash(P);
+  P.hooked = !!P.hook; P.phase = P.dash > 0; const vy = P.vy, was = P.ground; moveBody(P, dt, P.drop > 0); if (P.hook && (P.ground || P.wall || P.ceil || Math.hypot(P.x - P.hook.p.x, P.y - 12 - P.hook.p.hy) > P.hook.L + 6)) unhook(P, false); // something solid is in the way: let go if (P.slam && P.ground) crash(P);
   if (P.ground && !was) { if (vy > 120) { P.squash = -clamp(vy / 900, .12, .36); Snd.play('land'); FX.smoke(P.x, P.y, vy > 280 ? 6 : 3, '#4b4f63'); } P.air = 0; } if (!P.ground) P.air += dt;
   if (P.ground && !P.ride && !P.lock && !G.fadeTo && !onSpikes(P) && Math.abs(P.x - P.safe.x) > 4 && floorAhead(P, 1, 8) && floorAhead(P, -1, 8) && !onThin(P) && !onTwin(P)) { P.safe = { x: P.x, y: P.y }; }
   if (onSpikes(P) && !P.lock && !G.fadeTo) hurtPlayer(1, P.x, { hazard: true });

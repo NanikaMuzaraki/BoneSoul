@@ -81,6 +81,10 @@ export const SHOTS = {
   ember: (x, y, wait) => shot({ x, y, vy: 110, g: 300, wait, r: 5, t: wait + 3, art: 'cinder', c: '#ff9f5a', cut: true }),
   scorch: (x, y, dir) => shot({ x, y, base: y, vx: dir * 150, wave: true, art: 'fire', t: 1.6, box: s => ({ x: s.x - 6, y: s.y - 16, w: 12, h: 16 }) }),
   gust: (x, y, dir, vy) => shot({ x, y, vx: dir * 130, vy, r: 6, t: 2.2, art: 'gust', c: '#e6f4ff', cut: true }),
+  spark: (x, y, vx, vy) => shot({ x, y, vx, vy, g: 420, r: 3, t: 4, art: 'spark', c: '#ffd08a', cut: true, pop: s => { FX.burst(s.x, s.y, 6, ['#ffd08a', '#fff0c0'], 70, .3); } }),
+  note: (x, y, dir, dy) => shot({ x, y, base: y, vx: dir * 62, vy: dy, r: 4, t: 4.5, art: 'note', c: '#e6d7ff', bob: 1 }),
+  bolt: (x, y) => shot({ x, y, vy: 30, g: 640, r: 3, t: 3, art: 'bolt', c: '#c9a36a', cut: true, pop: s => { FX.burst(s.x, s.y, 5, ['#c9a36a', '#e6d7b0'], 70, .3); Snd.play('clink'); } }),
+  quake: (x, y, dir) => shot({ x, y, base: y, vx: dir * 120, wave: true, art: 'quake', t: 2.2, box: s => ({ x: s.x - 6, y: s.y - 12, w: 12, h: 12 }) }),
   coal: (x, y, vx, vy) => shot({ x, y, vx, vy, g: 420, r: 4, t: 4, art: 'coal', c: '#ff9f5a', cut: true, pop: s => { FX.burst(s.x, s.y, 8, ['#ff9f5a', '#ffe0a8', '#7c1f22'], 80, .4); } }),
   cinder: (x, wait) => shot({ x: clamp(x, LEFT, RIGHT), y: FLOOR - 172, vy: 110, g: 300, wait, r: 5, t: wait + 3, art: 'cinder', c: '#ff9f5a', cut: true }),
   fire: (x, dir, sp = 150) => shot({ x, y: FLOOR, base: FLOOR, vx: dir * sp, wave: true, art: 'fire', t: 3, box: s => ({ x: s.x - 6, y: s.y - 16, w: 12, h: 16 }) }),
@@ -97,7 +101,7 @@ export function shoot(k, ...a) { const s = SHOTS[k](...a); if (G.co) s.id = G.co
 export function reach(b, n, sx) { if (G.co) G.co.push(['h', b, n, sx]); if (over(b, boxOf(G.P))) hurtPlayer(n, sx); } // an enemy's swing, for whoever stands in it
 export function updShots(dt) {
   const P = G.P; for (const s of G.shots) {
-    s.px = s.x; s.py = s.y; s.t -= dt; s.age = (s.age || 0) + dt; if (s.wait > 0) { s.wait -= dt; if (s.wait <= 0 && s.wake) s.wake(s); continue; } s.vy += s.g * dt; if (s.ax) s.vx += s.ax * dt; s.x += s.vx * dt; s.y += s.vy * dt; if (s.t <= 0) s.dead = true;
+    s.px = s.x; s.py = s.y; s.t -= dt; s.age = (s.age || 0) + dt; if (s.wait > 0) { s.wait -= dt; if (s.wait <= 0 && s.wake) s.wake(s); continue; } s.vy += (s.g || 0) * dt; if (s.ax) s.vx += s.ax * dt; if (s.bob) s.vy = Math.cos(s.age * 5) * 40 + (s.drift || 0); s.x += s.vx * dt; s.y += s.vy * dt; if (s.t <= 0) s.dead = true;
     if (s.wave) { s.y = s.base; const ahead = tileAt(Math.floor((s.x + Math.sign(s.vx) * 6) / TS), Math.floor((s.y - 6) / TS)); if (ahead === 1 || ahead === 5) s.dead = true; if (!s.dead && irnd(0, 2) === 0) FX.burst(s.x, s.y, 1, ['#565562', '#83dccb'], 50, .3); }
     else if (!s.ghost && tileAt(Math.floor(s.x / TS), Math.floor(s.y / TS)) === 1 || tileAt(Math.floor(s.x / TS), Math.floor(s.y / TS)) === 5) { s.dead = true; if (s.pop) s.pop(s); else FX.burst(s.x, s.y, 5, s.c || '#e6d7b0', 60, .3); }
     const b = s.box ? s.box(s) : { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }; if (!s.dead && b && over(b, boxOf(P)) && !away(s) && hurtPlayer(s.dmg, s.x - s.vx * .1) && !s.wave && !s.stay) s.dead = true;

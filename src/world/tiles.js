@@ -3,7 +3,7 @@ import { ROOMS } from '../data/rooms.js';
 import { G, TS, flag } from '../core/state.js';
 import { clamp } from '../core/util.js';
 export const AIR = 0, SOLID = 1, PLAT = 2, SPIKE = 3, CRACK = 4, DOOR = 5, SKY = 6, VEIL = 7, SLAB = 8, LAVA = 9, ICE = 10, GOLD = 11, VIOLET = 12, SLAG = 13; // SLAG burns like lava, but Ember Stride walks on top of it // SKY blocks like a wall but is never drawn. VEIL lets only a Phantom Dash through
-const FIGHT_DOORS = ['works', 'hull', 'furnace', 'eyrie', 'mossL', 'mossR', 'arenaL', 'keyL', 'loomL', 'briarL', 'choirL', 'ringL', 'anvilL', 'smithL', 'fontL', 'abbessL', 'mirrorL', 'kingL']; // open unless a fight shut them
+const FIGHT_DOORS = ['works', 'hull', 'furnace', 'eyrie', 'proving', 'mossL', 'mossR', 'arenaL', 'keyL', 'loomL', 'briarL', 'choirL', 'ringL', 'anvilL', 'smithL', 'fontL', 'abbessL', 'mirrorL', 'kingL']; // open unless a fight shut them
 export function buildRoom(id) {
   const d = ROOMS[id], [W, H] = d.size, g = new Uint8Array(W * H), doors = [], cracks = [], veils = [], water = [], lava = [], ash = [], glaze = [], wind = [], twin = [], slag = [], draft = [], open = d.open || '', F = H - 4; // F: the floor row, 13 in a standard room
   const put = (x, y, w, h, v) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < W && j < H) g[j * W + i] = v; };

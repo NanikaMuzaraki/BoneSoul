@@ -9,7 +9,8 @@ The plan for growing Bonesoul from 87 rooms to 320 mapped rooms in 28 area maps,
   - the Mossmere Grottos (rooms 88 to 98)
   - **Phase 1:** Hallowmere, the Marrow Quarry (rooms 99 to 109) and Sallowfen (rooms 130 to 140)
   - **Phase 2:** the Tidewrack Docks (Tide Lung), the Slagfall Pits (Ember Stride), the Galestep Heights (Gale Cloak), the Hoarfrost Terraces and Saltlantern Bay: 52 rooms, plus the Windward Walk as a 7th Hallowmere room
-- **Next, Phase 3:** the City of Bone, starting at the Ossein Gate.
+- **Phase 3, in progress:** the Lantern Hook, the seven city enemies and the Ossein Gate (rooms 183 to 194) are built.
+- **Next:** the Lamplighters' Ward, above the Great Lift.
 
 | Phase | Districts | New rooms | Ends with |
 |---|---|---|---|
@@ -124,7 +125,7 @@ Rooms 1 to 87 are the first six regions and keep their places. In the grid colum
 | 13 | The Hoarfrost Terraces | Lower Outer Wilds | 1 | 152 to 161 | 1270, 47 to 1670, 120 | Linnet | 2 |
 | 14 | The Lantern Hollows | Lower Outer Wilds | 2 | 162 to 171 | 1670, 28 to 2070, 105 | A chest behind a hidden passage | 2 |
 | 15 | The Rootdeep (hidden) | Lower Outer Wilds | 2 | 172 to 182 | 0, 140 to 900, 215 | A chest behind a hidden passage | 3 |
-| 16 | The Ossein Gate | Upper Citadel Stack | 2 | 183 to 194 | 1670, -130 to 2070, -40 | A map kiosk inside the gate | 2 |
+| 16 | The Ossein Gate | Upper Citadel Stack | 2 | 183 to 194 | 1670, -130 to 2070, -40, plus a strip 1910 to 2070, -40 to -23 where it sits on Outside His Door | A map kiosk inside the gate | 2 |
 | 17 | The Lamplighters' Ward | Upper Citadel Stack | 2 | 195 to 206 | 1580, -220 to 2160, -130 | A map kiosk in the market | 3 |
 | 18 | The Choir of Hollow Bells | Upper Citadel Stack | 2 | 207 to 217 | 1670, -305 to 2070, -220 | A map kiosk by the lift | 2 |
 | 19 | The Gearwork Marrow | Upper Citadel Stack | 2 | 218 to 228 | 1670, -390 to 2070, -305 | A map kiosk by the lift | 2 |

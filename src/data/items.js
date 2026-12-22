@@ -101,6 +101,7 @@ export const ABILITIES = {
   breath: { n: 'Abyssal Breath', key: 'special', d: 'Look up, and breathe out what is under the world. Ice melts in front of it. With 16 Soul Energy it goes far, and hurts what it passes through.' },
   shift: { n: 'Soul Shift', key: 'shift', d: 'Step into the other world, and back. Gold things are real in this one, and violet things in that one. It works in midair, and costs nothing.' },
   lung: { n: 'Tide Lung', key: 'down', d: 'Breathe the deep water. Dark water no longer floats you back up, and holding down dives.' },
+  hook: { n: 'Lantern Hook', key: 'jump', d: 'Hold jump in the air near a hanging lantern to catch it. Lean to swing, and let go to fly.' },
   gale: { n: 'Gale Cloak', key: 'jump', d: 'Hold jump while you fall to glide. In rising air, the cloak carries you up.' },
   ember: { n: 'Ember Stride', key: '', d: 'Your bones remember the forge. Cooling slag holds you up, and does not burn.' }
 };
@@ -186,6 +187,7 @@ export const MOSS_RECIPE = { shards: 120, moss: 10, relic: 'grotlamp' }; // Hob 
 export const MOSS_PRICE = 3; // Mister Penny pays this for each Grotto Moss
 // ---------- the world expansion, phase 1: Hallowmere, the Marrow Quarry and Sallowfen ----------
 Object.assign(KEYITEMS, {
+  ossgateMap: { n: 'Map of the Ossein Gate', d: 'Printed on stiff card by a brass machine. Every room is labelled in the same tidy hand: PERMITTED, NOT PERMITTED, NOT PERMITTED.' },
   quarryMap: { n: 'Map of the Marrow Quarry', d: 'Drawn on a flat piece of bone, with every ledge marked twice, because Linnet fell off one.' },
   coastMaps: { n: 'The harbour chart bundle', d: 'Six charts tied with tarred string: the bay, the steeples, the reef, the fort, the isles and the deep. Ottoline would not split the bundle.' },
   hoarMap: { n: 'Map of the Hoarfrost Terraces', d: 'Drawn on frosted glass with a fingernail. It melts a little if you hold it too long.' },
@@ -214,6 +216,12 @@ Object.assign(RELICS, {
   rimecrown: { n: 'Rime Circlet', st: { gain: 15 }, icon: 'frost', d: 'Worn by whoever reached the summit first each winter. Nobody has worn it for a long time.' },
   saltcharm: { n: 'Salt Charm', st: { asp: 8 }, icon: 'frost', d: 'A knot of salt that never dissolves, tied by a sailor for luck. The sailor did not need it in the end.' },
   lampwick: { n: 'Drowned Wick', st: { charge: 12 }, icon: 'spirit', d: 'A lamp wick from the bottom of the wreck. Wet through, and it still lights the moment you hold it.' },
+  wardenring: { n: 'Warden\'s Ring', st: { hp: 1 }, icon: 'gold', d: 'Worn by the keeper of the Ossein Gate. It made him feel very sure of himself. Now it does the same for you.' },
+  polelamp: { n: 'Pole Lamp', st: { reach: 8 }, icon: 'gold', d: 'The little lamp from the end of a Lamplighter\'s pole. Your weapon seems to reach a touch further in its light.' },
+  roadboots: { n: 'Road Boots', st: { spd: 5 }, icon: 'iron', d: 'Hobnailed, and broken in by somebody else. Wendel swears they walk on their own if you let them.' },
+  tallycharm: { n: 'Tally Charm', st: { gain: 10 }, icon: 'gold', d: 'A string of knots, one for every sale Wendel ever made. It keeps count of the soul you gather too.' },
+  tarcord: { n: 'Tarred Cord', st: { reach: 6 }, icon: 'iron', d: 'Rope from Moll\'s boathouse, tarred so often it is half stone. Wrapped round a handle, it lends a little reach.' },
+  saltjar: { n: 'Salt Jar', st: { soul: 10 }, icon: 'spirit', d: 'Moll keeps a pinch of the old sea in it. It holds a little more soul than it should.' },
   beaconglass: { n: 'Beacon Glass', st: { reach: 6 }, icon: 'gold', d: 'A piece of the lighthouse lens, ground down by Tamsin. Everything looks a little closer through it.' },
   blackpearl: { n: 'Black Basin Pearl', st: { soul: 15 }, icon: 'shade', d: 'It grew around a soul that sank to the bottom of the harbour. The soul is still in there, and does not mind sharing.' }
 });
@@ -226,6 +234,13 @@ Object.assign(TRINKETS, {
   bottle: { n: 'Message in a Bottle', price: 120, icon: 'frost', d: 'The cork is sealed with wax. Mister Penny says the message is worth more unread.' }
 });
 Object.assign(FOES, {
+  warder: { n: 'Gate Warder', hp: 32, w: 12, h: 25, shards: 9, d: 'It kept the Ossein Gate for the Lamplighters, and it still asks every soul for a name. Nobody has the right one.', tip: 'It lifts the pole high before it sweeps, and the sweep reaches over its head. Tumble through, or strike from behind.' },
+  linkboy: { n: 'Linkboy', hp: 14, w: 10, h: 15, shards: 6, d: 'A boy who carried a torch ahead of the Lamplighters so they never had to see the dark. It keeps its distance, and its torch.', tip: 'It backs away and throws sparks in an arc. Close the gap between throws.' },
+  cantor: { n: 'Cantor', hp: 26, w: 12, h: 23, shards: 8, d: 'It sang the names of souls as they were rung home. It sings them still, very slowly, and they hurt.', tip: 'Its notes drift slowly and bob. Weave between them, then strike while it draws breath.' },
+  bellwraith: { n: 'Bell Wraith', hp: 22, w: 14, h: 18, fly: 1, shards: 8, d: 'A small bell that rang for so long it forgot how to stop. The ringing shakes anything nearby apart.', tip: 'It shivers before it rings. Back away from the ring, and hit it when it goes quiet.' },
+  cogwheel: { n: 'Cogwheel', heavy: 1, hp: 34, w: 16, h: 16, shards: 9, d: 'A gear from the machine that kept the Heart beating. It came loose, and it has been rolling ever since.', tip: 'It braces before it rushes. Jump over it as it comes, and hit it while it spins down.' },
+  tinker: { n: 'Tinker', hp: 16, w: 12, h: 12, fly: 1, shards: 7, d: 'A brass bird that fixed the Gearwork. With nothing left to fix, it drops its bolts on whoever is underneath.', tip: 'It stops right over you before it drops a bolt. Keep moving.' },
+  vaultkeeper: { n: 'Vaultkeeper', heavy: 1, hp: 52, w: 22, h: 30, big: 1.3, shards: 15, d: 'It keeps the names the Lamplighters took. It has never once opened a vault to give one back.', tip: 'When it raises both fists, the floor is about to shake both ways. Jump the waves.' },
   pickwight: { n: 'Pickwight', hp: 24, w: 12, h: 21, shards: 7, d: 'A quarry worker who kept working after everything else stopped. It throws its pick at anything that interrupts.', tip: 'Far away it throws, close by it swings. It always winds up first. Step in after the throw.' },
   dockhand: { n: 'Dockhand', hp: 22, w: 12, h: 21, shards: 7, d: 'Still waiting for a ship that sank with the harbour. It hooks anything that comes too close to the water.', tip: 'It draws the hook back first, then thrusts low. Jump over the hook and strike.' },
   bargeman: { n: 'Bargeman', heavy: 1, hp: 44, w: 24, h: 30, big: 1.3, shards: 14, d: 'He towed the barges up the canal until the canal was under the sea. He still has the anchor.', tip: 'When he heaves the anchor up, get ready to jump. The slam runs along the floor both ways.' },
@@ -241,6 +256,7 @@ Object.assign(MEMORIES, {
   hoar: { t: 'The terraces in winter', d: 'Monks on skates, gliding between the frozen gardens with lanterns. One of them stops, looks up at the city, and keeps skating.' },
   kites: { t: 'The kite flyers', d: 'Children on the heights with kites, the strings running up into the clouds. They are trying to reach the city. One string goes slack, and nobody says anything.' },
   pour: { t: 'The pour', d: 'The forges above, at full heat. Every evening the smiths tipped what they could not use over the edge, and it fell, glowing, for a long time.' },
+  poles: { t: 'The poles', d: 'A long line of Lamplighters coming down the great stair, each with a soul hanging from a hook at the end of a pole, glowing like a lantern. Nobody is smiling, and nobody is in a hurry.' },
   harbour: { t: 'The last ship', d: 'A ship full of lanterns, leaving the harbour for the open sea. Everyone on the wharf is waving. The water is already up to their knees.' },
   queue: { t: 'The line', d: 'A long line of lights on a long stair, all the way up into the dark. You are near the back. Someone ahead turns round and waves.' }
 });

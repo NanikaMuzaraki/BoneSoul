@@ -35,9 +35,31 @@ export function heroPose(P, t) {
   if (P.hurt > 0) { q.tilt = -.4; q.lean = -.6; q.jaw = 1; q.a1 = 2.2; q.a2 = 2.4; q.w = -.4; q.back = false; }
   if (P.cling) { q.lean = .4; q.hx = 1; q.tilt = -.12; q.a1 = 2.1; q.b1 = 2.5; q.a2 = 1.7; q.b2 = 2.2; q.l1 = 1.1; q.k1 = 1.4; q.l2 = .5; q.k2 = 1; }
   if (P.glide) { q.a1 = q.a2 = 2.75; q.b1 = q.b2 = 2.95; q.l1 = .5; q.l2 = -.3; q.k1 = q.k2 = .6; q.tilt = .05; q.cloak = 1; }
+  if (P.hooked) { const h = hookOf(P); q.a1 = q.a2 = 2.95; q.b1 = q.b2 = 3.1; q.l1 = .3; q.k1 = .4; q.l2 = -.2; q.k2 = .5; q.lean = 0; q.hx = 0; q.back = true; q.bob = 0; if (h) q.spin = -Math.atan2(P.x - h.x, P.y - 12 - h.hy) * (P.face || 1); }
   if (P.slam > 0) { q.back = false; q.l1 = .5; q.k1 = 1; q.l2 = -.35; q.k2 = .9; q.a1 = q.a2 = .3; q.b1 = q.b2 = .1; q.w = 1.6; q.hy = 1; q.eye = '#ff9f5a'; }
   if (P.blow > 0) { q.back = false; q.jaw = 1; q.lean = .45; q.hx = 2; q.tilt = -.08; q.a1 = -.9; q.b1 = -1; q.a2 = -.7; q.b2 = -.9; q.w = -2.6; q.eye = '#dfb6ee'; }
   if (P.dash > 0) { q.lean = 1.1; q.hx = 2; q.tilt = .2; q.l1 = -1.3; q.l2 = -1.1; q.k1 = q.k2 = .3; q.a1 = q.a2 = -1.3; q.b1 = q.b2 = -1.4; q.w = -2.9; q.eye = '#dfb6ee'; }
   if (P.roll > 0) { q.spin = (1 - P.roll / .27) * Math.PI * 2; q.sit = 1; q.l1 = q.l2 = 1.9; q.k1 = q.k2 = 2; q.a1 = q.a2 = 1; q.w = .4; } return q;
 }
-export function drawHero(c, x, y, P, L, t, alpha = 1) { const q = heroPose(P, t); if (P.eye && !q.eye) q.eye = P.eye; return drawBones(c, x, y, P.face, L, q, alpha); }
+// ---------- the in-between: each skeleton (you and every friend) keeps its own drawn pose and eases it toward the pose it should have ----------
+// Drawing only: nothing here changes where a skeleton is or what it hits.
+const SMOOTH = ['sit', 'bob', 'lean', 'hx', 'hy', 'tilt', 'l1', 'k1', 'l2', 'k2', 'a1', 'b1', 'a2', 'b2', 'w', 'sq'];
+export function animate(S, q, P, t) {
+  let dt = t - S.t; S.t = t;
+  if (!(dt >= 0 && dt < .25)) { S.q = { ...q }; S.face = P.face; S.vx = P.vx; S.vy = P.vy; S.hy = S.hyv = S.hx = S.hxv = 0; return P.face; } // first frame, or after a pause: no catching up
+  const quick = P.atk || P.dash > 0 || P.hurt > 0 || P.roll > 0 || P.slam > 0 || P.blow > 0, k = 1 - Math.exp(-dt * (quick ? 40 : 15));
+  if (!P.ground && !P.glide && !P.wet && !P.cling && !P.roll) q.sq += clamp(Math.abs(P.vy) / 1600, 0, .1) * (q.sq < 0 ? 0 : 1); // a fast fall or rise stretches the bones a little
+  q.sq = clamp(q.sq, -.36, .4);
+  for (const n of SMOOTH) { const v = S.q[n] ?? q[n]; S.q[n] = v + (q[n] - v) * k; q[n] = S.q[n]; }
+  // follow-through: the skull and the weapon on the back lag behind sudden changes of speed, then spring back
+  const dvy = clamp(P.vy - S.vy, -500, 500), dvx = clamp(P.vx - S.vx, -300, 300); S.vx = P.vx; S.vy = P.vy;
+  S.hyv -= dvy * .02; S.hxv -= dvx * .012 * P.face;
+  S.hyv += (-140 * S.hy - 13 * S.hyv) * dt; S.hy = clamp(S.hy + S.hyv * dt, -2.2, 2.2);
+  S.hxv += (-110 * S.hx - 11 * S.hxv) * dt; S.hx = clamp(S.hx + S.hxv * dt, -2, 2);
+  if (!P.dead && !P.roll) { q.hy += S.hy; q.hx += S.hx * .6; q.tilt += S.hx * .07; if (q.back) q.w += S.hx * .12 - S.hy * .06; }
+  // turning round is a quick flip through edge-on, not an instant mirror
+  const f = P.face, sp = quick ? 34 : 16; S.face += clamp(f - S.face, -sp * dt, sp * dt);
+  return Math.sign(S.face || f) * Math.max(.3, Math.abs(S.face));
+}
+export const hookOf = P => { if (P.hook) return P.hook.p; let best = null, bd = 90; for (const p of G.props) if (p.k === 'hook') { const d = Math.hypot(p.x - P.x, p.hy - (P.y - 12)); if (d < bd) { bd = d; best = p; } } return best; };
+export function drawHero(c, x, y, P, L, t, alpha = 1) { if (P.hooked) { const h = hookOf(P); if (h) { c.globalAlpha = alpha; c.strokeStyle = '#2a2016'; c.lineWidth = 2; c.beginPath(); c.moveTo(h.x, h.hy + 4); c.lineTo(x, y - 17); c.stroke(); c.strokeStyle = '#c9a36a'; c.lineWidth = 1; c.beginPath(); c.moveTo(h.x, h.hy + 4); c.lineTo(x, y - 17); c.stroke(); c.globalAlpha = 1; } } const q = heroPose(P, t); if (P.eye && !q.eye) q.eye = P.eye; const S = P._anim || (P._anim = { t: -1, q: {} }); const face = animate(S, q, P, t); return drawBones(c, x, y, face, L, q, alpha); }

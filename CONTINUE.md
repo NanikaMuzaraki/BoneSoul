@@ -14,7 +14,7 @@ This file is only about Bonesoul. For all the projects together (Game Holder, Bo
 
 ## Where the game is now
 
-**The public game is version 0.6 plus the Items update and world expansion Phases 0 to 2** (pushed in `f7814d6`). Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
+**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22, after `99dd935`). Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
@@ -45,9 +45,30 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing built: shops you walk into, and backstories (2026-12-22), built and tested, NOT PUSHED YET
+## Last thing built: world expansion Phase 3, the City of Bone, in progress (started 2026-12-22), the Ossein Gate pushed
 
-**Unpushed on the first computer:** this, the animation update below, and the start of Phase 3 (see "In progress"). All wait for a yes. The four updates further down are live in `f7814d6`.
+**Done so far: the engine and the first district, the Ossein Gate.** Next is the Lamplighters' Ward.
+
+- **The Lantern Hook** (`hook`): hold jump in the air near a `['hook', x, y]` lantern to catch it, lean to pump the swing, let go to fly (`HOOKR`, `HOOKPUMP`, `HOOKHOP`, `hookNear`, `unhook` in `src/player/player.js`). It refills Soul Leap and dash. Friends see the rope (pose bit 8192). A full swing throws you about 7 tiles up and 15 across. Hang lanterns about six rows above the floor and at least six tiles from walls and ledges, or the swing knocks into them and lets go.
+- **Seven enemies** with AI and art: Gate Warder, Linkboy, Cantor, Bell Wraith, Cogwheel, Tinker and Vaultkeeper. The `citadel` look and the `proving` fight door.
+- **The Ossein Gate** (rooms `ogate`, `owatch`, `otoll`, `oclimb`, `oyard`, `otrial`, `oshrine`, `ostreet`, `opost`, `olift`, `ohook`, `osecret`; all `act: 2`):
+  - A hatch (`act2ossein`) in the ceiling of Outside His Door opens in Act Two, and a ladder climbs into the gate.
+  - The gate has a map kiosk (`kioskO`, sells `ossgateMap`) and an altar.
+  - The Proving Ground trial raises an elite Warder and two Linkboys, then the shrine gives the Lantern Hook.
+  - The Great Lift rides up a tall shaft. Its top is shut until the Ward exists; a ledge halfway up leads to the Hanging Walk.
+  - The Hanging Walk is three spike runs with lanterns, needing the hook. A cracked wall at its end opens the Lamp Room.
+  - The area's `box` is unchanged; a new `foot` strip covers the first rooms, which sit on Outside His Door, clear of Above the Evening. The game never reads boxes, only the scratch test does.
+- **New things:** relics Warden's Ring (+1 health) and Pole Lamp (+8% reach), the memory "The poles", two bone caches that need the hook, seven signs.
+- **Tests that passed:**
+  - A new Ossein Gate test (13 checks): all rooms draw, the hatch stays shut in Act One and climbs in Act Two, the kiosk sells the map, the altar, the trial shuts and reopens, the shrine gives the hook, the lift rides up, the ledge leads to the Hanging Walk, a lantern catches the hook, the cracked wall breaks into the Lamp Room, and its chest gives the Pole Lamp.
+  - The reachability checker: without the hook, 11 of 12 rooms are reached, and the Lamp Room and both caches stay shut. With the hook, all 12 rooms and every chest, cache and memory are reached, with no dead ends.
+  - A new co-op test: the hook one player takes is the other's too, the other sees the rope swing, and the trial starts for both.
+  - Every older test: Phase 1, the five districts, items and the district test (counts raised to 31 chest relics and 184 mapped rooms), saves, animation, shops, the room and placement checks, and all five older co-op tests.
+- **Not tested:** nobody has played the gate by hand, so how hard the hook swings feel is unjudged. The Slagfall test failed once and passed on a rerun; it was flaky like this before too.
+
+## Before that: shops you walk into, and backstories (2026-12-22), pushed
+
+Pushed together with the animation update and Phase 3 so far, in the commit after `99dd935`. The four updates further down are live in `f7814d6`.
 
 - **Doors and interiors:** `['entry', x, y, { to, at, sign, n }]` is a door with a sign; Interact fades you into room `to` at tile `at` (`goThrough` in `src/world/props.js`). Inside, the door has `out: 1`. A Hallowmere tomb with `to` and `at` becomes a door once its owner lives there. Interiors are 30 by 17 rooms with `biome: 'inside'` and `showOnMap: false`, ids starting `ih`. Furniture is `['decor', x, y, { d }]`.
 - **15 interiors:** Hob's Forge and Penny's Curios (the graveyard lantern), the Map Room (the Ossuary), Nettle's, Barnaby's, Mags's and Quill's shops and the Vestry (one per town, each with Mister Penny in a corner), the Chart House (the harbour), the homes of Brindle, Hesper, Tamsin and Linnet (their tombs), Wendel's Hut (the Quarry Mouth) and Moll's Boathouse (the Long Wharf).
@@ -55,18 +76,9 @@ The older run-based game was removed. It is still in the git history at commit `
 - **Backstories:** every person has `story` lines (`STORIES` at the end of `src/data/npcs.js`). After any talk a menu offers the wares, "Who are you?" and "Goodbye" (`choose` in `src/ui/ui.js`).
 - **Tests that passed:** a new shops test (going in and out, the menu, a backstory, the forge, a dark tomb shut and a lit one open, both new traders, all 15 interiors drawing), and every older test with its people moved indoors: Phase 1, the five districts, items, the district test, saves, the room and placement checks, and all five co-op tests.
 
-## In progress: world expansion Phase 3, the City of Bone (started 2026-12-22), NOT PUSHED YET
+## Before that: smoother animation (2026-12-22), pushed
 
-Engine only so far. No city rooms exist yet.
-
-- **The Lantern Hook** (`hook`): hold jump in the air near a `['hook', x, y]` lantern to catch it, lean to pump the swing, let go to fly (`HOOKR`, `HOOKPUMP`, `HOOKHOP`, `hookNear`, `unhook` in `src/player/player.js`). It refills Soul Leap and dash. Friends see the rope (pose bit 8192). A full swing throws you about 7 tiles up and 15 across.
-- **Seven enemies** with AI and art: Gate Warder, Linkboy, Cantor, Bell Wraith, Cogwheel, Tinker and Vaultkeeper.
-- **The `citadel` look** (pale bone and gold), and the `proving` fight door.
-- **Plan:** the Ossein Gate box is to be extended down to y -23 so the first room sits on Outside His Door, with an `act2ossein` hatch in that room's ceiling. Then the Ward, the Choir and the Gearwork (both need the hook), and the Strongvaults. My scratch reachability checker now models the hook.
-
-## Before that: smoother animation (2026-12-22), built and tested, NOT PUSHED YET
-
-Unpushed, with the shops update above. The four updates below were pushed in `f7814d6`.
+Pushed with the shops update and the Ossein Gate. The four updates below were pushed in `f7814d6`.
 
 Drawing only: no hit box, timing, control or save changed, and nothing new is sent in co-op.
 
@@ -197,9 +209,8 @@ Still not tested: friends on really different networks, the other five bosses in
 
 1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built, and they are public.
 2. **Graveyard polish**, skipped so far because it needs answers to the questions below.
-3. Push the animation and shops updates once approved, then play and tune how they feel.
-4. Finish Phase 3 (see In progress).
-4. The world expansion: Phase 3 next, the City of Bone (see `EXPANSION.md`). Also tune item prices and upgrade costs after playing.
+3. Play the animation, shops and Ossein Gate updates and tune how they feel.
+4. Continue Phase 3: the Lamplighters' Ward next (open the top of the Great Lift into it), then the Choir of Hollow Bells, the Gearwork Marrow and the High Strongvaults (see `EXPANSION.md`). Also tune item prices and upgrade costs after playing.
 
 Questions still open:
 
