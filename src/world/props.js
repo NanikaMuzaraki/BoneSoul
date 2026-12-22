@@ -22,12 +22,14 @@ export function spawnThings(r) {
     const x = px(tx), y = py(ty), key = `${r.id}.${k}.${o.id || tx}`;
     if ((o.home && k !== 'tomb' && !HOMES[o.home]()) || (o.not && flag(o.not))) continue; // home: only once they live here. not: gone once that flag is set
     if (FOES[k]) { if (!G.felled.has(key) && !(o.elite && flag('elite.' + r.id))) G.foes.push(makeFoe(k, x, y, { ...o, key })); continue; }
-    if (k === 'boss') { if (!flag('boss.' + o.id)) G.foes.push(makeFoe(o.id, x, y, { asleep: true, key })); else if (BOSSES[o.id].give) { if (!flag('got.relic.' + o.id)) G.props.push(relicOf(o.id, x, y)); } else if (!has('leap')) G.props.push({ k: 'leap', x, y, use: 'Take what he was guarding', age: 0 }); continue; }
+    if (k === 'boss') { if (!flag('boss.' + o.id) || (G.rematch && G.rematch.id === o.id && !G.rematch.won)) { const f = makeFoe(o.id, x, y, { asleep: true, key }); if (G.rematch && G.rematch.hard) { f.hp = f.max = Math.round(f.hp * 1.6); f.hard = 1; } G.foes.push(f); } else if (BOSSES[o.id].give) { if (!flag('got.relic.' + o.id)) G.props.push(relicOf(o.id, x, y)); } else if (!has('leap')) G.props.push({ k: 'leap', x, y, use: 'Take what he was guarding', age: 0 }); continue; }
     if (k === 'mover') { const Y = (ty + 1) * TS, up = (o.up || 0) * TS; G.movers.push({ x: tx * TS, y: Y, w: o.w * TS, a: tx * TS, b: (o.to ?? tx) * TS, vx: o.to === undefined ? 0 : o.sp, sp: o.sp, px: tx * TS, py: Y, t: 0, lift: up > 0, ya: Y - up, yb: Y, vy: up ? -o.sp : 0, wait: 0 }); continue; } // up: a lift that rides that many tiles up and back, resting at each end
     const p = { k, x, y, key, age: rnd(9), ...o }, once = flag('got.' + key);
     if (k === 'urn') { if (G.felled.has(key)) continue; p.hit = true; } if (['shards', 'cache', 'memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'toyCrown', 'pedestal', 'ambush'].includes(k) && once) { if (k === 'pedestal') { p.gone = true; } else continue; }
     if (k === 'hook') { p.hy = y - 10; let top = Math.floor((y - 10) / TS) - 1; while (top > 0 && !blocks(r.g[top * r.W + tx])) top--; p.top = (top + 1) * TS; } // a lantern on a chain, hanging from the ceiling above it
     if (k === 'entry') p.use = o.out ? 'Go outside' : 'Go inside'; if (k === 'tomb' && o.to && HOMES[o.home]()) p.use = 'Go inside'; // doors into the small rooms where people live and trade
+    if (k === 'remember') p.use = 'Remember a fight'; // Boss Remembrance
+    if (k === 'racestart') p.use = 'Ring the shrine bell'; // a shrine race: ring the bell, then reach the far stone before par
     if (k === 'citylamp') { p.lit = flag('citylamp.' + o.id); if (!p.lit) p.use = 'Light the lamp'; } // one of the eight lost lamps of the city
     if (k === 'chest') { p.open = once; if (!once) p.use = 'Open'; } if (k === 'altar') p.use = 'Rest'; if (k === 'lever') { p.on = flag('door.' + o.door); p.hit = !p.on; if (!p.on) p.use = 'Pull'; } if (k === 'target') { p.on = flag('door.' + o.door); p.hit = !p.on; } // a target only something thrown can hit
     if (o.npc) p.use = NPCS[o.npc].silent ? 'Look closer' : 'Talk'; if (k === 'gate' && !flag('door.' + o.door)) p.use = 'Open the gate'; if (k === 'door' && !flag('door.' + (o.id || 'forest'))) p.use = o.id === 'cathedral' ? 'Listen at the door' : 'Touch the door'; if (k === 'choir' && !has('cling')) p.use = 'Sing the last note'; if (k === 'anvil' && !has('breaker')) p.use = 'Strike the anvil'; if (k === 'mirror' && !has('shift')) p.use = 'Touch the glass'; if (k === 'soulheart') p.use = flag('end.soul') ? 'Listen' : 'Come home'; if (k === 'font' && !has('breath')) p.use = 'Breathe in'; if (k === 'icicle') { p.home = y; p.vy = 0; p.st = 0; p.w = 0; } if (k === 'loom' && !has('dash')) p.use = 'Touch the threads'; if (k === 'shrine' && !has(o.skill)) p.use = { lung: 'Breathe the black water', gale: 'Take up the cloak', ember: 'Step into the embers', hook: 'Take down the hook' }[o.skill]; if (['memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(k)) p.use = 'Take'; if (k === 'pedestal' && !once) p.use = 'Take the key';
@@ -35,12 +37,19 @@ export function spawnThings(r) {
   }
   const m = G.save.remains; if (m && m.room === r.id && m.n > 0) G.props.push({ k: 'remains', x: m.x, y: m.y, n: m.n, age: 0 });
 }
+function raceDone(p) { // the far stone of a shrine race
+  const r = G.race, s = G.save, t = Math.max(.1, Math.round((G.time - r.t0) * 10) / 10), best = s.races[r.id], won = t <= r.par; G.race = null; p.lit = 1;
+  if (!best || t < best) s.races[r.id] = t; Snd.play(won ? 'legend' : 'item'); FX.ring(p.x, p.y - 20, 40, won ? '#ffd08a' : '#9fe8ff', .6, 4);
+  UI.toast(`${t} seconds${won ? ', under par' : `, par is ${r.par}`}${best && t < best ? ', your best' : ''}`, won ? '#ffd08a' : '#9fe8ff');
+  if (won && !flag('race.' + r.id)) { setFlag('race.' + r.id); s.mats.ember += 2; later(1.2, () => UI.toast('2 Soul Embers, from the shrine', '#ff9a52')); }
+  store();
+}
 const take = p => { setFlag('got.' + p.key); p.gone = true; };
 export const CITYLAMPS = ['w1', 'w2', 'c1', 'c2', 'g1', 'g2', 'v1', 'v2']; // two hidden in each district of the city; all eight wake the Ninth Lamplighter (Phase 5)
 export function useProp(p) {
   switch (p.k) {
     case 'altar': { if (p.use === 'Travel') { UI.travel(); break; } const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); if (G.co) G.co.tell('rest'); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; const drew = sketch(true); if (store()) UI.toast('Rested. Your journey is saved', '#5fe3d0'); if (drew) UI.toast(`Your Quill sketched ${drew} room${drew > 1 ? 's' : ''} onto your maps`, '#d9c9a3'); else if (!G.save.hasQuill && unsketched()) UI.toast('Without a Quill, nothing new goes onto your maps', '#a79d8c'); else UI.toast('Rested, but this browser would not save', '#ff8b74'); setFlag('altar.' + p.id); if (UI.altars().length > 1) p.use = 'Travel'; break; }
-    case 'chest': p.open = true; p.use = null; setFlag('got.' + p.key); Snd.play('gate'); FX.burst(p.x, p.y - 10, 16, ['#f0c457', '#fff0a8'], 110, .6); G.P.joy = 1.2; award(...p.give); break;
+    case 'chest': p.open = true; p.use = null; setFlag('got.' + p.key); G.save.stats.chests++; Snd.play('gate'); FX.burst(p.x, p.y - 10, 16, ['#f0c457', '#fff0a8'], 110, .6); G.P.joy = 1.2; award(...p.give); break;
     case 'entry': case 'tomb': goThrough(p); break;
     case 'lever': pullLever(p); break;
     case 'stair': ride(p.id); break;
@@ -59,6 +68,8 @@ export function useProp(p) {
     case 'anvil': p.use = null; G.white = .9; Snd.play('forge'); quake(7); award('ability', 'breaker'); quest('ash', 2); store(); break;
     case 'choir': p.use = null; G.white = .9; award('ability', 'cling'); quest('sea', 2); store(); break;
     case 'relic': take(p); G.white = .5; award(...p.give); break;
+    case 'racestart': { G.race = { id: p.id, par: p.par, t0: G.time, room: G.room.id }; p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 20, 30, '#9fe8ff', .5, 3); UI.toast(`Run! Reach the far stone in ${p.par} seconds`, '#9fe8ff'); break; }
+    case 'remember': if (G.co) UI.toast('Remembering is done alone. Leave the party first', '#c08bff'); else UI.remember(); break;
     case 'citylamp': { p.use = null; p.lit = 1; setFlag('citylamp.' + p.id); const n = CITYLAMPS.filter(i => flag('citylamp.' + i)).length; Snd.play('altar'); FX.ring(p.x, p.y - 38, 50, '#ffd08a', .7, 4); FX.burst(p.x, p.y - 38, 14, ['#ffd08a', '#fff0c0'], 90, .5); UI.toast(n + ' of 8 city lamps ' + (n === 1 ? 'is' : 'are') + ' lit', '#ffd08a'); if (n >= CITYLAMPS.length && !flag('lamps.all')) { setFlag('lamps.all'); UI.toast('All eight lamps burn. High in the Strongvaults, something wakes', '#ffb45e'); quake(4); } store(); break; }
     case 'shrine': p.use = null; G.white = .9; Snd.play('altar'); FX.ring(p.x, p.y - 20, 70, SHRINE[p.skill], .8, 6); award('ability', p.skill); store(); break;
     case 'loom': p.use = null; G.white = .9; award('ability', 'dash'); quest('forest', 2); store(); break;
@@ -95,6 +106,7 @@ export function updProps(dt) {
       else if (p.st === 2) { p.vy = Math.min(360, p.vy + 900 * dt); p.y += p.vy * dt; if (d < 9 && P.y > p.y - 12 && P.y - 14 < p.y) hurtPlayer(1, p.x); if (p.y >= p.end) { p.st = 3; p.w = 2.6; if (d < 260) Snd.play('shatter'); FX.burst(p.x, p.end - 3, 9, ['#c3dfea', '#f4fdff', '#7da4bd'], 90, .4); p.y = p.home; } }
       else if (!p.w) p.st = 0; }
     if (p.k === 'vent') { const c = p.age % 3.4; p.sw = c < 1.8 ? 0 : c < 2.5 ? (c - 1.8) / .7 : -1; if (p.sw < 0) { if (!p.puffed) { p.puffed = true; if (d < 260) Snd.play('flare'); } if (d < 11 && P.y > p.y - 58 && P.y < p.y + 8) hurtPlayer(1, p.x); } else p.puffed = false; } // smokes, then throws up a tongue of fire
+    if (p.k === 'racegoal' && G.race && G.race.id === p.id && d < 16 && Math.abs(P.y - p.y) < 40 && !P.dead) raceDone(p);
     if (p.k === 'shards' && d < 10 && Math.abs(P.y - p.y) < 14) { take(p); spill(p.x, p.y, 12); if (G.co) G.co.tell('loot', 12, p.x, p.y); Snd.play('item'); }
     if (p.k === 'remains' && d < 14 && Math.abs(P.y - p.y) < 24) { p.gone = true; addShards(p.n); G.save.remains = null; Snd.play('legend'); FX.soul(p.x, p.y - 10, '#d9fff0', 24); UI.toast(`${p.n} Bone Shards returned to you`, '#5fe3d0'); P.joy = 1; store(); }
     if (p.k === 'ambush' && lead && (p.free || G.save.keys.includes('cryptKey')) && party.some(q => (p.span ? Math.abs(q.x - p.x) < p.span * TS : p.left ? q.x < p.x + 4 : q.x > p.x - 4) && !q.dead) && !P.lock) { if (!p.on) { p.on = true; G.room.fight.add(p.door); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('warn'); quake(5); for (const [k, x, e] of p.foes) G.foes.push(makeFoe(k, px(x), p.y, { rise: .9, key: p.key + k + (e ? 'E' : ''), elite: !!e })); } }

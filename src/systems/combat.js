@@ -46,10 +46,10 @@ export function hurtFoe(f, dmg, o = {}) { // o.by: a friend struck, and has alre
   if (f.boss) bossHurt(f, dmg, o); else if (!f.heavy) { f.vx = dir * (o.heavy ? 190 : 110); if (f.fly) f.vy = (o.up ? -90 : -20); f.hurtT = .16; if (f.st === 'aim' || f.st === 'shiver') { if (o.heavy) { f.st = 'idle'; f.t = .5; } } }
   if (f.hp <= 0 && !f.dead) killFoe(f); return 'foe';
 }
-export function killFoe(f) { if (G.co) G.co.tell('kill', f.key); fellFoe(f); }
+export function killFoe(f) { if (G.co) G.co.tell('kill', f.key); G.save.stats.kills++; fellFoe(f); }
 export function fellFoe(f) { // runs on the screen of everyone in the room, so each of them gets the shards
-  f.dead = true; learnFoe(f.k); const d = FOES[f.k], was = G.co && G.co.scope; if (G.co) G.co.scope = null; if (G.save.mats) { addMat('dust', (f.boss ? 10 : f.elite ? 3 : 1) * (holds('dust') ? 2 : 1)); if (f.boss || f.elite) addMat('ember', f.boss ? 2 : 1); if (G.room.d.region === 'moss') addMat('moss', f.elite ? 6 : f.k === 'mossback' ? 3 : 1); } if (f.boss) bossDown(f); else {
-    FX.smoke(f.x, f.y - 6, 8); if (!f.soft) FX.bones(f.x, f.y - f.h / 2, f.k === 'guard' ? 12 : 7, f.k === 'guard' ? 'iron' : 'old'); FX.ring(f.x, f.y - f.h / 2, 18, f.soft ? '#83dccb' : '#efe4c6', .3); FX.soul(f.x, f.y - f.h / 2, '#5fe3d0', 6);
+  f.dead = true; learnFoe(f.k); const d = FOES[f.k], was = G.co && G.co.scope; if (G.co) G.co.scope = null; if (G.save.mats && !(f.boss && G.rematch)) { addMat('dust', (f.boss ? 10 : f.elite ? 3 : 1) * (holds('dust') ? 2 : 1)); if (f.boss || f.elite) addMat('ember', f.boss ? 2 : 1); if (G.room.d.region === 'moss') addMat('moss', f.elite ? 6 : f.k === 'mossback' ? 3 : 1); } if (f.boss) bossDown(f); else {
+    FX.smoke(f.x, f.y - 6, 8); if (!f.soft) FX.bones(f.x, f.y - f.h / 2, (FOES[f.k].like || f.k) === 'guard' ? 12 : 7, (FOES[f.k].like || f.k) === 'guard' ? 'iron' : 'old'); FX.ring(f.x, f.y - f.h / 2, 18, f.soft ? '#83dccb' : '#efe4c6', .3); FX.soul(f.x, f.y - f.h / 2, '#5fe3d0', 6);
     Snd.play('die'); Snd.play('soul'); spill(f.x, f.y - f.h / 2, Math.round((f.shards || d.shards) * (holds('greed') ? 1.25 : 1))); G.felled.add(f.key); if (f.elite) { setFlag('elite.' + G.room.id); store(); }
   } if (G.co) G.co.scope = was;
 }

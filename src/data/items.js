@@ -293,3 +293,43 @@ Object.assign(MEMORIES, {
   vaultnames: { t: 'The taken names', d: 'A clerk at a long desk, writing down a name, then folding the paper and posting it into a slot in the wall. The soul who owned the name stood very still, and then forgot why it had come.' }
 });
 Object.assign(QUESTS, { ward: { n: 'Empty houses on Wickstreet', steps: ['Mother Tallow says three houses on Wickstreet have stood empty since the Heart stopped. Their people went up into the city and never came down.', 'One house on Wickstreet is lit again.', 'Two houses on Wickstreet are lit again.', 'All three houses on Wickstreet are lit again. Mother Tallow has run out of soup bowls.'] } });
+
+// ---------- phase 4: the Lantern Hollows, the Rootdeep, and the far coast (the Drowned Steeples, the Glasscoral Reef, Fort Brinewall and the Shellwrack Isles) ----------
+Object.assign(KEYITEMS, {
+  hollowsMap: { n: 'Map of the Lantern Hollows', d: 'Drawn in candle soot on a scrap of lampshade. The dark rooms are left blank, which is most of them.' },
+  rootdeepMap: { n: 'Map of the Rootdeep', d: 'Scratched onto a flat root with a thumbnail. The roots on the map have grown a little since it was drawn.' }
+});
+Object.assign(RELICS, {
+  wickstub: { n: 'Wick Stub', st: { soul: 10 }, icon: 'gold', d: 'The end of a candle that burned for a soul nobody came to collect. It gives what it has left to you.' },
+  hollowglass: { n: 'Hollow Glass', st: { reach: 6 }, icon: 'frost', d: 'A lens from a lantern that hung in the Hollows. Look through it and everything seems one step nearer.' },
+  taproot: { n: 'Taproot', st: { hp: 1 }, icon: 'leaf', d: 'The deepest root of the city of bone. It holds you up the way it holds up everything else.' },
+  rootring: { n: 'Root Ring', st: { spd: 5 }, icon: 'wood', d: 'A thin root that grew into a perfect ring. It is always reaching for somewhere, and so are your feet.' },
+  grubsilk: { n: 'Grub Silk', st: { charge: 12 }, icon: 'old', d: 'Spun by a burrower before it went to sleep. It tightens when you hold a blow, and lets go all at once.' },
+  weathervane: { n: 'Drowned Weathervane', st: { spd: 5 }, icon: 'iron', d: 'It still turns, under the water, to point at a wind that has not blown for a thousand years.' },
+  drownedbell: { n: 'Drowned Bell', st: { burst: 12 }, icon: 'gold', d: 'Rung once under the sea, the sound took a hundred years to reach the shore. Soul Burst carries a little of it.' },
+  tidemark: { n: 'Tidemark Stone', st: { gain: 10 }, icon: 'rock', d: 'A stone from the steeple wall, ringed with every height the sea has reached. It keeps count of what you gather.' },
+  coralknife: { n: 'Coral Knife', st: { dmg: 1 }, icon: 'blood', d: 'Grown, not made. The reef sharpened it slowly, for its own reasons.' },
+  glasspearl: { n: 'Glass Pearl', st: { soul: 12 }, icon: 'frost', d: 'The reef makes pearls out of whatever falls into it. This one was a soul, once, and it is still bright.' },
+  brightscale: { n: 'Bright Scale', st: { asp: 8 }, icon: 'spirit', d: 'A scale from a fish that swam faster than its own light. Your hands have begun to do the same.' },
+  brinemedal: { n: 'Brinewall Medal', st: { hp: 1 }, icon: 'gold', d: 'Given to every soldier who held the wall for a hundred years. Captain Hask has eleven of them.' },
+  gunnerscord: { n: "Gunner's Cord", st: { reach: 8 }, icon: 'iron', d: 'A long cord from the fort guns, stiff with salt. Wrapped round a handle, it lends it reach.' },
+  spiralshell: { n: 'Spiral Shell', st: { soul: 12 }, icon: 'old', d: 'Hold it to your skull and you hear the sea. Hold it longer and you hear someone in it, humming.' },
+  wrackcharm: { n: 'Wrack Charm', st: { gain: 12 }, icon: 'wood', d: 'Knotted from wreck rope by somebody waiting for a ship. The ship never came. The charm still gathers.' },
+  tideglass: { n: 'Tide Glass', st: { charge: 12 }, icon: 'frost', d: 'An hourglass full of sea water instead of sand. Time pours through it slowly, and then all at once.' }
+});
+Object.assign(FOES, {
+  wickling: { n: 'Wickling', like: 'fuse', hp: 14, w: 11, h: 15, shards: 6, d: 'A candle lit for a lost soul, that went looking for the soul itself. It found you instead.', tip: 'When its flame jumps up, run, or knock it away.' },
+  burrower: { n: 'Burrower', like: 'crab', heavy: 1, hp: 34, w: 20, h: 13, shards: 8, d: 'A grub that eats the roots of the city, very slowly. The city has noticed, and does not mind.', tip: 'It rears up before it charges. Jump it, then strike its back.' },
+  bellfish: { n: 'Bellfish', like: 'eel', hp: 20, w: 16, h: 10, soft: 1, fly: 1, shards: 7, d: 'A fish that swam into a drowned bell and never swam out. It rings when it is cross.', tip: 'It rings, then darts in a straight line. Step out of the way.' },
+  glassjelly: { n: 'Glass Jelly', like: 'jelly', hp: 24, w: 14, h: 14, soft: 1, fly: 1, shards: 8, d: 'The reef grows glass. The glass learned to swim.', tip: 'It shimmers before it shocks. Hit it, then back away.' },
+  brineguard: { n: 'Brinewall Guard', like: 'guard', heavy: 1, hp: 36, w: 13, h: 24, shards: 10, d: 'It held the wall against the sea for a thousand years. The sea won. Nobody has told it.', tip: 'The shield stops hits from the front. Strike after it swings.' },
+  hermit: { n: 'Shell Hermit', like: 'crab', heavy: 1, hp: 40, w: 20, h: 15, shards: 10, d: 'A skeleton that crawled into a shell to wait out a storm. The storm ended. It liked the shell.', tip: 'The shell stops hits from above. Let it rush past, then strike.' }
+});
+Object.assign(MEMORIES, {
+  wicks: { t: 'A light in the window', d: 'A long hall of candles, one for every soul that had not come home yet. A small skeleton lit a new one every night, and never let any go out.' },
+  roots: { t: 'The first bone', d: 'Before the city, a single bone in the dark, very large, half buried. Roots grew around it, then more bones, and then, slowly, a city.' },
+  steeples: { t: 'The last service', d: 'A church full of souls, singing, while the water came in under the door. Nobody stopped. The bells rang on after the singing did.' },
+  reef: { t: 'Glass gardens', d: 'Divers with lanterns drifting over the reef, picking glass flowers for the city. One holds a flower up to the light, and it is full of tiny moving colours.' },
+  fort: { t: 'Hold the wall', d: 'A line of soldiers on a sea wall, shields up, as a grey wave the size of a mountain comes in. The captain does not tell them to run. Nobody runs.' },
+  isles: { t: 'The wreckers\' fire', d: 'A fire on a little island, lit to bring ships home. A ship sees it, and turns, and comes in safely. The fire keeper waves until it is gone.' }
+});

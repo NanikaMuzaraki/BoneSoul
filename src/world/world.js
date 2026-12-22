@@ -19,7 +19,7 @@ FX.solid = (x, y) => !!G.room && solidPx(x, y);
 export const roomAt = (wx, wy) => Object.keys(ROOMS).find(k => { if ((ROOMS[k].act || 1) > (G.save.actState || 1)) return false; const [x, y] = ROOMS[k].at, [w, h] = ROOMS[k].size; return wx >= x * TS && wx < (x + w) * TS && wy >= y * TS && wy < (y + h) * TS; });
 export const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy', grove: 'forest', moss: 'crypt', city: 'canopy', quarry: 'crypt', fen: 'forest', docks: 'deep', slag: 'ember', gale: 'canopy', bay: 'deep', sea: 'deep', ash: 'ember', frost: 'rime', soul: 'vesper', citadel: 'vesper' }[r.d.biome]);
 export function enterRoom(id, x, y) {
-  if (G.co) G.co.entered(id); G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; P.shift = 0; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; G.look = 0; if (G.zoom > zoomGoal()) setZoom(zoomGoal()); snapCam(); const s = G.save;
+  if (G.co) G.co.entered(id); G.race = null; G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; P.shift = 0; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; G.look = 0; if (G.zoom > zoomGoal()) setZoom(zoomGoal()); snapCam(); const s = G.save;
   if (!s.rooms[id]) { s.rooms[id] = 1; sketch(SET.mapSync); if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGIONS.yard : id === 'rootgate' ? REGIONS.forest : id === 'landing' ? REGIONS.sea : id === 'kilngate' ? REGIONS.ash : id === 'rimegate' ? REGIONS.frost : id === 'vestibule' ? REGIONS.soul : r.d.town || newArea(id)); } Snd.music(songOf(r));
 }
 // the camera pulls back in rooms big enough to hold the wider view, so it never shows past a room's edge. Settings, Camera: 1 close, 2 up to 1.4, 3 up to 1.7
@@ -37,10 +37,22 @@ function cross() { // walked, fell or jumped out of the room
   const n = ROOMS[id], x = wx - n.at[0] * TS, up = cy < 0; let y = wy + P.h / 2 - n.at[1] * TS; const side = cy >= 0 && cy < r.ph; enterRoom(id, side ? clamp(x, 6, n.size[0] * TS - 6) : x, y); if (up) { P.vy = Math.min(P.vy, -400); P.jumping = false; P.leapt = false; } if (side) P.safe = { x: P.x < 100 ? 8 : G.room.pw - 8, y }; P.inv = Math.max(P.inv, .35); store();
 }
 export const altarSpot = (a = G.save.player.altar) => { for (const id in ROOMS) for (const [k, x, y, o] of ROOMS[id].things) if (k === 'altar' && o.id === a) return [id, x * TS + 24 + (G.co ? G.co.spot() : 0), (y + 1) * TS]; return ['grave', 5 * TS + 8 + (G.co ? G.co.spot() - 14 : 0), 12 * TS]; };
+// ---------- Boss Remembrance: fight a beaten boss again from a remembrance stone. Nothing is lost if you fall ----------
+export const BOSSROOM = { gravekeeper: 'arena', briar: 'court', ringer: 'bellhall', smith: 'forge', abbess: 'lectern', king: 'throne' };
+export function remember(id, hard) {
+  const P = G.P; if (!BOSSROOM[id] || !flag('boss.' + id) || G.co || P.dead || G.fadeTo || G.room.fight.size) return false;
+  G.rematch = { id, hard: !!hard, back: { room: G.room.id, x: P.x, y: P.y }, t0: 0 }; P.vx = 0; P.lock = 9; Snd.play('altar'); FX.soul(P.x, P.y - 8, '#c08bff', 26);
+  G.fadeTo = { t: .8, fn: () => { const R = ROOMS[BOSSROOM[id]]; enterRoom(BOSSROOM[id], 6 * TS, (R.size[1] - 4) * TS); P.vx = P.vy = 0; P.lock = .5; P.inv = 1; P.face = 1; UI.toast(hard ? 'A harder memory. It remembers you too' : 'You remember the fight', '#c08bff'); } }; return true;
+}
+export function rememberWon(f) { // the boss falls again: keep the time, give a little, and wake back where you were
+  const r = G.rematch, s = G.save; if (!r || r.id !== f.k) return false; r.won = true; const t = Math.max(1, Math.round((G.time - (r.t0 || G.time)) * 10) / 10), B = r.hard ? s.bestHard : s.best, first = !B[f.k];
+  if (first || t < B[f.k]) B[f.k] = t; s.stats.rematches++; if (first) { s.mats.ember += r.hard ? 5 : 2; UI.toast(`${r.hard ? 5 : 2} Soul Embers, for remembering`, '#ff9a52'); }
+  later(1.5, () => UI.toast(`${t} ${t === 1 ? 'second' : 'seconds'}${t <= B[f.k] ? ', your best' : ''}`, '#c08bff')); later(5, () => { const b = r.back; G.fadeTo = { t: .8, fn: () => { G.rematch = null; enterRoom(b.room, b.x, b.y); G.P.vx = G.P.vy = 0; G.P.lock = .4; } }; }); store(); return true;
+}
 export function beginPlay(fresh) { G.felled = new Set(); G.P = newPlayer(0, 0); G.mode = 'play'; G.stop = 0; G.fadeTo = null; G.time = 0; refresh(); const [id, x, y] = altarSpot(); if (!fresh) G.save.player.health = G.st.hp; enterRoom(id, x, y); clearInput(); if (fresh) { G.P.sit = 1; G.P.idle = 9; G.P.lock = 1.2; later(1.3, () => UI.banner('BONESOUL', 'The Forgotten Graveyard')); } }
 export function dieNow() {
   if (G.co) return G.co.down();
-  const P = G.P, s = G.save; P.dead = .01; P.atk = null; s.deaths++; if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; G.boss = null; Snd.music('none'); Snd.play('over'); G.stop = .3; FX.bones(P.x, P.y - 8, 16); FX.soul(P.x, P.y - 8, '#83dccb', 20); store(); UI.banner('You came apart', s.remains ? 'Your shards are waiting where you fell' : 'It has happened before', 1);
+  const P = G.P, s = G.save; P.dead = .01; P.atk = null; G.race = null; if (G.rematch) { G.rematch = null; G.boss = null; Snd.music('none'); Snd.play('over'); G.stop = .3; FX.soul(P.x, P.y - 8, '#c08bff', 20); UI.banner('The memory fades', 'Nothing was lost', 1); return; } s.deaths++; if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; G.boss = null; Snd.music('none'); Snd.play('over'); G.stop = .3; FX.bones(P.x, P.y - 8, 16); FX.soul(P.x, P.y - 8, '#83dccb', 20); store(); UI.banner('You came apart', s.remains ? 'Your shards are waiting where you fell' : 'It has happened before', 1);
   G.reborn = 2.4;
 }
 // ---------- the Lantern Stair: a cage on a great rope between stations. The Hallowmere end only works once the quarry end is found ----------

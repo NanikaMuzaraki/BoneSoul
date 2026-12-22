@@ -160,8 +160,8 @@ const setFlag = (k, v = 1) => { G.save.flags[k] = v; };
 
 // ===== core/input.js =====
 // ---------- keyboard, mouse and gamepad, all turned into named actions ----------
-const KEYDEF = { left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', jump: 'Space', dodge: 'ShiftLeft', attack: 'KeyJ', special: 'KeyK', mend: 'KeyQ', shift: 'KeyF', use: 'KeyE', map: 'Tab', inv: 'KeyI', journal: 'KeyL' };
-const KEYNAME = { left: 'Move left', right: 'Move right', up: 'Look / strike up', down: 'Down', jump: 'Jump', dodge: 'Tumble', attack: 'Attack (hold to charge)', special: 'Soul Burst', mend: 'Mend (hold)', shift: 'Soul Shift', use: 'Interact', map: 'Map', inv: 'Skeleton', journal: 'Journal' };
+const KEYDEF = { left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', jump: 'Space', dodge: 'ShiftLeft', attack: 'KeyJ', special: 'KeyK', mend: 'KeyQ', shift: 'KeyF', use: 'KeyE', map: 'Tab', inv: 'KeyI', journal: 'KeyL', wave: 'Digit1', cheer: 'Digit2', rest: 'Digit3', laugh: 'Digit4' };
+const KEYNAME = { left: 'Move left', right: 'Move right', up: 'Look / strike up', down: 'Down', jump: 'Jump', dodge: 'Tumble', attack: 'Attack (hold to charge)', special: 'Soul Burst', mend: 'Mend (hold)', shift: 'Soul Shift', use: 'Interact', map: 'Map', inv: 'Skeleton', journal: 'Journal', wave: 'Wave (emote)', cheer: 'Cheer (emote)', rest: 'Sit down (emote)', laugh: 'Laugh (emote)' };
 const ALT = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', dodge: 'ShiftRight' }, PAD = { jump: [0], attack: [2], special: [3], dodge: [1, 7], mend: [6], shift: [4], use: [5], map: [8], pause: [9], up: [12], down: [13], left: [14], right: [15] };
 const down = {}, pad = {}, mouse = {}; let hits = new Set(), held = new Set();
 const In = { bind: null, onKey: null, onPad: null, lastPad: 0, blocked: () => false };
@@ -548,6 +548,46 @@ Object.assign(MEMORIES, {
 });
 Object.assign(QUESTS, { ward: { n: 'Empty houses on Wickstreet', steps: ['Mother Tallow says three houses on Wickstreet have stood empty since the Heart stopped. Their people went up into the city and never came down.', 'One house on Wickstreet is lit again.', 'Two houses on Wickstreet are lit again.', 'All three houses on Wickstreet are lit again. Mother Tallow has run out of soup bowls.'] } });
 
+// ---------- phase 4: the Lantern Hollows, the Rootdeep, and the far coast (the Drowned Steeples, the Glasscoral Reef, Fort Brinewall and the Shellwrack Isles) ----------
+Object.assign(KEYITEMS, {
+  hollowsMap: { n: 'Map of the Lantern Hollows', d: 'Drawn in candle soot on a scrap of lampshade. The dark rooms are left blank, which is most of them.' },
+  rootdeepMap: { n: 'Map of the Rootdeep', d: 'Scratched onto a flat root with a thumbnail. The roots on the map have grown a little since it was drawn.' }
+});
+Object.assign(RELICS, {
+  wickstub: { n: 'Wick Stub', st: { soul: 10 }, icon: 'gold', d: 'The end of a candle that burned for a soul nobody came to collect. It gives what it has left to you.' },
+  hollowglass: { n: 'Hollow Glass', st: { reach: 6 }, icon: 'frost', d: 'A lens from a lantern that hung in the Hollows. Look through it and everything seems one step nearer.' },
+  taproot: { n: 'Taproot', st: { hp: 1 }, icon: 'leaf', d: 'The deepest root of the city of bone. It holds you up the way it holds up everything else.' },
+  rootring: { n: 'Root Ring', st: { spd: 5 }, icon: 'wood', d: 'A thin root that grew into a perfect ring. It is always reaching for somewhere, and so are your feet.' },
+  grubsilk: { n: 'Grub Silk', st: { charge: 12 }, icon: 'old', d: 'Spun by a burrower before it went to sleep. It tightens when you hold a blow, and lets go all at once.' },
+  weathervane: { n: 'Drowned Weathervane', st: { spd: 5 }, icon: 'iron', d: 'It still turns, under the water, to point at a wind that has not blown for a thousand years.' },
+  drownedbell: { n: 'Drowned Bell', st: { burst: 12 }, icon: 'gold', d: 'Rung once under the sea, the sound took a hundred years to reach the shore. Soul Burst carries a little of it.' },
+  tidemark: { n: 'Tidemark Stone', st: { gain: 10 }, icon: 'rock', d: 'A stone from the steeple wall, ringed with every height the sea has reached. It keeps count of what you gather.' },
+  coralknife: { n: 'Coral Knife', st: { dmg: 1 }, icon: 'blood', d: 'Grown, not made. The reef sharpened it slowly, for its own reasons.' },
+  glasspearl: { n: 'Glass Pearl', st: { soul: 12 }, icon: 'frost', d: 'The reef makes pearls out of whatever falls into it. This one was a soul, once, and it is still bright.' },
+  brightscale: { n: 'Bright Scale', st: { asp: 8 }, icon: 'spirit', d: 'A scale from a fish that swam faster than its own light. Your hands have begun to do the same.' },
+  brinemedal: { n: 'Brinewall Medal', st: { hp: 1 }, icon: 'gold', d: 'Given to every soldier who held the wall for a hundred years. Captain Hask has eleven of them.' },
+  gunnerscord: { n: "Gunner's Cord", st: { reach: 8 }, icon: 'iron', d: 'A long cord from the fort guns, stiff with salt. Wrapped round a handle, it lends it reach.' },
+  spiralshell: { n: 'Spiral Shell', st: { soul: 12 }, icon: 'old', d: 'Hold it to your skull and you hear the sea. Hold it longer and you hear someone in it, humming.' },
+  wrackcharm: { n: 'Wrack Charm', st: { gain: 12 }, icon: 'wood', d: 'Knotted from wreck rope by somebody waiting for a ship. The ship never came. The charm still gathers.' },
+  tideglass: { n: 'Tide Glass', st: { charge: 12 }, icon: 'frost', d: 'An hourglass full of sea water instead of sand. Time pours through it slowly, and then all at once.' }
+});
+Object.assign(FOES, {
+  wickling: { n: 'Wickling', like: 'fuse', hp: 14, w: 11, h: 15, shards: 6, d: 'A candle lit for a lost soul, that went looking for the soul itself. It found you instead.', tip: 'When its flame jumps up, run, or knock it away.' },
+  burrower: { n: 'Burrower', like: 'crab', heavy: 1, hp: 34, w: 20, h: 13, shards: 8, d: 'A grub that eats the roots of the city, very slowly. The city has noticed, and does not mind.', tip: 'It rears up before it charges. Jump it, then strike its back.' },
+  bellfish: { n: 'Bellfish', like: 'eel', hp: 20, w: 16, h: 10, soft: 1, fly: 1, shards: 7, d: 'A fish that swam into a drowned bell and never swam out. It rings when it is cross.', tip: 'It rings, then darts in a straight line. Step out of the way.' },
+  glassjelly: { n: 'Glass Jelly', like: 'jelly', hp: 24, w: 14, h: 14, soft: 1, fly: 1, shards: 8, d: 'The reef grows glass. The glass learned to swim.', tip: 'It shimmers before it shocks. Hit it, then back away.' },
+  brineguard: { n: 'Brinewall Guard', like: 'guard', heavy: 1, hp: 36, w: 13, h: 24, shards: 10, d: 'It held the wall against the sea for a thousand years. The sea won. Nobody has told it.', tip: 'The shield stops hits from the front. Strike after it swings.' },
+  hermit: { n: 'Shell Hermit', like: 'crab', heavy: 1, hp: 40, w: 20, h: 15, shards: 10, d: 'A skeleton that crawled into a shell to wait out a storm. The storm ended. It liked the shell.', tip: 'The shell stops hits from above. Let it rush past, then strike.' }
+});
+Object.assign(MEMORIES, {
+  wicks: { t: 'A light in the window', d: 'A long hall of candles, one for every soul that had not come home yet. A small skeleton lit a new one every night, and never let any go out.' },
+  roots: { t: 'The first bone', d: 'Before the city, a single bone in the dark, very large, half buried. Roots grew around it, then more bones, and then, slowly, a city.' },
+  steeples: { t: 'The last service', d: 'A church full of souls, singing, while the water came in under the door. Nobody stopped. The bells rang on after the singing did.' },
+  reef: { t: 'Glass gardens', d: 'Divers with lanterns drifting over the reef, picking glass flowers for the city. One holds a flower up to the light, and it is full of tiny moving colours.' },
+  fort: { t: 'Hold the wall', d: 'A line of soldiers on a sea wall, shields up, as a grey wave the size of a mountain comes in. The captain does not tell them to run. Nobody runs.' },
+  isles: { t: 'The wreckers\' fire', d: 'A fire on a little island, lit to bring ships home. A ship sees it, and turns, and comes in safely. The fire keeper waves until it is gone.' }
+});
+
 // ===== data/npcs.js =====
 // ---------- who lives here and what they say. A line list is picked by the first entry whose "when" is true ----------
 const beat = () => flag('boss.gravekeeper');
@@ -877,6 +917,89 @@ const CITYSTORIES = {
   fennick: ['I was the hundredth tinker in the Marrow, and the last. The others went home when the wheel began to slip. I stayed, because somebody had to.', 'The brass birds were mine. I built them to help, and to keep me company. When the Heart stopped they kept working anyway. I never taught them how to stop.'],
   iva: ['I was a clerk of the Strongvaults for four hundred years. I had the neatest hand in the city. The Provost said so.', 'I never asked why the names were taken. A clerk writes things down. That is all a clerk does.', 'I have been asking ever since.'] };
 for (const k in CITYSTORIES) NPCS[k].story = CITYSTORIES[k];
+// ---------- the world notices: things people say once, when something has changed (checked before their usual lines) ----------
+const rxWields = w => G.save.equipment.weapon === w, rxWearsBone = b => Object.entries(G.save.equipment).some(([k, v]) => k !== 'weapon' && v === b), rxBeat = b => flag('boss.' + b), rxOwns = r => G.save.relics.includes(r);
+const REACT = {
+  smith: [
+    { id: 'maul', when: () => rxWields('maul'), lines: ['Is that a Tomb Maul? Let me see. Heavy. Honest. Slow as a funeral. I like it.', 'Hit things with the flat part. The flat part is the whole of it.'] },
+    { id: 'needle', when: () => rxWields('needle'), lines: ['A Bone Needle. Quick little thing. Most people break those in a week. You have not. Interesting.'] },
+    { id: 'pike', when: () => rxWields('pike'), lines: ['A Grave Pike! Keep them at the end of it. That is the whole trick of a pike. The other end is for you.'] },
+    { id: 'three', when: () => (G.save.wlv[G.save.equipment.weapon] || 0) >= 3, lines: ['Plus three. That is as sharp as I can make anything. You could shave a ghost with that.'] },
+    { id: 'king', when: () => rxBeat('king'), lines: ['They say the King is down. I sharpened his sword once, when he was young. He said thank you. Kings do not usually say thank you.'] }],
+  sorrel: [
+    { id: 'king', when: () => rxBeat('king'), lines: ['The Heart beats again. I felt it in the well water. A little warmer, every morning.', 'Do not let me keep you. I suspect the world is not finished with you yet.'] },
+    { id: 'city', when: () => !!G.save.rooms.wlanding, lines: ['You have been up in the city? The Lamplighters\' city? And it is still standing?', 'My mother used to say the lamps up there could be seen from the graveyard. I never saw them. I always looked.'] },
+    { id: 'lamps', when: () => flag('lamps.all'), lines: ['Look up. No, higher. There. Eight little lights, above the cathedral, where there were none.', 'Did you do that? Of course you did.'] }],
+  apprentice: [
+    { id: 'king', when: () => rxBeat('king'), lines: ['You stopped the King! Tam would have written a song about it. A bad one. I miss him.'] }],
+  cartographer: [
+    { id: 'maps', when: () => G.save.unlockedAreaMaps.length >= 10, lines: ['Ten maps! Ten! You are a better customer than the whole of the old kingdom put together.', 'Mind you, most of the old kingdom could not read.'] }],
+  surveyor: [
+    { id: 'city', when: () => !!G.save.rooms.ogate, lines: ['You went through the Ossein Gate. I have wanted to map that city all my life. Is it tall? Tell me it is tall.', 'Never mind. Do not tell me. I want to see it myself.'] }],
+  collector: [
+    { id: 'relics', when: () => G.save.relics.length >= 30, lines: ['Thirty relics. You know, I have never once been offered a relic. People keep them. I would keep them too.', 'I only buy trinkets. Small sad things. Do not take it personally.'] },
+    { id: 'sold', when: () => G.save.sold.length >= 5, lines: ['Five trinkets sold to me now. My stall has never been so cluttered. I am very happy.'] }],
+  tallow: [
+    { id: 'brick', when: () => rxOwns('warmbrick'), lines: ['Is that one of my warm bricks? Keep it, keep it. Nobody ever brings them back. I just like to know where they go.'] },
+    { id: 'lamps', when: () => flag('lamps.all'), lines: ['The whole Ward came out into the street last night to look at the lamps. Even Ossian was quiet. For nearly a minute.'] }],
+  crier: [
+    { id: 'poles', when: () => flag('got.wvigil.ambush.wardtrial'), lines: ['HEAR YE! The Hall of Poles has been won, by a skeleton, small! First news in four hundred years! I may weep!'] },
+    { id: 'vault', when: () => flag('got.vtrial.ambush.vaulttrial'), lines: ['HEAR YE! The Counting Room in the Strongvaults has been cleared! The Vaultkeeper has stopped counting! It never stopped before!'] }],
+  tollan: [
+    { id: 'clapper', when: () => rxOwns('clapper'), lines: ['You have a clapper. From the Quiet Stair? That was old Hollin\'s bell. It rang a soul home every hour for a thousand years.', 'Keep it. It deserves to rest somewhere it is not expected to ring.'] }],
+  fennick: [
+    { id: 'oil', when: () => rxOwns('oilcan'), lines: ['My oil can! The one with one drop in it! I was saving that drop.', 'No, keep it. You move like a well-oiled thing now. I am proud of you, and of the drop.'] }],
+  iva: [
+    { id: 'seal', when: () => rxOwns('provostseal'), lines: ['The Provost\'s seal. He stamped every taken name with that. You should break it.', 'You should keep it, actually. So that nobody else can ever use it again.'] },
+    { id: 'lamps', when: () => flag('lamps.all'), lines: ['The sealed door in the Vault of Names. All eight brackets are warm now. I can feel it from here.', 'Whatever is behind it kept the names. I wrote them down for it. Be careful.'] }],
+  mason: [
+    { id: 'crown', when: () => rxWearsBone('kingSkull'), lines: ['That skull. You are wearing the King\'s skull. I cut the stone for his crypt, you know. He never used it.', 'Well. Suits you better than it suited him.'] }],
+  keeper: [
+    { id: 'lamps', when: () => flag('lamps.all'), lines: ['The city\'s eight lamps are lit. I can see them from the top of the lighthouse, if I squint. And I always squint.'] }],
+  mourner: [
+    { id: 'abbess', when: () => rxBeat('abbess'), lines: ['The Abbess of Names is gone. She remembered everyone. Now somebody will have to remember her.', 'I will. I am good at that.'] }]
+};
+// ---------- phase 4: the people of the Lantern Hollows, the Rootdeep and the far coast ----------
+Object.assign(NPCS, {
+  joss: { n: 'Joss, the Wickmaker', role: 'Lights candles for the lost', talk: [
+    { when: () => flag('met.joss'), lines: ['Every candle here is for somebody who has not come home. I light a new one each night. I have not run out of names yet.'] },
+    { when: () => true, lines: ['Oh! Mind the candles. No, that one. And that one. Mind all of them, really.', 'I make the wicks for the Hollows. When a soul goes missing, somebody brings me its name, and I light a candle so it can find its way back.', 'Nobody has brought me a name in a long time. So I light the old ones again. They might still be on their way.'] }] },
+  burl: { n: 'Burl, the Rootwarden', role: 'Tends the roots of the city', talk: [
+    { when: () => flag('met.burl'), lines: ['Listen. Can you hear them? The roots are growing. Very slowly. They are always growing towards something.'] },
+    { when: () => true, lines: ['Careful where you step. That root is three thousand years old. So is that one. They are all very old, and very tired.', 'The whole city of bone stands on these roots. When the Heart beat, they drank from it. Now they drink from the dark.', 'I keep them company. Somebody should. They hold everything up, and nobody ever comes down to say thank you.'] }] },
+  maren: { n: 'Maren, the Bell Diver', role: 'Dives for drowned bells', talk: [
+    { when: () => flag('met.maren'), lines: ['Seven bells still down there. I can hear them when the tide turns. I will have them all up one day. Every one.'] },
+    { when: () => true, lines: ['You came through the water? Good. Most people do not like the water. I like it better than the air. It is quieter.', 'There were eleven steeples here, before the sea came up. Every one had a bell. I have brought up four.', 'The Choir in the city rings souls home. Down here, the drowned bells ring for the souls the sea took. Somebody has to bring them up, so they can be heard.'] }] },
+  corra: { n: 'Corra, the Glassblower', role: 'Blows glass from coral', talk: [
+    { when: () => flag('met.corra'), lines: ['Hold this up to the light. See the colours? Every one is a different sea. The reef remembers all of them.'] },
+    { when: () => true, lines: ['Stand still. No, stiller. There. The light is just right on your skull. You would make a good vase.', 'The reef grows glass, if you are patient. I break off a little and blow it into lamps for the city. Well. I did. Nobody comes for lamps now.', 'I keep making them anyway. Somebody will need a light again one day. I would like it to be a pretty one.'] }] },
+  hask: { n: 'Captain Hask', role: 'Holds Fort Brinewall', talk: [
+    { when: () => flag('met.hask'), lines: ['Still holding. The wall is still holding. Eleven medals say it will hold another hundred years.'] },
+    { when: () => true, lines: ['HALT. State your business. Ah. A skeleton. Carry on, then, but stay off the battlements.', 'I am the captain of Fort Brinewall. The garrison is around somewhere. They still guard the walls, even if they have forgotten who they are guarding them from.', 'The sea came over the wall a thousand years ago. I never gave the order to leave. Nobody ever told me I was allowed to.'] }] },
+  wren: { n: 'Old Wren, the Wrecker', role: 'Lives off what the sea brings', talk: [
+    { when: () => flag('met.wren'), lines: ['Anything new washed up? No? The sea is being stingy. It will make up for it. It always does.'] },
+    { when: () => true, lines: ['Ho! A visitor! Nothing comes to the Isles but wrecks and weather. You are neither, I hope.', 'I keep a fire on the highest rock, so ships can find their way in. Then I take what they leave behind. That is fair, I think. I keep them safe, and they keep me fed.', 'There have been no ships for a very long time. I keep the fire lit. You never know.'] }] },
+  hollowsnote: { n: 'A wax-covered sign', silent: 1, talk: [{ when: () => true, lines: ['THE LANTERN HOLLOWS. Keep a light burning for the lost.', 'Under it, scratched in smaller letters: and mind the ones that walk.'] }] },
+  rootnote: { n: 'A sign grown into the root', silent: 1, talk: [{ when: () => true, lines: ['THE ROOTDEEP. Below the quarry, below everything. Do not cut the roots.', 'Someone has added: they cut back.'] }] },
+  steeplenote: { n: 'A barnacled board', silent: 1, talk: [{ when: () => true, lines: ['THE PARISH OF ELEVEN BELLS. Services at dawn and dusk.', 'The water has reached the line that says dusk.'] }] },
+  reefnote: { n: 'A sign of coloured glass', silent: 1, talk: [{ when: () => true, lines: ['THE GLASSCORAL REEF. Glass flowers may be picked by permit only.', 'The permit office is under forty feet of water.'] }] },
+  fortnote: { n: 'A painted order', silent: 1, talk: [{ when: () => true, lines: ['FORT BRINEWALL. By order of the Captain: the wall will be held.', 'Nobody has signed the order to stop.'] }] },
+  islenote: { n: 'A driftwood marker', silent: 1, talk: [{ when: () => true, lines: ['THE SHELLWRACK ISLES. Wreckers welcome. Ships, less so.', 'There is a small fire painted at the bottom, very carefully.'] }] },
+  racenote: { n: 'A worn shrine stone', silent: 1, talk: [{ when: () => true, lines: ['A runner is carved on the stone, mid-stride. Under it: OUTRUN YOUR OWN SHADOW.', 'Ring the shrine bell, and run to the far stone before the bell stops.'] }] }
+});
+Object.assign(CITYSTORIES, {
+  joss: ['I lost my brother in the Hollows when we were small, before we were bones. Somebody lit a candle for him in a window, and he found his way home.', 'I have been lighting candles ever since. When the Heart stopped, the souls stopped coming home. I did not stop lighting the candles.'],
+  burl: ['I was a gardener in the city above. I grew bone roses, which are like roses but more patient.', 'When the Heart stopped, the roots started to dry. I came down to water them with my own soul, a drop at a time. There is a lot of soul left in me. There are a lot of roots.'],
+  maren: ['I was a sexton in the parish of eleven bells. My job was to ring them, every dawn and dusk, for a thousand years.', 'When the sea came, I was up the tallest steeple. I rang until the water reached my bell. Then I learned to swim.'],
+  corra: ['I made the lamps the Lamplighters carried. Every lamp on every pole, from the reef glass.', 'When I learned what the lamps were used for, I stopped. They found another glassblower. I have been making lamps for nobody ever since, to make up for it.'],
+  hask: ['I was given the fort because nobody else wanted it. It was a quiet post, they said. The sea has not attacked a wall in a thousand years, they said.', 'It had been saving up.'],
+  wren: ['I was a lighthouse keeper on the bay, before Tamsin. I lost the light one stormy night, and a ship went down. I was sent out to the Isles after that.', 'I keep a fire now. It is not as bright as the lighthouse. It does not need to be. It only needs to be lit.']
+});
+for (const k of ['joss', 'burl', 'maren', 'corra', 'hask', 'wren']) NPCS[k].story = CITYSTORIES[k];
+Object.assign(REACT, {
+  hask: [{ id: 'medal', when: () => rxOwns('brinemedal'), lines: ['That is a Brinewall Medal. You found one of mine. I must have dropped it in the last flood.', 'Keep it. You have earned it, getting this far. Do not tell the garrison.'] }],
+  maren: [{ id: 'bell', when: () => rxOwns('drownedbell'), lines: ['You brought one up! A drowned bell! That makes five.', 'Ring it now and then. It has been quiet for a very long time.'] }]
+});
 
 // ===== data/rooms.js =====
 // ---------- the Forgotten Graveyard, room by room, placed by hand ----------
@@ -1291,7 +1414,7 @@ const ROOMS = {
   },
   toyroom: {
     n: 'A Very Small Room', region: 'soul', at: [1760, 11], size: [30, 17], open: 'R', biome: 'soul', secret: 1,
-    shape: [['S', 5, 11, 6, 2]],
+    shape: [['S', 5, 11, 6, 2], ['E', 24, 13, 4, 4], ['P', 24, 14, 4], ['D', 24, 15, 4, 1, 'act2hollows'], ['P', 24, 16, 4], ['C', 24, 13, 4, 1, 'hollowglass']], // black glass over the way down to the Lantern Hollows
     things: [['toyCrown', 8, 10, { id: 'toyCrown' }], ['fragment', 13, 12, { id: 'toyroom' }], ['memory', 17, 12, { id: 'crown' }], ['cache', 4, 12, { n: 60, id: 'toyroom' }], ['candle', 10, 10], ['candle', 22, 12], ['chest', 15, 12, { give: ['relic', 'purse'], id: 'rpurse' }]]
   },
   mirror: {
@@ -1416,7 +1539,7 @@ Object.assign(ROOMS, {
   hmwell: {
     n: 'The Well Square', at: [90, -34], size: [30, 34], open: 'LR', biome: 'city', sky: 1, town: 'Hallowmere',
     shape: [['E', 13, 30, 3, 4], ['P', 13, 30, 3], ['P', 13, 32, 3]],
-    things: [['altar', 5, 29, { id: 'hallow' }], ['npc', 9, 29, { npc: 'sorrel' }], ['well', 14, 29], ['lamp', 19, 29], ['tomb', 23, 29], ['lamp', 27, 29]]
+    things: [['altar', 5, 29, { id: 'hallow' }], ['npc', 9, 29, { npc: 'sorrel' }], ['well', 14, 29], ['remember', 17, 29], ['lamp', 19, 29], ['tomb', 23, 29], ['lamp', 27, 29]]
   },
   hmhigh: {
     n: 'Hallowmere, the High Street', at: [120, -34], size: [60, 34], open: 'LR', biome: 'city', sky: 1, town: 'Hallowmere',
@@ -1472,7 +1595,7 @@ Object.assign(ROOMS, {
   },
   qsump: {
     n: 'The Flooded Sump', region: 'quarry', at: [380, 107], size: [70, 17], open: 'LR', biome: 'quarry',
-    shape: [['E', 6, 13, 24, 2], ['W', 6, 9, 24, 6], ['S', 34, 12, 5, 1], ['P', 35, 10, 3], ['P', 35, 8, 3], ['P', 35, 6, 3], ['P', 35, 4, 3], ['P', 35, 2, 3], ['E', 35, 0, 3, 2], ['P', 35, 0, 3], ['B', 66, 9, 2, 4, 'chapelWall']],
+    shape: [['E', 6, 13, 24, 2], ['W', 6, 9, 24, 6], ['S', 34, 12, 5, 1], ['P', 35, 10, 3], ['P', 35, 8, 3], ['P', 35, 6, 3], ['P', 35, 4, 3], ['P', 35, 2, 3], ['E', 35, 0, 3, 2], ['P', 35, 0, 3], ['B', 66, 9, 2, 4, 'chapelWall'], ['E', 54, 13, 4, 4], ['P', 54, 14, 4], ['D', 54, 15, 4, 1, 'act2root'], ['P', 54, 16, 4], ['C', 54, 13, 4, 1, 'rootglass']], // black glass over the Root Shaft, down to the Rootdeep,
     things: [['chest', 18, 14, { give: ['trinket', 'pail'], id: 'tpail' }], ['eel', 15, 11], ['pickwight', 50, 12], ['crawler', 60, 12], ['lamp', 41, 12], ['lamp', 63, 12], ['urn', 45, 12], ['lamp', 3, 12]]
   },
   qchapel: {
@@ -1813,12 +1936,12 @@ Object.assign(ROOMS, {
   },
   bwreck: {
     n: 'The Wreck Shallows', region: 'bay', at: [-680, 51], size: [90, 24], biome: 'bay',
-    shape: [['E', 88, 9, 2, 4], ['B', 0, 9, 2, 4, 'brine'], ['S', 2, 13, 30, 7], ['S', 60, 13, 28, 7], ['W', 32, 13, 28, 7, 'deep']],
+    shape: [['E', 88, 9, 2, 4], ['B', 0, 9, 2, 4, 'brine'], ['S', 2, 13, 30, 7], ['S', 60, 13, 28, 7], ['W', 32, 13, 28, 7, 'deep'], ['E', 36, 20, 6, 4], ['W', 36, 20, 6, 4, 'deep'], ['D', 36, 22, 6, 1, 'act2steeples']], // a hole in the bottom of the shallows, down to the Drowned Steeples,
     things: [['chest', 45, 19, { give: ['relic', 'lampwick'], id: 'rwick' }], ['eel', 45, 16], ['dockhand', 70, 12], ['dockhand', 15, 12], ['lamp', 6, 12], ['lamp', 82, 12]]
   },
   bcave: {
     n: 'The Sea Cave', region: 'bay', at: [-710, 51], size: [30, 17], open: 'R', biome: 'bay', secret: 1,
-    shape: [['S', 4, 11, 6, 2]],
+    shape: [['S', 4, 11, 6, 2], ['E', 0, 9, 2, 4], ['D', 0, 9, 1, 4, 'act2reef']], // the back of the cave opens onto the Glasscoral Reef
     things: [['chest', 6, 10, { give: ['relic', 'saltcharm'], id: 'rsalt' }], ['plaque', 18, 12, { npc: 'cavenote' }], ['lamp', 14, 12]]
   }
 });
@@ -1896,7 +2019,7 @@ Object.assign(ROOMS, {
   wmarket: {
     n: "The Lantern Market", region: 'ward', act: 2, at: [1900, -147], size: [70, 17], open: 'LR', biome: 'citadel',
     shape: [],
-    things: [["entry", 14, 12, {"to": "ihtallow", "at": [6, 12], "sign": "cup", "n": "The Snuffed Wick"}], ["npc", 40, 12, {"npc": "crier"}], ["decor", 24, 12, {"d": "counter"}], ["decor", 30, 12, {"d": "barrel"}], ["decor", 50, 12, {"d": "table"}], ["decor", 56, 12, {"d": "barrel"}], ["lamp", 6, 12], ["lamp", 20, 12], ["lamp", 34, 12], ["lamp", 46, 12], ["lamp", 62, 12]]
+    things: [["entry", 14, 12, {"to": "ihtallow", "at": [6, 12], "sign": "cup", "n": "The Snuffed Wick"}], ["npc", 40, 12, {"npc": "crier"}], ["remember", 10, 12], ["decor", 24, 12, {"d": "counter"}], ["decor", 30, 12, {"d": "barrel"}], ["decor", 50, 12, {"d": "table"}], ["decor", 56, 12, {"d": "barrel"}], ["lamp", 6, 12], ["lamp", 20, 12], ["lamp", 34, 12], ["lamp", 46, 12], ["lamp", 62, 12]]
   },
   wrow: {
     n: "Wickstreet", region: 'ward', act: 2, at: [1970, -147], size: [60, 17], open: 'LR', biome: 'citadel',
@@ -2212,6 +2335,309 @@ Object.assign(ROOMS, {
     things: [['entry', 4, 12, { to: 'dwharf', at: [31, 12], out: 1 }], ['npc', 14, 12, { npc: 'moll' }], ['decor', 19, 12, { d: 'barrel' }], ['decor', 22, 12, { d: 'barrel' }], ['decor', 25, 12, { d: 'shelf' }], ['lamp', 9, 12]]
   },
 });
+// ---------- phase 4: the Lantern Hollows (162 to 171), the Rootdeep (172 to 182), the Drowned Steeples (272 to 281), the Glasscoral Reef (282 to 291), Fort Brinewall (292 to 301) and the Shellwrack Isles (302 to 310) ----------
+Object.assign(ROOMS, {
+  hwentry: {
+    n: "The Wick Stair", region: 'hollows', act: 2, at: [1770, 28], size: [40, 17], open: 'LR', biome: 'crypt',
+    shape: [["E", 14, 0, 4, 2], ["P", 14, 1, 4], ["P", 14, 3, 4], ["P", 14, 5, 4], ["P", 14, 7, 4], ["P", 14, 9, 4], ["P", 14, 11, 4], ["S", 26, 11, 6, 2]],
+    things: [["altar", 28, 10, {"id": "hollows"}], ["plaque", 6, 12, {"npc": "hollowsnote"}], ["candle", 22, 12], ["lamp", 4, 12], ["lamp", 36, 12]]
+  },
+  hwwest: {
+    n: "The Taper Hall", region: 'hollows', act: 2, at: [1710, 28], size: [60, 17], open: 'R', biome: 'crypt',
+    shape: [["B", 0, 9, 2, 4, "hollowswall"], ["S", 30, 10, 5, 1]],
+    things: [["wickling", 20, 12], ["wickling", 44, 12], ["moth", 36, 6], ["cache", 32, 9, {"n": 40, "id": "tapercache"}], ["urn", 8, 12], ["lamp", 14, 12], ["lamp", 50, 12]]
+  },
+  hwsecret: {
+    n: "The Wax Cellar", region: 'hollows', act: 2, at: [1670, 28], size: [40, 17], open: 'R', biome: 'crypt', secret: 1,
+    shape: [],
+    things: [["chest", 14, 12, {"give": ["key", "hollowsMap"], "id": "hollowsmap"}], ["chest", 24, 12, {"give": ["relic", "wickstub"], "id": "rwickstub"}], ["candle", 30, 12], ["candle", 33, 12], ["lamp", 6, 12]]
+  },
+  hwmarket: {
+    n: "Candle Row", region: 'hollows', act: 2, at: [1810, 28], size: [60, 17], open: 'LR', biome: 'crypt',
+    shape: [["E", 40, 13, 4, 4], ["P", 40, 14, 4], ["P", 40, 16, 4]],
+    things: [["npc", 20, 12, {"npc": "joss"}], ["decor", 12, 12, {"d": "table"}], ["decor", 28, 12, {"d": "shelf"}], ["candle", 14, 12], ["candle", 26, 12], ["wickling", 52, 12], ["lamp", 6, 12], ["lamp", 34, 12], ["lamp", 56, 12]]
+  },
+  hwbridge: {
+    n: "The Lantern Drop", region: 'hollows', act: 2, at: [1870, 28], size: [70, 17], open: 'LR', biome: 'crypt',
+    shape: [["E", 14, 13, 20, 2], ["K", 14, 14, 20], ["E", 40, 13, 21, 2], ["K", 40, 14, 21]],
+    things: [["hook", 18, 7], ["hook", 24, 7], ["hook", 29, 7], ["hook", 44, 7], ["hook", 50, 7], ["hook", 56, 7], ["lamp", 5, 12], ["lamp", 37, 12], ["lamp", 65, 12]]
+  },
+  hwtrial: {
+    n: "The Hall of Wicks", region: 'hollows', act: 2, at: [1940, 28], size: [60, 17], open: 'L', biome: 'crypt',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["S", 48, 11, 6, 2]],
+    things: [["ambush", 30, 12, {"door": "proving", "span": 10, "free": 1, "id": "hollowstrial", "foes": [["wickling", 26, 1], ["wickling", 34], ["moth", 30]]}], ["memory", 50, 10, {"id": "wicks"}], ["chest", 40, 12, {"give": ["relic", "hollowglass"], "id": "rhollowglass"}], ["lamp", 6, 12], ["lamp", 20, 12], ["lamp", 56, 12]]
+  },
+  hwwell: {
+    n: "The Guttered Well", region: 'hollows', act: 2, at: [1750, 45], size: [60, 17], open: 'R', biome: 'crypt',
+    shape: [["S", 20, 10, 5, 1]],
+    things: [["wickling", 34, 12], ["wisp", 26, 6], ["cache", 22, 9, {"n": 50, "id": "wellcache"}], ["candle", 8, 12], ["candle", 12, 12], ["lamp", 4, 12], ["lamp", 46, 12]]
+  },
+  hwdeep: {
+    n: "The Guttered Halls", region: 'hollows', act: 2, at: [1810, 45], size: [60, 17], open: 'LR', biome: 'crypt',
+    shape: [["E", 40, 0, 4, 2], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4], ["S", 14, 10, 6, 1]],
+    things: [["wickling", 22, 12], ["moth", 30, 6], ["wickling", 52, 12], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 56, 12]]
+  },
+  hwrace: {
+    n: "The Runner's Gallery", region: 'hollows', act: 2, at: [1870, 45], size: [70, 17], open: 'LR', biome: 'crypt',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 54, 11, 3, 2]],
+    things: [["racestart", 5, 12, {"id": "hollows", "par": 12, "n": "The Runner's Gallery"}], ["racegoal", 65, 12, {"id": "hollows"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 60, 12]]
+  },
+  hwvault: {
+    n: "The Candle Vault", region: 'hollows', act: 2, at: [1940, 45], size: [40, 17], open: 'L', biome: 'crypt',
+    shape: [],
+    things: [["wickling", 22, 12], ["cache", 32, 12, {"n": 60, "id": "vaultcache2"}], ["candle", 14, 12], ["candle", 18, 12], ["candle", 26, 12], ["lamp", 6, 12], ["lamp", 36, 12]]
+  },
+  rdshaft: {
+    n: "The Root Shaft", region: 'rootdeep', act: 2, at: [420, 124], size: [30, 33], open: 'R', biome: 'grove',
+    shape: [["E", 14, 0, 4, 2], ["P", 14, 1, 4], ["P", 14, 3, 4], ["P", 14, 5, 4], ["P", 14, 7, 4], ["P", 14, 9, 4], ["P", 14, 11, 4], ["P", 14, 13, 4], ["P", 14, 15, 4], ["P", 14, 17, 4], ["P", 14, 19, 4], ["P", 14, 21, 4], ["P", 14, 23, 4], ["P", 14, 25, 4], ["P", 14, 27, 4]],
+    things: [["plaque", 22, 28, {"npc": "rootnote"}], ["lamp", 6, 28]]
+  },
+  rdgate: {
+    n: "The Root Gate", region: 'rootdeep', act: 2, at: [450, 140], size: [50, 17], open: 'LR', biome: 'grove',
+    shape: [["S", 30, 11, 6, 2]],
+    things: [["altar", 32, 10, {"id": "rootdeep"}], ["npc", 18, 12, {"npc": "burl"}], ["decor", 10, 12, {"d": "barrel"}], ["lamp", 4, 12], ["lamp", 26, 12], ["lamp", 44, 12]]
+  },
+  rdhall: {
+    n: "The Hall of Roots", region: 'rootdeep', act: 2, at: [500, 140], size: [70, 17], open: 'LR', biome: 'grove',
+    shape: [["E", 20, 13, 4, 4], ["P", 20, 14, 4], ["P", 20, 16, 4], ["S", 40, 10, 6, 1]],
+    things: [["burrower", 34, 12], ["burrower", 58, 12], ["sporeling", 48, 12], ["cache", 42, 9, {"n": 50, "id": "rootcache"}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 64, 12]]
+  },
+  rdtrial: {
+    n: "The Gnawed Hollow", region: 'rootdeep', act: 2, at: [570, 140], size: [60, 17], open: 'LR', biome: 'grove',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 58, 9, 1, 4, "proving"]],
+    things: [["ambush", 30, 12, {"door": "proving", "span": 10, "free": 1, "id": "roottrial", "foes": [["burrower", 26, 1], ["burrower", 36], ["snapper", 30]]}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 54, 12]]
+  },
+  rdeast: {
+    n: "The Taproot Stair", region: 'rootdeep', act: 2, at: [630, 140], size: [60, 17], open: 'L', biome: 'grove',
+    shape: [["S", 44, 11, 8, 2]],
+    things: [["burrower", 26, 12], ["memory", 46, 10, {"id": "roots"}], ["chest", 50, 10, {"give": ["relic", "taproot"], "id": "rtaproot"}], ["lamp", 6, 12], ["lamp", 36, 12]]
+  },
+  rdwest: {
+    n: "The Old Bone", region: 'rootdeep', act: 2, at: [400, 157], size: [80, 17], open: 'LR', biome: 'grove',
+    shape: [["B", 0, 9, 2, 4, "rootwall"], ["S", 30, 10, 8, 1]],
+    things: [["burrower", 22, 12], ["burrower", 60, 12], ["crawler", 44, 12], ["cache", 33, 9, {"n": 50, "id": "oldbonecache"}], ["lamp", 8, 12], ["lamp", 40, 12], ["lamp", 74, 12]]
+  },
+  rdsecret: {
+    n: "The Rootwarden's Store", region: 'rootdeep', act: 2, at: [360, 157], size: [40, 17], open: 'R', biome: 'grove', secret: 1,
+    shape: [],
+    things: [["chest", 14, 12, {"give": ["key", "rootdeepMap"], "id": "rootdeepmap"}], ["chest", 24, 12, {"give": ["relic", "rootring"], "id": "rrootring"}], ["decor", 32, 12, {"d": "barrel"}], ["lamp", 6, 12]]
+  },
+  rdlow: {
+    n: "The Grub Tunnels", region: 'rootdeep', act: 2, at: [480, 157], size: [80, 17], open: 'LR', biome: 'grove',
+    shape: [["E", 40, 0, 4, 2], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4], ["E", 20, 13, 4, 4], ["P", 20, 14, 4], ["P", 20, 16, 4], ["S", 56, 10, 6, 1]],
+    things: [["burrower", 30, 12], ["burrower", 66, 12], ["sporeling", 52, 12], ["lamp", 10, 12], ["lamp", 34, 12], ["lamp", 74, 12]]
+  },
+  rdrace: {
+    n: "The Root Run", region: 'rootdeep', act: 2, at: [560, 157], size: [70, 17], open: 'LR', biome: 'grove',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 54, 11, 3, 2]],
+    things: [["racestart", 5, 12, {"id": "rootdeep", "par": 12, "n": "The Root Run"}], ["racegoal", 65, 12, {"id": "rootdeep"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 60, 12]]
+  },
+  rdtap: {
+    n: "The Taproot", region: 'rootdeep', act: 2, at: [630, 157], size: [50, 17], open: 'L', biome: 'grove',
+    shape: [["S", 30, 10, 6, 1]],
+    things: [["burrower", 22, 12], ["cache", 32, 9, {"n": 60, "id": "tapcache"}], ["chest", 42, 12, {"give": ["relic", "grubsilk"], "id": "rgrubsilk"}], ["lamp", 6, 12], ["lamp", 46, 12]]
+  },
+  rdpool: {
+    n: "The Sap Pool", region: 'rootdeep', act: 2, at: [480, 174], size: [60, 24], biome: 'grove',
+    shape: [["E", 20, 0, 4, 2], ["W", 2, 0, 56, 20, "deep"]],
+    things: [["eel", 30, 14], ["eel", 44, 12], ["cache", 50, 19, {"n": 70, "id": "sapcache"}], ["lamp", 6, 19]]
+  },
+  stdive: {
+    n: "The Sunken Nave", region: 'steeples', act: 2, at: [-660, 75], size: [40, 34], open: 'R', biome: 'sea',
+    shape: [["E", 16, 0, 6, 2], ["W", 2, 0, 36, 30, "deep"]],
+    things: [["bellfish", 20, 14], ["bellfish", 28, 24], ["lamp", 8, 29]]
+  },
+  stnave: {
+    n: "The Bell Aisle", region: 'steeples', act: 2, at: [-620, 92], size: [70, 17], open: 'LR', biome: 'sea',
+    shape: [["W", 2, 9, 66, 4]],
+    things: [["bellfish", 24, 10], ["bellfish", 48, 10], ["dockhand", 60, 12], ["lamp", 6, 12], ["lamp", 36, 12], ["lamp", 64, 12]]
+  },
+  stloft: {
+    n: "The Dry Loft", region: 'steeples', act: 2, at: [-550, 92], size: [50, 17], open: 'LR', biome: 'sea',
+    shape: [["S", 6, 11, 6, 2]],
+    things: [["altar", 8, 10, {"id": "steeples"}], ["npc", 30, 12, {"npc": "maren"}], ["plaque", 20, 12, {"npc": "steeplenote"}], ["decor", 40, 12, {"d": "shelf"}], ["lamp", 4, 12], ["lamp", 26, 12], ["lamp", 44, 12]]
+  },
+  sttrial: {
+    n: "The Drowned Choir", region: 'steeples', act: 2, at: [-500, 92], size: [60, 17], open: 'LR', biome: 'sea',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 58, 9, 1, 4, "proving"]],
+    things: [["ambush", 30, 12, {"door": "proving", "span": 10, "free": 1, "id": "steepletrial", "foes": [["bellfish", 26, 1], ["bellfish", 34], ["dockhand", 30]]}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 54, 12]]
+  },
+  steast: {
+    n: "The Bellwater Walk", region: 'steeples', act: 2, at: [-440, 92], size: [70, 17], open: 'L', biome: 'sea',
+    shape: [["E", 50, 13, 4, 4], ["P", 50, 14, 4], ["P", 50, 16, 4], ["S", 24, 10, 6, 1]],
+    things: [["bellfish", 30, 8], ["dockhand", 40, 12], ["cache", 26, 9, {"n": 50, "id": "bellcache"}], ["lamp", 6, 12], ["lamp", 36, 12], ["lamp", 64, 12]]
+  },
+  stlow: {
+    n: "The Undercroft Pools", region: 'steeples', act: 2, at: [-450, 109], size: [80, 17], open: 'LR', biome: 'sea',
+    shape: [["E", 60, 0, 4, 2], ["P", 60, 1, 4], ["P", 60, 3, 4], ["P", 60, 5, 4], ["P", 60, 7, 4], ["P", 60, 9, 4], ["P", 60, 11, 4], ["E", 30, 13, 4, 4], ["P", 30, 14, 4], ["P", 30, 16, 4], ["E", 40, 13, 14, 2], ["W", 40, 11, 14, 4]],
+    things: [["bellfish", 46, 12], ["dockhand", 20, 12], ["dockhand", 70, 12], ["lamp", 8, 12], ["lamp", 36, 12], ["lamp", 74, 12]]
+  },
+  strace: {
+    n: "The Steeple Run", region: 'steeples', act: 2, at: [-530, 109], size: [80, 17], open: 'R', biome: 'sea',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 64, 11, 3, 2], ["B", 0, 9, 2, 4, "steeplewall"]],
+    things: [["racestart", 5, 12, {"id": "steeples", "par": 14, "n": "The Steeple Run"}], ["racegoal", 75, 12, {"id": "steeples"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 70, 12]]
+  },
+  stsecret: {
+    n: "The Bellmaker's Cupboard", region: 'steeples', act: 2, at: [-570, 109], size: [40, 17], open: 'R', biome: 'sea', secret: 1,
+    shape: [],
+    things: [["chest", 20, 12, {"give": ["relic", "drownedbell"], "id": "rdrownedbell"}], ["candle", 28, 12], ["decor", 12, 12, {"d": "anvil"}], ["lamp", 6, 12]]
+  },
+  stbell: {
+    n: "The Bell Pit", region: 'steeples', act: 2, at: [-370, 109], size: [30, 17], open: 'L', biome: 'sea',
+    shape: [],
+    things: [["chest", 20, 12, {"give": ["relic", "weathervane"], "id": "rweathervane"}], ["lamp", 8, 12]]
+  },
+  stcrypt: {
+    n: "The Flooded Crypt", region: 'steeples', act: 2, at: [-450, 126], size: [60, 24], biome: 'sea',
+    shape: [["E", 30, 0, 4, 2], ["W", 2, 0, 56, 20, "deep"], ["S", 40, 16, 10, 1]],
+    things: [["bellfish", 22, 14], ["memory", 44, 15, {"id": "steeples"}], ["chest", 12, 19, {"give": ["relic", "tidemark"], "id": "rtidemark"}], ["lamp", 50, 19]]
+  },
+  rfmouth: {
+    n: "The Reef Mouth", region: 'reef', act: 2, at: [-770, 51], size: [60, 17], open: 'LR', biome: 'bay',
+    shape: [["S", 6, 11, 6, 2]],
+    things: [["altar", 8, 10, {"id": "reef"}], ["npc", 30, 12, {"npc": "corra"}], ["plaque", 44, 12, {"npc": "reefnote"}], ["decor", 22, 12, {"d": "table"}], ["lamp", 4, 12], ["lamp", 36, 12], ["lamp", 54, 12]]
+  },
+  rfgarden: {
+    n: "The Glass Gardens", region: 'reef', act: 2, at: [-840, 51], size: [70, 17], open: 'LR', biome: 'bay',
+    shape: [["E", 30, 13, 4, 4], ["P", 30, 14, 4], ["P", 30, 16, 4], ["W", 44, 9, 20, 4]],
+    things: [["glassjelly", 20, 8], ["glassjelly", 52, 8], ["crab", 58, 12], ["lamp", 6, 12], ["lamp", 40, 12], ["lamp", 64, 12]]
+  },
+  rftrial: {
+    n: "The Shimmering Hall", region: 'reef', act: 2, at: [-900, 51], size: [60, 17], open: 'LR', biome: 'bay',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 58, 9, 1, 4, "proving"]],
+    things: [["ambush", 30, 12, {"door": "proving", "span": 10, "free": 1, "id": "reeftrial", "foes": [["glassjelly", 26, 1], ["glassjelly", 34], ["crab", 30]]}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 54, 12]]
+  },
+  rfwest: {
+    n: "The Coral Steps", region: 'reef', act: 2, at: [-960, 51], size: [60, 17], open: 'LR', biome: 'bay',
+    shape: [["S", 20, 10, 6, 1], ["S", 28, 8, 6, 1]],
+    things: [["glassjelly", 44, 6], ["crab", 48, 12], ["cache", 30, 7, {"n": 50, "id": "coralcache"}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 54, 12]]
+  },
+  rfclimb: {
+    n: "The Coral Chimney", region: 'reef', act: 2, at: [-1000, 30], size: [40, 38], open: 'R', biome: 'bay',
+    shape: [["E", 18, 0, 4, 2], ["P", 18, 1, 4], ["P", 18, 3, 4], ["P", 18, 5, 4], ["P", 18, 7, 4], ["P", 18, 9, 4], ["P", 18, 11, 4], ["P", 18, 13, 4], ["P", 18, 15, 4], ["P", 18, 17, 4], ["P", 18, 19, 4], ["P", 18, 21, 4], ["P", 18, 23, 4], ["P", 18, 25, 4], ["P", 18, 27, 4], ["P", 18, 29, 4], ["P", 18, 31, 4], ["P", 18, 33, 4], ["B", 0, 30, 2, 4, "reefwall"]],
+    things: [["glassjelly", 10, 20], ["plaque", 30, 33, {"npc": "reefnote"}], ["lamp", 8, 33]]
+  },
+  rfsecret: {
+    n: "The Glassblower's Kiln", region: 'reef', act: 2, at: [-1040, 51], size: [40, 17], open: 'R', biome: 'bay', secret: 1,
+    shape: [],
+    things: [["chest", 20, 12, {"give": ["relic", "glasspearl"], "id": "rglasspearl"}], ["decor", 12, 12, {"d": "forge"}], ["lamp", 6, 12], ["lamp", 30, 12]]
+  },
+  rfdeep: {
+    n: "The Drowned Garden", region: 'reef', act: 2, at: [-840, 68], size: [70, 17], open: 'LR', biome: 'bay',
+    shape: [["E", 30, 0, 4, 2], ["P", 30, 1, 4], ["P", 30, 3, 4], ["P", 30, 5, 4], ["P", 30, 7, 4], ["P", 30, 9, 4], ["P", 30, 11, 4], ["W", 2, 2, 66, 11, "deep"]],
+    things: [["glassjelly", 20, 8], ["glassjelly", 50, 8], ["eel", 36, 10], ["lamp", 6, 12], ["lamp", 64, 12]]
+  },
+  rfrace: {
+    n: "The Current Run", region: 'reef', act: 2, at: [-910, 68], size: [70, 17], open: 'LR', biome: 'bay',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 54, 11, 3, 2]],
+    things: [["racestart", 5, 12, {"id": "reef", "par": 12, "n": "The Current Run"}], ["racegoal", 65, 12, {"id": "reef"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 60, 12]]
+  },
+  rfshelf: {
+    n: "The Pearl Shelf", region: 'reef', act: 2, at: [-980, 68], size: [70, 17], open: 'R', biome: 'bay',
+    shape: [["S", 10, 11, 8, 2]],
+    things: [["memory", 13, 10, {"id": "reef"}], ["chest", 30, 12, {"give": ["relic", "coralknife"], "id": "rcoralknife"}], ["crab", 46, 12], ["lamp", 6, 12], ["lamp", 40, 12], ["lamp", 64, 12]]
+  },
+  rfvault: {
+    n: "The Light Vault", region: 'reef', act: 2, at: [-770, 68], size: [50, 17], open: 'L', biome: 'bay',
+    shape: [],
+    things: [["glassjelly", 26, 8], ["chest", 40, 12, {"give": ["relic", "brightscale"], "id": "rbrightscale"}], ["cache", 18, 12, {"n": 60, "id": "lightcache"}], ["lamp", 8, 12], ["lamp", 32, 12]]
+  },
+  bwgate: {
+    n: "The Landward Gate", region: 'brine', act: 2, at: [-1010, 13], size: [60, 17], open: 'LR', biome: 'docks',
+    shape: [["E", 28, 13, 4, 4], ["P", 28, 14, 4], ["P", 28, 16, 4], ["S", 6, 11, 6, 2]],
+    things: [["altar", 8, 10, {"id": "brine"}], ["plaque", 20, 12, {"npc": "fortnote"}], ["brineguard", 44, 12], ["lamp", 4, 12], ["lamp", 40, 12], ["lamp", 54, 12]]
+  },
+  bwyard: {
+    n: "The Parade Ground", region: 'brine', act: 2, at: [-950, 13], size: [70, 17], open: 'LR', biome: 'docks',
+    shape: [["E", 64, 0, 4, 2], ["P", 64, 1, 4], ["P", 64, 3, 4], ["P", 64, 5, 4], ["P", 64, 7, 4], ["P", 64, 9, 4], ["P", 64, 11, 4], ["S", 20, 10, 6, 1]],
+    things: [["brineguard", 30, 12], ["brineguard", 56, 12], ["dockhand", 14, 12], ["cache", 22, 9, {"n": 50, "id": "paradecache"}], ["lamp", 6, 12], ["lamp", 34, 12], ["lamp", 64, 12]]
+  },
+  bwtrial: {
+    n: "The Breach", region: 'brine', act: 2, at: [-880, 13], size: [60, 17], open: 'LR', biome: 'docks',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 58, 9, 1, 4, "proving"]],
+    things: [["ambush", 30, 12, {"door": "proving", "span": 10, "free": 1, "id": "fortrial", "foes": [["brineguard", 26, 1], ["brineguard", 34], ["dockhand", 30]]}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 54, 12]]
+  },
+  bwkeep: {
+    n: "The Captain's Hall", region: 'brine', act: 2, at: [-820, 13], size: [60, 17], open: 'LR', biome: 'docks',
+    shape: [],
+    things: [["npc", 30, 12, {"npc": "hask"}], ["decor", 20, 12, {"d": "table"}], ["decor", 40, 12, {"d": "maps"}], ["decor", 46, 12, {"d": "barrel"}], ["lamp", 6, 12], ["lamp", 26, 12], ["lamp", 54, 12]]
+  },
+  bwcell: {
+    n: "The Brig", region: 'brine', act: 2, at: [-760, 13], size: [50, 17], open: 'L', biome: 'docks',
+    shape: [],
+    things: [["brineguard", 24, 12], ["chest", 40, 12, {"give": ["relic", "brinemedal"], "id": "rbrinemedal"}], ["lamp", 6, 12], ["lamp", 32, 12]]
+  },
+  bwwest: {
+    n: "The Sea Gate", region: 'brine', act: 2, at: [-1080, 13], size: [70, 17], open: 'LR', biome: 'docks',
+    shape: [["S", 30, 10, 6, 1]],
+    things: [["brineguard", 24, 12], ["dockhand", 50, 12], ["plaque", 62, 12, {"npc": "islenote"}], ["lamp", 6, 12], ["lamp", 40, 12], ["lamp", 66, 12]]
+  },
+  bwwall: {
+    n: "The Battlements", region: 'brine', act: 2, at: [-950, -4], size: [70, 17], open: 'R', biome: 'docks',
+    shape: [["E", 14, 13, 20, 2], ["K", 14, 14, 20], ["E", 40, 13, 21, 2], ["K", 40, 14, 21], ["E", 64, 13, 4, 4], ["P", 64, 14, 4], ["P", 64, 16, 4], ["B", 0, 9, 2, 4, "fortwall"]],
+    things: [["hook", 18, 7], ["hook", 24, 7], ["hook", 29, 7], ["hook", 44, 7], ["hook", 50, 7], ["hook", 56, 7], ["lamp", 5, 12], ["lamp", 37, 12]]
+  },
+  bwrace: {
+    n: "The Rampart Run", region: 'brine', act: 2, at: [-880, -4], size: [70, 17], open: 'LR', biome: 'docks',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 54, 11, 3, 2]],
+    things: [["racestart", 5, 12, {"id": "brine", "par": 12, "n": "The Rampart Run"}], ["racegoal", 65, 12, {"id": "brine"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 60, 12]]
+  },
+  bwtower: {
+    n: "The Signal Tower", region: 'brine', act: 2, at: [-810, -4], size: [60, 17], open: 'L', biome: 'docks',
+    shape: [["S", 40, 11, 8, 2]],
+    things: [["memory", 43, 10, {"id": "fort"}], ["chest", 30, 12, {"give": ["relic", "gunnerscord"], "id": "rgunnerscord"}], ["brineguard", 20, 12], ["lamp", 6, 12], ["lamp", 54, 12]]
+  },
+  bwsecret: {
+    n: "The Powder Room", region: 'brine', act: 2, at: [-1020, -4], size: [70, 17], open: 'R', biome: 'docks', secret: 1,
+    shape: [],
+    things: [["chest", 36, 12, {"give": ["relic", "tideglass"], "id": "rtideglass"}], ["decor", 20, 12, {"d": "barrel"}], ["decor", 24, 12, {"d": "barrel"}], ["decor", 48, 12, {"d": "barrel"}], ["cache", 58, 12, {"n": 70, "id": "powdercache"}], ["lamp", 8, 12], ["lamp", 64, 12]]
+  },
+  skshore: {
+    n: "The Wrack Shore", region: 'shellwrack', act: 2, at: [-1150, 13], size: [70, 17], open: 'LR', biome: 'bay',
+    shape: [["E", 40, 13, 4, 4], ["P", 40, 14, 4], ["P", 40, 16, 4], ["S", 50, 11, 6, 2]],
+    things: [["altar", 52, 10, {"id": "shellwrack"}], ["npc", 24, 12, {"npc": "wren"}], ["decor", 14, 12, {"d": "barrel"}], ["lamp", 6, 12], ["lamp", 32, 12], ["lamp", 64, 12]]
+  },
+  skgap: {
+    n: "The Narrows", region: 'shellwrack', act: 2, at: [-1230, 13], size: [80, 17], open: 'LR', biome: 'bay',
+    shape: [["E", 14, 13, 20, 2], ["K", 14, 14, 20], ["E", 42, 13, 22, 2], ["K", 42, 14, 22]],
+    things: [["hook", 18, 7], ["hook", 24, 7], ["hook", 29, 7], ["hook", 46, 7], ["hook", 53, 7], ["hook", 59, 7], ["hermit", 70, 12], ["lamp", 5, 12], ["lamp", 38, 12], ["lamp", 74, 12]]
+  },
+  skrock: {
+    n: "The Fire Rock", region: 'shellwrack', act: 2, at: [-1290, -4], size: [60, 34], open: 'LR', biome: 'bay',
+    shape: [["U", 28, 6, 4, 24], ["S", 34, 8, 20, 1], ["S", 6, 22, 8, 1]],
+    things: [["hermit", 16, 29], ["chest", 46, 7, {"give": ["relic", "spiralshell"], "id": "rspiralshell"}], ["memory", 52, 7, {"id": "isles"}], ["cache", 9, 21, {"n": 60, "id": "rockcache"}], ["lamp", 4, 29], ["lamp", 40, 29]]
+  },
+  skwest: {
+    n: "The Bone Reef", region: 'shellwrack', act: 2, at: [-1370, 13], size: [80, 17], open: 'LR', biome: 'bay',
+    shape: [["S", 30, 10, 8, 1]],
+    things: [["hermit", 22, 12], ["hermit", 60, 12], ["glassjelly", 44, 6], ["cache", 33, 9, {"n": 60, "id": "bonereefcache"}], ["lamp", 8, 12], ["lamp", 40, 12], ["lamp", 74, 12]]
+  },
+  sktrial: {
+    n: "The Shell Ring", region: 'shellwrack', act: 2, at: [-1450, 13], size: [80, 17], open: 'R', biome: 'bay',
+    shape: [["D", 78, 9, 1, 4, "proving"], ["S", 6, 11, 8, 2]],
+    things: [["ambush", 40, 12, {"door": "proving", "span": 10, "free": 1, "id": "isletrial", "foes": [["hermit", 36, 1], ["hermit", 46], ["glassjelly", 40]]}], ["chest", 10, 10, {"give": ["relic", "wrackcharm"], "id": "rwrackcharm"}], ["lamp", 20, 12], ["lamp", 60, 12], ["lamp", 74, 12]]
+  },
+  sklow: {
+    n: "The Tide Caves", region: 'shellwrack', act: 2, at: [-1150, 30], size: [70, 17], open: 'L', biome: 'bay',
+    shape: [["E", 40, 0, 4, 2], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4], ["W", 10, 9, 20, 4]],
+    things: [["hermit", 30, 12], ["bellfish", 18, 10], ["cache", 60, 12, {"n": 50, "id": "tidecache"}], ["lamp", 6, 12], ["lamp", 50, 12]]
+  },
+  skcave: {
+    n: "The Hermit Holes", region: 'shellwrack', act: 2, at: [-1230, 30], size: [80, 17], open: 'LR', biome: 'bay',
+    shape: [["S", 36, 10, 6, 1]],
+    things: [["hermit", 20, 12], ["hermit", 60, 12], ["crab", 44, 12], ["lamp", 8, 12], ["lamp", 40, 12], ["lamp", 74, 12]]
+  },
+  skrace: {
+    n: "The Wrecker's Run", region: 'shellwrack', act: 2, at: [-1310, 30], size: [80, 17], open: 'R', biome: 'bay',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 64, 11, 3, 2], ["B", 0, 9, 2, 4, "wrackwall"]],
+    things: [["racestart", 5, 12, {"id": "shellwrack", "par": 14, "n": "The Wrecker's Run"}], ["racegoal", 75, 12, {"id": "shellwrack"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 70, 12]]
+  },
+  sksecret: {
+    n: "Old Wren's Hoard", region: 'shellwrack', act: 2, at: [-1350, 30], size: [40, 17], open: 'R', biome: 'bay', secret: 1,
+    shape: [],
+    things: [["cache", 14, 12, {"n": 120, "id": "hoardcache"}], ["decor", 22, 12, {"d": "barrel"}], ["decor", 28, 12, {"d": "shelf"}], ["lamp", 6, 12], ["lamp", 34, 12]]
+  }
+});
 const REGIONS = { yard: 'The Forgotten Graveyard', forest: 'Hollowroot Forest', sea: 'The Sunken Kingdom', ash: 'The Ashen Depths', frost: 'The Frozen Reliquary', soul: 'The Soul Cathedral' };
 const HINTS = { move: ['{left} {right} to walk'], jump: ['{jump} to jump. Hold it to go higher'], attack: ['{attack} to strike. Hold it for a heavy blow', '{dodge} to tumble through danger'], drop: ['Hold {down} and press {jump} to drop through boards'], leap: ['Press {jump} again in midair'], dash: ['Press {dodge} in midair to dash through the veil'], swim: ['Press {jump} in water to swim up'], cling: ['Press toward a wall in midair to hold on', '{jump} to push away from it and climb'], slam: ['In midair, hold {down} and press {special} to break the glass below'], breath: ['Hold {up} and press {special} to breathe on the ice'], shift: ['Press {shift} to step into the other world', 'Gold is solid here, violet is solid there'] };
 
@@ -2237,8 +2663,8 @@ const AREAS = [
   { id: 'fen', n: 'Sallowfen', tier: 1, act: 1, nos: [130, 140], box: [-340, 0, 0, 95], map: 'fenMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
   { id: 'slag', n: 'The Slagfall Pits', tier: 1, act: 1, nos: [141, 151], box: [900, 32, 1270, 115], map: 'slagMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
   { id: 'hoar', n: 'The Hoarfrost Terraces', tier: 1, act: 1, nos: [152, 161], box: [1270, 47, 1670, 120], map: 'hoarMap', src: 'Linnet, the Wandering Surveyor', chests: 2, sketch: 1, built: 1 },
-  { id: 'hollows', n: 'The Lantern Hollows', tier: 1, act: 2, nos: [162, 171], box: [1670, 28, 2070, 105], map: 'hollowsMap', src: 'Found in a chest behind a hidden passage', chests: 2, sketch: 1 },
-  { id: 'rootdeep', n: 'The Rootdeep', tier: 1, act: 2, nos: [172, 182], box: [0, 140, 900, 215], map: 'rootdeepMap', src: 'Found in a chest behind a hidden passage', chests: 3, sketch: 1 },
+  { id: 'hollows', n: 'The Lantern Hollows', tier: 1, act: 2, nos: [162, 171], box: [1670, 28, 2070, 105], map: 'hollowsMap', src: 'Found in a chest behind a hidden passage', chests: 3, sketch: 1, built: 1 },
+  { id: 'rootdeep', n: 'The Rootdeep', tier: 1, act: 2, nos: [172, 182], box: [0, 140, 900, 215], foot: [420, 124, 450, 157], map: 'rootdeepMap', src: 'Found in a chest behind a hidden passage', chests: 4, sketch: 1, built: 1 },
   // the city of bone, stacked above the Soul Cathedral. It opens once the King is laid to rest
   { id: 'ossgate', n: 'The Ossein Gate', tier: 2, act: 2, nos: [183, 194], box: [1670, -130, 2070, -40], foot: [1910, -40, 2070, -23], map: 'ossgateMap', src: 'A map kiosk inside the gate', chests: 2, sketch: 1, built: 1 }, // foot: the strip below the box where the gate sits on Outside His Door, clear of Above the Evening
   { id: 'ward', n: "The Lamplighters' Ward", tier: 2, act: 2, nos: [195, 206], box: [1580, -220, 2160, -130], map: 'wardMap', src: 'A map kiosk in the market', chests: 3, sketch: 1, built: 1 },
@@ -2249,10 +2675,10 @@ const AREAS = [
   { id: 'crown', n: 'The Summit Crown', tier: 2, act: 3, nos: [251, 260], box: [1750, -650, 1990, -560], map: 'crownMap', src: 'A map kiosk at the last lift', chests: 2, sketch: 1 },
   // the coast, out past Sallowfen to the west
   { id: 'bay', n: 'Saltlantern Bay', tier: 3, act: 1, nos: [261, 271], box: [-710, 0, -340, 75], map: 'coastMaps', src: 'The harbour chart bundle, sold at the bay', chests: 3, sketch: 1, built: 1 },
-  { id: 'steeples', n: 'The Drowned Steeples', tier: 3, act: 2, nos: [272, 281], box: [-710, 75, -340, 160], map: 'coastMaps', src: 'The harbour chart bundle', chests: 3, sketch: 1 },
-  { id: 'reef', n: 'The Glasscoral Reef', tier: 3, act: 2, nos: [282, 291], box: [-1080, 30, -710, 115], map: 'coastMaps', src: 'The harbour chart bundle', chests: 3, sketch: 1 },
-  { id: 'brine', n: 'Fort Brinewall', tier: 3, act: 2, nos: [292, 301], box: [-1080, -65, -710, 30], map: 'coastMaps', src: 'The harbour chart bundle', chests: 2, sketch: 1 },
-  { id: 'shellwrack', n: 'The Shellwrack Isles', tier: 3, act: 2, nos: [302, 310], box: [-1450, -25, -1080, 75], map: 'coastMaps', src: 'The harbour chart bundle', chests: 3, sketch: 1 },
+  { id: 'steeples', n: 'The Drowned Steeples', tier: 3, act: 2, nos: [272, 281], box: [-710, 75, -340, 160], map: 'coastMaps', src: 'The harbour chart bundle', chests: 3, sketch: 1, built: 1 },
+  { id: 'reef', n: 'The Glasscoral Reef', tier: 3, act: 2, nos: [282, 291], box: [-1080, 30, -710, 115], map: 'coastMaps', src: 'The harbour chart bundle', chests: 3, sketch: 1, built: 1 },
+  { id: 'brine', n: 'Fort Brinewall', tier: 3, act: 2, nos: [292, 301], box: [-1080, -65, -710, 30], map: 'coastMaps', src: 'The harbour chart bundle', chests: 3, sketch: 1, built: 1 },
+  { id: 'shellwrack', n: 'The Shellwrack Isles', tier: 3, act: 2, nos: [302, 310], box: [-1450, -25, -1080, 75], map: 'coastMaps', src: 'The harbour chart bundle', chests: 2, sketch: 1, built: 1 },
   { id: 'undertow', n: 'The Undertow', tier: 3, act: 3, nos: [311, 320], box: [-1080, 115, -710, 270], map: 'coastMaps', src: 'The harbour chart bundle', chests: 2, sketch: 1 }
 ];
 const AREA = Object.fromEntries(AREAS.map(a => [a.id, a]));
@@ -2334,11 +2760,11 @@ const groundBelow = (x, y) => { let ty = Math.floor(y / TS); for (let i = 0; i <
 // ===== systems/save.js =====
 // ---------- three save slots in LocalStorage, checked and repaired when read ----------
 const SAVE_V = 1, SCHEMA = 2, SLOT_COUNT = 3; const KEY = i => `bonesoul.adventure.${i}`, SKEY = 'bonesoul.adventure.settings';
-const freshSave = () => ({ version: SAVE_V, created: Date.now(), played: 0, at: 0, deaths: 0, player: { health: 5, soul: 0, shards: 0, room: 'grave', altar: null }, abilities: ['tumble', 'mend'], bones: [], weapons: ['femur'], charms: [], worn: [], equipment: { weapon: 'femur' }, fragments: 0, memories: [], keys: [], rooms: {}, foes: {}, npcs: {}, quests: { gate: 0 }, flags: {}, remains: null, done: false, relics: [], trinkets: [], sold: [], mats: { dust: 0, ember: 0, moss: 0 }, wlv: {}, schemaVersion: SCHEMA, actState: 1, unlockedAreaMaps: [], hasQuill: false, discoveredRooms: [] });
+const freshSave = () => ({ version: SAVE_V, created: Date.now(), played: 0, at: 0, deaths: 0, player: { health: 5, soul: 0, shards: 0, room: 'grave', altar: null }, abilities: ['tumble', 'mend'], bones: [], weapons: ['femur'], charms: [], worn: [], equipment: { weapon: 'femur' }, fragments: 0, memories: [], keys: [], rooms: {}, foes: {}, npcs: {}, quests: { gate: 0 }, flags: {}, remains: null, done: false, relics: [], trinkets: [], sold: [], mats: { dust: 0, ember: 0, moss: 0 }, wlv: {}, schemaVersion: SCHEMA, actState: 1, unlockedAreaMaps: [], hasQuill: false, discoveredRooms: [], stats: { kills: 0, bosses: 0, revives: 0, chests: 0, rematches: 0 }, best: {}, bestHard: {}, races: {} });
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v), num = (v, a, b, d) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
 function repair(d) { // older, edited or damaged saves become usable ones. Unknown things are dropped
   if (!isObj(d) || !isObj(d.player)) throw new Error('not a save'); const f = freshSave(), list = (v, T) => Array.isArray(v) ? [...new Set(v.filter(k => typeof k === 'string' && Object.hasOwn(T, k)))] : [];
-  f.created = num(d.created, 0, 1e15, f.created); f.played = num(d.played, 0, 1e9, 0); f.at = num(d.at, 0, 1e15, 0); f.deaths = num(d.deaths, 0, 1e6, 0) | 0; f.done = !!d.done; if (typeof d.wid === 'string' && /^[A-Z0-9]{6,20}$/.test(d.wid)) f.wid = d.wid; // which shared journey this is
+  f.created = num(d.created, 0, 1e15, f.created); f.played = num(d.played, 0, 1e9, 0); f.at = num(d.at, 0, 1e15, 0); f.deaths = num(d.deaths, 0, 1e6, 0) | 0; if (isObj(d.stats)) for (const k in f.stats) f.stats[k] = num(d.stats[k], 0, 1e9, 0) | 0; for (const b of ['best', 'bestHard']) if (isObj(d[b])) for (const k of ['gravekeeper', 'briar', 'ringer', 'smith', 'abbess', 'king']) if (Number.isFinite(d[b][k])) f[b][k] = num(d[b][k], 1, 1e5, 0); if (isObj(d.races)) for (const k of Object.keys(d.races).slice(0, 40)) if (/^[a-z]{2,16}$/.test(k) && Number.isFinite(d.races[k])) f.races[k] = num(d.races[k], 1, 1e5, 0); // player statistics, and best times in Boss Remembrance, and in the shrine races f.done = !!d.done; if (typeof d.wid === 'string' && /^[A-Z0-9]{6,20}$/.test(d.wid)) f.wid = d.wid; // which shared journey this is
   f.player = { health: num(d.player.health, 1, 30, 5), soul: num(d.player.soul, 0, 300, 0), shards: num(d.player.shards, 0, 1e6, 0) | 0, room: Object.hasOwn(ROOMS, d.player.room) ? d.player.room : 'grave', altar: typeof d.player.altar === 'string' ? d.player.altar : null };
   f.abilities = [...new Set([...f.abilities, ...list(d.abilities, ABILITIES)])]; f.bones = list(d.bones, BONES); f.weapons = [...new Set(['femur', ...list(d.weapons, WEAPONS)])]; f.charms = list(d.charms, CHARMS); f.memories = list(d.memories, MEMORIES); f.fragments = num(d.fragments, 0, 20, 0) | 0; f.keys = Array.isArray(d.keys) ? [...new Set(d.keys.filter(k => typeof k === 'string' && k.length < 40))].slice(0, 200) : [];
   let n = NOTCHES; f.worn = list(d.worn, CHARMS).filter(k => f.charms.includes(k) && CHARMS[k].cost <= n && (n -= CHARMS[k].cost, true)); if (isObj(d.equipment)) { for (const s in SLOTS) { const b = d.equipment[s]; if (f.bones.includes(b) && BONES[b].slot === s) f.equipment[s] = b; } if (f.weapons.includes(d.equipment.weapon)) f.equipment.weapon = d.equipment.weapon; }
@@ -2443,10 +2869,10 @@ function hurtFoe(f, dmg, o = {}) { // o.by: a friend struck, and has already see
   if (f.boss) bossHurt(f, dmg, o); else if (!f.heavy) { f.vx = dir * (o.heavy ? 190 : 110); if (f.fly) f.vy = (o.up ? -90 : -20); f.hurtT = .16; if (f.st === 'aim' || f.st === 'shiver') { if (o.heavy) { f.st = 'idle'; f.t = .5; } } }
   if (f.hp <= 0 && !f.dead) killFoe(f); return 'foe';
 }
-function killFoe(f) { if (G.co) G.co.tell('kill', f.key); fellFoe(f); }
+function killFoe(f) { if (G.co) G.co.tell('kill', f.key); G.save.stats.kills++; fellFoe(f); }
 function fellFoe(f) { // runs on the screen of everyone in the room, so each of them gets the shards
-  f.dead = true; learnFoe(f.k); const d = FOES[f.k], was = G.co && G.co.scope; if (G.co) G.co.scope = null; if (G.save.mats) { addMat('dust', (f.boss ? 10 : f.elite ? 3 : 1) * (holds('dust') ? 2 : 1)); if (f.boss || f.elite) addMat('ember', f.boss ? 2 : 1); if (G.room.d.region === 'moss') addMat('moss', f.elite ? 6 : f.k === 'mossback' ? 3 : 1); } if (f.boss) bossDown(f); else {
-    FX.smoke(f.x, f.y - 6, 8); if (!f.soft) FX.bones(f.x, f.y - f.h / 2, f.k === 'guard' ? 12 : 7, f.k === 'guard' ? 'iron' : 'old'); FX.ring(f.x, f.y - f.h / 2, 18, f.soft ? '#83dccb' : '#efe4c6', .3); FX.soul(f.x, f.y - f.h / 2, '#5fe3d0', 6);
+  f.dead = true; learnFoe(f.k); const d = FOES[f.k], was = G.co && G.co.scope; if (G.co) G.co.scope = null; if (G.save.mats && !(f.boss && G.rematch)) { addMat('dust', (f.boss ? 10 : f.elite ? 3 : 1) * (holds('dust') ? 2 : 1)); if (f.boss || f.elite) addMat('ember', f.boss ? 2 : 1); if (G.room.d.region === 'moss') addMat('moss', f.elite ? 6 : f.k === 'mossback' ? 3 : 1); } if (f.boss) bossDown(f); else {
+    FX.smoke(f.x, f.y - 6, 8); if (!f.soft) FX.bones(f.x, f.y - f.h / 2, (FOES[f.k].like || f.k) === 'guard' ? 12 : 7, (FOES[f.k].like || f.k) === 'guard' ? 'iron' : 'old'); FX.ring(f.x, f.y - f.h / 2, 18, f.soft ? '#83dccb' : '#efe4c6', .3); FX.soul(f.x, f.y - f.h / 2, '#5fe3d0', 6);
     Snd.play('die'); Snd.play('soul'); spill(f.x, f.y - f.h / 2, Math.round((f.shards || d.shards) * (holds('greed') ? 1.25 : 1))); G.felled.add(f.key); if (f.elite) { setFlag('elite.' + G.room.id); store(); }
   } if (G.co) G.co.scope = was;
 }
@@ -2566,6 +2992,14 @@ function animate(S, q, P, t) {
   return Math.sign(S.face || f) * Math.max(.3, Math.abs(S.face));
 }
 const hookOf = P => { if (P.hook) return P.hook.p; let best = null, bd = 90; for (const p of G.props) if (p.k === 'hook') { const d = Math.hypot(p.x - P.x, p.hy - (P.y - 12)); if (d < bd) { bd = d; best = p; } } return best; };
+function drawEmote(c, x, y, k, t) { // a small speech bubble over a skeleton's head
+  if (!k) return; const bx = Math.round(x) - 8, by = Math.round(y) - 46 + Math.round(Math.sin(t * 4) * 1.5); c.fillStyle = '#120f1a'; c.fillRect(bx - 1, by - 1, 18, 15); c.fillStyle = '#efe4c6'; c.fillRect(bx, by, 16, 13); c.fillRect(bx + 6, by + 13, 4, 2); c.fillStyle = '#120f1a'; c.fillRect(bx + 7, by + 15, 2, 1);
+  const px = (a, b, w = 1, h = 1, col = '#2a2016') => { c.fillStyle = col; c.fillRect(bx + a, by + b, w, h); };
+  if (k === 1) { const w = Math.round(Math.sin(t * 10) * 1.5); px(5 + w, 3, 2, 7, '#c9a36a'); px(7 + w, 2, 2, 7, '#c9a36a'); px(9 + w, 3, 2, 6, '#c9a36a'); px(4 + w, 7, 2, 3, '#c9a36a'); px(5 + w, 9, 6, 2, '#c9a36a'); }
+  else if (k === 2) { px(7, 2, 2, 6, '#ff8b74'); px(7, 9, 2, 2, '#ff8b74'); px(3, 4, 2, 2, '#f0c457'); px(11, 4, 2, 2, '#f0c457'); px(4, 9, 1, 1, '#f0c457'); px(11, 9, 1, 1, '#f0c457'); }
+  else if (k === 3) { const z = Math.floor(t * 2) % 3; for (let i = 0; i <= z; i++) { const ox = 3 + i * 4, oy = 8 - i * 3; px(ox, oy, 4, 1, '#5fa8c8'); px(ox + 2, oy + 1, 1, 1, '#5fa8c8'); px(ox + 1, oy + 2, 1, 1, '#5fa8c8'); px(ox, oy + 3, 4, 1, '#5fa8c8'); } }
+  else if (k === 4) { const j = Math.floor(t * 8) & 1; px(3, 3, 3, 2); px(10, 3, 3, 2); px(4, 7 + j, 8, 1); px(3, 6 + j, 1, 1); px(12, 6 + j, 1, 1); px(5, 8 + j, 6, 2, '#ff8b74'); }
+}
 function drawHero(c, x, y, P, L, t, alpha = 1) { if (P.hooked) { const h = hookOf(P); if (h) { c.globalAlpha = alpha; c.strokeStyle = '#2a2016'; c.lineWidth = 2; c.beginPath(); c.moveTo(h.x, h.hy + 4); c.lineTo(x, y - 17); c.stroke(); c.strokeStyle = '#c9a36a'; c.lineWidth = 1; c.beginPath(); c.moveTo(h.x, h.hy + 4); c.lineTo(x, y - 17); c.stroke(); c.globalAlpha = 1; } } const q = heroPose(P, t); if (P.eye && !q.eye) q.eye = P.eye; const S = P._anim || (P._anim = { t: -1, q: {} }); const face = animate(S, q, P, t); return drawBones(c, x, y, face, L, q, alpha); }
 
 // ===== player/player.js =====
@@ -2579,9 +3013,11 @@ const hookNear = (P, far = HOOKR) => { let best = null, bd = far; for (const p o
 function unhook(P, fly) { const H = P.hook; P.hook = null; P.hookCd = .3; if (!fly) { P.vx *= .4; P.vy = Math.min(P.vy, 0) * .4; return; } P.vx = H.w * H.L * Math.cos(H.th) * 1.05; P.vy = -H.w * H.L * Math.sin(H.th) - HOOKHOP; P.fling = .45; P.jumping = false; P.squash = .3; refillAir(P); Snd.play('jump'); FX.soul(P.x, P.y - 10, '#ffd08a', 5); }
 const burstCost = () => wears('echo') ? 22 : BURSTCOST;
 const refillAir = P => { P.leapt = false; P.dashed = false; };
+const EMOTES = ['wave', 'cheer', 'rest', 'laugh'];
 function updPlayer(dt) {
   const P = G.P, s = G.save.player, S = G.st; P.px = P.x; P.py = P.y; for (const k of ['inv', 'hurt', 'lock', 'drop', 'rollCd', 'atkCd', 'buffer', 'coyote', 'shiftCd', 'hookCd', 'fling']) P[k] = Math.max(0, P[k] - dt);
   P.squash *= Math.pow(.0005, dt); P.joy = Math.max(0, P.joy - dt); if (P.dead) { P.dead += dt; return; }
+  if (P.emote) { P.emote.t -= dt; if (P.emote.t <= 0) P.emote = null; } EMOTES.forEach((e, i) => { if (wasHit(e)) { P.emote = { k: i + 1, t: e === 'rest' ? 4 : 2.2 }; if (e === 'cheer') P.joy = 1; Snd.play('tick'); } }); // emotes: 1 wave, 2 cheer, 3 sit down, 4 laugh
   const free = !P.lock && !P.hurt && !P.roll && !P.dash && !P.slam && !P.blow, on = a => free && isDown(a), hit = a => free && wasHit(a); let mx = (on('right') ? 1 : 0) - (on('left') ? 1 : 0); if (P.mend > 0) mx = 0;
   const wet = wetAt(P.x, P.y - 7); if (wet !== P.wet) { P.wet = wet; if (Math.abs(P.vy) > 60) { Snd.play('splash'); FX.burst(P.x, P.y - 8, 8, ['#91cde2', '#e0f8ff'], 90, .4); } if (wet) refillAir(P); } if (wet && chance(.05)) FX.soul(P.x, P.y - 12, '#91cde2', 1);
   // ---- walls: press toward one in midair to hold on ----
@@ -2692,13 +3128,13 @@ const BOSSES = {
 const relicOf = (id, x, y) => ({ k: 'relic', key: 'relic.' + id, give: BOSSES[id].give, x, y, use: BOSSES[id].use, age: 0 });
 const FLOOR = 13 * TS, LEFT = 2 * TS + 16, RIGHT = 38 * TS - 16;
 const go = (f, st, t) => { f.st = st; f.t = t; f.T = t; f.did = 0; };
-function startBoss(f) { go(f, 'intro', 3.4); f.asleep = false; G.room.fight.add(BOSSES[f.k].L); setDoors(G.room); G.room.dirty = true; if (G.co) { G.co.tell('boss'); G.co.call(); } wakeShow(f); }
+function startBoss(f) { if (G.rematch) G.rematch.t0 = G.time + 3.4; go(f, 'intro', 3.4); f.asleep = false; G.room.fight.add(BOSSES[f.k].L); setDoors(G.room); G.room.dirty = true; if (G.co) { G.co.tell('boss'); G.co.call(); } wakeShow(f); }
 function wakeShow(f) { G.boss = f; Snd.play('gate'); Snd.music('none'); G.P.lock = 3.1; G.focus = { x: f.x - 60, y: f.y - 40, t: 3.1 }; later(1.2, () => { Snd.play('boss'); quake(5); UI.banner(FOES[f.k].n, BOSSES[f.k].sub, 1); }); later(3, () => Snd.music('boss')); }
 function bossHurt(f, dmg, o) { f.poise = (f.poise || 0) + dmg * (o.heavy ? 1.3 : 1); if (f.poise > 130 * f.tough && f.st !== 'stagger' && f.st !== 'hop' && f.st !== 'turned') { f.poise = 0; go(f, 'stagger', 1.7); f.vx = 0; Snd.play('crit'); quake(6); FX.ring(f.x, f.y - 24, 50, '#fff7d0', .5, 5); } }
 function bossDown(f) {
-  go(f, 'dying', 3.6); f.hp = 0; f.touch = 0; f.vx = 0; G.shots.length = 0; G.stop = .35; G.white = .8; quake(10); Snd.music('none'); Snd.play('boom'); G.P.inv = 5; G.save.player.health = Math.max(1, G.save.player.health); setFlag('boss.' + f.k); setFlag('door.' + BOSSES[f.k].R); if (BOSSES[f.k].q) quest(BOSSES[f.k].q, 3); if (G.co && G.P.dead) G.co.rise(3); store();
+  go(f, 'dying', 3.6); f.hp = 0; f.touch = 0; f.vx = 0; G.shots.length = 0; G.stop = .35; G.white = .8; quake(10); Snd.music('none'); Snd.play('boom'); G.P.inv = 5; G.save.player.health = Math.max(1, G.save.player.health); const again = rememberWon(f); if (!again) { setFlag('boss.' + f.k); setFlag('door.' + BOSSES[f.k].R); if (BOSSES[f.k].q) quest(BOSSES[f.k].q, 3); G.save.stats.bosses++; } if (G.co && G.P.dead) G.co.rise(3); store();
   for (let i = 0; i < 7; i++) later(.4 + i * .35, () => { FX.burst(f.x + rnd(-14, 14), f.y - rnd(8, 40), 10, ['#83dccb', '#d9fff0', '#efe4c6'], 130, .7); FX.soul(f.x, f.y - 20, '#83dccb', 8); Snd.play('die'); quake(3); });
-  later(3.5, () => { FX.bones(f.x, f.y - 20, 26, 'old'); FX.ring(f.x, f.y - 20, 110, '#d9fff0', .9, 9); G.white = 1; Snd.play('win'); f.gone = true; G.boss = null; G.foes = G.foes.filter(q => q !== f); spill(f.x, f.y - 20, FOES[f.k].shards); const rx = clamp(f.x, LEFT + 20, RIGHT - 20); if (BOSSES[f.k].give) { if (!flag('got.relic.' + f.k)) G.props.push(relicOf(f.k, rx, FLOOR)); } else G.props.push({ k: 'leap', x: rx, y: FLOOR, use: 'Take what he was guarding', age: 0 }); G.room.fight.clear(); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); });
+  later(3.5, () => { FX.bones(f.x, f.y - 20, 26, 'old'); FX.ring(f.x, f.y - 20, 110, '#d9fff0', .9, 9); G.white = 1; Snd.play('win'); f.gone = true; G.boss = null; G.foes = G.foes.filter(q => q !== f); spill(f.x, f.y - 20, FOES[f.k].shards); const rx = clamp(f.x, LEFT + 20, RIGHT - 20); if (again) { /* a remembered fight gives no second relic */ } else if (BOSSES[f.k].give) { if (!flag('got.relic.' + f.k)) G.props.push(relicOf(f.k, rx, FLOOR)); } else G.props.push({ k: 'leap', x: rx, y: FLOOR, use: 'Take what he was guarding', age: 0 }); G.room.fight.clear(); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); });
 }
 function updGravekeeper(f, P, dt) {
   const dx = P.x - f.x, d = Math.abs(dx), two = f.hp < f.max * .5, q = two ? .8 : 1; f.g = 900; if (f.asleep) return; f.x = clamp(f.x, LEFT, RIGHT); f.mad = two;
@@ -2859,7 +3295,7 @@ function updKing(f, P, dt) {
 // ===== enemies/foes.js =====
 // ---------- the ordinary dead. Every attack shows itself before it can hurt ----------
 function makeFoe(k, x, y, o = {}) {
-  const d = FOES[k], tough = G.co ? G.co.tough(d.boss) : 1, hp = Math.round(d.hp * (o.elite ? 2 : 1) * tough); return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp, max: hp, tough, face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: k === 'fuse' ? 0 : 1, home: { x, y }, soft: !!d.soft, fly: !!d.fly, shield: k === 'guard', shell: k === 'mossback', node: k === 'mossback', lid: k === 'crab', heavy: d.heavy || d.boss, realm: d.realm, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
+  const d = FOES[k], L = d.like || k, tough = G.co ? G.co.tough(d.boss) : 1, hp = Math.round(d.hp * (o.elite ? 2 : 1) * tough); return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp, max: hp, tough, face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: L === 'fuse' ? 0 : 1, home: { x, y }, soft: !!d.soft, fly: !!d.fly, shield: L === 'guard', shell: k === 'mossback', node: k === 'mossback', lid: L === 'crab', heavy: d.heavy || d.boss, realm: d.realm, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
 }
 const to = (f, st, t) => { f.st = st; f.t = t; };
 const AI = {
@@ -3129,7 +3565,7 @@ function updFoes(dt) {
   if (G.co) { if (!G.co.owns()) return followFoes(dt); G.co.scope = 'foe'; } const P = G.P; for (const f of G.foes) {
     if (f.dead && !f.boss) continue; f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); f.hurtT = Math.max(0, f.hurtT - dt); if (f.rise > 0) { f.rise -= dt; if (chance(.5)) FX.burst(f.x + rnd(-8, 8), f.y, 1, '#565562', 60, .4); continue; }
     if (!f.boss && (G.co ? G.co.far(f) : Math.abs(f.x - G.cam.x - G.vw / 2) > G.vw / 2 + 180)) continue; // far outside the picture: rest
-    if (f.hurtT <= 0 || f.boss) AI[f.k](f, G.co ? G.co.target(f) : P, dt); if (!f.fly) f.vy = Math.min(330, f.vy + (f.g ?? 900) * dt); if (!f.ghosty) { if (!f.fly && !f.boss && f.ground && f.hurtT > 0 && !floorAhead(f, Math.sign(f.vx), 1)) f.vx = 0; moveBody(f, dt); if (f.x < 12 || f.x > G.room.pw - 12) { f.x = clamp(f.x, 12, G.room.pw - 12); f.wall = f.x < 100 ? -1 : 1; f.vx = 0; } }
+    if (f.hurtT <= 0 || f.boss) AI[FOES[f.k].like || f.k](f, G.co ? G.co.target(f) : P, dt); if (!f.fly) f.vy = Math.min(330, f.vy + (f.g ?? 900) * dt); if (!f.ghosty) { if (!f.fly && !f.boss && f.ground && f.hurtT > 0 && !floorAhead(f, Math.sign(f.vx), 1)) f.vx = 0; moveBody(f, dt); if (f.x < 12 || f.x > G.room.pw - 12) { f.x = clamp(f.x, 12, G.room.pw - 12); f.wall = f.x < 100 ? -1 : 1; f.vx = 0; } }
     if (!f.fly && onSpikes(f)) f.hp = 0; if (f.hp <= 0 && !f.dead) f.dead = true;
     touching(f, P);
   } G.foes = G.foes.filter(f => !f.dead || f.boss); if (G.co) G.co.scope = null;
@@ -3361,6 +3797,9 @@ const treeC = (seed, h) => memo('tree' + seed, () => { const c = mkCanvas(150, 1
 function drawProp(c, p, x, y, t) {
   switch (p.k) {
     case 'altar': { const on = G.save.player.altar === p.id, a = p.lit || 0; blit(c, altar(), x, y + 1); const n = on ? 1 : .45; for (let i = 0; i < 3; i++) { c.fillStyle = ['#23707c', '#5fe3d0', '#eafff8'][i]; const r = (6 - i * 2) * (.85 + Math.sin(t * 5 + i) * .12) * (.6 + n * .4) + a * 3; c.beginPath(); c.ellipse(x, y - 27 - Math.sin(t * 1.7) * 2, r * .8, r * 1.15, 0, 0, 7); c.fill(); } shine(x, y - 27, '#5fe3d0', 40 + a * 60, .5 * n + a * .5); lampAt(x, y - 24, on ? 120 : 80, '#8fe8dc'); break; }
+    case 'remember': { const s = memo('remember', () => { const q = new Paint(20, 30), R = RAMP.rock; q.rect(3, 4, 14, 26, R[1]); q.rect(4, 2, 12, 3, R[2]); q.rect(5, 1, 10, 1, R[3]); q.rect(4, 5, 2, 24, R[2]); q.rect(1, 27, 18, 3, R[0]); q.rect(7, 10, 6, 3, '#2a1f3a'); q.rect(8, 11, 4, 1, '#c08bff'); for (let i = 0; i < 4; i++) q.rect(6, 16 + i * 3, 8 - i * 2, 1, R[0]); return q.outline().done(10, 29); }); blit(c, s, x, y + 1); const g = .3 + Math.sin(t * 2 + p.x) * .12; shine(x, y - 18, '#c08bff', 22, g); break; } // a standing stone where beaten bosses are remembered
+    case 'racestart': { const s = memo('racestart', () => { const q = new Paint(22, 34), R = RAMP.rock; q.rect(2, 30, 18, 4, R[0]); q.rect(4, 8, 3, 23, R[2]); q.rect(15, 8, 3, 23, R[1]); q.rect(2, 5, 18, 4, R[2]); q.rect(4, 3, 14, 2, R[3]); q.poly([[8, 10], [14, 10], [15, 20], [7, 20]], (a, b) => b < 14 ? RAMP.gold[3] : RAMP.gold[2]); q.rect(10, 20, 2, 2, RAMP.iron[2]); return q.outline().done(11, 33); }); const sw = p.lit ? Math.sin(p.age * 18) * Math.max(0, p.lit) : 0; c.save(); c.translate(x, y + 1); c.rotate(0); blit(c, s, 0, 0); c.restore(); if (sw) { c.fillStyle = '#ffe0a8'; c.fillRect(Math.round(x - 1 + sw * 3), y - 12, 2, 2); } shine(x, y - 18, '#9fe8ff', 18, .3 + (G.race && G.race.id === p.id ? .4 : 0)); break; } // a shrine bell between two stones: ring it to start a race
+    case 'racegoal': { const s = memo('racegoal', () => { const q = new Paint(16, 30), R = RAMP.rock; q.rect(2, 4, 12, 26, R[1]); q.rect(3, 2, 10, 2, R[2]); q.rect(3, 5, 2, 24, R[2]); q.rect(0, 27, 16, 3, R[0]); q.line(7, 10, 9, 14, '#9fe8ff'); q.line(9, 14, 7, 18, '#9fe8ff'); q.line(9, 14, 12, 16, '#9fe8ff'); q.line(8, 12, 5, 14, '#9fe8ff'); q.rect(7, 8, 2, 2, '#9fe8ff'); return q.outline().done(8, 29); }); blit(c, s, x, y + 1); const on = G.race && G.race.id === p.id; shine(x, y - 16, on ? '#ffd08a' : '#9fe8ff', on ? 28 + Math.sin(t * 8) * 4 : 14, on ? .8 : .3); break; } // the far stone of a shrine race, carved with a runner
     case 'citylamp': { const s = memo('clamp', () => { const q = new Paint(18, 52); q.cap(9, 50, 9, 14, 1.6, RAMP.gold); q.rect(5, 49, 9, 2, RAMP.gold[1]); q.rect(4, 3, 11, 11, RAMP.gold[2]); q.rect(5, 4, 9, 9, '#ffe7b0'); q.rect(3, 1, 13, 2, RAMP.gold[3]); q.rect(3, 14, 13, 2, RAMP.gold[1]); q.px(9, 0, RAMP.gold[4]); return q.outline().done(9, 51); }); blit(c, s, x, y); if (p.lit) { const f = .9 + Math.sin(t * 7 + p.x) * .05; shine(x, y - 42, '#ffd08a', 40 * f, .65); lampAt(x, y - 42, 140 * f, '#ffd9a0'); } else { c.fillStyle = '#1c1820'; c.fillRect(x - 4, y - 47, 9, 9); c.fillStyle = 'rgba(255,180,94,' + (.25 + Math.sin(t * 2 + p.x) * .15).toFixed(2) + ')'; c.fillRect(x - 1, y - 41, 3, 2); } break; }
     case 'lamp': { const s = memo('lamp', () => { const q = new Paint(16, 48); q.cap(8, 46, 8, 14, 1.2, RAMP.iron); q.rect(5, 45, 7, 2, RAMP.iron[1]); q.rect(5, 4, 7, 9, '#ffe0a8'); q.rect(6, 5, 5, 7, '#ffc27a'); q.rect(4, 2, 9, 2, RAMP.iron[2]); q.rect(4, 13, 9, 2, RAMP.iron[1]); q.px(8, 1, RAMP.iron[3]); return q.outline().done(8, 47); }); blit(c, s, x, y); const f = .85 + Math.sin(t * 9 + p.x) * .05 + Math.sin(t * 23 + p.x) * .04; shine(x, y - 38, '#ffb45e', 34 * f, .55); lampAt(x, y - 36, 118 * f, '#ffc98c'); break; }
     case 'orb': { const s = memo('orb', () => { const q = new Paint(20, 34); q.cap(10, 32, 10, 16, 1.4, RAMP.iron); q.rect(5, 31, 11, 2, RAMP.iron[1]); q.cap(10, 17, 4, 11, 1.3, RAMP.iron, 1); q.cap(10, 17, 16, 11, 1.3, RAMP.iron, 1); q.blob(10, 9, 6, 6, ['#5398c1', '#91cde2', '#e0f8ff', '#ffffff']); return q.outline().done(10, 33); }); blit(c, s, x, y); const f = .9 + Math.sin(t * 1.3 + p.x) * .1; shine(x, y - 24, '#91cde2', 36 * f, .55); lampAt(x, y - 24, 118 * f, '#b4e2f4'); break; }
@@ -3483,6 +3922,24 @@ function drawPerson(c, who, x, y, t, face = 1) {
   } else if (who === 'tallow') { // a round innkeeper in a flour-dusted apron, holding a ladle and a warm brick
     cloth(c, 0, -19, 0, 16, 21, RAMP.blood, t * .3, .4, 3); c.fillStyle = '#efe4c6'; c.fillRect(-6, -16, 12, 14); limb(c, 5, -15, 11, -19 + b, 1.6, RAMP.bone); c.fillStyle = INK; c.fillRect(10, -30 + b | 0, 2, 12); c.fillStyle = RAMP.iron[3]; c.fillRect(8, -32 + b | 0, 5, 3); limb(c, -5, -15, -9, -10, 1.6, RAMP.bone); c.fillStyle = INK; c.fillRect(-14, -12, 7, 5); c.fillStyle = '#c2512c'; c.fillRect(-13, -11, 5, 3);
     const h = headSprite(13, 12, 'bone'); blit(c, h, 0, -20 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ffc27a'; c.fillRect(Math.round(ex - h.ax), Math.round(-20 + b + ey - h.ay), 2, 2); } c.fillStyle = '#efe4c6'; c.fillRect(-7, Math.round(-31 + b), 14, 4); c.fillRect(-5, Math.round(-34 + b), 10, 3);
+  } else if (who === 'joss') { // a small wickmaker in a wax-spotted smock, a lit taper in one hand and a bundle of candles in the other
+    cloth(c, 0, -18, 0, 11, 19, RAMP.old, t * .3, .4, 3); for (let k = 0; k < 4; k++) { c.fillStyle = INK; c.fillRect(-9 + k * 2, -18, 2, 9); c.fillStyle = RAMP.bone[3]; c.fillRect(-9 + k * 2, -17, 1, 8); } limb(c, -3, -15, -6, -12, 1.4, RAMP.bone); limb(c, 3, -15, 9, -20 + b, 1.4, RAMP.bone); c.fillStyle = INK; c.fillRect(8, -29 + b | 0, 3, 10); c.fillStyle = RAMP.bone[3]; c.fillRect(9, -28 + b | 0, 1, 8); const fl = Math.sin(t * 17) * .6; c.fillStyle = '#ff9f5a'; c.fillRect(8, Math.round(-34 + b + fl), 3, 5); c.fillStyle = '#ffe0a8'; c.fillRect(9, Math.round(-33 + b + fl), 1, 3); shine(x + face * 9, y - 32, '#ffb45e', 18, .7);
+    const h = headSprite(11, 10, 'bone'); blit(c, h, 0, -20 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ffd08a'; c.fillRect(Math.round(ex - h.ax), Math.round(-20 + b + ey - h.ay), 2, 2); }
+  } else if (who === 'burl') { // a wide old gardener with roots for a beard, leaning on a spade
+    cloth(c, 0, -21, 0, 15, 22, RAMP.leaf, t * .25, .3, 3); c.fillStyle = '#3a2a1c'; c.fillRect(-7, -16, 14, 12); limb(c, 5, -16, 10, -12 + b, 1.6, RAMP.bone); c.fillStyle = INK; c.fillRect(10, -32, 3, 32); c.fillStyle = RAMP.wood[2]; c.fillRect(11, -31, 1, 30); c.fillStyle = INK; c.fillRect(8, -4, 7, 5); c.fillStyle = RAMP.iron[3]; c.fillRect(9, -3, 5, 3);
+    const h = headSprite(13, 12, 'bone'); blit(c, h, 0, -23 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#d8e07a'; c.fillRect(Math.round(ex - h.ax), Math.round(-23 + b + ey - h.ay), 2, 2); } c.fillStyle = RAMP.wood[2]; for (let k = -4; k <= 4; k += 2) c.fillRect(k, Math.round(-17 + b), 1, 4 + (k & 2)); 
+  } else if (who === 'maren') { // a diver in a sealskin suit, a heavy helmet tucked under one arm and a little bell on a cord
+    cloth(c, 0, -20, 0, 11, 20, RAMP.frost, t * .3, .4, 3); c.fillStyle = '#2a3540'; c.fillRect(-5, -18, 10, 15); c.fillStyle = INK; c.fillRect(-12, -18, 9, 9); c.fillStyle = RAMP.gold[2]; c.fillRect(-11, -17, 7, 7); c.fillStyle = '#9fe8ff'; c.fillRect(-9, -15, 3, 3); limb(c, -3, -17, -7, -12, 1.4, RAMP.bone); limb(c, 3, -17, 7, -9 + b, 1.4, RAMP.bone); c.fillStyle = INK; c.fillRect(6, -9 + b | 0, 4, 5); c.fillStyle = RAMP.gold[3]; c.fillRect(7, -8 + b | 0, 2, 3);
+    const h = headSprite(12, 11, 'bone'); blit(c, h, 0, -21 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#9fe8ff'; c.fillRect(Math.round(ex - h.ax), Math.round(-21 + b + ey - h.ay), 2, 2); }
+  } else if (who === 'corra') { // a glassblower in a leather apron, a long pipe with a glowing bulb of glass on its end
+    cloth(c, 0, -20, 0, 12, 21, RAMP.curse, t * .3, .4, 3); c.fillStyle = '#5a3d24'; c.fillRect(-5, -17, 10, 14); limb(c, 3, -16, 7, -18 + b, 1.4, RAMP.bone); c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(4, -18 + b); c.lineTo(17, -24 + b); c.stroke(); const g = .6 + Math.sin(t * 3) * .2, cols = ['#7fe0d0', '#c08bff', '#ffd08a'], col = cols[Math.floor(t / 2) % 3]; c.fillStyle = INK; c.fillRect(16, Math.round(-29 + b), 7, 7); c.fillStyle = col; c.fillRect(17, Math.round(-28 + b), 5, 5); shine(x + face * 19, y - 25, col, 16, g);
+    const h = headSprite(12, 11, 'bone'); blit(c, h, 0, -21 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#c3f4ea'; c.fillRect(Math.round(ex - h.ax), Math.round(-21 + b + ey - h.ay), 2, 2); }
+  } else if (who === 'hask') { // an upright old captain in a salt-stained coat, a row of medals, and a sword held point down
+    cloth(c, 0, -23, 0, 12, 23, RAMP.blood, t * .2, .3, 3); c.fillStyle = INK; c.fillRect(-4, -20, 8, 4); for (let k = 0; k < 4; k++) { c.fillStyle = RAMP.gold[3]; c.fillRect(-3 + k * 2, -19, 1, 2); } limb(c, 3, -19, 7, -12, 1.4, RAMP.bone); c.fillStyle = INK; c.fillRect(6, -14, 3, 14); c.fillStyle = RAMP.iron[3]; c.fillRect(7, -13, 1, 12); c.fillStyle = RAMP.gold[2]; c.fillRect(5, -15, 5, 2);
+    const h = headSprite(12, 11, 'iron'); blit(c, h, 0, -25 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#9fe8ff'; c.fillRect(Math.round(ex - h.ax), Math.round(-25 + b + ey - h.ay), 2, 2); } c.fillStyle = INK; c.fillRect(-7, Math.round(-33 + b), 14, 3); c.fillStyle = RAMP.blood[2]; c.fillRect(-6, Math.round(-32 + b), 12, 1);
+  } else if (who === 'wren') { // a hunched wrecker in a patched oilskin, dragging a net full of odds and ends
+    cloth(c, 0, -17, 0, 13, 18, RAMP.wood, t * .3, .4, 3); c.fillStyle = '#4a5a3a'; c.fillRect(-6, -15, 12, 12); c.strokeStyle = RAMP.old[3]; c.lineWidth = 1; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(-16 + k * 3, -1); c.lineTo(-6, -12); c.stroke(); } c.fillStyle = RAMP.gold[2]; c.fillRect(-14, -4, 3, 3); c.fillStyle = RAMP.frost[3]; c.fillRect(-10, -3, 2, 2); limb(c, -3, -13, -7, -9, 1.4, RAMP.bone); limb(c, 3, -13, 8, -10 + b, 1.4, RAMP.bone);
+    const h = headSprite(12, 11, 'bone', '', 'hood', false, 'wood'); blit(c, h, 1, -18 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ffc46a'; c.fillRect(1 + Math.round(ex - h.ax), Math.round(-18 + b + ey - h.ay), 2, 2); }
   } else if (who === 'crier') { // a tall crier in a tabard, a handbell raised high
     cloth(c, 0, -22, 0, 11, 22, RAMP.gold, t * .4, .5, 3); c.fillStyle = RAMP.blood[2]; c.fillRect(-4, -20, 8, 16); limb(c, -3, -18, -6, -11, 1.4, RAMP.bone); const sw = Math.sin(t * 5) * 2; limb(c, 3, -18, 8, -30, 1.4, RAMP.bone); c.fillStyle = INK; c.fillRect(5 + sw | 0, -38, 7, 7); c.fillStyle = RAMP.gold[3]; c.fillRect(6 + sw | 0, -37, 5, 5);
     const h = headSprite(12, 11, 'bone'); blit(c, h, 0, -23 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#9fe7da'; c.fillRect(Math.round(ex - h.ax), Math.round(-23 + b + ey - h.ay), 2, 2); } c.fillStyle = INK; c.fillRect(-8, Math.round(-33 + b), 16, 3); c.fillStyle = RAMP.blood[3]; c.fillRect(-7, Math.round(-33 + b), 14, 2); c.fillRect(-3, Math.round(-37 + b), 7, 4);
@@ -3538,8 +3995,8 @@ function render(al, dt) {
   for (const a of r.ash) drawAsh(c, a, t); for (const q of r.glaze) drawGlaze(c, q, cx, t);
   for (const m of G.movers) { const x = Math.round(I(m, 'x')), my = Math.round(I(m, 'y')); if (m.lift) { for (const ox of [3, m.w - 5]) { c.fillStyle = INK; c.fillRect(x + ox, m.ya - 48, 2, my - m.ya + 48); c.fillStyle = RAMP.old[3]; c.fillRect(x + ox, m.ya - 48, 1, my - m.ya + 48); } } c.fillStyle = INK; c.fillRect(x - 1, my - 1, m.w + 2, 9); for (let i = 0; i < m.w; i += 12) { c.fillStyle = RAMP.old[2]; c.fillRect(x + i, my, 11, 7); c.fillStyle = RAMP.old[4]; c.fillRect(x + i, my, 11, 1); c.fillStyle = RAMP.old[1]; c.fillRect(x + i, my + 5, 11, 2); } c.fillStyle = '#5fe3d0'; c.fillRect(x + m.w / 2 - 2, my + 2, 4, 3); shine(x + m.w / 2, my + 4, '#5fe3d0', 26, .5); lampAt(x + m.w / 2, my, 70, '#8fe8dc'); }
   dyingDraw(c, t); for (const f of G.foes) if (on(f.x, 80) && !f.gone) { const x = I(f, 'x'), y = I(f, 'y'); if (Number.isFinite(f.realm)) { const col = f.realm ? '#c08bff' : '#f0c457'; shine(x, y - f.h / 2, col, f.h * 1.1, .5); if (f.boss) { c.globalAlpha = .5 + Math.sin(t * 4) * .15; c.strokeStyle = col; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, 24, 4, 0, 0, TAU); c.stroke(); c.globalAlpha = 1; } } f.flash > 0 ? flashDraw(c, f, x, y, t) : away(f) ? flashDraw(c, f, x, y, t, .38) : drawFoe(c, f, x, y, t); if (f.k === 'wisp') lampAt(x, y - 7, 66, '#8fe8dc'); if (f.boss) lampAt(x - f.face * 8, y - 24, 130, f.mad ? '#ffb27a' : '#8fe8dc'); }
-  Scene.cx = cx; Scene.cy = cy; if (G.co) for (const m of G.co.here()) { const x = I(m, 'x'), y = I(m, 'y'), h = drawHero(c, x, y, m, m.bones, t, m.shift !== P.shift && !m.dead ? .45 : m.inv && !m.dead ? .7 : 1); if (!m.dead) { shine(h.x, h.y, m.eye, 12, .4); lampAt(x, y - 8, 80, '#bfe9e0'); } }
-  FX.draw(c, 1); const L = lookOf(G.save), hx = I(P, 'x'), hy = I(P, 'y'); if (!(P.inv > 0 && !P.hurt && Math.floor(t * 16) & 1 && G.stop <= 0 && !P.lock) || P.roll) { const h = drawHero(c, hx, hy, P, L, t); if (!P.dead) shine(h.x, h.y, P.full ? '#fff7d0' : P.shift ? '#c08bff' : P.eye || '#5fe3d0', 12, .4); } if (!P.dead) lampAt(hx, hy - 8, P.mend > 0 ? 130 : 92, '#bfe9e0');
+  Scene.cx = cx; Scene.cy = cy; if (G.co) for (const m of G.co.here()) { const x = I(m, 'x'), y = I(m, 'y'), h = drawHero(c, x, y, m, m.bones, t, m.shift !== P.shift && !m.dead ? .45 : m.inv && !m.dead ? .7 : 1); if (!m.dead) drawEmote(c, x, y, m.emote, t); if (!m.dead) { shine(h.x, h.y, m.eye, 12, .4); lampAt(x, y - 8, 80, '#bfe9e0'); } }
+  FX.draw(c, 1); const L = lookOf(G.save), hx = I(P, 'x'), hy = I(P, 'y'); if (!(P.inv > 0 && !P.hurt && Math.floor(t * 16) & 1 && G.stop <= 0 && !P.lock) || P.roll) { const h = drawHero(c, hx, hy, P, L, t); if (P.emote && !P.dead) drawEmote(c, hx, hy, P.emote.k, t); if (!P.dead) shine(h.x, h.y, P.full ? '#fff7d0' : P.shift ? '#c08bff' : P.eye || '#5fe3d0', 12, .4); } if (!P.dead) lampAt(hx, hy - 8, P.mend > 0 ? 130 : 92, '#bfe9e0');
   for (const s of G.shots) if (on(s.x)) drawShot(c, s, I(s, 'x'), I(s, 'y'), t); for (const s of G.picks) { blit(c, shardSprite(), I(s, 'x'), I(s, 'y') - 3); shine(s.x, s.y - 3, '#fff0a8', 7, .4); }
   for (const q of r.wind) drawWind(c, q, cx, cy, t); drawLava(c, r, cx, t); drawSlag(c, r, cx, t); drawWater(c, r, cx, cy, t); drawDeep(c, r, cx, cy, t); for (const q of r.draft) drawDraft(c, q, cx, cy, t); drawSway(c, r, cx, cy, t); c.drawImage(Scene.paint.over, cx, Math.max(0, cy), G.vw, G.vh, cx, Math.max(0, cy), G.vw, G.vh);
   // ---- light: a soft dark over everything, with holes where things glow ----
@@ -3883,6 +4340,48 @@ const DRAW = {
     const hx2 = sx + 6 + Math.sin(sh) * -4 + 7, hy2 = sy + 8 - Math.max(0, sh) * 7; blitRot(c, memo('gkshovel', () => { const p = new Paint(66, 19); p.cap(4, 9, 46, 9, 1.7, RAMP.wood); p.cap(3, 5, 3, 13, 1.6, RAMP.wood); p.poly([[44, 3], [54, 2], [63, 9.5], [54, 17], [44, 16]], (X, Y) => Y < 6 ? RAMP.iron[4] : Y < 11 ? RAMP.iron[3] : RAMP.iron[2]); p.line(46, 9, 58, 9, RAMP.iron[1]); return p.outline().done(20, 9.5); }), hx2, hy2, hold); limb(c, sx + 4, sy + 4, hx2, hy2, 2.5, RAMP.old); c.fillStyle = INK; c.fillRect(hx2 - 4, hy2 - 4, 8, 8); c.fillStyle = RAMP.old[3]; c.fillRect(hx2 - 3, hy2 - 3, 6, 6);
   }
 };
+// ---------- phase 4: the Lantern Hollows, the Rootdeep and the far coast. New creatures, each moving like an older one (see FOES like) ----------
+Object.assign(DRAW, {
+  wickling(c, f, t, x, y) { // a stub of candle on little legs. It runs at you and burns down all at once
+    const lit = f.st === 'lit', w = t * (f.st === 'chase' ? 24 : 9), g = lit ? (1 - f.t / .66) : 0; for (const s of [-1, 1]) limb(c, s * 2, -4, s * 2.4 + Math.sin(w) * s * 2.4, -1, 1, RAMP.old);
+    blit(c, memo('wickling', () => { const q = new Paint(12, 14); q.rect(2, 3, 8, 10, RAMP.bone[2]); q.rect(3, 3, 2, 10, RAMP.bone[3]); q.rect(8, 4, 2, 9, RAMP.bone[1]); q.rect(1, 2, 10, 2, RAMP.bone[3]); q.px(2, 5, RAMP.bone[3]); q.rect(9, 4, 2, 3, RAMP.bone[3]); q.rect(5, 0, 2, 3, INK); return q.outline().done(6, 13); }), 0, -3);
+    eye(c, 1, -10, lit ? '#fff0a8' : '#ff9f5a', 2); eye(c, 5, -10, lit ? '#fff0a8' : '#ff9f5a', 2);
+    const fl = 1 + g * 1.8 + Math.sin(t * 19) * .15; c.fillStyle = '#ff9f5a'; c.fillRect(-2, Math.round(-19 - 4 * fl), 4, Math.round(5 * fl)); c.fillStyle = '#ffe0a8'; c.fillRect(-1, Math.round(-18 - 3 * fl), 2, Math.round(3 * fl)); shine(x, y - 20, '#ffb45e', 16 + g * 20, .6 + g * .4);
+    if (lit && Math.floor(t * 14) % 2) { c.globalAlpha = .35; c.fillStyle = '#ff7a4a'; c.beginPath(); c.arc(0, -10, 9, 0, TAU); c.fill(); c.globalAlpha = 1; }
+  },
+  burrower(c, f, t, x, y) { // a pale grub with roots growing out of its back. It rears up, then ploughs along the floor
+    const run = f.st === 'rush', up = f.st === 'raise' ? 1 : 0, low = f.st === 'tired' ? 2 : 0, w = t * (run ? 26 : 6);
+    for (let i = 0; i < 5; i++) { const X = 8 - i * 4, Y = -5 + Math.sin(w - i * .9) * (run ? 1.5 : .8) + low - (i === 0 ? up * 5 : i === 1 ? up * 2 : 0); c.fillStyle = INK; c.fillRect(Math.round(X) - 4, Math.round(Y) - 4, 9, 9); c.fillStyle = RAMP.flesh[i & 1 ? 2 : 3]; c.fillRect(Math.round(X) - 3, Math.round(Y) - 3, 7, 7); c.fillStyle = RAMP.flesh[1]; c.fillRect(Math.round(X) - 3, Math.round(Y) + 2, 7, 1);
+      if (i > 0 && i < 4) { c.fillStyle = RAMP.wood[2]; c.fillRect(Math.round(X), Math.round(Y) - 7 - (i & 1), 1, 4); c.fillRect(Math.round(X) - 1 + (i & 1) * 2, Math.round(Y) - 8 - (i & 1), 1, 2); } }
+    const e = up || run ? '#ff7a4a' : '#d8e07a'; eye(c, 9, -9 + low - up * 5, e, 2); c.fillStyle = INK; c.fillRect(11, -5 + low - up * 5, 2, 2); shine(x + f.face * 9, y - 8, e, 9, .35);
+  },
+  bellfish(c, f, t, x, y) { // a fish with a bell for a head, from the drowned steeples. It rings once before it darts
+    const hot = f.st === 'shiver' || f.st === 'dart', ring = f.st === 'shiver' ? Math.sin(t * 40) * 1 : 0; for (let i = 5; i >= 0; i--) { const X = -2 - i * 3, Y = -5 + Math.sin(t * (hot ? 24 : 6) - i * .7) * (i / 3); c.fillStyle = INK; c.fillRect(Math.round(X) - 1, Math.round(Y) - 3, 5, 6); c.fillStyle = RAMP.frost[i & 1 ? 1 : 2]; c.fillRect(Math.round(X), Math.round(Y) - 2, 3, 4); }
+    const tY = -5 + Math.sin(t * (hot ? 24 : 6) - 4.2) * 2; c.fillStyle = INK; c.fillRect(-23, Math.round(tY) - 5, 5, 11); c.fillStyle = RAMP.frost[3]; c.fillRect(-22, Math.round(tY) - 4, 3, 9);
+    c.save(); c.translate(ring, 0); blit(c, memo('bellfish', () => { const q = new Paint(14, 14); q.poly([[2, 12], [3, 5], [6, 1], [8, 1], [11, 5], [12, 12]], (a, b) => a < 5 ? RAMP.gold[3] : a < 9 ? RAMP.gold[2] : RAMP.gold[1]); q.rect(1, 11, 12, 2, RAMP.gold[1]); q.rect(6, 12, 2, 2, RAMP.iron[2]); return q.outline().done(7, 7); }), 4, -5); c.restore();
+    eye(c, 6, -7, hot ? '#ff7a4a' : '#9fe8ff', 2); shine(x + f.face * 4, y - 6, hot ? '#ffd08a' : '#9fe8ff', 12, .45);
+  },
+  glassjelly(c, f, t, x, y) { // a jelly of coloured glass from the reef. Light goes through it, and so does a shock
+    const hot = f.st === 'shiver', zap = f.st === 'shock', p = Math.sin(t * (hot ? 30 : 2.4)) * .08; c.globalAlpha = .8; for (let i = -2; i <= 2; i++) for (let j = 0; j < 8; j++) { c.fillStyle = ['#7fe0d0', '#c08bff', '#9fe8ff'][(i + 9 + j) % 3]; c.fillRect(Math.round(i * 2.8 + Math.sin(t * 3.4 + j * .7 + i) * 1.8), -4 + j * 2, 1, 2); } c.globalAlpha = 1;
+    blitRot(c, memo('glassjelly', () => { const q = new Paint(22, 16); q.blob(11, 9, 9, 7, ['#2f5a68', '#4f8f9a', '#7fd0c8', '#c3f4ea', '#f4fffb']); q.rect(1, 12, 20, 4, null); for (let i = 3; i < 20; i += 4) q.line(i, 4, 11, 11, '#c08bff'); q.rect(9, 5, 4, 3, '#fffbea'); return q.outline().done(11, 12); }), 0, -5, 0, 1 + p, 1 - p);
+    shine(x, y - 10, hot || zap ? '#e0f8ff' : '#7fe0d0', 16 + (hot ? 8 : 0), .55); if (zap) { c.strokeStyle = '#e0f8ff'; c.lineWidth = 1; for (let i = 0; i < 6; i++) { const a = i * 1.05 + Math.floor(t * 30); c.beginPath(); c.moveTo(0, -8); c.lineTo(Math.cos(a) * 10, -8 + Math.sin(a) * 10); c.lineTo(Math.cos(a + .4) * 22, -8 + Math.sin(a + .4) * 22); c.stroke(); } }
+  },
+  brineguard(c, f, t, x, y) { // a soldier of the fort, crusted with barnacles, behind a round shield. It leaps and cuts
+    const w = Math.abs(f.vx) > 5 && f.st === 'idle' ? Math.sin(t * 7) : 0, up = f.st === 'raise' || f.st === 'shiver' ? 1 : 0, sw = f.st === 'swing' || f.st === 'snap' ? 1 : 0, tired = f.st === 'tired', dy = tired ? 2 : 0, air = f.st === 'jump' ? -3 : 0;
+    for (const s of [-1, 1]) { limb(c, s * 2, -9 + air, s * 2.6 + w * s * 2.5, -4 + air, 2, RAMP.iron); limb(c, s * 2.6 + w * s * 2.5, -4 + air, s * 3 + w * s * 3.4, -1.5 + air, 2, RAMP.iron); }
+    blit(c, memo('brinebody', () => { const p = new Paint(20, 20); p.blob(10, 10, 7, 7.5, RAMP.iron); p.cap(5, 15, 15, 15, 2, RAMP.iron); for (const [a, b] of [[6, 7], [13, 12], [8, 14], [14, 6]]) p.blob(a, b, 1.6, 1.4, RAMP.bone); p.blob(4.5, 6, 3, 2.8, RAMP.frost); p.blob(15.5, 6, 3, 2.8, RAMP.frost); return p.outline().done(10, 17); }), 0, -6 + dy + air);
+    const h = headSprite(13, 12, 'iron'); blit(c, h, 1, -26 + dy + air); for (const [ex, ey] of h.eyes) eye(c, 1 + ex - h.ax, -26 + dy + air + ey - h.ay, up || sw ? '#ff7a4a' : '#9fe8ff', 2);
+    const ang = sw ? .9 : up ? -2 : tired ? 1.3 : -.6; c.save(); c.translate(-5, -16 + dy + air); c.rotate(ang); c.fillStyle = INK; c.fillRect(-1, -17, 4, 18); c.fillStyle = RAMP.iron[3]; c.fillRect(0, -16, 2, 13); c.fillStyle = RAMP.wood[2]; c.fillRect(0, -3, 2, 4); c.restore();
+    blit(c, memo('brineshield', () => { const p = new Paint(12, 18); p.blob(6, 9, 5.5, 8.5, RAMP.wood); p.blob(6, 9, 2.4, 2.4, RAMP.iron); p.blob(3, 4, 1.4, 1.2, RAMP.bone); p.blob(8, 14, 1.4, 1.2, RAMP.bone); return p.outline().done(6, 9); }), 8, -12 + dy + air);
+  },
+  hermit(c, f, t, x, y) { // a skeleton living in a huge spiral shell. The shell stops anything from above
+    const run = f.st === 'rush', w = t * (run ? 30 : 8), up = f.st === 'raise' ? 3 : 0, low = f.st === 'tired' ? 3 : 0;
+    for (const [ox, k] of [[-7, 0], [-3, 2], [3, 1], [7, 3]]) limb(c, ox, -4, ox + Math.sign(ox) * 4, -1 - Math.max(0, Math.sin(w + k)) * 3, 1, RAMP.bone);
+    blit(c, memo('hermitshell', () => { const p = new Paint(28, 22); p.blob(13, 12, 11, 9, RAMP.old); p.blob(11, 10, 7, 6, RAMP.flesh); p.blob(10, 9, 4, 3.5, RAMP.old); p.blob(9, 8, 1.6, 1.6, RAMP.flesh); for (let i = 0; i < 5; i++) p.px(18 + i, 4 + i * 3, RAMP.old[4]); p.rect(2, 19, 24, 3, null); return p.outline().done(13, 19); }), -2, -3 + low - up);
+    const h = headSprite(10, 9, 'bone'); blit(c, h, 10, -8 + low - up); for (const [ex, ey] of h.eyes) eye(c, 10 + ex - h.ax, -8 + low - up + ey - h.ay, run || up ? '#ff7a4a' : '#ffc46a', 2);
+    limb(c, 9, -5 + low, 14 + up, -10 + low - up * 2, 1, RAMP.bone); shine(x + f.face * 10, y - 8, run ? '#ff7a4a' : '#ffc46a', 9, .35);
+  }
+});
 function drawShot(c, s, x, y, t) {
   if (s.art === 'arrow') { c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(Math.atan2(s.vy, s.vx)); c.fillStyle = INK; c.fillRect(-9, -2, 17, 4); c.fillStyle = '#e6d7b0'; c.fillRect(-8, -1, 12, 1); c.fillStyle = '#a5b4c4'; c.fillRect(4, -1, 3, 2); c.fillStyle = '#bd4a41'; c.fillRect(-9, -1, 3, 2); c.restore(); shine(x, y, '#ffe0a8', 9, .4); }
   else if (s.art === 'wave') { const k = Math.min(1, (s.age || 0) * 6), d = Math.sign(s.vx); for (let i = 0; i < 6; i++) { const h = (15 - i * 2.3) * k * (.8 + Math.sin(t * 22 + i) * .2); c.fillStyle = i ? ['#3fa9a6', '#23707c', '#174352'][Math.min(2, i >> 1)] : '#83dccb'; c.fillRect(Math.round(x + d * (4 - i * 3)) - 2, Math.round(y - h), 4, Math.ceil(h)); c.fillStyle = '#d9fff0'; if (i < 3) c.fillRect(Math.round(x + d * (4 - i * 3)) - 1, Math.round(y - h), 2, 2); } shine(x, y - 7, '#83dccb', 24, .8); }
@@ -3924,12 +4423,14 @@ function spawnThings(r) {
     const x = px(tx), y = py(ty), key = `${r.id}.${k}.${o.id || tx}`;
     if ((o.home && k !== 'tomb' && !HOMES[o.home]()) || (o.not && flag(o.not))) continue; // home: only once they live here. not: gone once that flag is set
     if (FOES[k]) { if (!G.felled.has(key) && !(o.elite && flag('elite.' + r.id))) G.foes.push(makeFoe(k, x, y, { ...o, key })); continue; }
-    if (k === 'boss') { if (!flag('boss.' + o.id)) G.foes.push(makeFoe(o.id, x, y, { asleep: true, key })); else if (BOSSES[o.id].give) { if (!flag('got.relic.' + o.id)) G.props.push(relicOf(o.id, x, y)); } else if (!has('leap')) G.props.push({ k: 'leap', x, y, use: 'Take what he was guarding', age: 0 }); continue; }
+    if (k === 'boss') { if (!flag('boss.' + o.id) || (G.rematch && G.rematch.id === o.id && !G.rematch.won)) { const f = makeFoe(o.id, x, y, { asleep: true, key }); if (G.rematch && G.rematch.hard) { f.hp = f.max = Math.round(f.hp * 1.6); f.hard = 1; } G.foes.push(f); } else if (BOSSES[o.id].give) { if (!flag('got.relic.' + o.id)) G.props.push(relicOf(o.id, x, y)); } else if (!has('leap')) G.props.push({ k: 'leap', x, y, use: 'Take what he was guarding', age: 0 }); continue; }
     if (k === 'mover') { const Y = (ty + 1) * TS, up = (o.up || 0) * TS; G.movers.push({ x: tx * TS, y: Y, w: o.w * TS, a: tx * TS, b: (o.to ?? tx) * TS, vx: o.to === undefined ? 0 : o.sp, sp: o.sp, px: tx * TS, py: Y, t: 0, lift: up > 0, ya: Y - up, yb: Y, vy: up ? -o.sp : 0, wait: 0 }); continue; } // up: a lift that rides that many tiles up and back, resting at each end
     const p = { k, x, y, key, age: rnd(9), ...o }, once = flag('got.' + key);
     if (k === 'urn') { if (G.felled.has(key)) continue; p.hit = true; } if (['shards', 'cache', 'memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'toyCrown', 'pedestal', 'ambush'].includes(k) && once) { if (k === 'pedestal') { p.gone = true; } else continue; }
     if (k === 'hook') { p.hy = y - 10; let top = Math.floor((y - 10) / TS) - 1; while (top > 0 && !blocks(r.g[top * r.W + tx])) top--; p.top = (top + 1) * TS; } // a lantern on a chain, hanging from the ceiling above it
     if (k === 'entry') p.use = o.out ? 'Go outside' : 'Go inside'; if (k === 'tomb' && o.to && HOMES[o.home]()) p.use = 'Go inside'; // doors into the small rooms where people live and trade
+    if (k === 'remember') p.use = 'Remember a fight'; // Boss Remembrance
+    if (k === 'racestart') p.use = 'Ring the shrine bell'; // a shrine race: ring the bell, then reach the far stone before par
     if (k === 'citylamp') { p.lit = flag('citylamp.' + o.id); if (!p.lit) p.use = 'Light the lamp'; } // one of the eight lost lamps of the city
     if (k === 'chest') { p.open = once; if (!once) p.use = 'Open'; } if (k === 'altar') p.use = 'Rest'; if (k === 'lever') { p.on = flag('door.' + o.door); p.hit = !p.on; if (!p.on) p.use = 'Pull'; } if (k === 'target') { p.on = flag('door.' + o.door); p.hit = !p.on; } // a target only something thrown can hit
     if (o.npc) p.use = NPCS[o.npc].silent ? 'Look closer' : 'Talk'; if (k === 'gate' && !flag('door.' + o.door)) p.use = 'Open the gate'; if (k === 'door' && !flag('door.' + (o.id || 'forest'))) p.use = o.id === 'cathedral' ? 'Listen at the door' : 'Touch the door'; if (k === 'choir' && !has('cling')) p.use = 'Sing the last note'; if (k === 'anvil' && !has('breaker')) p.use = 'Strike the anvil'; if (k === 'mirror' && !has('shift')) p.use = 'Touch the glass'; if (k === 'soulheart') p.use = flag('end.soul') ? 'Listen' : 'Come home'; if (k === 'font' && !has('breath')) p.use = 'Breathe in'; if (k === 'icicle') { p.home = y; p.vy = 0; p.st = 0; p.w = 0; } if (k === 'loom' && !has('dash')) p.use = 'Touch the threads'; if (k === 'shrine' && !has(o.skill)) p.use = { lung: 'Breathe the black water', gale: 'Take up the cloak', ember: 'Step into the embers', hook: 'Take down the hook' }[o.skill]; if (['memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(k)) p.use = 'Take'; if (k === 'pedestal' && !once) p.use = 'Take the key';
@@ -3937,12 +4438,19 @@ function spawnThings(r) {
   }
   const m = G.save.remains; if (m && m.room === r.id && m.n > 0) G.props.push({ k: 'remains', x: m.x, y: m.y, n: m.n, age: 0 });
 }
+function raceDone(p) { // the far stone of a shrine race
+  const r = G.race, s = G.save, t = Math.max(.1, Math.round((G.time - r.t0) * 10) / 10), best = s.races[r.id], won = t <= r.par; G.race = null; p.lit = 1;
+  if (!best || t < best) s.races[r.id] = t; Snd.play(won ? 'legend' : 'item'); FX.ring(p.x, p.y - 20, 40, won ? '#ffd08a' : '#9fe8ff', .6, 4);
+  UI.toast(`${t} seconds${won ? ', under par' : `, par is ${r.par}`}${best && t < best ? ', your best' : ''}`, won ? '#ffd08a' : '#9fe8ff');
+  if (won && !flag('race.' + r.id)) { setFlag('race.' + r.id); s.mats.ember += 2; later(1.2, () => UI.toast('2 Soul Embers, from the shrine', '#ff9a52')); }
+  store();
+}
 const take = p => { setFlag('got.' + p.key); p.gone = true; };
 const CITYLAMPS = ['w1', 'w2', 'c1', 'c2', 'g1', 'g2', 'v1', 'v2']; // two hidden in each district of the city; all eight wake the Ninth Lamplighter (Phase 5)
 function useProp(p) {
   switch (p.k) {
     case 'altar': { if (p.use === 'Travel') { UI.travel(); break; } const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); if (G.co) G.co.tell('rest'); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; const drew = sketch(true); if (store()) UI.toast('Rested. Your journey is saved', '#5fe3d0'); if (drew) UI.toast(`Your Quill sketched ${drew} room${drew > 1 ? 's' : ''} onto your maps`, '#d9c9a3'); else if (!G.save.hasQuill && unsketched()) UI.toast('Without a Quill, nothing new goes onto your maps', '#a79d8c'); else UI.toast('Rested, but this browser would not save', '#ff8b74'); setFlag('altar.' + p.id); if (UI.altars().length > 1) p.use = 'Travel'; break; }
-    case 'chest': p.open = true; p.use = null; setFlag('got.' + p.key); Snd.play('gate'); FX.burst(p.x, p.y - 10, 16, ['#f0c457', '#fff0a8'], 110, .6); G.P.joy = 1.2; award(...p.give); break;
+    case 'chest': p.open = true; p.use = null; setFlag('got.' + p.key); G.save.stats.chests++; Snd.play('gate'); FX.burst(p.x, p.y - 10, 16, ['#f0c457', '#fff0a8'], 110, .6); G.P.joy = 1.2; award(...p.give); break;
     case 'entry': case 'tomb': goThrough(p); break;
     case 'lever': pullLever(p); break;
     case 'stair': ride(p.id); break;
@@ -3961,6 +4469,8 @@ function useProp(p) {
     case 'anvil': p.use = null; G.white = .9; Snd.play('forge'); quake(7); award('ability', 'breaker'); quest('ash', 2); store(); break;
     case 'choir': p.use = null; G.white = .9; award('ability', 'cling'); quest('sea', 2); store(); break;
     case 'relic': take(p); G.white = .5; award(...p.give); break;
+    case 'racestart': { G.race = { id: p.id, par: p.par, t0: G.time, room: G.room.id }; p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 20, 30, '#9fe8ff', .5, 3); UI.toast(`Run! Reach the far stone in ${p.par} seconds`, '#9fe8ff'); break; }
+    case 'remember': if (G.co) UI.toast('Remembering is done alone. Leave the party first', '#c08bff'); else UI.remember(); break;
     case 'citylamp': { p.use = null; p.lit = 1; setFlag('citylamp.' + p.id); const n = CITYLAMPS.filter(i => flag('citylamp.' + i)).length; Snd.play('altar'); FX.ring(p.x, p.y - 38, 50, '#ffd08a', .7, 4); FX.burst(p.x, p.y - 38, 14, ['#ffd08a', '#fff0c0'], 90, .5); UI.toast(n + ' of 8 city lamps ' + (n === 1 ? 'is' : 'are') + ' lit', '#ffd08a'); if (n >= CITYLAMPS.length && !flag('lamps.all')) { setFlag('lamps.all'); UI.toast('All eight lamps burn. High in the Strongvaults, something wakes', '#ffb45e'); quake(4); } store(); break; }
     case 'shrine': p.use = null; G.white = .9; Snd.play('altar'); FX.ring(p.x, p.y - 20, 70, SHRINE[p.skill], .8, 6); award('ability', p.skill); store(); break;
     case 'loom': p.use = null; G.white = .9; award('ability', 'dash'); quest('forest', 2); store(); break;
@@ -3997,6 +4507,7 @@ function updProps(dt) {
       else if (p.st === 2) { p.vy = Math.min(360, p.vy + 900 * dt); p.y += p.vy * dt; if (d < 9 && P.y > p.y - 12 && P.y - 14 < p.y) hurtPlayer(1, p.x); if (p.y >= p.end) { p.st = 3; p.w = 2.6; if (d < 260) Snd.play('shatter'); FX.burst(p.x, p.end - 3, 9, ['#c3dfea', '#f4fdff', '#7da4bd'], 90, .4); p.y = p.home; } }
       else if (!p.w) p.st = 0; }
     if (p.k === 'vent') { const c = p.age % 3.4; p.sw = c < 1.8 ? 0 : c < 2.5 ? (c - 1.8) / .7 : -1; if (p.sw < 0) { if (!p.puffed) { p.puffed = true; if (d < 260) Snd.play('flare'); } if (d < 11 && P.y > p.y - 58 && P.y < p.y + 8) hurtPlayer(1, p.x); } else p.puffed = false; } // smokes, then throws up a tongue of fire
+    if (p.k === 'racegoal' && G.race && G.race.id === p.id && d < 16 && Math.abs(P.y - p.y) < 40 && !P.dead) raceDone(p);
     if (p.k === 'shards' && d < 10 && Math.abs(P.y - p.y) < 14) { take(p); spill(p.x, p.y, 12); if (G.co) G.co.tell('loot', 12, p.x, p.y); Snd.play('item'); }
     if (p.k === 'remains' && d < 14 && Math.abs(P.y - p.y) < 24) { p.gone = true; addShards(p.n); G.save.remains = null; Snd.play('legend'); FX.soul(p.x, p.y - 10, '#d9fff0', 24); UI.toast(`${p.n} Bone Shards returned to you`, '#5fe3d0'); P.joy = 1; store(); }
     if (p.k === 'ambush' && lead && (p.free || G.save.keys.includes('cryptKey')) && party.some(q => (p.span ? Math.abs(q.x - p.x) < p.span * TS : p.left ? q.x < p.x + 4 : q.x > p.x - 4) && !q.dead) && !P.lock) { if (!p.on) { p.on = true; G.room.fight.add(p.door); setDoors(G.room); G.room.dirty = true; Snd.play('gate'); Snd.play('warn'); quake(5); for (const [k, x, e] of p.foes) G.foes.push(makeFoe(k, px(x), p.y, { rise: .9, key: p.key + k + (e ? 'E' : ''), elite: !!e })); } }
@@ -4018,7 +4529,7 @@ FX.solid = (x, y) => !!G.room && solidPx(x, y);
 const roomAt = (wx, wy) => Object.keys(ROOMS).find(k => { if ((ROOMS[k].act || 1) > (G.save.actState || 1)) return false; const [x, y] = ROOMS[k].at, [w, h] = ROOMS[k].size; return wx >= x * TS && wx < (x + w) * TS && wy >= y * TS && wy < (y + h) * TS; });
 const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy', grove: 'forest', moss: 'crypt', city: 'canopy', quarry: 'crypt', fen: 'forest', docks: 'deep', slag: 'ember', gale: 'canopy', bay: 'deep', sea: 'deep', ash: 'ember', frost: 'rime', soul: 'vesper', citadel: 'vesper' }[r.d.biome]);
 function enterRoom(id, x, y) {
-  if (G.co) G.co.entered(id); G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; P.shift = 0; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; G.look = 0; if (G.zoom > zoomGoal()) setZoom(zoomGoal()); snapCam(); const s = G.save;
+  if (G.co) G.co.entered(id); G.race = null; G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; P.shift = 0; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; G.look = 0; if (G.zoom > zoomGoal()) setZoom(zoomGoal()); snapCam(); const s = G.save;
   if (!s.rooms[id]) { s.rooms[id] = 1; sketch(SET.mapSync); if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGIONS.yard : id === 'rootgate' ? REGIONS.forest : id === 'landing' ? REGIONS.sea : id === 'kilngate' ? REGIONS.ash : id === 'rimegate' ? REGIONS.frost : id === 'vestibule' ? REGIONS.soul : r.d.town || newArea(id)); } Snd.music(songOf(r));
 }
 // the camera pulls back in rooms big enough to hold the wider view, so it never shows past a room's edge. Settings, Camera: 1 close, 2 up to 1.4, 3 up to 1.7
@@ -4036,10 +4547,22 @@ function cross() { // walked, fell or jumped out of the room
   const n = ROOMS[id], x = wx - n.at[0] * TS, up = cy < 0; let y = wy + P.h / 2 - n.at[1] * TS; const side = cy >= 0 && cy < r.ph; enterRoom(id, side ? clamp(x, 6, n.size[0] * TS - 6) : x, y); if (up) { P.vy = Math.min(P.vy, -400); P.jumping = false; P.leapt = false; } if (side) P.safe = { x: P.x < 100 ? 8 : G.room.pw - 8, y }; P.inv = Math.max(P.inv, .35); store();
 }
 const altarSpot = (a = G.save.player.altar) => { for (const id in ROOMS) for (const [k, x, y, o] of ROOMS[id].things) if (k === 'altar' && o.id === a) return [id, x * TS + 24 + (G.co ? G.co.spot() : 0), (y + 1) * TS]; return ['grave', 5 * TS + 8 + (G.co ? G.co.spot() - 14 : 0), 12 * TS]; };
+// ---------- Boss Remembrance: fight a beaten boss again from a remembrance stone. Nothing is lost if you fall ----------
+const BOSSROOM = { gravekeeper: 'arena', briar: 'court', ringer: 'bellhall', smith: 'forge', abbess: 'lectern', king: 'throne' };
+function remember(id, hard) {
+  const P = G.P; if (!BOSSROOM[id] || !flag('boss.' + id) || G.co || P.dead || G.fadeTo || G.room.fight.size) return false;
+  G.rematch = { id, hard: !!hard, back: { room: G.room.id, x: P.x, y: P.y }, t0: 0 }; P.vx = 0; P.lock = 9; Snd.play('altar'); FX.soul(P.x, P.y - 8, '#c08bff', 26);
+  G.fadeTo = { t: .8, fn: () => { const R = ROOMS[BOSSROOM[id]]; enterRoom(BOSSROOM[id], 6 * TS, (R.size[1] - 4) * TS); P.vx = P.vy = 0; P.lock = .5; P.inv = 1; P.face = 1; UI.toast(hard ? 'A harder memory. It remembers you too' : 'You remember the fight', '#c08bff'); } }; return true;
+}
+function rememberWon(f) { // the boss falls again: keep the time, give a little, and wake back where you were
+  const r = G.rematch, s = G.save; if (!r || r.id !== f.k) return false; r.won = true; const t = Math.max(1, Math.round((G.time - (r.t0 || G.time)) * 10) / 10), B = r.hard ? s.bestHard : s.best, first = !B[f.k];
+  if (first || t < B[f.k]) B[f.k] = t; s.stats.rematches++; if (first) { s.mats.ember += r.hard ? 5 : 2; UI.toast(`${r.hard ? 5 : 2} Soul Embers, for remembering`, '#ff9a52'); }
+  later(1.5, () => UI.toast(`${t} ${t === 1 ? 'second' : 'seconds'}${t <= B[f.k] ? ', your best' : ''}`, '#c08bff')); later(5, () => { const b = r.back; G.fadeTo = { t: .8, fn: () => { G.rematch = null; enterRoom(b.room, b.x, b.y); G.P.vx = G.P.vy = 0; G.P.lock = .4; } }; }); store(); return true;
+}
 function beginPlay(fresh) { G.felled = new Set(); G.P = newPlayer(0, 0); G.mode = 'play'; G.stop = 0; G.fadeTo = null; G.time = 0; refresh(); const [id, x, y] = altarSpot(); if (!fresh) G.save.player.health = G.st.hp; enterRoom(id, x, y); clearInput(); if (fresh) { G.P.sit = 1; G.P.idle = 9; G.P.lock = 1.2; later(1.3, () => UI.banner('BONESOUL', 'The Forgotten Graveyard')); } }
 function dieNow() {
   if (G.co) return G.co.down();
-  const P = G.P, s = G.save; P.dead = .01; P.atk = null; s.deaths++; if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; G.boss = null; Snd.music('none'); Snd.play('over'); G.stop = .3; FX.bones(P.x, P.y - 8, 16); FX.soul(P.x, P.y - 8, '#83dccb', 20); store(); UI.banner('You came apart', s.remains ? 'Your shards are waiting where you fell' : 'It has happened before', 1);
+  const P = G.P, s = G.save; P.dead = .01; P.atk = null; G.race = null; if (G.rematch) { G.rematch = null; G.boss = null; Snd.music('none'); Snd.play('over'); G.stop = .3; FX.soul(P.x, P.y - 8, '#c08bff', 20); UI.banner('The memory fades', 'Nothing was lost', 1); return; } s.deaths++; if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; G.boss = null; Snd.music('none'); Snd.play('over'); G.stop = .3; FX.bones(P.x, P.y - 8, 16); FX.soul(P.x, P.y - 8, '#83dccb', 20); store(); UI.banner('You came apart', s.remains ? 'Your shards are waiting where you fell' : 'It has happened before', 1);
   G.reborn = 2.4;
 }
 // ---------- the Lantern Stair: a cage on a great rope between stations. The Hallowmere end only works once the quarry end is found ----------
@@ -4172,7 +4695,7 @@ const Co = {
   hit(f, dmg, o) { this.tell('hit', f.key, dmg, bits(o.dir > 0, o.dir < 0, o.down, o.up, o.heavy, o.breaks, o.node), r1(G.P.x)); },
   spot: () => Net.seat(Net.me) * 9, still() { for (const m of Co.mates.values()) { m.px = m.x; m.py = m.y; } },
   tell(k, ...a) { Net.send('ev', [k, G.room.id, ...a]); },
-  pose() { const P = G.P; return [P.x, P.y, P.vx, P.vy, P.face, bits(P.ground, P.full, P.combo, P.inv > 0, P.look > 0, P.look < 0, P.fear > .5, P.dash > 0, P.cling, P.slam > 0, P.blow > 0, P.shift, P.glide, P.hooked), P.roll, P.sit, P.mend, P.charge, P.hurt, P.joy, P.dead, P.atk ? P.atk.t : -1, P.atk ? DIRS.indexOf(P.atk.dir) : 0, P.squash, P.walk, Math.max(0, G.save.player.health), G.st.hp, P.safe.x, P.safe.y].map(r1); },
+  pose() { const P = G.P; return [P.x, P.y, P.vx, P.vy, P.face, bits(P.ground, P.full, P.combo, P.inv > 0, P.look > 0, P.look < 0, P.fear > .5, P.dash > 0, P.cling, P.slam > 0, P.blow > 0, P.shift, P.glide, P.hooked), P.roll, P.sit, P.mend, P.charge, P.hurt, P.joy, P.dead, P.atk ? P.atk.t : -1, P.atk ? DIRS.indexOf(P.atk.dir) : 0, P.squash, P.walk, Math.max(0, G.save.player.health), G.st.hp, P.safe.x, P.safe.y, P.emote ? P.emote.k : 0].map(r1); },
   snapshot() { return { f: G.foes.map(f => [f.key, ...FOEKEYS.map(k => r1(f[k] ?? null))]), d: [...G.room.fight], m: G.movers.map(m => [r1(m.x), m.vx, r1(m.y), m.vy, m.wait > 0 ? 1 : 0]) }; },
   clock() { // called twenty times a second by Net
     if (!G.co) return; if (document.hidden && G.mode === 'play') for (let i = 0; i < 3; i++) tick(STEP); if (!G.co || !G.room) return;
@@ -4188,7 +4711,7 @@ const Co = {
   },
   update(d, from) {
     const p = d.p, m = this.mate(from); if (!Array.isArray(p) || p.length < 21 || !p.every(Number.isFinite) || !Object.hasOwn(ROOMS, d.r)) return; const jump = !m.on || m.room !== d.r || Math.hypot(p[0] - m.x, p[1] - m.y) > 90;
-    Object.assign(m, { on: true, seen: nowMs(), room: d.r, rank: fin(d.k, 99), tx: p[0], ty: p[1], vx: p[2], vy: p[3], face: p[4] < 0 ? -1 : 1, ground: !!(p[5] & 1), full: !!(p[5] & 2), combo: p[5] & 4 ? 1 : 0, inv: p[5] & 8 ? 1 : 0, look: p[5] & 16 ? 1 : p[5] & 32 ? -1 : 0, fear: p[5] & 64 ? 1 : 0, dash: p[5] & 128 ? 1 : 0, cling: p[5] & 256 ? 1 : 0, slam: p[5] & 512 ? 1 : 0, blow: p[5] & 1024 ? 1 : 0, shift: p[5] & 2048 ? 1 : 0, glide: p[5] & 4096 ? 1 : 0, hooked: p[5] & 8192 ? 1 : 0, roll: p[6], sit: p[7], mend: p[8], charge: p[9], hurt: p[10], joy: p[11], dead: p[12], atk: p[13] >= 0 ? { t: p[13], dir: DIRS[p[14]] || 'side' } : null, squash: p[15], walk: p[16], hp: p[17], max: p[18], safe: { x: p[19], y: p[20] } });
+    Object.assign(m, { on: true, seen: nowMs(), room: d.r, rank: fin(d.k, 99), tx: p[0], ty: p[1], vx: p[2], vy: p[3], face: p[4] < 0 ? -1 : 1, ground: !!(p[5] & 1), full: !!(p[5] & 2), combo: p[5] & 4 ? 1 : 0, inv: p[5] & 8 ? 1 : 0, look: p[5] & 16 ? 1 : p[5] & 32 ? -1 : 0, fear: p[5] & 64 ? 1 : 0, dash: p[5] & 128 ? 1 : 0, cling: p[5] & 256 ? 1 : 0, slam: p[5] & 512 ? 1 : 0, blow: p[5] & 1024 ? 1 : 0, shift: p[5] & 2048 ? 1 : 0, glide: p[5] & 4096 ? 1 : 0, hooked: p[5] & 8192 ? 1 : 0, roll: p[6], sit: p[7], mend: p[8], charge: p[9], hurt: p[10], joy: p[11], dead: p[12], atk: p[13] >= 0 ? { t: p[13], dir: DIRS[p[14]] || 'side' } : null, squash: p[15], walk: p[16], hp: p[17], max: p[18], safe: { x: p[19], y: p[20] }, emote: (p[21] | 0) >= 1 && (p[21] | 0) <= 4 ? p[21] | 0 : 0 });
     if (jump) { m.x = m.px = m.tx; m.y = m.py = m.ty; } if (this.arrive) { if (nowMs() > this.arrive) this.arrive = 0; else if (!m.dead) { this.arrive = 0; this.goTo(m.id); } }
     if (!G.room || d.r !== G.room.id) return; if (Array.isArray(d.e)) for (const e of d.e.slice(0, 120)) try { this.show(e); } catch (x) { /* a friend with another version */ } if (d.w && !this.owns() && !this.here().some(q => q !== m && (q.rank < m.rank || q.rank === m.rank && q.id < m.id))) this.world(d.w);
   },
@@ -4224,7 +4747,7 @@ const Co = {
   rise(n) { const P = G.P; P.dead = 0; P.rev = 0; P.inv = 2; P.lock = 0; P.hurt = 0; P.joy = .8; G.reborn = 0; G.save.player.health = clamp(n, 1, G.st.hp); Snd.play('mend'); FX.ring(P.x, P.y - 8, 40, '#d9fff0', .5, 5); FX.soul(P.x, P.y - 6, '#d9fff0', 20); },
   fallen(dt) {
     const P = G.P, s = G.save, L = this.alive(); P.vx *= .85; P.vy = Math.min(330, P.vy + 980 * dt); moveBody(P, dt); if (onSpikes(P) || P.y > G.room.ph) { P.x = P.px = P.safe.x; P.y = P.py = P.safe.y; P.vy = 0; } if (G.reborn > 0 || G.fadeTo) return; if (!L.length) P.lone += dt; else P.lone = 0;
-    if (L.some(m => Math.abs(m.x - P.x) < 24 && Math.abs(m.y - P.y) < 26)) { P.rev += dt; if (Math.random() < .5) FX.soul(P.x, P.y - 4, '#d9fff0', 1); if (P.rev >= REVIVE) return this.rise(2); } else P.rev = Math.max(0, P.rev - dt);
+    if (L.some(m => Math.abs(m.x - P.x) < 24 && Math.abs(m.y - P.y) < 26)) { P.rev += dt; if (Math.random() < .5) FX.soul(P.x, P.y - 4, '#d9fff0', 1); if (P.rev >= REVIVE) { G.save.stats.revives++; return this.rise(2); } } else P.rev = Math.max(0, P.rev - dt);
     if (P.lone > 2.4 || L.length && !G.boss && P.dead > BLEED && !P.rev) { if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; store(); G.reborn = .6; }
   },
   tick(dt) { // end of every world tick
@@ -4323,7 +4846,7 @@ function drawMap(c) {
   const ids = Object.keys(ROOMS).filter(id => (world || (ROOMS[id].region || 'yard') === reg) && showsAs(id)); const all = Object.keys(ROOMS).filter(id => world || (ROOMS[id].region || 'yard') === reg);
   g.font = '600 13px "Iowan Old Style", Palatino, Georgia, serif'; g.textAlign = 'left'; g.fillStyle = '#a79d8c'; const A = AREA[reg];
   g.fillText(world ? 'The whole world' : `${A.n}  ·  ${TIERS[A.tier]}${A.act > 1 ? `  ·  Act ${A.act}` : ''}`, 8, 16);
-  if (!ids.length) { g.textAlign = 'center'; g.fillStyle = '#a79d8c'; g.fillText(A.sketch && !mapOwned(reg) ? `You have no map of ${A.n} yet. ${A.src} sells one.` : 'Nothing here is on a map yet.', c.width / 2, c.height / 2); return; }
+  if (!ids.length) { g.textAlign = 'center'; g.fillStyle = '#a79d8c'; g.fillText(A.sketch && !mapOwned(reg) ? `You have no map of ${A.n} yet. ${/^Found/.test(A.src) ? A.src + '.' : A.src + ' sells one.'}` : 'Nothing here is on a map yet.', c.width / 2, c.height / 2); return; }
   const { Z, ox, oy } = mapFrame(c, (ids.length ? ids : all).map(id => ROOMS[id])); MAPV.Z = Z; const names = [], tiny = Z < 1.6;
   for (const id of ids) { const R = ROOMS[id], how = showsAs(id), X = ox + R.at[0] * Z, Y = oy + R.at[1] * Z, W = R.size[0] * Z, H = R.size[1] * Z, here = G.room && G.room.id === id, C = COL[R.biome] || COL.yard;
     if (X > c.width || Y > c.height || X + W < 0 || Y + H < 0) continue; g.globalAlpha = how === 2 ? 1 : .35;
@@ -4377,18 +4900,18 @@ const UI = {
   intro(i = 0) { if (i >= INTRO.length) { this.close(); beginPlay(true); $('#hud').hidden = false; store(); return; } this.introI = i; Snd.music('crypt'); this.show('intro', `<div class="intro"><p>${esc(INTRO[i])}</p>${btn('introNext', i === INTRO.length - 1 ? 'Wake up' : 'Next', 'pri')}${btn('introSkip', 'Skip')}</div>`); },
   play(i, s) { G.slot = i; G.save = s; this.close(); beginPlay(false); $('#hud').hidden = false; },
   // ---- talking ----
-  talk(id) { const n = NPCS[id], T = n.talk.find(t => t.when()); this.talking = { id, n, T, i: 0, at: 0, done: false }; if (n.shop) quietly(() => setFlag('met.' + id)); this.line(); },
+  talk(id) { const n = NPCS[id], R = flag('met.' + id) ? (REACT[id] || []).find(q => !flag('said.' + id + '.' + q.id) && q.when()) : null, T = R ? { lines: R.lines, said: 'said.' + id + '.' + R.id } : n.talk.find(t => t.when()); this.talking = { id, n, T, i: 0, at: 0, done: false }; if (n.shop) quietly(() => setFlag('met.' + id)); this.line(); },
   line() { const k = this.talking; k.at = 0; k.done = false; this.show('talk', `<div class="talk panel" data-a="talkNext"><canvas class="px" id="tface" width="72" height="72"></canvas><div><h3>${esc(k.n.n)}</h3><p id="tline"></p></div><small>${kb('use')}</small></div>`, 'low'); const c = $('#tface'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (!k.n.silent) { g.setTransform(2, 0, 0, 2, 0, 0); drawPerson(g, k.id, 16, 38, 0); } else c.hidden = true; },
   talkNext() { const k = this.talking; if (!k) return; if (!k.done) { k.at = 1e4; return; } if (++k.i < k.T.lines.length) return this.line(); this.talking = null; this.close(); G.save.npcs[k.id] = (G.save.npcs[k.id] || 0) + 1; setFlag('met.' + k.id);
-    if (k.T.then === 'gateQuest') { quest('gate', 1); } if (k.T.then === 'hallowQuest') quest('hallow', homesLit()); if (k.T.then && k.T.then.startsWith('ward:')) { setFlag('freed.' + k.T.then.slice(5)); UI.toast(`${k.n.n.split(',')[0]} sets off for the Ward`, '#d9c9a3'); if (flag('met.tallow')) quest('ward', wardLit()); } if (k.T.then === 'wardQuest') quest('ward', wardLit()); if (k.T.then && k.T.then.startsWith('free:')) { setFlag('freed.' + k.T.then.slice(5)); UI.toast(`${k.n.n.split(',')[0]} sets off for Hallowmere`, '#d9c9a3'); } if (flag('met.sorrel') && homesLit()) quest('hallow', homesLit()); if (k.T.then === 'askBell') { quest('bell', 0); } if (k.T.then === 'forestQuest') quest('forest', 1); if (k.T.then === 'askJar') quest('jar', 0); if (k.T.then === 'giveJar') { setFlag('q.jar.done'); G.save.keys = G.save.keys.filter(q => q !== 'jar'); quest('jar', 2); award('charm', 'sap'); } if (k.T.then === 'seaQuest') quest('sea', 1); if (k.T.then === 'askPearl') quest('pearl', 0); if (k.T.then === 'givePearl') { setFlag('q.pearl.done'); G.save.keys = G.save.keys.filter(q => q !== 'pearl'); quest('pearl', 2); award('charm', 'tide'); } if (k.T.then === 'soulQuest') quest('soul', 1); if (k.T.then === 'askToy') quest('toy', 0); if (k.T.then === 'giveToy') { setFlag('q.toy.done'); G.save.keys = G.save.keys.filter(q => q !== 'toyCrown'); quest('toy', 2); award('charm', 'twin'); } if (k.T.then === 'frostQuest') quest('frost', 1); if (k.T.then === 'askLocket') quest('locket', 0); if (k.T.then === 'giveLocket') { setFlag('q.locket.done'); G.save.keys = G.save.keys.filter(q => q !== 'locket'); quest('locket', 2); award('charm', 'skate'); } if (k.T.then === 'ashQuest') quest('ash', 1); if (k.T.then === 'askWhistle') quest('whistle', 0); if (k.T.then === 'giveWhistle') { setFlag('q.whistle.done'); G.save.keys = G.save.keys.filter(q => q !== 'whistle'); quest('whistle', 2); award('charm', 'coal'); } if (k.T.then === 'giveBell') { setFlag('q.bell.done'); G.save.keys = G.save.keys.filter(q => q !== 'bell'); quest('bell', 2); award('charm', 'breath'); } store(); if (k.story) setFlag('story.' + k.id); if (!k.n.silent && (k.n.story || k.n.shop || k.n.smith || k.n.collector)) this.choose(k.id); },
+    if (k.T.said) setFlag(k.T.said); if (k.T.then === 'gateQuest') { quest('gate', 1); } if (k.T.then === 'hallowQuest') quest('hallow', homesLit()); if (k.T.then && k.T.then.startsWith('ward:')) { setFlag('freed.' + k.T.then.slice(5)); UI.toast(`${k.n.n.split(',')[0]} sets off for the Ward`, '#d9c9a3'); if (flag('met.tallow')) quest('ward', wardLit()); } if (k.T.then === 'wardQuest') quest('ward', wardLit()); if (k.T.then && k.T.then.startsWith('free:')) { setFlag('freed.' + k.T.then.slice(5)); UI.toast(`${k.n.n.split(',')[0]} sets off for Hallowmere`, '#d9c9a3'); } if (flag('met.sorrel') && homesLit()) quest('hallow', homesLit()); if (k.T.then === 'askBell') { quest('bell', 0); } if (k.T.then === 'forestQuest') quest('forest', 1); if (k.T.then === 'askJar') quest('jar', 0); if (k.T.then === 'giveJar') { setFlag('q.jar.done'); G.save.keys = G.save.keys.filter(q => q !== 'jar'); quest('jar', 2); award('charm', 'sap'); } if (k.T.then === 'seaQuest') quest('sea', 1); if (k.T.then === 'askPearl') quest('pearl', 0); if (k.T.then === 'givePearl') { setFlag('q.pearl.done'); G.save.keys = G.save.keys.filter(q => q !== 'pearl'); quest('pearl', 2); award('charm', 'tide'); } if (k.T.then === 'soulQuest') quest('soul', 1); if (k.T.then === 'askToy') quest('toy', 0); if (k.T.then === 'giveToy') { setFlag('q.toy.done'); G.save.keys = G.save.keys.filter(q => q !== 'toyCrown'); quest('toy', 2); award('charm', 'twin'); } if (k.T.then === 'frostQuest') quest('frost', 1); if (k.T.then === 'askLocket') quest('locket', 0); if (k.T.then === 'giveLocket') { setFlag('q.locket.done'); G.save.keys = G.save.keys.filter(q => q !== 'locket'); quest('locket', 2); award('charm', 'skate'); } if (k.T.then === 'ashQuest') quest('ash', 1); if (k.T.then === 'askWhistle') quest('whistle', 0); if (k.T.then === 'giveWhistle') { setFlag('q.whistle.done'); G.save.keys = G.save.keys.filter(q => q !== 'whistle'); quest('whistle', 2); award('charm', 'coal'); } if (k.T.then === 'giveBell') { setFlag('q.bell.done'); G.save.keys = G.save.keys.filter(q => q !== 'bell'); quest('bell', 2); award('charm', 'breath'); } store(); if (k.story) setFlag('story.' + k.id); if (!k.n.silent && (k.n.story || k.n.shop || k.n.smith || k.n.collector)) this.choose(k.id); },
   choose(id) { const n = NPCS[id], w = n.shop ? 'See ' + (n.wares || 'what is for sale') : n.smith ? 'Work on my weapon' : n.collector ? 'Sell small things' : ''; if (n.shop) this.shopOf = id; this.show('choose', `<div class="talk panel choose"><canvas class="px" id="tface" width="72" height="72"></canvas><div><h3>${esc(n.n)}</h3><div class="acts">${w ? btn('wares', w, 'pri', `data-id="${id}" data-first`) : ''}${n.story ? btn('ask', flag('story.' + id) ? 'Ask again: who are you?' : 'Who are you?', '', `data-id="${id}"`) : ''}${btn('close', 'Goodbye')}</div></div></div>`, 'low'); const g = $('#tface').getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(2, 0, 0, 2, 0, 0); drawPerson(g, id, 16, 38, 0); },
   ask(id) { const n = NPCS[id]; this.talking = { id, n, T: { lines: n.story }, i: 0, at: 0, done: false, story: true }; this.line(); },
   wares(id) { const n = NPCS[id]; if (n.shop) { this.shopOf = id; this.shop(); } else if (n.smith) this.smith(); else if (n.collector) this.collector(); },
   altars: () => Object.keys(ROOMS).flatMap(k => ROOMS[k].things.filter(t => t[0] === 'altar' && flag('altar.' + t[3].id)).map(t => ({ id: t[3].id, n: ROOMS[k].n, reg: ROOMS[k].region || 'yard' }))),
-  travel() { const L = this.altars(), at = G.save.player.altar, first = L.find(a => a.id !== at); this.show('travel', `<section class="panel"><header><h2>Travel to another altar</h2>${btn('close', 'Stay')}</header><div class="body">${Object.keys(REGIONS).filter(g => L.some(a => a.reg === g)).map(g => `<h3>${esc(REGIONS[g])}</h3><div class="list two">${L.filter(a => a.reg === g).map(a => `<div class="row ${a.id === at ? 'done' : ''}"><div><b>${esc(a.n)}</b></div>${a.id === at ? '<span class="note">You are here</span>' : btn('travel', 'Travel', 'sm', `data-id="${a.id}" ${a === first ? 'data-first' : ''}`)}</div>`).join('')}</div>`).join('')}<p class="note">You can travel to every altar where you have rested.</p></div></section>`); },
+  travel() { const L = this.altars(), at = G.save.player.altar, first = L.find(a => a.id !== at); this.show('travel', `<section class="panel"><header><h2>Travel to another altar</h2>${btn('close', 'Stay')}</header><div class="body">${[...new Set([...AREAS.map(a => a.id), ...L.map(a => a.reg)])].filter(g => L.some(a => a.reg === g)).map(g => `<h3>${esc(AREA[g] ? AREA[g].n : REGIONS[g] || g)} <small>${Object.entries(ROOMS).filter(([id, q]) => (q.region || 'yard') === g && q.showOnMap !== false && G.save.rooms[id]).length} of ${Object.entries(ROOMS).filter(([, q]) => (q.region || 'yard') === g && q.showOnMap !== false).length} rooms explored</small></h3><div class="list two">${L.filter(a => a.reg === g).map(a => `<div class="row ${a.id === at ? 'done' : ''}"><div><b>${esc(a.n)}</b></div>${a.id === at ? '<span class="note">You are here</span>' : btn('travel', 'Travel', 'sm', `data-id="${a.id}" ${a === first ? 'data-first' : ''}`)}</div>`).join('')}</div>`).join('')}<p class="note">You can travel to every altar where you have rested.</p></div></section>`); },
   shop() { const s = G.save; const rows = SHOPS[this.shopOf].map(q => { const T = { bone: BONES, charm: CHARMS, key: KEYITEMS, relic: RELICS }[q.kind][q.id], own = { bone: s.bones, charm: s.charms, key: s.keys, relic: s.relics }[q.kind].includes(q.id), poor = s.player.shards < q.price; return `<div class="row ${own ? 'done' : ''}"><canvas class="px ic" data-icon="${q.kind}:${q.id}" width="64" height="64"></canvas><div><b>${esc(T.n)}</b><p>${esc(q.d || T.d)}</p>${T.st ? this.stat(T.st) : ''}</div>${own ? '<span class="note">Yours</span>' : btn('buy', `${q.price} shards`, poor ? 'sm' : 'pri sm', `data-id="${q.id}" ${poor ? 'disabled' : ''}`)}</div>`; }).join(''); this.show('shop', `<section class="panel"><header><h2>${esc(NPCS[this.shopOf].wares)}</h2><div><span class="purse">${s.player.shards} Bone Shards</span>${btn('close', 'Leave')}</div></header><div class="body"><div class="list">${rows}</div></div></section>`); this.icons(); },
   // ---- pause and its tabs ----
-  pause(tab) { this.tab = tab || 'pause'; const T = [['pause', G.co ? 'Party' : 'Paused'], ['inv', 'Skeleton'], ['abil', 'Abilities'], ['rel', 'Relics'], ['map', 'Map'], ['journal', 'Journal'], ['set', 'Settings']]; const tabs = `<nav class="tabs">${T.map(([k, n]) => `<button class="tab ${k === this.tab ? 'on' : ''}" data-a="tab" data-t="${k}">${n}</button>`).join('')}</nav>`; this.show('pause', `<section class="panel wide">${tabs}<div class="body">${this['t_' + this.tab]()}</div></section>`, 'still'); this.icons(); if (this.tab === 'inv') this.doll(); if (this.tab === 'map') { const m = $('#bigmap'); drawMap(m); wireMap(m, () => drawMap(m)); const a = $('#maparea'); if (a) a.onchange = () => { MAPV.area = a.value; MAPV.px = MAPV.py = 0; MAPV.k = 1; UI.redraw(); }; const ch = $('#mapchests'); if (ch) ch.onchange = () => { MAPV.chests = ch.checked; drawMap(m); }; } if (this.tab === 'journal') this.beasts(); document.querySelector('.tab.on').focus(); },
+  pause(tab) { this.tab = tab || 'pause'; const T = [['pause', G.co ? 'Party' : 'Paused'], ['inv', 'Skeleton'], ['abil', 'Abilities'], ['rel', 'Relics'], ['map', 'Map'], ['journal', 'Journal'], ['beasts', 'Bestiary'], ['done', 'Progress'], ['set', 'Settings']]; const tabs = `<nav class="tabs">${T.map(([k, n]) => `<button class="tab ${k === this.tab ? 'on' : ''}" data-a="tab" data-t="${k}">${n}</button>`).join('')}</nav>`; this.show('pause', `<section class="panel wide">${tabs}<div class="body">${this['t_' + this.tab]()}</div></section>`, 'still'); this.icons(); if (this.tab === 'inv') this.doll(); if (this.tab === 'map') { const m = $('#bigmap'); drawMap(m); wireMap(m, () => drawMap(m)); const a = $('#maparea'); if (a) a.onchange = () => { MAPV.area = a.value; MAPV.px = MAPV.py = 0; MAPV.k = 1; UI.redraw(); }; const ch = $('#mapchests'); if (ch) ch.onchange = () => { MAPV.chests = ch.checked; drawMap(m); }; } if (this.tab === 'beasts') this.beasts(); document.querySelector('.tab.on').focus(); },
   t_pause() { const s = G.save; return `<div class="center">${Object.entries(s.quests).filter(([k, v]) => QUESTS[k] && v < QUESTS[k].steps.length - 1).map(([k, v]) => `<p class="quote">${esc(QUESTS[k].steps[v])}</p>`).join('')}<div class="stack">${btn('close', 'Resume', 'pri')}${btn('quit', G.co ? 'Save and leave the party' : 'Save and return to the main menu')}</div>${G.co ? this.partyList() : ''}<p class="note">${mmss(s.played)} played, ${s.deaths} ${s.deaths === 1 ? 'death' : 'deaths'}. ${G.co ? 'The game goes on while this is open.' : 'You return to the last altar where you rested.'}</p></div>`; },
   t_inv() { const s = G.save, S = G.st, e = s.equipment; const slot = k => { const L = s.bones.filter(b => BONES[b].slot === k); return `<div class="slotrow"><b>${SLOTS[k]}</b><div class="picks"><button class="pick ${e[k] ? '' : 'on'}" data-a="own" data-s="${k}" title="Your own ${SLOTS[k].toLowerCase()}"><canvas class="px" data-icon="own:${k}" width="64" height="64"></canvas><span>Your own</span></button>${L.map(b => `<button class="pick ${e[k] === b ? 'on' : ''}" data-a="bone" data-id="${b}"><canvas class="px" data-icon="bone:${b}" width="64" height="64"></canvas><span>${esc(BONES[b].n)}</span>${this.stat(BONES[b].st).replace(/<\/?p[^>]*>/g, '')}</button>`).join('')}</div></div>`; };
     return `<div class="inv"><div><canvas class="px" id="doll" width="64" height="60"></canvas><table class="stats">${[['Health', `${s.player.health} / ${S.hp}`], ['Soul Energy', `${Math.floor(s.player.soul)} / ${S.soul}`], ['Attack damage', S.dmg], ['Move speed', `${100 + S.spd}%`], ['Attack speed', `${Math.round(100 + S.asp)}%`], ['Soul from hits', `${100 + S.gain}%`], ['Bone Shards', s.player.shards]].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div><div><h3>Bones</h3>${Object.keys(SLOTS).map(slot).join('')}</div><div><h3>Weapon</h3><div class="picks">${s.weapons.map(w => `<button class="pick ${e.weapon === w ? 'on' : ''}" data-a="weapon" data-id="${w}"><canvas class="px" data-icon="weapon:${w}" width="64" height="64"></canvas><span>${esc(WEAPONS[w].n)}${s.wlv[w] ? ` +${s.wlv[w]}` : ''}</span><small>${sharper(w, s.wlv[w] || 0)} damage, ${(1 / WEAPONS[w].rate).toFixed(1)} per second</small></button>`).join('')}</div><h3>Charms <small>${notchesLeft()} of ${NOTCHES} notches free</small></h3>${s.charms.length ? `<div class="list">${s.charms.map(c => { const on = s.worn.includes(c), no = !on && CHARMS[c].cost > notchesLeft(); return `<button class="row ${on ? 'on' : ''}" data-a="charm" data-id="${c}" ${no ? 'disabled' : ''}><canvas class="px ic" data-icon="charm:${c}" width="64" height="64"></canvas><div><b>${esc(CHARMS[c].n)}</b> <small>${CHARMS[c].cost} ${CHARMS[c].cost > 1 ? 'notches' : 'notch'}</small><p>${esc(CHARMS[c].d)}</p></div></button>`; }).join('')}</div>` : '<p class="note">None yet. Chests and people have them.</p>'}</div></div>`; },
@@ -4401,9 +4924,18 @@ const UI = {
     this.show('smith', `<section class="panel"><header><h2>Hob's forge</h2><div><span class="purse">${s.player.shards} shards, ${m.dust} dust, ${m.ember} ${m.ember === 1 ? 'ember' : 'embers'}</span>${btn('close', 'Leave')}</div></header><div class="body"><h3>Sharpen</h3><div class="list">${rows}</div><div class="list"><div class="row"><canvas class="px ic" data-icon="mat:ember" width="64" height="64"></canvas><div><b>Make a Soul Ember</b><p>Hob presses ${DUST_PER_EMBER} Grave Dust into one ember.</p></div>${btn('forgeEmber', `${DUST_PER_EMBER} dust`, m.dust >= DUST_PER_EMBER ? 'sm' : 'sm', m.dust >= DUST_PER_EMBER ? '' : 'disabled')}</div></div>${m.moss || s.relics.includes(MOSS_RECIPE.relic) || flag('seen.moss') ? `<h3>Weave</h3><div class="list"><div class="row ${s.relics.includes(MOSS_RECIPE.relic) ? 'done' : ''}"><canvas class="px ic" data-icon="relic:${MOSS_RECIPE.relic}" width="64" height="64"></canvas><div><b>${esc(RELICS[MOSS_RECIPE.relic].n)}</b><p>${esc(RELICS[MOSS_RECIPE.relic].d)}</p>${this.stat(RELICS[MOSS_RECIPE.relic].st)}</div>${s.relics.includes(MOSS_RECIPE.relic) ? '<span class="note">Woven</span>' : btn('weave', `${MOSS_RECIPE.shards} shards, ${MOSS_RECIPE.moss} moss`, s.player.shards >= MOSS_RECIPE.shards && m.moss >= MOSS_RECIPE.moss ? 'pri sm' : 'sm', s.player.shards >= MOSS_RECIPE.shards && m.moss >= MOSS_RECIPE.moss ? '' : 'disabled')}</div></div>` : ''}${buy ? `<h3>For sale</h3><div class="list">${buy}</div>` : ''}</div></section>`); this.icons(); },
   collector() { const s = G.save, L = s.trinkets; this.show('collector', `<section class="panel"><header><h2>Mister Penny's stall</h2><div><span class="purse">${s.player.shards} Bone Shards</span>${btn('close', 'Leave')}</div></header><div class="body">${s.mats.moss ? `<div class="list"><div class="row"><canvas class="px ic" data-icon="mat:moss" width="64" height="64"></canvas><div><b>Grotto Moss <small>(${s.mats.moss})</small></b><p>He pays ${MOSS_PRICE} shards a handful. He says it is for his pillow.</p></div>${btn('sellMoss', `Sell all for ${s.mats.moss * MOSS_PRICE}`, 'pri sm')}</div></div>` : ''}${L.length ? `<div class="list">${L.map(k => `<div class="row"><canvas class="px ic" data-icon="trinket:${k}" width="64" height="64"></canvas><div><b>${esc(TRINKETS[k].n)}</b><p>${esc(TRINKETS[k].d)}</p></div>${btn('sell', `Sell for ${TRINKETS[k].price}`, 'pri sm', `data-id="${k}"`)}</div>`).join('')}</div>` : '<p class="note">Nothing to sell yet. Small lost things hide all over the kingdom.</p>'}<p class="note">${s.sold.length} of ${Object.keys(TRINKETS).length} sold to him so far.</p></div></section>`); this.icons(); },
   t_map() { const s = G.save, here = areaHere(), list = AREAS.filter(a => Object.keys(ROOMS).some(id => (ROOMS[id].region || 'yard') === a.id && showsAs(id)) || a.id === (G.room && G.room.d.region)), A = AREA[here];
-    const tip = MAPV.view === 'world' ? 'Scroll or use the + and − buttons to zoom, and drag to look around.' : !A.sketch ? (s.keys.includes(A.map) ? 'Faint rooms are ones you have only heard about.' : 'You remember where you have been. Someone nearby may sell a map of the rest.') : !mapOwned(A.id) ? `Rooms here go on a map only once you own it. ${A.src} sells it.` : s.hasQuill ? `Faint rooms are on the map but not yet walked. Your Quill sketches what you have seen whenever you rest${SET.mapSync ? ', and at once with Map sync on' : ''}.` : 'Faint rooms are on the map but not yet walked. Without a Quill, nothing you see is added.';
+    const tip = MAPV.view === 'world' ? 'Scroll or use the + and − buttons to zoom, and drag to look around.' : !A.sketch ? (s.keys.includes(A.map) ? 'Faint rooms are ones you have only heard about.' : 'You remember where you have been. Someone nearby may sell a map of the rest.') : !mapOwned(A.id) ? `Rooms here go on a map only once you own it. ${/^Found/.test(A.src) ? 'It is ' + A.src[0].toLowerCase() + A.src.slice(1) + '.' : A.src + ' sells it.'}` : s.hasQuill ? `Faint rooms are on the map but not yet walked. Your Quill sketches what you have seen whenever you rest${SET.mapSync ? ', and at once with Map sync on' : ''}.` : 'Faint rooms are on the map but not yet walked. Without a Quill, nothing you see is added.';
     return `<div class="mapbar">${btn('mapView', MAPV.view === 'world' ? 'This area' : 'Whole world', 'sm')}${MAPV.view === 'area' ? `<select id="maparea" aria-label="Area">${list.map(a => `<option value="${a.id}" ${a.id === here ? 'selected' : ''}>${esc(a.n)}</option>`).join('')}</select>` : ''}${btn('mapZoom', '−', 'sm', 'data-id="-1" aria-label="Zoom out"')}${btn('mapZoom', '+', 'sm', 'data-id="1" aria-label="Zoom in"')}${btn('mapCenter', 'Center', 'sm')}${s.keys.includes('pinChests') ? `<label class="opt mini"><input type="checkbox" id="mapchests" ${MAPV.chests ? 'checked' : ''}> Chests</label>` : '<span class="note">Chest pins: Linnet sells them</span>'}${s.hasQuill ? '<span class="quill">Quill</span>' : ''}</div><canvas id="bigmap" class="px" width="1136" height="400"></canvas><p class="legend"><i class="you" style="--c:#5fe3d0"></i>You <i style="--c:#ffc27a"></i>Altar (ringed: you can travel there) <i style="--c:#ad78cc"></i>Person <i class="sq" style="--c:#ff9a52"></i>Forge <i class="sq" style="--c:#f0c457"></i>Stall <i class="sq" style="--c:#d9c9a3"></i>Chest <i class="sq" style="--c:#9fd0ff"></i>Lantern Stair <i style="--c:#ff8b74"></i>Boss <i style="--c:#f0c457"></i>Locked door <i style="--c:#9fd0ff"></i>Sealed until a later act <i style="--c:#fffbea"></i>Your lost shards${G.co ? ' <i style="--c:#a79d8c"></i>Friends, each in their own colour' : ''}</p><p class="note">${tip}</p>`; },
-  t_journal() { const s = G.save; return `<div class="cols"><div><h3>Quests</h3>${Object.entries(s.quests).map(([k, v]) => QUESTS[k] ? `<div class="row ${v >= QUESTS[k].steps.length - 1 ? 'done' : ''}"><div><b>${QUESTS[k].n}</b><p>${esc(QUESTS[k].steps[clamp(v, 0, 9)])}</p></div></div>` : '').join('')}<h3>Memories <small>${s.memories.length} of ${Object.keys(MEMORIES).length}</small></h3>${s.memories.map(m => `<div class="row"><canvas class="px ic" data-icon="memory:${m}" width="64" height="64"></canvas><div><b>${MEMORIES[m].t}</b><p>${esc(MEMORIES[m].d)}</p></div></div>`).join('') || '<p class="note">None yet. They glow violet.</p>'}</div><div><h3>The dead <small>${Object.keys(FOES).filter(k => s.foes[k]).length} of ${Object.keys(FOES).length}</small></h3>${Object.entries(FOES).map(([k, f]) => s.foes[k] ? `<div class="row"><canvas class="px beast" data-foe="${k}" width="64" height="56"></canvas><div><b>${f.n}</b> <small>beaten ${s.foes[k]} ${s.foes[k] === 1 ? 'time' : 'times'}</small><p>${esc(f.d)}</p><p class="up">${esc(f.tip)}</p></div></div>` : '<div class="row unk"><div><b>Unknown</b><p>Defeat it to learn about it.</p></div></div>').join('')}</div></div>`; },
+  t_journal() { const s = G.save; return `<div class="cols"><div><h3>Quests</h3>${Object.entries(s.quests).map(([k, v]) => QUESTS[k] ? `<div class="row ${v >= QUESTS[k].steps.length - 1 ? 'done' : ''}"><div><b>${QUESTS[k].n}</b><p>${esc(QUESTS[k].steps[clamp(v, 0, 9)])}</p></div></div>` : '').join('')}<h3>Memories <small>${s.memories.length} of ${Object.keys(MEMORIES).length}</small></h3>${s.memories.map(m => `<div class="row"><canvas class="px ic" data-icon="memory:${m}" width="64" height="64"></canvas><div><b>${MEMORIES[m].t}</b><p>${esc(MEMORIES[m].d)}</p></div></div>`).join('') || '<p class="note">None yet. They glow violet.</p>'}</div><div><h3>People <small>${Object.keys(NPCS).filter(k => !NPCS[k].silent && !k.startsWith('kiosk') && flag('met.' + k)).length} met</small></h3>${Object.keys(NPCS).filter(k => !NPCS[k].silent && !k.startsWith('kiosk') && flag('met.' + k)).map(k => `<div class="row"><div><b>${esc(NPCS[k].n)}</b>${HOMES[k] && HOMES[k]() ? ' <small>lives in town now</small>' : ''}<p>${esc(NPCS[k].role || '')}${NPCS[k].story ? (flag('story.' + k) ? '. You know their story' : '. Ask them who they are') : ''}</p></div></div>`).join('') || '<p class="note">Nobody yet.</p>'}</div></div>`; },
+  t_beasts() { const s = G.save, where = k => { const g = new Set(); for (const r of Object.values(ROOMS)) if (r.things.some(t => t[0] === k || (t[0] === 'boss' && t[3].id === k) || (t[0] === 'ambush' && t[3].foes.some(q => q[0] === k)))) g.add(r.region || 'yard'); return [...g].map(x => AREA[x] ? AREA[x].n : REGIONS[x] || x).join(', '); }, B = Object.keys(BOSSROOM), L = Object.keys(FOES).filter(k => !B.includes(k)), known = k => s.foes[k] || (B.includes(k) && flag('boss.' + k));
+    const row = k => { const f = FOES[k], n = s.foes[k] || 0; return known(k) ? `<div class="row"><canvas class="px beast" data-foe="${k}" width="64" height="56"></canvas><div><b>${esc(f.n)}</b> <small>beaten ${n} ${n === 1 ? 'time' : 'times'}</small><p>${esc(f.d)}</p><p class="up">${esc(f.tip || '')}</p><p class="note">Lives in: ${esc(where(k) || 'nowhere you have been')}. Leaves ${f.shards || 0} shards and Grave Dust${B.includes(k) ? ', and a great deal more' : ', and Soul Embers when elite'}.${B.includes(k) ? (s.best[k] ? ` Remembered in ${s.best[k]} s${s.bestHard[k] ? `, harder in ${s.bestHard[k]} s` : ''}.` : ' Not remembered yet.') : ''}</p></div></div>` : '<div class="row unk"><div><b>Unknown</b><p>Defeat it to learn about it.</p></div></div>'; };
+    return `<div class="cols"><div><h3>Bosses <small>${B.filter(known).length} of ${B.length}</small></h3>${B.map(row).join('')}<p class="note">Beaten bosses can be fought again at a remembrance stone, in Hallowmere and in the Lantern Market.</p></div><div><h3>The dead <small>${L.filter(known).length} of ${L.length}</small></h3>${L.map(row).join('')}</div></div>`; },
+  t_done() { const s = G.save, R = Object.entries(ROOMS).filter(([, r]) => r.showOnMap !== false), all = k => R.flatMap(([id, r]) => r.things.filter(t => t[0] === k).map(t => `got.${id}.${k}.${(t[3] && t[3].id) || t[1]}`)), got = L => L.filter(f => flag(f)).length, B = Object.keys(BOSSROOM), H = Object.keys(HOMES), C = all('chest'), K = all('cache'), S = R.filter(([, r]) => r.secret), M = AREAS.filter(a => a.map), RC = R.flatMap(([, r]) => r.things.filter(t => t[0] === 'racestart').map(t => [t[3].id, t[3].n]));
+    const rows = [['Rooms explored', R.filter(([id]) => s.rooms[id]).length, R.length], ['Chests opened', got(C), C.length], ['Bone caches broken', got(K), K.length], ['Secret rooms found', S.filter(([id]) => s.rooms[id]).length, S.length], ['Area maps', M.filter(a => mapOwned(a.id)).length, M.length], ['Skills', s.abilities.filter(a => ABILITIES[a]).length, Object.keys(ABILITIES).length], ['Relics', s.relics.length, Object.keys(RELICS).length], ['Bones', s.bones.length, Object.keys(BONES).length], ['Charms', s.charms.length, Object.keys(CHARMS).length], ['Weapons', s.weapons.length, Object.keys(WEAPONS).length], ['Memories', s.memories.length, Object.keys(MEMORIES).length], ['Bosses beaten', B.filter(b => flag('boss.' + b)).length, B.length], ['People found', H.filter(k => HOMES[k]()).length, H.length], ['City lamps lit', CITYLAMPS.filter(i => flag('citylamp.' + i)).length, CITYLAMPS.length], ['Enemies known', Object.keys(FOES).filter(k => s.foes[k]).length, Object.keys(FOES).length], ['Shrine races won', RC.filter(([i]) => flag('race.' + i)).length, RC.length]];
+    const pct = Math.floor(100 * rows.reduce((a, [, x, y]) => a + Math.min(1, x / Math.max(1, y)), 0) / rows.length), hm = Math.floor(s.played / 3600) + ' h ' + Math.floor(s.played / 60 % 60) + ' min', st = s.stats || {};
+    const areas = AREAS.map(a => { const r = R.filter(([, q]) => (q.region || 'yard') === a.id); if (!r.length) return ''; const ids = new Set(r.map(([id]) => id)), c = C.filter(f => ids.has(f.split('.')[1])), sec = r.filter(([, q]) => q.secret); return `<tr><td>${esc(a.n)}${mapOwned(a.id) ? '' : ' <small>no map</small>'}</td><td>${r.filter(([id]) => s.rooms[id]).length} / ${r.length}</td><td>${got(c)} / ${c.length}</td><td>${sec.filter(([id]) => s.rooms[id]).length} / ${sec.length}</td></tr>`; }).join('');
+    return `<div class="cols"><div><h3>The whole journey <small>${pct}%</small></h3><div class="list">${rows.map(([n, x, y]) => `<div class="row ${x >= y ? 'done' : ''}"><div><b>${n}</b> <small>${x} of ${y}</small><div class="bar"><i style="width:${Math.round(100 * Math.min(1, x / Math.max(1, y)))}%"></i></div></div></div>`).join('')}</div><h3>Your numbers</h3><p class="note">Played ${hm}. Enemies beaten: ${st.kills || 0}. Bosses beaten: ${st.bosses || 0}. Came apart: ${s.deaths} ${s.deaths === 1 ? 'time' : 'times'}. Raised by friends: ${st.revives || 0}. Chests opened: ${st.chests || 0}. Fights remembered: ${st.rematches || 0}.${Object.keys(s.races || {}).length ? ' Best shrine races: ' + RC.filter(([i]) => s.races[i]).map(([i, n]) => `${esc(n)} ${s.races[i]} s`).join(', ') + '.' : ''}</p></div><div><h3>Area by area</h3><table class="areas"><tr><th>Area</th><th>Rooms</th><th>Chests</th><th>Secrets</th></tr>${areas}</table></div></div>`; },
+  remember() { const s = G.save, L = Object.keys(BOSSROOM).filter(b => flag('boss.' + b)); this.show('remember', `<section class="panel"><header><h2>Remembrance</h2>${btn('close', 'Leave')}</header><div class="body">${L.length ? `<div class="list">${L.map((b, i) => `<div class="row"><div><b>${esc(FOES[b].n)}</b><p>${s.best[b] ? 'Best ' + s.best[b] + ' s' : 'Not remembered yet'}${s.bestHard[b] ? '. Harder: ' + s.bestHard[b] + ' s' : ''}</p></div>${btn('remember', 'Remember', 'sm', `data-id="${b}" ${i ? '' : 'data-first'}`)}${btn('remember', 'Harder', 'sm', `data-id="${b}" data-hard="1"`)}</div>`).join('')}</div><p class="note">Fight a beaten boss again. If you fall, nothing is lost, and you wake at your last altar. The first win of each gives Soul Embers. A harder memory has much more health.</p>` : '<p class="note">You have not beaten a boss yet, so there is nothing to remember.</p>'}</div></section>`); },
   beasts() { document.querySelectorAll('[data-foe]').forEach(c => { const g = c.getContext('2d'), f = makeFoe(c.dataset.foe, 0, 0); f.face = 1; f.age = 1; g.imageSmoothingEnabled = false; const k = f.boss ? 1 : 1.6; g.setTransform(k, 0, 0, k, 0, 0); drawFoe(g, f, 28 / k, 52 / k, 1); }); },
   t_set() { return settingsHtml(); },
   // ---- playing together ----
@@ -4455,7 +4987,7 @@ const DO = {
   party: () => { Net.note = ''; UI.party(); }, partyBack: () => { Net.leave(); UI.menu(); }, partyMake: () => Net.enter(randomId(5), true, Co.hello), partyLeave: () => Net.leave('You left the room'), partyNew: d => { if (partySave() && !armed(d, 'Sure? This replaces the last one')) return; Co.lead(false); }, partyGo: () => Co.lead(true),
   partyJoin: () => { const c = cleanCode($('#pcode').value); if (c.length < 3) { Net.say('Type the code your friend sent you', true); return; } Net.enter(c, false, Co.hello); },
   partyLink: d => { const t = partyLink() || Net.code, done = () => { d.el.textContent = 'Copied'; }; Promise.resolve(navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(done, () => { prompt('Copy this and send it to your friends', t); }); },
-  travel: d => { UI.close(); if (!travel(d.id)) Snd.play('no'); },
+  travel: d => { UI.close(); if (!travel(d.id)) Snd.play('no'); }, remember: d => { UI.close(); if (!remember(d.id, d.hard === '1')) Snd.play('no'); },
   goTo: d => { UI.close(); if (!Co.goTo(d.id)) Snd.play('no'); },
   wear: d => { if (d.kind === 'bone') { if (G.save.equipment[BONES[d.id].slot] !== d.id) equipBone(d.id); } else if (d.kind === 'weapon') { G.save.equipment.weapon = d.id; refresh(); store(); } else if (!G.save.worn.includes(d.id)) wearCharm(d.id); Snd.play('forge'); UI.close(); },
   bone: d => { equipBone(d.id); Snd.play('bone'); UI.redraw(); }, own: d => { delete G.save.equipment[d.s]; refresh(); store(); Snd.play('bone'); UI.redraw(); }, weapon: d => { G.save.equipment.weapon = d.id; refresh(); store(); Snd.play('forge'); UI.redraw(); }, charm: d => { if (!wearCharm(d.id)) Snd.play('no'); else Snd.play('clink'); UI.redraw(); },
@@ -4487,7 +5019,7 @@ function wireUI() {
   };
   In.onPad = a => { Snd.wake(); if (!UI.open) { if (G.mode !== 'play' || G.P.dead) return false; if (a === 'pause') { UI.pause('pause'); return true; } if (a === 'map') { UI.pause('map'); return true; } return false; } if (UI.open === 'talk') { if (['jump', 'use', 'attack'].includes(a)) UI.talkNext(); return true; } const D = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[a]; if (D) moveFocus(...D); else if (a === 'jump') { const f = document.activeElement; if (f && f.closest('#screen')) f.click(); } else if (a === 'dodge' || a === 'pause') menuBack(); return true; };
 }
-function menuBack() { if (['pause', 'shop', 'got', 'travel', 'choose'].includes(UI.open)) UI.close(); else if (['slots', 'settings', 'credits'].includes(UI.open)) DO.menu(); else if (UI.open === 'party') DO.partyBack(); else if (UI.open === 'intro') DO.introSkip(); else if (UI.open === 'ending') DO.stay(); }
+function menuBack() { if (['pause', 'shop', 'got', 'travel', 'choose', 'remember'].includes(UI.open)) UI.close(); else if (['slots', 'settings', 'credits'].includes(UI.open)) DO.menu(); else if (UI.open === 'party') DO.partyBack(); else if (UI.open === 'intro') DO.introSkip(); else if (UI.open === 'ending') DO.stay(); }
 function moveFocus(dx, dy) { const L = [...document.querySelectorAll('#screen button:not(:disabled), #screen input, #screen select, #screen a')], a = document.activeElement; if (!L.includes(a)) { L[0] && L[0].focus(); return; } const A = a.getBoundingClientRect(), ax = A.left + A.width / 2, ay = A.top + A.height / 2; let best = null, bd = 1e9; for (const e of L) { if (e === a) continue; const B = e.getBoundingClientRect(), x = B.left + B.width / 2 - ax, y = B.top + B.height / 2 - ay, f = x * dx + y * dy; if (f < 4) continue; const d = f + Math.abs(dx ? y : x) * 2.2; if (d < bd) { bd = d; best = e; } } if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); Snd.play('ui'); } }
 const hintText = t => HINTS[t].map(l => esc(l).replace(/\{(\w+)\}/g, (_, a) => kb(a))).join('<br>');
 const partyLink = () => location.protocol === 'file:' ? '' : `${location.origin}${location.pathname}?room=${encodeURIComponent(Net.code)}`;
@@ -4509,6 +5041,7 @@ function hud(dt) {
   if (!full) { const mk = (r, eyes) => { const c = mkCanvas(20, 20); const h = headSprite(15, 14, r), g = c.getContext('2d'); g.drawImage(h, 10 - Math.round(h.width / 2), 10 - Math.round(h.height / 2) - 0); if (eyes) { g.fillStyle = '#5fe3d0'; for (const [x, y] of h.eyes) g.fillRect(x + 10 - Math.round(h.width / 2), y + 10 - Math.round(h.height / 2), 2, 2); } return c.toDataURL(); }; full = mk('bone', 1); empty = mk('shade', 0); const c = mkCanvas(9, 9); c.getContext('2d').drawImage(shardSprite(), 0, 0); el('h-shard').src = c.toDataURL(); }
   put('hp', s.health + '/' + S.hp, () => { el('h-hp').innerHTML = Array.from({ length: S.hp }, (_, i) => `<img class="px ${i < s.health ? '' : 'out'}" src="${i < s.health ? full : empty}" alt="">`).join(''); el('h-hp').setAttribute('aria-label', `Health ${s.health} of ${S.hp}`); el('h-hp').classList.toggle('low', s.health === 1); });
   put('soul', Math.round(s.soul) + '/' + S.soul, () => { el('h-soul').style.setProperty('--w', s.soul / S.soul * 100 + '%'); el('h-soul').style.setProperty('--n', S.soul / MENDCOST); el('h-soul').classList.toggle('rdy', s.soul >= MENDCOST); }); put('dry', G.P.dry > 0, v => el('h-soul').classList.toggle('dry', v)); put('sh', s.shards, v => el('h-sh').textContent = v);
+  const rc = G.race ? Math.max(0, G.time - G.race.t0) : -1; put('race', rc < 0 ? '' : `${rc.toFixed(1)} / ${G.race.par} s`, v => { el('h-race').hidden = !v; el('h-race').textContent = v; el('h-race').classList.toggle('late', rc > (G.race ? G.race.par : 0)); });
   put('hide', !SET.hud, v => el('h-main').hidden = v); const b = G.boss; put('boss', !!b && b.st !== 'intro' && !b.dead, v => { el('h-boss').hidden = !v; lag = 1; }); if (b) { put('bossn', b.k, v => { document.querySelector('#h-boss p').textContent = FOES[v].n; }); const k = clamp(b.hp / b.max, 0, 1); lag += (k - lag) * Math.min(1, dt * 2); el('h-bar').style.setProperty('--w', k * 100 + '%'); el('h-bar').style.setProperty('--l', lag * 100 + '%'); }
   const n = !UI.open && G.near && !G.P.lock ? G.near : null, h = !UI.open && G.props.find(p => p.k === 'hint' && p.show); const text = n ? `<kbd>${esc(keyLabel('use'))}</kbd> ${esc(n.use)}` : h ? hintText(h.t) : ''; put('prompt', text, v => { el('h-prompt').hidden = !v; if (v) el('h-prompt').innerHTML = v; });
 }
@@ -4537,5 +5070,5 @@ addEventListener('resize', fit); document.addEventListener('visibilitychange', (
 addEventListener('pagehide', () => { if (G.mode === 'play') store(); }); addEventListener('pointerdown', () => Snd.wake());
 loadSettings(); fit(); initScene(cv); wireUI(); UI.menu(); bootParty(); requestAnimationFrame(frame);
 
-if (/[?&]dev\b/.test(location.search)) window.BONE = { G, SET, UI, Snd, FX, ROOMS, MOVE, In, tick, endTick, enterRoom, beginPlay, freshSave, repair, buildRoom, newPlayer, updPlayer, award, setFlag, flag, loadSlot, store, refresh, makeFoe, hurtFoe, Scene, render, keyOf, isDown, KEYDEF, DO, drawHero, drawFoe, hurtPlayer, strike, useProp, exportSlot, importSlot, stats, equipBone, wearCharm, notchesLeft, moveBody, Net, Co, sketch, syncWorld, actNow, MAPV, drawMap, showsAs, setZoom, zoomGoal, setDoors, AREAS, hitProp, nodeBox, viewSize, HOMES, ride, stairSpot, grips, travel, NPCS, SHOPS };
+if (/[?&]dev\b/.test(location.search)) window.BONE = { G, SET, UI, Snd, FX, ROOMS, MOVE, In, tick, endTick, enterRoom, beginPlay, freshSave, repair, buildRoom, newPlayer, updPlayer, award, setFlag, flag, loadSlot, store, refresh, makeFoe, hurtFoe, Scene, render, keyOf, isDown, KEYDEF, DO, drawHero, drawFoe, hurtPlayer, strike, useProp, exportSlot, importSlot, stats, equipBone, wearCharm, notchesLeft, moveBody, Net, Co, sketch, syncWorld, actNow, MAPV, drawMap, showsAs, setZoom, zoomGoal, setDoors, AREAS, hitProp, nodeBox, viewSize, HOMES, ride, stairSpot, grips, travel, NPCS, SHOPS, roomAt, FOES, mapOwned };
 })();

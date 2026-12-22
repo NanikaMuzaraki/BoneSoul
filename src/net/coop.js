@@ -59,7 +59,7 @@ export const Co = {
   hit(f, dmg, o) { this.tell('hit', f.key, dmg, bits(o.dir > 0, o.dir < 0, o.down, o.up, o.heavy, o.breaks, o.node), r1(G.P.x)); },
   spot: () => Net.seat(Net.me) * 9, still() { for (const m of Co.mates.values()) { m.px = m.x; m.py = m.y; } },
   tell(k, ...a) { Net.send('ev', [k, G.room.id, ...a]); },
-  pose() { const P = G.P; return [P.x, P.y, P.vx, P.vy, P.face, bits(P.ground, P.full, P.combo, P.inv > 0, P.look > 0, P.look < 0, P.fear > .5, P.dash > 0, P.cling, P.slam > 0, P.blow > 0, P.shift, P.glide, P.hooked), P.roll, P.sit, P.mend, P.charge, P.hurt, P.joy, P.dead, P.atk ? P.atk.t : -1, P.atk ? DIRS.indexOf(P.atk.dir) : 0, P.squash, P.walk, Math.max(0, G.save.player.health), G.st.hp, P.safe.x, P.safe.y].map(r1); },
+  pose() { const P = G.P; return [P.x, P.y, P.vx, P.vy, P.face, bits(P.ground, P.full, P.combo, P.inv > 0, P.look > 0, P.look < 0, P.fear > .5, P.dash > 0, P.cling, P.slam > 0, P.blow > 0, P.shift, P.glide, P.hooked), P.roll, P.sit, P.mend, P.charge, P.hurt, P.joy, P.dead, P.atk ? P.atk.t : -1, P.atk ? DIRS.indexOf(P.atk.dir) : 0, P.squash, P.walk, Math.max(0, G.save.player.health), G.st.hp, P.safe.x, P.safe.y, P.emote ? P.emote.k : 0].map(r1); },
   snapshot() { return { f: G.foes.map(f => [f.key, ...FOEKEYS.map(k => r1(f[k] ?? null))]), d: [...G.room.fight], m: G.movers.map(m => [r1(m.x), m.vx, r1(m.y), m.vy, m.wait > 0 ? 1 : 0]) }; },
   clock() { // called twenty times a second by Net
     if (!G.co) return; if (document.hidden && G.mode === 'play') for (let i = 0; i < 3; i++) tick(STEP); if (!G.co || !G.room) return;
@@ -75,7 +75,7 @@ export const Co = {
   },
   update(d, from) {
     const p = d.p, m = this.mate(from); if (!Array.isArray(p) || p.length < 21 || !p.every(Number.isFinite) || !Object.hasOwn(ROOMS, d.r)) return; const jump = !m.on || m.room !== d.r || Math.hypot(p[0] - m.x, p[1] - m.y) > 90;
-    Object.assign(m, { on: true, seen: nowMs(), room: d.r, rank: fin(d.k, 99), tx: p[0], ty: p[1], vx: p[2], vy: p[3], face: p[4] < 0 ? -1 : 1, ground: !!(p[5] & 1), full: !!(p[5] & 2), combo: p[5] & 4 ? 1 : 0, inv: p[5] & 8 ? 1 : 0, look: p[5] & 16 ? 1 : p[5] & 32 ? -1 : 0, fear: p[5] & 64 ? 1 : 0, dash: p[5] & 128 ? 1 : 0, cling: p[5] & 256 ? 1 : 0, slam: p[5] & 512 ? 1 : 0, blow: p[5] & 1024 ? 1 : 0, shift: p[5] & 2048 ? 1 : 0, glide: p[5] & 4096 ? 1 : 0, hooked: p[5] & 8192 ? 1 : 0, roll: p[6], sit: p[7], mend: p[8], charge: p[9], hurt: p[10], joy: p[11], dead: p[12], atk: p[13] >= 0 ? { t: p[13], dir: DIRS[p[14]] || 'side' } : null, squash: p[15], walk: p[16], hp: p[17], max: p[18], safe: { x: p[19], y: p[20] } });
+    Object.assign(m, { on: true, seen: nowMs(), room: d.r, rank: fin(d.k, 99), tx: p[0], ty: p[1], vx: p[2], vy: p[3], face: p[4] < 0 ? -1 : 1, ground: !!(p[5] & 1), full: !!(p[5] & 2), combo: p[5] & 4 ? 1 : 0, inv: p[5] & 8 ? 1 : 0, look: p[5] & 16 ? 1 : p[5] & 32 ? -1 : 0, fear: p[5] & 64 ? 1 : 0, dash: p[5] & 128 ? 1 : 0, cling: p[5] & 256 ? 1 : 0, slam: p[5] & 512 ? 1 : 0, blow: p[5] & 1024 ? 1 : 0, shift: p[5] & 2048 ? 1 : 0, glide: p[5] & 4096 ? 1 : 0, hooked: p[5] & 8192 ? 1 : 0, roll: p[6], sit: p[7], mend: p[8], charge: p[9], hurt: p[10], joy: p[11], dead: p[12], atk: p[13] >= 0 ? { t: p[13], dir: DIRS[p[14]] || 'side' } : null, squash: p[15], walk: p[16], hp: p[17], max: p[18], safe: { x: p[19], y: p[20] }, emote: (p[21] | 0) >= 1 && (p[21] | 0) <= 4 ? p[21] | 0 : 0 });
     if (jump) { m.x = m.px = m.tx; m.y = m.py = m.ty; } if (this.arrive) { if (nowMs() > this.arrive) this.arrive = 0; else if (!m.dead) { this.arrive = 0; this.goTo(m.id); } }
     if (!G.room || d.r !== G.room.id) return; if (Array.isArray(d.e)) for (const e of d.e.slice(0, 120)) try { this.show(e); } catch (x) { /* a friend with another version */ } if (d.w && !this.owns() && !this.here().some(q => q !== m && (q.rank < m.rank || q.rank === m.rank && q.id < m.id))) this.world(d.w);
   },
@@ -111,7 +111,7 @@ export const Co = {
   rise(n) { const P = G.P; P.dead = 0; P.rev = 0; P.inv = 2; P.lock = 0; P.hurt = 0; P.joy = .8; G.reborn = 0; G.save.player.health = clamp(n, 1, G.st.hp); Snd.play('mend'); FX.ring(P.x, P.y - 8, 40, '#d9fff0', .5, 5); FX.soul(P.x, P.y - 6, '#d9fff0', 20); },
   fallen(dt) {
     const P = G.P, s = G.save, L = this.alive(); P.vx *= .85; P.vy = Math.min(330, P.vy + 980 * dt); moveBody(P, dt); if (onSpikes(P) || P.y > G.room.ph) { P.x = P.px = P.safe.x; P.y = P.py = P.safe.y; P.vy = 0; } if (G.reborn > 0 || G.fadeTo) return; if (!L.length) P.lone += dt; else P.lone = 0;
-    if (L.some(m => Math.abs(m.x - P.x) < 24 && Math.abs(m.y - P.y) < 26)) { P.rev += dt; if (Math.random() < .5) FX.soul(P.x, P.y - 4, '#d9fff0', 1); if (P.rev >= REVIVE) return this.rise(2); } else P.rev = Math.max(0, P.rev - dt);
+    if (L.some(m => Math.abs(m.x - P.x) < 24 && Math.abs(m.y - P.y) < 26)) { P.rev += dt; if (Math.random() < .5) FX.soul(P.x, P.y - 4, '#d9fff0', 1); if (P.rev >= REVIVE) { G.save.stats.revives++; return this.rise(2); } } else P.rev = Math.max(0, P.rev - dt);
     if (P.lone > 2.4 || L.length && !G.boss && P.dead > BLEED && !P.rev) { if (s.player.shards > 0) s.remains = { room: G.room.id, x: P.safe.x, y: P.safe.y, n: s.player.shards }; s.player.shards = 0; s.player.soul = 0; store(); G.reborn = .6; }
   },
   tick(dt) { // end of every world tick

@@ -327,3 +327,86 @@ const CITYSTORIES = {
   fennick: ['I was the hundredth tinker in the Marrow, and the last. The others went home when the wheel began to slip. I stayed, because somebody had to.', 'The brass birds were mine. I built them to help, and to keep me company. When the Heart stopped they kept working anyway. I never taught them how to stop.'],
   iva: ['I was a clerk of the Strongvaults for four hundred years. I had the neatest hand in the city. The Provost said so.', 'I never asked why the names were taken. A clerk writes things down. That is all a clerk does.', 'I have been asking ever since.'] };
 for (const k in CITYSTORIES) NPCS[k].story = CITYSTORIES[k];
+// ---------- the world notices: things people say once, when something has changed (checked before their usual lines) ----------
+const rxWields = w => G.save.equipment.weapon === w, rxWearsBone = b => Object.entries(G.save.equipment).some(([k, v]) => k !== 'weapon' && v === b), rxBeat = b => flag('boss.' + b), rxOwns = r => G.save.relics.includes(r);
+export const REACT = {
+  smith: [
+    { id: 'maul', when: () => rxWields('maul'), lines: ['Is that a Tomb Maul? Let me see. Heavy. Honest. Slow as a funeral. I like it.', 'Hit things with the flat part. The flat part is the whole of it.'] },
+    { id: 'needle', when: () => rxWields('needle'), lines: ['A Bone Needle. Quick little thing. Most people break those in a week. You have not. Interesting.'] },
+    { id: 'pike', when: () => rxWields('pike'), lines: ['A Grave Pike! Keep them at the end of it. That is the whole trick of a pike. The other end is for you.'] },
+    { id: 'three', when: () => (G.save.wlv[G.save.equipment.weapon] || 0) >= 3, lines: ['Plus three. That is as sharp as I can make anything. You could shave a ghost with that.'] },
+    { id: 'king', when: () => rxBeat('king'), lines: ['They say the King is down. I sharpened his sword once, when he was young. He said thank you. Kings do not usually say thank you.'] }],
+  sorrel: [
+    { id: 'king', when: () => rxBeat('king'), lines: ['The Heart beats again. I felt it in the well water. A little warmer, every morning.', 'Do not let me keep you. I suspect the world is not finished with you yet.'] },
+    { id: 'city', when: () => !!G.save.rooms.wlanding, lines: ['You have been up in the city? The Lamplighters\' city? And it is still standing?', 'My mother used to say the lamps up there could be seen from the graveyard. I never saw them. I always looked.'] },
+    { id: 'lamps', when: () => flag('lamps.all'), lines: ['Look up. No, higher. There. Eight little lights, above the cathedral, where there were none.', 'Did you do that? Of course you did.'] }],
+  apprentice: [
+    { id: 'king', when: () => rxBeat('king'), lines: ['You stopped the King! Tam would have written a song about it. A bad one. I miss him.'] }],
+  cartographer: [
+    { id: 'maps', when: () => G.save.unlockedAreaMaps.length >= 10, lines: ['Ten maps! Ten! You are a better customer than the whole of the old kingdom put together.', 'Mind you, most of the old kingdom could not read.'] }],
+  surveyor: [
+    { id: 'city', when: () => !!G.save.rooms.ogate, lines: ['You went through the Ossein Gate. I have wanted to map that city all my life. Is it tall? Tell me it is tall.', 'Never mind. Do not tell me. I want to see it myself.'] }],
+  collector: [
+    { id: 'relics', when: () => G.save.relics.length >= 30, lines: ['Thirty relics. You know, I have never once been offered a relic. People keep them. I would keep them too.', 'I only buy trinkets. Small sad things. Do not take it personally.'] },
+    { id: 'sold', when: () => G.save.sold.length >= 5, lines: ['Five trinkets sold to me now. My stall has never been so cluttered. I am very happy.'] }],
+  tallow: [
+    { id: 'brick', when: () => rxOwns('warmbrick'), lines: ['Is that one of my warm bricks? Keep it, keep it. Nobody ever brings them back. I just like to know where they go.'] },
+    { id: 'lamps', when: () => flag('lamps.all'), lines: ['The whole Ward came out into the street last night to look at the lamps. Even Ossian was quiet. For nearly a minute.'] }],
+  crier: [
+    { id: 'poles', when: () => flag('got.wvigil.ambush.wardtrial'), lines: ['HEAR YE! The Hall of Poles has been won, by a skeleton, small! First news in four hundred years! I may weep!'] },
+    { id: 'vault', when: () => flag('got.vtrial.ambush.vaulttrial'), lines: ['HEAR YE! The Counting Room in the Strongvaults has been cleared! The Vaultkeeper has stopped counting! It never stopped before!'] }],
+  tollan: [
+    { id: 'clapper', when: () => rxOwns('clapper'), lines: ['You have a clapper. From the Quiet Stair? That was old Hollin\'s bell. It rang a soul home every hour for a thousand years.', 'Keep it. It deserves to rest somewhere it is not expected to ring.'] }],
+  fennick: [
+    { id: 'oil', when: () => rxOwns('oilcan'), lines: ['My oil can! The one with one drop in it! I was saving that drop.', 'No, keep it. You move like a well-oiled thing now. I am proud of you, and of the drop.'] }],
+  iva: [
+    { id: 'seal', when: () => rxOwns('provostseal'), lines: ['The Provost\'s seal. He stamped every taken name with that. You should break it.', 'You should keep it, actually. So that nobody else can ever use it again.'] },
+    { id: 'lamps', when: () => flag('lamps.all'), lines: ['The sealed door in the Vault of Names. All eight brackets are warm now. I can feel it from here.', 'Whatever is behind it kept the names. I wrote them down for it. Be careful.'] }],
+  mason: [
+    { id: 'crown', when: () => rxWearsBone('kingSkull'), lines: ['That skull. You are wearing the King\'s skull. I cut the stone for his crypt, you know. He never used it.', 'Well. Suits you better than it suited him.'] }],
+  keeper: [
+    { id: 'lamps', when: () => flag('lamps.all'), lines: ['The city\'s eight lamps are lit. I can see them from the top of the lighthouse, if I squint. And I always squint.'] }],
+  mourner: [
+    { id: 'abbess', when: () => rxBeat('abbess'), lines: ['The Abbess of Names is gone. She remembered everyone. Now somebody will have to remember her.', 'I will. I am good at that.'] }]
+};
+// ---------- phase 4: the people of the Lantern Hollows, the Rootdeep and the far coast ----------
+Object.assign(NPCS, {
+  joss: { n: 'Joss, the Wickmaker', role: 'Lights candles for the lost', talk: [
+    { when: () => flag('met.joss'), lines: ['Every candle here is for somebody who has not come home. I light a new one each night. I have not run out of names yet.'] },
+    { when: () => true, lines: ['Oh! Mind the candles. No, that one. And that one. Mind all of them, really.', 'I make the wicks for the Hollows. When a soul goes missing, somebody brings me its name, and I light a candle so it can find its way back.', 'Nobody has brought me a name in a long time. So I light the old ones again. They might still be on their way.'] }] },
+  burl: { n: 'Burl, the Rootwarden', role: 'Tends the roots of the city', talk: [
+    { when: () => flag('met.burl'), lines: ['Listen. Can you hear them? The roots are growing. Very slowly. They are always growing towards something.'] },
+    { when: () => true, lines: ['Careful where you step. That root is three thousand years old. So is that one. They are all very old, and very tired.', 'The whole city of bone stands on these roots. When the Heart beat, they drank from it. Now they drink from the dark.', 'I keep them company. Somebody should. They hold everything up, and nobody ever comes down to say thank you.'] }] },
+  maren: { n: 'Maren, the Bell Diver', role: 'Dives for drowned bells', talk: [
+    { when: () => flag('met.maren'), lines: ['Seven bells still down there. I can hear them when the tide turns. I will have them all up one day. Every one.'] },
+    { when: () => true, lines: ['You came through the water? Good. Most people do not like the water. I like it better than the air. It is quieter.', 'There were eleven steeples here, before the sea came up. Every one had a bell. I have brought up four.', 'The Choir in the city rings souls home. Down here, the drowned bells ring for the souls the sea took. Somebody has to bring them up, so they can be heard.'] }] },
+  corra: { n: 'Corra, the Glassblower', role: 'Blows glass from coral', talk: [
+    { when: () => flag('met.corra'), lines: ['Hold this up to the light. See the colours? Every one is a different sea. The reef remembers all of them.'] },
+    { when: () => true, lines: ['Stand still. No, stiller. There. The light is just right on your skull. You would make a good vase.', 'The reef grows glass, if you are patient. I break off a little and blow it into lamps for the city. Well. I did. Nobody comes for lamps now.', 'I keep making them anyway. Somebody will need a light again one day. I would like it to be a pretty one.'] }] },
+  hask: { n: 'Captain Hask', role: 'Holds Fort Brinewall', talk: [
+    { when: () => flag('met.hask'), lines: ['Still holding. The wall is still holding. Eleven medals say it will hold another hundred years.'] },
+    { when: () => true, lines: ['HALT. State your business. Ah. A skeleton. Carry on, then, but stay off the battlements.', 'I am the captain of Fort Brinewall. The garrison is around somewhere. They still guard the walls, even if they have forgotten who they are guarding them from.', 'The sea came over the wall a thousand years ago. I never gave the order to leave. Nobody ever told me I was allowed to.'] }] },
+  wren: { n: 'Old Wren, the Wrecker', role: 'Lives off what the sea brings', talk: [
+    { when: () => flag('met.wren'), lines: ['Anything new washed up? No? The sea is being stingy. It will make up for it. It always does.'] },
+    { when: () => true, lines: ['Ho! A visitor! Nothing comes to the Isles but wrecks and weather. You are neither, I hope.', 'I keep a fire on the highest rock, so ships can find their way in. Then I take what they leave behind. That is fair, I think. I keep them safe, and they keep me fed.', 'There have been no ships for a very long time. I keep the fire lit. You never know.'] }] },
+  hollowsnote: { n: 'A wax-covered sign', silent: 1, talk: [{ when: () => true, lines: ['THE LANTERN HOLLOWS. Keep a light burning for the lost.', 'Under it, scratched in smaller letters: and mind the ones that walk.'] }] },
+  rootnote: { n: 'A sign grown into the root', silent: 1, talk: [{ when: () => true, lines: ['THE ROOTDEEP. Below the quarry, below everything. Do not cut the roots.', 'Someone has added: they cut back.'] }] },
+  steeplenote: { n: 'A barnacled board', silent: 1, talk: [{ when: () => true, lines: ['THE PARISH OF ELEVEN BELLS. Services at dawn and dusk.', 'The water has reached the line that says dusk.'] }] },
+  reefnote: { n: 'A sign of coloured glass', silent: 1, talk: [{ when: () => true, lines: ['THE GLASSCORAL REEF. Glass flowers may be picked by permit only.', 'The permit office is under forty feet of water.'] }] },
+  fortnote: { n: 'A painted order', silent: 1, talk: [{ when: () => true, lines: ['FORT BRINEWALL. By order of the Captain: the wall will be held.', 'Nobody has signed the order to stop.'] }] },
+  islenote: { n: 'A driftwood marker', silent: 1, talk: [{ when: () => true, lines: ['THE SHELLWRACK ISLES. Wreckers welcome. Ships, less so.', 'There is a small fire painted at the bottom, very carefully.'] }] },
+  racenote: { n: 'A worn shrine stone', silent: 1, talk: [{ when: () => true, lines: ['A runner is carved on the stone, mid-stride. Under it: OUTRUN YOUR OWN SHADOW.', 'Ring the shrine bell, and run to the far stone before the bell stops.'] }] }
+});
+Object.assign(CITYSTORIES, {
+  joss: ['I lost my brother in the Hollows when we were small, before we were bones. Somebody lit a candle for him in a window, and he found his way home.', 'I have been lighting candles ever since. When the Heart stopped, the souls stopped coming home. I did not stop lighting the candles.'],
+  burl: ['I was a gardener in the city above. I grew bone roses, which are like roses but more patient.', 'When the Heart stopped, the roots started to dry. I came down to water them with my own soul, a drop at a time. There is a lot of soul left in me. There are a lot of roots.'],
+  maren: ['I was a sexton in the parish of eleven bells. My job was to ring them, every dawn and dusk, for a thousand years.', 'When the sea came, I was up the tallest steeple. I rang until the water reached my bell. Then I learned to swim.'],
+  corra: ['I made the lamps the Lamplighters carried. Every lamp on every pole, from the reef glass.', 'When I learned what the lamps were used for, I stopped. They found another glassblower. I have been making lamps for nobody ever since, to make up for it.'],
+  hask: ['I was given the fort because nobody else wanted it. It was a quiet post, they said. The sea has not attacked a wall in a thousand years, they said.', 'It had been saving up.'],
+  wren: ['I was a lighthouse keeper on the bay, before Tamsin. I lost the light one stormy night, and a ship went down. I was sent out to the Isles after that.', 'I keep a fire now. It is not as bright as the lighthouse. It does not need to be. It only needs to be lit.']
+});
+for (const k of ['joss', 'burl', 'maren', 'corra', 'hask', 'wren']) NPCS[k].story = CITYSTORIES[k];
+Object.assign(REACT, {
+  hask: [{ id: 'medal', when: () => rxOwns('brinemedal'), lines: ['That is a Brinewall Medal. You found one of mine. I must have dropped it in the last flood.', 'Keep it. You have earned it, getting this far. Do not tell the garrison.'] }],
+  maren: [{ id: 'bell', when: () => rxOwns('drownedbell'), lines: ['You brought one up! A drowned bell! That makes five.', 'Ring it now and then. It has been quiet for a very long time.'] }]
+});

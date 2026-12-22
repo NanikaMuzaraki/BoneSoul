@@ -139,7 +139,27 @@ The world is growing to 28 area maps in three tiers. [EXPANSION.md](EXPANSION.md
 - **New enemies:** warders, linkboys, cantors, bell wraiths, cogwheels, tinkers and vault keepers.
 - **New relics:** 16 in all, from chests and from the Ward's new shops.
 
-Next is Phase 4: the Lantern Hollows, the Rootdeep and the islands.
+**The Depth update:**
+
+- **Bestiary** and **Progress** tabs in the pause screen. The Bestiary shows every boss and enemy you have beaten, where it lives and what it leaves behind. Progress shows how much of the whole journey you have done, area by area, with your own numbers.
+- **The Journal** lists the people you have met.
+- **People notice things:** wear their old relic, beat a boss they feared, light the city lamps, and they say something about it once.
+- **Boss Remembrance:** at the remembrance stones in Hallowmere and the Lantern Market, fight any beaten boss again, or a harder version. Your best times are kept, and the first win gives Soul Embers. Falling in a memory costs nothing.
+- **Emotes:** 1 to 4 wave, cheer, sit and laugh. Friends in co-op see them.
+
+**Phase 4, the hidden underground and the far coast (Act Two):**
+
+- **The Lantern Hollows** (10 rooms): black glass in the floor of the Very Small Room breaks onto them. Joss the Wickmaker lights candles for the lost. Their map is in a chest behind a hidden wall.
+- **The Rootdeep** (11 rooms): black glass in the floor of the Flooded Sump breaks onto a long shaft down. Burl the Rootwarden tends the roots of the city. Their map is behind a hidden wall too.
+- **The Drowned Steeples** (10 rooms): dive through a hole in the bottom of the Wreck Shallows with the Tide Lung. Maren the Bell Diver is in the Dry Loft.
+- **The Glasscoral Reef** (10 rooms): through the back of the Sea Cave. Corra the Glassblower is at the Reef Mouth.
+- **Fort Brinewall** (10 rooms): up the Coral Chimney from the reef. Captain Hask still holds it. The Battlements need the Lantern Hook.
+- **The Shellwrack Isles** (9 rooms): out through the fort's Sea Gate, across the Narrows with the Lantern Hook. The Fire Rock's top needs the Gale Cloak. Old Wren the Wrecker keeps a fire for ships.
+- Each district has an altar, a trial, a secret room, a memory and relics (16 new in all). The coast uses the harbour chart bundle.
+- **Shrine races,** one in each district: ring the shrine bell and reach the far stone before par. Beating par the first time gives 2 Soul Embers. Your best times are on the Progress page.
+- **New enemies:** wicklings, burrowers, bellfish, glass jellies, Brinewall guards and shell hermits.
+
+Next is Phase 5: the Inkwell Galleries, the Summit Crown, the Undertow and the hidden bosses.
 
 ## How it is put together
 

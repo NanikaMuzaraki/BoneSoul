@@ -410,7 +410,7 @@ export const ROOMS = {
   },
   toyroom: {
     n: 'A Very Small Room', region: 'soul', at: [1760, 11], size: [30, 17], open: 'R', biome: 'soul', secret: 1,
-    shape: [['S', 5, 11, 6, 2]],
+    shape: [['S', 5, 11, 6, 2], ['E', 24, 13, 4, 4], ['P', 24, 14, 4], ['D', 24, 15, 4, 1, 'act2hollows'], ['P', 24, 16, 4], ['C', 24, 13, 4, 1, 'hollowglass']], // black glass over the way down to the Lantern Hollows
     things: [['toyCrown', 8, 10, { id: 'toyCrown' }], ['fragment', 13, 12, { id: 'toyroom' }], ['memory', 17, 12, { id: 'crown' }], ['cache', 4, 12, { n: 60, id: 'toyroom' }], ['candle', 10, 10], ['candle', 22, 12], ['chest', 15, 12, { give: ['relic', 'purse'], id: 'rpurse' }]]
   },
   mirror: {
@@ -535,7 +535,7 @@ Object.assign(ROOMS, {
   hmwell: {
     n: 'The Well Square', at: [90, -34], size: [30, 34], open: 'LR', biome: 'city', sky: 1, town: 'Hallowmere',
     shape: [['E', 13, 30, 3, 4], ['P', 13, 30, 3], ['P', 13, 32, 3]],
-    things: [['altar', 5, 29, { id: 'hallow' }], ['npc', 9, 29, { npc: 'sorrel' }], ['well', 14, 29], ['lamp', 19, 29], ['tomb', 23, 29], ['lamp', 27, 29]]
+    things: [['altar', 5, 29, { id: 'hallow' }], ['npc', 9, 29, { npc: 'sorrel' }], ['well', 14, 29], ['remember', 17, 29], ['lamp', 19, 29], ['tomb', 23, 29], ['lamp', 27, 29]]
   },
   hmhigh: {
     n: 'Hallowmere, the High Street', at: [120, -34], size: [60, 34], open: 'LR', biome: 'city', sky: 1, town: 'Hallowmere',
@@ -591,7 +591,7 @@ Object.assign(ROOMS, {
   },
   qsump: {
     n: 'The Flooded Sump', region: 'quarry', at: [380, 107], size: [70, 17], open: 'LR', biome: 'quarry',
-    shape: [['E', 6, 13, 24, 2], ['W', 6, 9, 24, 6], ['S', 34, 12, 5, 1], ['P', 35, 10, 3], ['P', 35, 8, 3], ['P', 35, 6, 3], ['P', 35, 4, 3], ['P', 35, 2, 3], ['E', 35, 0, 3, 2], ['P', 35, 0, 3], ['B', 66, 9, 2, 4, 'chapelWall']],
+    shape: [['E', 6, 13, 24, 2], ['W', 6, 9, 24, 6], ['S', 34, 12, 5, 1], ['P', 35, 10, 3], ['P', 35, 8, 3], ['P', 35, 6, 3], ['P', 35, 4, 3], ['P', 35, 2, 3], ['E', 35, 0, 3, 2], ['P', 35, 0, 3], ['B', 66, 9, 2, 4, 'chapelWall'], ['E', 54, 13, 4, 4], ['P', 54, 14, 4], ['D', 54, 15, 4, 1, 'act2root'], ['P', 54, 16, 4], ['C', 54, 13, 4, 1, 'rootglass']], // black glass over the Root Shaft, down to the Rootdeep,
     things: [['chest', 18, 14, { give: ['trinket', 'pail'], id: 'tpail' }], ['eel', 15, 11], ['pickwight', 50, 12], ['crawler', 60, 12], ['lamp', 41, 12], ['lamp', 63, 12], ['urn', 45, 12], ['lamp', 3, 12]]
   },
   qchapel: {
@@ -932,12 +932,12 @@ Object.assign(ROOMS, {
   },
   bwreck: {
     n: 'The Wreck Shallows', region: 'bay', at: [-680, 51], size: [90, 24], biome: 'bay',
-    shape: [['E', 88, 9, 2, 4], ['B', 0, 9, 2, 4, 'brine'], ['S', 2, 13, 30, 7], ['S', 60, 13, 28, 7], ['W', 32, 13, 28, 7, 'deep']],
+    shape: [['E', 88, 9, 2, 4], ['B', 0, 9, 2, 4, 'brine'], ['S', 2, 13, 30, 7], ['S', 60, 13, 28, 7], ['W', 32, 13, 28, 7, 'deep'], ['E', 36, 20, 6, 4], ['W', 36, 20, 6, 4, 'deep'], ['D', 36, 22, 6, 1, 'act2steeples']], // a hole in the bottom of the shallows, down to the Drowned Steeples,
     things: [['chest', 45, 19, { give: ['relic', 'lampwick'], id: 'rwick' }], ['eel', 45, 16], ['dockhand', 70, 12], ['dockhand', 15, 12], ['lamp', 6, 12], ['lamp', 82, 12]]
   },
   bcave: {
     n: 'The Sea Cave', region: 'bay', at: [-710, 51], size: [30, 17], open: 'R', biome: 'bay', secret: 1,
-    shape: [['S', 4, 11, 6, 2]],
+    shape: [['S', 4, 11, 6, 2], ['E', 0, 9, 2, 4], ['D', 0, 9, 1, 4, 'act2reef']], // the back of the cave opens onto the Glasscoral Reef
     things: [['chest', 6, 10, { give: ['relic', 'saltcharm'], id: 'rsalt' }], ['plaque', 18, 12, { npc: 'cavenote' }], ['lamp', 14, 12]]
   }
 });
@@ -1015,7 +1015,7 @@ Object.assign(ROOMS, {
   wmarket: {
     n: "The Lantern Market", region: 'ward', act: 2, at: [1900, -147], size: [70, 17], open: 'LR', biome: 'citadel',
     shape: [],
-    things: [["entry", 14, 12, {"to": "ihtallow", "at": [6, 12], "sign": "cup", "n": "The Snuffed Wick"}], ["npc", 40, 12, {"npc": "crier"}], ["decor", 24, 12, {"d": "counter"}], ["decor", 30, 12, {"d": "barrel"}], ["decor", 50, 12, {"d": "table"}], ["decor", 56, 12, {"d": "barrel"}], ["lamp", 6, 12], ["lamp", 20, 12], ["lamp", 34, 12], ["lamp", 46, 12], ["lamp", 62, 12]]
+    things: [["entry", 14, 12, {"to": "ihtallow", "at": [6, 12], "sign": "cup", "n": "The Snuffed Wick"}], ["npc", 40, 12, {"npc": "crier"}], ["remember", 10, 12], ["decor", 24, 12, {"d": "counter"}], ["decor", 30, 12, {"d": "barrel"}], ["decor", 50, 12, {"d": "table"}], ["decor", 56, 12, {"d": "barrel"}], ["lamp", 6, 12], ["lamp", 20, 12], ["lamp", 34, 12], ["lamp", 46, 12], ["lamp", 62, 12]]
   },
   wrow: {
     n: "Wickstreet", region: 'ward', act: 2, at: [1970, -147], size: [60, 17], open: 'LR', biome: 'citadel',
@@ -1330,6 +1330,309 @@ Object.assign(ROOMS, {
     shape: [],
     things: [['entry', 4, 12, { to: 'dwharf', at: [31, 12], out: 1 }], ['npc', 14, 12, { npc: 'moll' }], ['decor', 19, 12, { d: 'barrel' }], ['decor', 22, 12, { d: 'barrel' }], ['decor', 25, 12, { d: 'shelf' }], ['lamp', 9, 12]]
   },
+});
+// ---------- phase 4: the Lantern Hollows (162 to 171), the Rootdeep (172 to 182), the Drowned Steeples (272 to 281), the Glasscoral Reef (282 to 291), Fort Brinewall (292 to 301) and the Shellwrack Isles (302 to 310) ----------
+Object.assign(ROOMS, {
+  hwentry: {
+    n: "The Wick Stair", region: 'hollows', act: 2, at: [1770, 28], size: [40, 17], open: 'LR', biome: 'crypt',
+    shape: [["E", 14, 0, 4, 2], ["P", 14, 1, 4], ["P", 14, 3, 4], ["P", 14, 5, 4], ["P", 14, 7, 4], ["P", 14, 9, 4], ["P", 14, 11, 4], ["S", 26, 11, 6, 2]],
+    things: [["altar", 28, 10, {"id": "hollows"}], ["plaque", 6, 12, {"npc": "hollowsnote"}], ["candle", 22, 12], ["lamp", 4, 12], ["lamp", 36, 12]]
+  },
+  hwwest: {
+    n: "The Taper Hall", region: 'hollows', act: 2, at: [1710, 28], size: [60, 17], open: 'R', biome: 'crypt',
+    shape: [["B", 0, 9, 2, 4, "hollowswall"], ["S", 30, 10, 5, 1]],
+    things: [["wickling", 20, 12], ["wickling", 44, 12], ["moth", 36, 6], ["cache", 32, 9, {"n": 40, "id": "tapercache"}], ["urn", 8, 12], ["lamp", 14, 12], ["lamp", 50, 12]]
+  },
+  hwsecret: {
+    n: "The Wax Cellar", region: 'hollows', act: 2, at: [1670, 28], size: [40, 17], open: 'R', biome: 'crypt', secret: 1,
+    shape: [],
+    things: [["chest", 14, 12, {"give": ["key", "hollowsMap"], "id": "hollowsmap"}], ["chest", 24, 12, {"give": ["relic", "wickstub"], "id": "rwickstub"}], ["candle", 30, 12], ["candle", 33, 12], ["lamp", 6, 12]]
+  },
+  hwmarket: {
+    n: "Candle Row", region: 'hollows', act: 2, at: [1810, 28], size: [60, 17], open: 'LR', biome: 'crypt',
+    shape: [["E", 40, 13, 4, 4], ["P", 40, 14, 4], ["P", 40, 16, 4]],
+    things: [["npc", 20, 12, {"npc": "joss"}], ["decor", 12, 12, {"d": "table"}], ["decor", 28, 12, {"d": "shelf"}], ["candle", 14, 12], ["candle", 26, 12], ["wickling", 52, 12], ["lamp", 6, 12], ["lamp", 34, 12], ["lamp", 56, 12]]
+  },
+  hwbridge: {
+    n: "The Lantern Drop", region: 'hollows', act: 2, at: [1870, 28], size: [70, 17], open: 'LR', biome: 'crypt',
+    shape: [["E", 14, 13, 20, 2], ["K", 14, 14, 20], ["E", 40, 13, 21, 2], ["K", 40, 14, 21]],
+    things: [["hook", 18, 7], ["hook", 24, 7], ["hook", 29, 7], ["hook", 44, 7], ["hook", 50, 7], ["hook", 56, 7], ["lamp", 5, 12], ["lamp", 37, 12], ["lamp", 65, 12]]
+  },
+  hwtrial: {
+    n: "The Hall of Wicks", region: 'hollows', act: 2, at: [1940, 28], size: [60, 17], open: 'L', biome: 'crypt',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["S", 48, 11, 6, 2]],
+    things: [["ambush", 30, 12, {"door": "proving", "span": 10, "free": 1, "id": "hollowstrial", "foes": [["wickling", 26, 1], ["wickling", 34], ["moth", 30]]}], ["memory", 50, 10, {"id": "wicks"}], ["chest", 40, 12, {"give": ["relic", "hollowglass"], "id": "rhollowglass"}], ["lamp", 6, 12], ["lamp", 20, 12], ["lamp", 56, 12]]
+  },
+  hwwell: {
+    n: "The Guttered Well", region: 'hollows', act: 2, at: [1750, 45], size: [60, 17], open: 'R', biome: 'crypt',
+    shape: [["S", 20, 10, 5, 1]],
+    things: [["wickling", 34, 12], ["wisp", 26, 6], ["cache", 22, 9, {"n": 50, "id": "wellcache"}], ["candle", 8, 12], ["candle", 12, 12], ["lamp", 4, 12], ["lamp", 46, 12]]
+  },
+  hwdeep: {
+    n: "The Guttered Halls", region: 'hollows', act: 2, at: [1810, 45], size: [60, 17], open: 'LR', biome: 'crypt',
+    shape: [["E", 40, 0, 4, 2], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4], ["S", 14, 10, 6, 1]],
+    things: [["wickling", 22, 12], ["moth", 30, 6], ["wickling", 52, 12], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 56, 12]]
+  },
+  hwrace: {
+    n: "The Runner's Gallery", region: 'hollows', act: 2, at: [1870, 45], size: [70, 17], open: 'LR', biome: 'crypt',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 54, 11, 3, 2]],
+    things: [["racestart", 5, 12, {"id": "hollows", "par": 12, "n": "The Runner's Gallery"}], ["racegoal", 65, 12, {"id": "hollows"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 60, 12]]
+  },
+  hwvault: {
+    n: "The Candle Vault", region: 'hollows', act: 2, at: [1940, 45], size: [40, 17], open: 'L', biome: 'crypt',
+    shape: [],
+    things: [["wickling", 22, 12], ["cache", 32, 12, {"n": 60, "id": "vaultcache2"}], ["candle", 14, 12], ["candle", 18, 12], ["candle", 26, 12], ["lamp", 6, 12], ["lamp", 36, 12]]
+  },
+  rdshaft: {
+    n: "The Root Shaft", region: 'rootdeep', act: 2, at: [420, 124], size: [30, 33], open: 'R', biome: 'grove',
+    shape: [["E", 14, 0, 4, 2], ["P", 14, 1, 4], ["P", 14, 3, 4], ["P", 14, 5, 4], ["P", 14, 7, 4], ["P", 14, 9, 4], ["P", 14, 11, 4], ["P", 14, 13, 4], ["P", 14, 15, 4], ["P", 14, 17, 4], ["P", 14, 19, 4], ["P", 14, 21, 4], ["P", 14, 23, 4], ["P", 14, 25, 4], ["P", 14, 27, 4]],
+    things: [["plaque", 22, 28, {"npc": "rootnote"}], ["lamp", 6, 28]]
+  },
+  rdgate: {
+    n: "The Root Gate", region: 'rootdeep', act: 2, at: [450, 140], size: [50, 17], open: 'LR', biome: 'grove',
+    shape: [["S", 30, 11, 6, 2]],
+    things: [["altar", 32, 10, {"id": "rootdeep"}], ["npc", 18, 12, {"npc": "burl"}], ["decor", 10, 12, {"d": "barrel"}], ["lamp", 4, 12], ["lamp", 26, 12], ["lamp", 44, 12]]
+  },
+  rdhall: {
+    n: "The Hall of Roots", region: 'rootdeep', act: 2, at: [500, 140], size: [70, 17], open: 'LR', biome: 'grove',
+    shape: [["E", 20, 13, 4, 4], ["P", 20, 14, 4], ["P", 20, 16, 4], ["S", 40, 10, 6, 1]],
+    things: [["burrower", 34, 12], ["burrower", 58, 12], ["sporeling", 48, 12], ["cache", 42, 9, {"n": 50, "id": "rootcache"}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 64, 12]]
+  },
+  rdtrial: {
+    n: "The Gnawed Hollow", region: 'rootdeep', act: 2, at: [570, 140], size: [60, 17], open: 'LR', biome: 'grove',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 58, 9, 1, 4, "proving"]],
+    things: [["ambush", 30, 12, {"door": "proving", "span": 10, "free": 1, "id": "roottrial", "foes": [["burrower", 26, 1], ["burrower", 36], ["snapper", 30]]}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 54, 12]]
+  },
+  rdeast: {
+    n: "The Taproot Stair", region: 'rootdeep', act: 2, at: [630, 140], size: [60, 17], open: 'L', biome: 'grove',
+    shape: [["S", 44, 11, 8, 2]],
+    things: [["burrower", 26, 12], ["memory", 46, 10, {"id": "roots"}], ["chest", 50, 10, {"give": ["relic", "taproot"], "id": "rtaproot"}], ["lamp", 6, 12], ["lamp", 36, 12]]
+  },
+  rdwest: {
+    n: "The Old Bone", region: 'rootdeep', act: 2, at: [400, 157], size: [80, 17], open: 'LR', biome: 'grove',
+    shape: [["B", 0, 9, 2, 4, "rootwall"], ["S", 30, 10, 8, 1]],
+    things: [["burrower", 22, 12], ["burrower", 60, 12], ["crawler", 44, 12], ["cache", 33, 9, {"n": 50, "id": "oldbonecache"}], ["lamp", 8, 12], ["lamp", 40, 12], ["lamp", 74, 12]]
+  },
+  rdsecret: {
+    n: "The Rootwarden's Store", region: 'rootdeep', act: 2, at: [360, 157], size: [40, 17], open: 'R', biome: 'grove', secret: 1,
+    shape: [],
+    things: [["chest", 14, 12, {"give": ["key", "rootdeepMap"], "id": "rootdeepmap"}], ["chest", 24, 12, {"give": ["relic", "rootring"], "id": "rrootring"}], ["decor", 32, 12, {"d": "barrel"}], ["lamp", 6, 12]]
+  },
+  rdlow: {
+    n: "The Grub Tunnels", region: 'rootdeep', act: 2, at: [480, 157], size: [80, 17], open: 'LR', biome: 'grove',
+    shape: [["E", 40, 0, 4, 2], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4], ["E", 20, 13, 4, 4], ["P", 20, 14, 4], ["P", 20, 16, 4], ["S", 56, 10, 6, 1]],
+    things: [["burrower", 30, 12], ["burrower", 66, 12], ["sporeling", 52, 12], ["lamp", 10, 12], ["lamp", 34, 12], ["lamp", 74, 12]]
+  },
+  rdrace: {
+    n: "The Root Run", region: 'rootdeep', act: 2, at: [560, 157], size: [70, 17], open: 'LR', biome: 'grove',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 54, 11, 3, 2]],
+    things: [["racestart", 5, 12, {"id": "rootdeep", "par": 12, "n": "The Root Run"}], ["racegoal", 65, 12, {"id": "rootdeep"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 60, 12]]
+  },
+  rdtap: {
+    n: "The Taproot", region: 'rootdeep', act: 2, at: [630, 157], size: [50, 17], open: 'L', biome: 'grove',
+    shape: [["S", 30, 10, 6, 1]],
+    things: [["burrower", 22, 12], ["cache", 32, 9, {"n": 60, "id": "tapcache"}], ["chest", 42, 12, {"give": ["relic", "grubsilk"], "id": "rgrubsilk"}], ["lamp", 6, 12], ["lamp", 46, 12]]
+  },
+  rdpool: {
+    n: "The Sap Pool", region: 'rootdeep', act: 2, at: [480, 174], size: [60, 24], biome: 'grove',
+    shape: [["E", 20, 0, 4, 2], ["W", 2, 0, 56, 20, "deep"]],
+    things: [["eel", 30, 14], ["eel", 44, 12], ["cache", 50, 19, {"n": 70, "id": "sapcache"}], ["lamp", 6, 19]]
+  },
+  stdive: {
+    n: "The Sunken Nave", region: 'steeples', act: 2, at: [-660, 75], size: [40, 34], open: 'R', biome: 'sea',
+    shape: [["E", 16, 0, 6, 2], ["W", 2, 0, 36, 30, "deep"]],
+    things: [["bellfish", 20, 14], ["bellfish", 28, 24], ["lamp", 8, 29]]
+  },
+  stnave: {
+    n: "The Bell Aisle", region: 'steeples', act: 2, at: [-620, 92], size: [70, 17], open: 'LR', biome: 'sea',
+    shape: [["W", 2, 9, 66, 4]],
+    things: [["bellfish", 24, 10], ["bellfish", 48, 10], ["dockhand", 60, 12], ["lamp", 6, 12], ["lamp", 36, 12], ["lamp", 64, 12]]
+  },
+  stloft: {
+    n: "The Dry Loft", region: 'steeples', act: 2, at: [-550, 92], size: [50, 17], open: 'LR', biome: 'sea',
+    shape: [["S", 6, 11, 6, 2]],
+    things: [["altar", 8, 10, {"id": "steeples"}], ["npc", 30, 12, {"npc": "maren"}], ["plaque", 20, 12, {"npc": "steeplenote"}], ["decor", 40, 12, {"d": "shelf"}], ["lamp", 4, 12], ["lamp", 26, 12], ["lamp", 44, 12]]
+  },
+  sttrial: {
+    n: "The Drowned Choir", region: 'steeples', act: 2, at: [-500, 92], size: [60, 17], open: 'LR', biome: 'sea',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 58, 9, 1, 4, "proving"]],
+    things: [["ambush", 30, 12, {"door": "proving", "span": 10, "free": 1, "id": "steepletrial", "foes": [["bellfish", 26, 1], ["bellfish", 34], ["dockhand", 30]]}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 54, 12]]
+  },
+  steast: {
+    n: "The Bellwater Walk", region: 'steeples', act: 2, at: [-440, 92], size: [70, 17], open: 'L', biome: 'sea',
+    shape: [["E", 50, 13, 4, 4], ["P", 50, 14, 4], ["P", 50, 16, 4], ["S", 24, 10, 6, 1]],
+    things: [["bellfish", 30, 8], ["dockhand", 40, 12], ["cache", 26, 9, {"n": 50, "id": "bellcache"}], ["lamp", 6, 12], ["lamp", 36, 12], ["lamp", 64, 12]]
+  },
+  stlow: {
+    n: "The Undercroft Pools", region: 'steeples', act: 2, at: [-450, 109], size: [80, 17], open: 'LR', biome: 'sea',
+    shape: [["E", 60, 0, 4, 2], ["P", 60, 1, 4], ["P", 60, 3, 4], ["P", 60, 5, 4], ["P", 60, 7, 4], ["P", 60, 9, 4], ["P", 60, 11, 4], ["E", 30, 13, 4, 4], ["P", 30, 14, 4], ["P", 30, 16, 4], ["E", 40, 13, 14, 2], ["W", 40, 11, 14, 4]],
+    things: [["bellfish", 46, 12], ["dockhand", 20, 12], ["dockhand", 70, 12], ["lamp", 8, 12], ["lamp", 36, 12], ["lamp", 74, 12]]
+  },
+  strace: {
+    n: "The Steeple Run", region: 'steeples', act: 2, at: [-530, 109], size: [80, 17], open: 'R', biome: 'sea',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 64, 11, 3, 2], ["B", 0, 9, 2, 4, "steeplewall"]],
+    things: [["racestart", 5, 12, {"id": "steeples", "par": 14, "n": "The Steeple Run"}], ["racegoal", 75, 12, {"id": "steeples"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 70, 12]]
+  },
+  stsecret: {
+    n: "The Bellmaker's Cupboard", region: 'steeples', act: 2, at: [-570, 109], size: [40, 17], open: 'R', biome: 'sea', secret: 1,
+    shape: [],
+    things: [["chest", 20, 12, {"give": ["relic", "drownedbell"], "id": "rdrownedbell"}], ["candle", 28, 12], ["decor", 12, 12, {"d": "anvil"}], ["lamp", 6, 12]]
+  },
+  stbell: {
+    n: "The Bell Pit", region: 'steeples', act: 2, at: [-370, 109], size: [30, 17], open: 'L', biome: 'sea',
+    shape: [],
+    things: [["chest", 20, 12, {"give": ["relic", "weathervane"], "id": "rweathervane"}], ["lamp", 8, 12]]
+  },
+  stcrypt: {
+    n: "The Flooded Crypt", region: 'steeples', act: 2, at: [-450, 126], size: [60, 24], biome: 'sea',
+    shape: [["E", 30, 0, 4, 2], ["W", 2, 0, 56, 20, "deep"], ["S", 40, 16, 10, 1]],
+    things: [["bellfish", 22, 14], ["memory", 44, 15, {"id": "steeples"}], ["chest", 12, 19, {"give": ["relic", "tidemark"], "id": "rtidemark"}], ["lamp", 50, 19]]
+  },
+  rfmouth: {
+    n: "The Reef Mouth", region: 'reef', act: 2, at: [-770, 51], size: [60, 17], open: 'LR', biome: 'bay',
+    shape: [["S", 6, 11, 6, 2]],
+    things: [["altar", 8, 10, {"id": "reef"}], ["npc", 30, 12, {"npc": "corra"}], ["plaque", 44, 12, {"npc": "reefnote"}], ["decor", 22, 12, {"d": "table"}], ["lamp", 4, 12], ["lamp", 36, 12], ["lamp", 54, 12]]
+  },
+  rfgarden: {
+    n: "The Glass Gardens", region: 'reef', act: 2, at: [-840, 51], size: [70, 17], open: 'LR', biome: 'bay',
+    shape: [["E", 30, 13, 4, 4], ["P", 30, 14, 4], ["P", 30, 16, 4], ["W", 44, 9, 20, 4]],
+    things: [["glassjelly", 20, 8], ["glassjelly", 52, 8], ["crab", 58, 12], ["lamp", 6, 12], ["lamp", 40, 12], ["lamp", 64, 12]]
+  },
+  rftrial: {
+    n: "The Shimmering Hall", region: 'reef', act: 2, at: [-900, 51], size: [60, 17], open: 'LR', biome: 'bay',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 58, 9, 1, 4, "proving"]],
+    things: [["ambush", 30, 12, {"door": "proving", "span": 10, "free": 1, "id": "reeftrial", "foes": [["glassjelly", 26, 1], ["glassjelly", 34], ["crab", 30]]}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 54, 12]]
+  },
+  rfwest: {
+    n: "The Coral Steps", region: 'reef', act: 2, at: [-960, 51], size: [60, 17], open: 'LR', biome: 'bay',
+    shape: [["S", 20, 10, 6, 1], ["S", 28, 8, 6, 1]],
+    things: [["glassjelly", 44, 6], ["crab", 48, 12], ["cache", 30, 7, {"n": 50, "id": "coralcache"}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 54, 12]]
+  },
+  rfclimb: {
+    n: "The Coral Chimney", region: 'reef', act: 2, at: [-1000, 30], size: [40, 38], open: 'R', biome: 'bay',
+    shape: [["E", 18, 0, 4, 2], ["P", 18, 1, 4], ["P", 18, 3, 4], ["P", 18, 5, 4], ["P", 18, 7, 4], ["P", 18, 9, 4], ["P", 18, 11, 4], ["P", 18, 13, 4], ["P", 18, 15, 4], ["P", 18, 17, 4], ["P", 18, 19, 4], ["P", 18, 21, 4], ["P", 18, 23, 4], ["P", 18, 25, 4], ["P", 18, 27, 4], ["P", 18, 29, 4], ["P", 18, 31, 4], ["P", 18, 33, 4], ["B", 0, 30, 2, 4, "reefwall"]],
+    things: [["glassjelly", 10, 20], ["plaque", 30, 33, {"npc": "reefnote"}], ["lamp", 8, 33]]
+  },
+  rfsecret: {
+    n: "The Glassblower's Kiln", region: 'reef', act: 2, at: [-1040, 51], size: [40, 17], open: 'R', biome: 'bay', secret: 1,
+    shape: [],
+    things: [["chest", 20, 12, {"give": ["relic", "glasspearl"], "id": "rglasspearl"}], ["decor", 12, 12, {"d": "forge"}], ["lamp", 6, 12], ["lamp", 30, 12]]
+  },
+  rfdeep: {
+    n: "The Drowned Garden", region: 'reef', act: 2, at: [-840, 68], size: [70, 17], open: 'LR', biome: 'bay',
+    shape: [["E", 30, 0, 4, 2], ["P", 30, 1, 4], ["P", 30, 3, 4], ["P", 30, 5, 4], ["P", 30, 7, 4], ["P", 30, 9, 4], ["P", 30, 11, 4], ["W", 2, 2, 66, 11, "deep"]],
+    things: [["glassjelly", 20, 8], ["glassjelly", 50, 8], ["eel", 36, 10], ["lamp", 6, 12], ["lamp", 64, 12]]
+  },
+  rfrace: {
+    n: "The Current Run", region: 'reef', act: 2, at: [-910, 68], size: [70, 17], open: 'LR', biome: 'bay',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 54, 11, 3, 2]],
+    things: [["racestart", 5, 12, {"id": "reef", "par": 12, "n": "The Current Run"}], ["racegoal", 65, 12, {"id": "reef"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 60, 12]]
+  },
+  rfshelf: {
+    n: "The Pearl Shelf", region: 'reef', act: 2, at: [-980, 68], size: [70, 17], open: 'R', biome: 'bay',
+    shape: [["S", 10, 11, 8, 2]],
+    things: [["memory", 13, 10, {"id": "reef"}], ["chest", 30, 12, {"give": ["relic", "coralknife"], "id": "rcoralknife"}], ["crab", 46, 12], ["lamp", 6, 12], ["lamp", 40, 12], ["lamp", 64, 12]]
+  },
+  rfvault: {
+    n: "The Light Vault", region: 'reef', act: 2, at: [-770, 68], size: [50, 17], open: 'L', biome: 'bay',
+    shape: [],
+    things: [["glassjelly", 26, 8], ["chest", 40, 12, {"give": ["relic", "brightscale"], "id": "rbrightscale"}], ["cache", 18, 12, {"n": 60, "id": "lightcache"}], ["lamp", 8, 12], ["lamp", 32, 12]]
+  },
+  bwgate: {
+    n: "The Landward Gate", region: 'brine', act: 2, at: [-1010, 13], size: [60, 17], open: 'LR', biome: 'docks',
+    shape: [["E", 28, 13, 4, 4], ["P", 28, 14, 4], ["P", 28, 16, 4], ["S", 6, 11, 6, 2]],
+    things: [["altar", 8, 10, {"id": "brine"}], ["plaque", 20, 12, {"npc": "fortnote"}], ["brineguard", 44, 12], ["lamp", 4, 12], ["lamp", 40, 12], ["lamp", 54, 12]]
+  },
+  bwyard: {
+    n: "The Parade Ground", region: 'brine', act: 2, at: [-950, 13], size: [70, 17], open: 'LR', biome: 'docks',
+    shape: [["E", 64, 0, 4, 2], ["P", 64, 1, 4], ["P", 64, 3, 4], ["P", 64, 5, 4], ["P", 64, 7, 4], ["P", 64, 9, 4], ["P", 64, 11, 4], ["S", 20, 10, 6, 1]],
+    things: [["brineguard", 30, 12], ["brineguard", 56, 12], ["dockhand", 14, 12], ["cache", 22, 9, {"n": 50, "id": "paradecache"}], ["lamp", 6, 12], ["lamp", 34, 12], ["lamp", 64, 12]]
+  },
+  bwtrial: {
+    n: "The Breach", region: 'brine', act: 2, at: [-880, 13], size: [60, 17], open: 'LR', biome: 'docks',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 58, 9, 1, 4, "proving"]],
+    things: [["ambush", 30, 12, {"door": "proving", "span": 10, "free": 1, "id": "fortrial", "foes": [["brineguard", 26, 1], ["brineguard", 34], ["dockhand", 30]]}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 54, 12]]
+  },
+  bwkeep: {
+    n: "The Captain's Hall", region: 'brine', act: 2, at: [-820, 13], size: [60, 17], open: 'LR', biome: 'docks',
+    shape: [],
+    things: [["npc", 30, 12, {"npc": "hask"}], ["decor", 20, 12, {"d": "table"}], ["decor", 40, 12, {"d": "maps"}], ["decor", 46, 12, {"d": "barrel"}], ["lamp", 6, 12], ["lamp", 26, 12], ["lamp", 54, 12]]
+  },
+  bwcell: {
+    n: "The Brig", region: 'brine', act: 2, at: [-760, 13], size: [50, 17], open: 'L', biome: 'docks',
+    shape: [],
+    things: [["brineguard", 24, 12], ["chest", 40, 12, {"give": ["relic", "brinemedal"], "id": "rbrinemedal"}], ["lamp", 6, 12], ["lamp", 32, 12]]
+  },
+  bwwest: {
+    n: "The Sea Gate", region: 'brine', act: 2, at: [-1080, 13], size: [70, 17], open: 'LR', biome: 'docks',
+    shape: [["S", 30, 10, 6, 1]],
+    things: [["brineguard", 24, 12], ["dockhand", 50, 12], ["plaque", 62, 12, {"npc": "islenote"}], ["lamp", 6, 12], ["lamp", 40, 12], ["lamp", 66, 12]]
+  },
+  bwwall: {
+    n: "The Battlements", region: 'brine', act: 2, at: [-950, -4], size: [70, 17], open: 'R', biome: 'docks',
+    shape: [["E", 14, 13, 20, 2], ["K", 14, 14, 20], ["E", 40, 13, 21, 2], ["K", 40, 14, 21], ["E", 64, 13, 4, 4], ["P", 64, 14, 4], ["P", 64, 16, 4], ["B", 0, 9, 2, 4, "fortwall"]],
+    things: [["hook", 18, 7], ["hook", 24, 7], ["hook", 29, 7], ["hook", 44, 7], ["hook", 50, 7], ["hook", 56, 7], ["lamp", 5, 12], ["lamp", 37, 12]]
+  },
+  bwrace: {
+    n: "The Rampart Run", region: 'brine', act: 2, at: [-880, -4], size: [70, 17], open: 'LR', biome: 'docks',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 54, 11, 3, 2]],
+    things: [["racestart", 5, 12, {"id": "brine", "par": 12, "n": "The Rampart Run"}], ["racegoal", 65, 12, {"id": "brine"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 60, 12]]
+  },
+  bwtower: {
+    n: "The Signal Tower", region: 'brine', act: 2, at: [-810, -4], size: [60, 17], open: 'L', biome: 'docks',
+    shape: [["S", 40, 11, 8, 2]],
+    things: [["memory", 43, 10, {"id": "fort"}], ["chest", 30, 12, {"give": ["relic", "gunnerscord"], "id": "rgunnerscord"}], ["brineguard", 20, 12], ["lamp", 6, 12], ["lamp", 54, 12]]
+  },
+  bwsecret: {
+    n: "The Powder Room", region: 'brine', act: 2, at: [-1020, -4], size: [70, 17], open: 'R', biome: 'docks', secret: 1,
+    shape: [],
+    things: [["chest", 36, 12, {"give": ["relic", "tideglass"], "id": "rtideglass"}], ["decor", 20, 12, {"d": "barrel"}], ["decor", 24, 12, {"d": "barrel"}], ["decor", 48, 12, {"d": "barrel"}], ["cache", 58, 12, {"n": 70, "id": "powdercache"}], ["lamp", 8, 12], ["lamp", 64, 12]]
+  },
+  skshore: {
+    n: "The Wrack Shore", region: 'shellwrack', act: 2, at: [-1150, 13], size: [70, 17], open: 'LR', biome: 'bay',
+    shape: [["E", 40, 13, 4, 4], ["P", 40, 14, 4], ["P", 40, 16, 4], ["S", 50, 11, 6, 2]],
+    things: [["altar", 52, 10, {"id": "shellwrack"}], ["npc", 24, 12, {"npc": "wren"}], ["decor", 14, 12, {"d": "barrel"}], ["lamp", 6, 12], ["lamp", 32, 12], ["lamp", 64, 12]]
+  },
+  skgap: {
+    n: "The Narrows", region: 'shellwrack', act: 2, at: [-1230, 13], size: [80, 17], open: 'LR', biome: 'bay',
+    shape: [["E", 14, 13, 20, 2], ["K", 14, 14, 20], ["E", 42, 13, 22, 2], ["K", 42, 14, 22]],
+    things: [["hook", 18, 7], ["hook", 24, 7], ["hook", 29, 7], ["hook", 46, 7], ["hook", 53, 7], ["hook", 59, 7], ["hermit", 70, 12], ["lamp", 5, 12], ["lamp", 38, 12], ["lamp", 74, 12]]
+  },
+  skrock: {
+    n: "The Fire Rock", region: 'shellwrack', act: 2, at: [-1290, -4], size: [60, 34], open: 'LR', biome: 'bay',
+    shape: [["U", 28, 6, 4, 24], ["S", 34, 8, 20, 1], ["S", 6, 22, 8, 1]],
+    things: [["hermit", 16, 29], ["chest", 46, 7, {"give": ["relic", "spiralshell"], "id": "rspiralshell"}], ["memory", 52, 7, {"id": "isles"}], ["cache", 9, 21, {"n": 60, "id": "rockcache"}], ["lamp", 4, 29], ["lamp", 40, 29]]
+  },
+  skwest: {
+    n: "The Bone Reef", region: 'shellwrack', act: 2, at: [-1370, 13], size: [80, 17], open: 'LR', biome: 'bay',
+    shape: [["S", 30, 10, 8, 1]],
+    things: [["hermit", 22, 12], ["hermit", 60, 12], ["glassjelly", 44, 6], ["cache", 33, 9, {"n": 60, "id": "bonereefcache"}], ["lamp", 8, 12], ["lamp", 40, 12], ["lamp", 74, 12]]
+  },
+  sktrial: {
+    n: "The Shell Ring", region: 'shellwrack', act: 2, at: [-1450, 13], size: [80, 17], open: 'R', biome: 'bay',
+    shape: [["D", 78, 9, 1, 4, "proving"], ["S", 6, 11, 8, 2]],
+    things: [["ambush", 40, 12, {"door": "proving", "span": 10, "free": 1, "id": "isletrial", "foes": [["hermit", 36, 1], ["hermit", 46], ["glassjelly", 40]]}], ["chest", 10, 10, {"give": ["relic", "wrackcharm"], "id": "rwrackcharm"}], ["lamp", 20, 12], ["lamp", 60, 12], ["lamp", 74, 12]]
+  },
+  sklow: {
+    n: "The Tide Caves", region: 'shellwrack', act: 2, at: [-1150, 30], size: [70, 17], open: 'L', biome: 'bay',
+    shape: [["E", 40, 0, 4, 2], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4], ["W", 10, 9, 20, 4]],
+    things: [["hermit", 30, 12], ["bellfish", 18, 10], ["cache", 60, 12, {"n": 50, "id": "tidecache"}], ["lamp", 6, 12], ["lamp", 50, 12]]
+  },
+  skcave: {
+    n: "The Hermit Holes", region: 'shellwrack', act: 2, at: [-1230, 30], size: [80, 17], open: 'LR', biome: 'bay',
+    shape: [["S", 36, 10, 6, 1]],
+    things: [["hermit", 20, 12], ["hermit", 60, 12], ["crab", 44, 12], ["lamp", 8, 12], ["lamp", 40, 12], ["lamp", 74, 12]]
+  },
+  skrace: {
+    n: "The Wrecker's Run", region: 'shellwrack', act: 2, at: [-1310, 30], size: [80, 17], open: 'R', biome: 'bay',
+    shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 64, 11, 3, 2], ["B", 0, 9, 2, 4, "wrackwall"]],
+    things: [["racestart", 5, 12, {"id": "shellwrack", "par": 14, "n": "The Wrecker's Run"}], ["racegoal", 75, 12, {"id": "shellwrack"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 70, 12]]
+  },
+  sksecret: {
+    n: "Old Wren's Hoard", region: 'shellwrack', act: 2, at: [-1350, 30], size: [40, 17], open: 'R', biome: 'bay', secret: 1,
+    shape: [],
+    things: [["cache", 14, 12, {"n": 120, "id": "hoardcache"}], ["decor", 22, 12, {"d": "barrel"}], ["decor", 28, 12, {"d": "shelf"}], ["lamp", 6, 12], ["lamp", 34, 12]]
+  }
 });
 export const REGIONS = { yard: 'The Forgotten Graveyard', forest: 'Hollowroot Forest', sea: 'The Sunken Kingdom', ash: 'The Ashen Depths', frost: 'The Frozen Reliquary', soul: 'The Soul Cathedral' };
 export const HINTS = { move: ['{left} {right} to walk'], jump: ['{jump} to jump. Hold it to go higher'], attack: ['{attack} to strike. Hold it for a heavy blow', '{dodge} to tumble through danger'], drop: ['Hold {down} and press {jump} to drop through boards'], leap: ['Press {jump} again in midair'], dash: ['Press {dodge} in midair to dash through the veil'], swim: ['Press {jump} in water to swim up'], cling: ['Press toward a wall in midair to hold on', '{jump} to push away from it and climb'], slam: ['In midair, hold {down} and press {special} to break the glass below'], breath: ['Hold {up} and press {special} to breathe on the ice'], shift: ['Press {shift} to step into the other world', 'Gold is solid here, violet is solid there'] };

@@ -62,4 +62,12 @@ export function animate(S, q, P, t) {
   return Math.sign(S.face || f) * Math.max(.3, Math.abs(S.face));
 }
 export const hookOf = P => { if (P.hook) return P.hook.p; let best = null, bd = 90; for (const p of G.props) if (p.k === 'hook') { const d = Math.hypot(p.x - P.x, p.hy - (P.y - 12)); if (d < bd) { bd = d; best = p; } } return best; };
+export function drawEmote(c, x, y, k, t) { // a small speech bubble over a skeleton's head
+  if (!k) return; const bx = Math.round(x) - 8, by = Math.round(y) - 46 + Math.round(Math.sin(t * 4) * 1.5); c.fillStyle = '#120f1a'; c.fillRect(bx - 1, by - 1, 18, 15); c.fillStyle = '#efe4c6'; c.fillRect(bx, by, 16, 13); c.fillRect(bx + 6, by + 13, 4, 2); c.fillStyle = '#120f1a'; c.fillRect(bx + 7, by + 15, 2, 1);
+  const px = (a, b, w = 1, h = 1, col = '#2a2016') => { c.fillStyle = col; c.fillRect(bx + a, by + b, w, h); };
+  if (k === 1) { const w = Math.round(Math.sin(t * 10) * 1.5); px(5 + w, 3, 2, 7, '#c9a36a'); px(7 + w, 2, 2, 7, '#c9a36a'); px(9 + w, 3, 2, 6, '#c9a36a'); px(4 + w, 7, 2, 3, '#c9a36a'); px(5 + w, 9, 6, 2, '#c9a36a'); }
+  else if (k === 2) { px(7, 2, 2, 6, '#ff8b74'); px(7, 9, 2, 2, '#ff8b74'); px(3, 4, 2, 2, '#f0c457'); px(11, 4, 2, 2, '#f0c457'); px(4, 9, 1, 1, '#f0c457'); px(11, 9, 1, 1, '#f0c457'); }
+  else if (k === 3) { const z = Math.floor(t * 2) % 3; for (let i = 0; i <= z; i++) { const ox = 3 + i * 4, oy = 8 - i * 3; px(ox, oy, 4, 1, '#5fa8c8'); px(ox + 2, oy + 1, 1, 1, '#5fa8c8'); px(ox + 1, oy + 2, 1, 1, '#5fa8c8'); px(ox, oy + 3, 4, 1, '#5fa8c8'); } }
+  else if (k === 4) { const j = Math.floor(t * 8) & 1; px(3, 3, 3, 2); px(10, 3, 3, 2); px(4, 7 + j, 8, 1); px(3, 6 + j, 1, 1); px(12, 6 + j, 1, 1); px(5, 8 + j, 6, 2, '#ff8b74'); }
+}
 export function drawHero(c, x, y, P, L, t, alpha = 1) { if (P.hooked) { const h = hookOf(P); if (h) { c.globalAlpha = alpha; c.strokeStyle = '#2a2016'; c.lineWidth = 2; c.beginPath(); c.moveTo(h.x, h.hy + 4); c.lineTo(x, y - 17); c.stroke(); c.strokeStyle = '#c9a36a'; c.lineWidth = 1; c.beginPath(); c.moveTo(h.x, h.hy + 4); c.lineTo(x, y - 17); c.stroke(); c.globalAlpha = 1; } } const q = heroPose(P, t); if (P.eye && !q.eye) q.eye = P.eye; const S = P._anim || (P._anim = { t: -1, q: {} }); const face = animate(S, q, P, t); return drawBones(c, x, y, face, L, q, alpha); }

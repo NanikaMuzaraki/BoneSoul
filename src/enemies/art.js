@@ -278,6 +278,48 @@ const DRAW = {
     const hx2 = sx + 6 + Math.sin(sh) * -4 + 7, hy2 = sy + 8 - Math.max(0, sh) * 7; blitRot(c, memo('gkshovel', () => { const p = new Paint(66, 19); p.cap(4, 9, 46, 9, 1.7, RAMP.wood); p.cap(3, 5, 3, 13, 1.6, RAMP.wood); p.poly([[44, 3], [54, 2], [63, 9.5], [54, 17], [44, 16]], (X, Y) => Y < 6 ? RAMP.iron[4] : Y < 11 ? RAMP.iron[3] : RAMP.iron[2]); p.line(46, 9, 58, 9, RAMP.iron[1]); return p.outline().done(20, 9.5); }), hx2, hy2, hold); limb(c, sx + 4, sy + 4, hx2, hy2, 2.5, RAMP.old); c.fillStyle = INK; c.fillRect(hx2 - 4, hy2 - 4, 8, 8); c.fillStyle = RAMP.old[3]; c.fillRect(hx2 - 3, hy2 - 3, 6, 6);
   }
 };
+// ---------- phase 4: the Lantern Hollows, the Rootdeep and the far coast. New creatures, each moving like an older one (see FOES like) ----------
+Object.assign(DRAW, {
+  wickling(c, f, t, x, y) { // a stub of candle on little legs. It runs at you and burns down all at once
+    const lit = f.st === 'lit', w = t * (f.st === 'chase' ? 24 : 9), g = lit ? (1 - f.t / .66) : 0; for (const s of [-1, 1]) limb(c, s * 2, -4, s * 2.4 + Math.sin(w) * s * 2.4, -1, 1, RAMP.old);
+    blit(c, memo('wickling', () => { const q = new Paint(12, 14); q.rect(2, 3, 8, 10, RAMP.bone[2]); q.rect(3, 3, 2, 10, RAMP.bone[3]); q.rect(8, 4, 2, 9, RAMP.bone[1]); q.rect(1, 2, 10, 2, RAMP.bone[3]); q.px(2, 5, RAMP.bone[3]); q.rect(9, 4, 2, 3, RAMP.bone[3]); q.rect(5, 0, 2, 3, INK); return q.outline().done(6, 13); }), 0, -3);
+    eye(c, 1, -10, lit ? '#fff0a8' : '#ff9f5a', 2); eye(c, 5, -10, lit ? '#fff0a8' : '#ff9f5a', 2);
+    const fl = 1 + g * 1.8 + Math.sin(t * 19) * .15; c.fillStyle = '#ff9f5a'; c.fillRect(-2, Math.round(-19 - 4 * fl), 4, Math.round(5 * fl)); c.fillStyle = '#ffe0a8'; c.fillRect(-1, Math.round(-18 - 3 * fl), 2, Math.round(3 * fl)); shine(x, y - 20, '#ffb45e', 16 + g * 20, .6 + g * .4);
+    if (lit && Math.floor(t * 14) % 2) { c.globalAlpha = .35; c.fillStyle = '#ff7a4a'; c.beginPath(); c.arc(0, -10, 9, 0, TAU); c.fill(); c.globalAlpha = 1; }
+  },
+  burrower(c, f, t, x, y) { // a pale grub with roots growing out of its back. It rears up, then ploughs along the floor
+    const run = f.st === 'rush', up = f.st === 'raise' ? 1 : 0, low = f.st === 'tired' ? 2 : 0, w = t * (run ? 26 : 6);
+    for (let i = 0; i < 5; i++) { const X = 8 - i * 4, Y = -5 + Math.sin(w - i * .9) * (run ? 1.5 : .8) + low - (i === 0 ? up * 5 : i === 1 ? up * 2 : 0); c.fillStyle = INK; c.fillRect(Math.round(X) - 4, Math.round(Y) - 4, 9, 9); c.fillStyle = RAMP.flesh[i & 1 ? 2 : 3]; c.fillRect(Math.round(X) - 3, Math.round(Y) - 3, 7, 7); c.fillStyle = RAMP.flesh[1]; c.fillRect(Math.round(X) - 3, Math.round(Y) + 2, 7, 1);
+      if (i > 0 && i < 4) { c.fillStyle = RAMP.wood[2]; c.fillRect(Math.round(X), Math.round(Y) - 7 - (i & 1), 1, 4); c.fillRect(Math.round(X) - 1 + (i & 1) * 2, Math.round(Y) - 8 - (i & 1), 1, 2); } }
+    const e = up || run ? '#ff7a4a' : '#d8e07a'; eye(c, 9, -9 + low - up * 5, e, 2); c.fillStyle = INK; c.fillRect(11, -5 + low - up * 5, 2, 2); shine(x + f.face * 9, y - 8, e, 9, .35);
+  },
+  bellfish(c, f, t, x, y) { // a fish with a bell for a head, from the drowned steeples. It rings once before it darts
+    const hot = f.st === 'shiver' || f.st === 'dart', ring = f.st === 'shiver' ? Math.sin(t * 40) * 1 : 0; for (let i = 5; i >= 0; i--) { const X = -2 - i * 3, Y = -5 + Math.sin(t * (hot ? 24 : 6) - i * .7) * (i / 3); c.fillStyle = INK; c.fillRect(Math.round(X) - 1, Math.round(Y) - 3, 5, 6); c.fillStyle = RAMP.frost[i & 1 ? 1 : 2]; c.fillRect(Math.round(X), Math.round(Y) - 2, 3, 4); }
+    const tY = -5 + Math.sin(t * (hot ? 24 : 6) - 4.2) * 2; c.fillStyle = INK; c.fillRect(-23, Math.round(tY) - 5, 5, 11); c.fillStyle = RAMP.frost[3]; c.fillRect(-22, Math.round(tY) - 4, 3, 9);
+    c.save(); c.translate(ring, 0); blit(c, memo('bellfish', () => { const q = new Paint(14, 14); q.poly([[2, 12], [3, 5], [6, 1], [8, 1], [11, 5], [12, 12]], (a, b) => a < 5 ? RAMP.gold[3] : a < 9 ? RAMP.gold[2] : RAMP.gold[1]); q.rect(1, 11, 12, 2, RAMP.gold[1]); q.rect(6, 12, 2, 2, RAMP.iron[2]); return q.outline().done(7, 7); }), 4, -5); c.restore();
+    eye(c, 6, -7, hot ? '#ff7a4a' : '#9fe8ff', 2); shine(x + f.face * 4, y - 6, hot ? '#ffd08a' : '#9fe8ff', 12, .45);
+  },
+  glassjelly(c, f, t, x, y) { // a jelly of coloured glass from the reef. Light goes through it, and so does a shock
+    const hot = f.st === 'shiver', zap = f.st === 'shock', p = Math.sin(t * (hot ? 30 : 2.4)) * .08; c.globalAlpha = .8; for (let i = -2; i <= 2; i++) for (let j = 0; j < 8; j++) { c.fillStyle = ['#7fe0d0', '#c08bff', '#9fe8ff'][(i + 9 + j) % 3]; c.fillRect(Math.round(i * 2.8 + Math.sin(t * 3.4 + j * .7 + i) * 1.8), -4 + j * 2, 1, 2); } c.globalAlpha = 1;
+    blitRot(c, memo('glassjelly', () => { const q = new Paint(22, 16); q.blob(11, 9, 9, 7, ['#2f5a68', '#4f8f9a', '#7fd0c8', '#c3f4ea', '#f4fffb']); q.rect(1, 12, 20, 4, null); for (let i = 3; i < 20; i += 4) q.line(i, 4, 11, 11, '#c08bff'); q.rect(9, 5, 4, 3, '#fffbea'); return q.outline().done(11, 12); }), 0, -5, 0, 1 + p, 1 - p);
+    shine(x, y - 10, hot || zap ? '#e0f8ff' : '#7fe0d0', 16 + (hot ? 8 : 0), .55); if (zap) { c.strokeStyle = '#e0f8ff'; c.lineWidth = 1; for (let i = 0; i < 6; i++) { const a = i * 1.05 + Math.floor(t * 30); c.beginPath(); c.moveTo(0, -8); c.lineTo(Math.cos(a) * 10, -8 + Math.sin(a) * 10); c.lineTo(Math.cos(a + .4) * 22, -8 + Math.sin(a + .4) * 22); c.stroke(); } }
+  },
+  brineguard(c, f, t, x, y) { // a soldier of the fort, crusted with barnacles, behind a round shield. It leaps and cuts
+    const w = Math.abs(f.vx) > 5 && f.st === 'idle' ? Math.sin(t * 7) : 0, up = f.st === 'raise' || f.st === 'shiver' ? 1 : 0, sw = f.st === 'swing' || f.st === 'snap' ? 1 : 0, tired = f.st === 'tired', dy = tired ? 2 : 0, air = f.st === 'jump' ? -3 : 0;
+    for (const s of [-1, 1]) { limb(c, s * 2, -9 + air, s * 2.6 + w * s * 2.5, -4 + air, 2, RAMP.iron); limb(c, s * 2.6 + w * s * 2.5, -4 + air, s * 3 + w * s * 3.4, -1.5 + air, 2, RAMP.iron); }
+    blit(c, memo('brinebody', () => { const p = new Paint(20, 20); p.blob(10, 10, 7, 7.5, RAMP.iron); p.cap(5, 15, 15, 15, 2, RAMP.iron); for (const [a, b] of [[6, 7], [13, 12], [8, 14], [14, 6]]) p.blob(a, b, 1.6, 1.4, RAMP.bone); p.blob(4.5, 6, 3, 2.8, RAMP.frost); p.blob(15.5, 6, 3, 2.8, RAMP.frost); return p.outline().done(10, 17); }), 0, -6 + dy + air);
+    const h = headSprite(13, 12, 'iron'); blit(c, h, 1, -26 + dy + air); for (const [ex, ey] of h.eyes) eye(c, 1 + ex - h.ax, -26 + dy + air + ey - h.ay, up || sw ? '#ff7a4a' : '#9fe8ff', 2);
+    const ang = sw ? .9 : up ? -2 : tired ? 1.3 : -.6; c.save(); c.translate(-5, -16 + dy + air); c.rotate(ang); c.fillStyle = INK; c.fillRect(-1, -17, 4, 18); c.fillStyle = RAMP.iron[3]; c.fillRect(0, -16, 2, 13); c.fillStyle = RAMP.wood[2]; c.fillRect(0, -3, 2, 4); c.restore();
+    blit(c, memo('brineshield', () => { const p = new Paint(12, 18); p.blob(6, 9, 5.5, 8.5, RAMP.wood); p.blob(6, 9, 2.4, 2.4, RAMP.iron); p.blob(3, 4, 1.4, 1.2, RAMP.bone); p.blob(8, 14, 1.4, 1.2, RAMP.bone); return p.outline().done(6, 9); }), 8, -12 + dy + air);
+  },
+  hermit(c, f, t, x, y) { // a skeleton living in a huge spiral shell. The shell stops anything from above
+    const run = f.st === 'rush', w = t * (run ? 30 : 8), up = f.st === 'raise' ? 3 : 0, low = f.st === 'tired' ? 3 : 0;
+    for (const [ox, k] of [[-7, 0], [-3, 2], [3, 1], [7, 3]]) limb(c, ox, -4, ox + Math.sign(ox) * 4, -1 - Math.max(0, Math.sin(w + k)) * 3, 1, RAMP.bone);
+    blit(c, memo('hermitshell', () => { const p = new Paint(28, 22); p.blob(13, 12, 11, 9, RAMP.old); p.blob(11, 10, 7, 6, RAMP.flesh); p.blob(10, 9, 4, 3.5, RAMP.old); p.blob(9, 8, 1.6, 1.6, RAMP.flesh); for (let i = 0; i < 5; i++) p.px(18 + i, 4 + i * 3, RAMP.old[4]); p.rect(2, 19, 24, 3, null); return p.outline().done(13, 19); }), -2, -3 + low - up);
+    const h = headSprite(10, 9, 'bone'); blit(c, h, 10, -8 + low - up); for (const [ex, ey] of h.eyes) eye(c, 10 + ex - h.ax, -8 + low - up + ey - h.ay, run || up ? '#ff7a4a' : '#ffc46a', 2);
+    limb(c, 9, -5 + low, 14 + up, -10 + low - up * 2, 1, RAMP.bone); shine(x + f.face * 10, y - 8, run ? '#ff7a4a' : '#ffc46a', 9, .35);
+  }
+});
 export function drawShot(c, s, x, y, t) {
   if (s.art === 'arrow') { c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(Math.atan2(s.vy, s.vx)); c.fillStyle = INK; c.fillRect(-9, -2, 17, 4); c.fillStyle = '#e6d7b0'; c.fillRect(-8, -1, 12, 1); c.fillStyle = '#a5b4c4'; c.fillRect(4, -1, 3, 2); c.fillStyle = '#bd4a41'; c.fillRect(-9, -1, 3, 2); c.restore(); shine(x, y, '#ffe0a8', 9, .4); }
   else if (s.art === 'wave') { const k = Math.min(1, (s.age || 0) * 6), d = Math.sign(s.vx); for (let i = 0; i < 6; i++) { const h = (15 - i * 2.3) * k * (.8 + Math.sin(t * 22 + i) * .2); c.fillStyle = i ? ['#3fa9a6', '#23707c', '#174352'][Math.min(2, i >> 1)] : '#83dccb'; c.fillRect(Math.round(x + d * (4 - i * 3)) - 2, Math.round(y - h), 4, Math.ceil(h)); c.fillStyle = '#d9fff0'; if (i < 3) c.fillRect(Math.round(x + d * (4 - i * 3)) - 1, Math.round(y - h), 2, 2); } shine(x, y - 7, '#83dccb', 24, .8); }

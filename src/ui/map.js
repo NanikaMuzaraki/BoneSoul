@@ -29,7 +29,7 @@ export function drawMap(c) {
   const ids = Object.keys(ROOMS).filter(id => (world || (ROOMS[id].region || 'yard') === reg) && showsAs(id)); const all = Object.keys(ROOMS).filter(id => world || (ROOMS[id].region || 'yard') === reg);
   g.font = '600 13px "Iowan Old Style", Palatino, Georgia, serif'; g.textAlign = 'left'; g.fillStyle = '#a79d8c'; const A = AREA[reg];
   g.fillText(world ? 'The whole world' : `${A.n}  ·  ${TIERS[A.tier]}${A.act > 1 ? `  ·  Act ${A.act}` : ''}`, 8, 16);
-  if (!ids.length) { g.textAlign = 'center'; g.fillStyle = '#a79d8c'; g.fillText(A.sketch && !mapOwned(reg) ? `You have no map of ${A.n} yet. ${A.src} sells one.` : 'Nothing here is on a map yet.', c.width / 2, c.height / 2); return; }
+  if (!ids.length) { g.textAlign = 'center'; g.fillStyle = '#a79d8c'; g.fillText(A.sketch && !mapOwned(reg) ? `You have no map of ${A.n} yet. ${/^Found/.test(A.src) ? A.src + '.' : A.src + ' sells one.'}` : 'Nothing here is on a map yet.', c.width / 2, c.height / 2); return; }
   const { Z, ox, oy } = mapFrame(c, (ids.length ? ids : all).map(id => ROOMS[id])); MAPV.Z = Z; const names = [], tiny = Z < 1.6;
   for (const id of ids) { const R = ROOMS[id], how = showsAs(id), X = ox + R.at[0] * Z, Y = oy + R.at[1] * Z, W = R.size[0] * Z, H = R.size[1] * Z, here = G.room && G.room.id === id, C = COL[R.biome] || COL.yard;
     if (X > c.width || Y > c.height || X + W < 0 || Y + H < 0) continue; g.globalAlpha = how === 2 ? 1 : .35;
