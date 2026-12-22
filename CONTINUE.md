@@ -45,7 +45,16 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing we worked on: enemy respawn timer and Boss Rush (2026-12-22), pushed in `b3c649b`
+## Last thing we worked on: joining a journey already under way (2026-12-22), NOT pushed yet
+
+Players joining mid-game from the Game Holder list (for example during a boss fight) sometimes never got in, or got in far from everyone, and the host had to restart. The fix is in `src/net/coop.js` and `play-offline.js`, which are changed here but **not pushed**.
+
+- **Cause 1:** the host sent the journey (`go`) only once, when someone connected. The joiner's own asking-again (`beat` in `src/net/net.js`) only starts once it knows a journey is running, so if both early messages were lost, the joiner waited forever. **Fix:** in `clock`, the host now sends `go` again every 3 seconds to anyone in the room who is not in the journey (no `u` updates for 6 seconds). Someone already playing just merges progress.
+- **Cause 2:** the joiner was placed beside a friend on the first update only (`arrive`), even when that attempt failed (`goTo` refuses while the screen is fading in or the player is down). The joiner then stayed at an altar, often outside a shut boss arena. **Fix:** it keeps trying until it works, for up to 20 seconds.
+- **Tested:** a new test where the joiner loses the first two journey messages and has its own retry switched off, and another where the first three placement tries fail. Both get into the boss fight. The same test on the old version fails both ways (stuck on the menu, and left at the first grave). Also new: joining mid-fight with a big late-game save, a third player arriving from a Game Holder style link mid-fight, a player reloading mid-fight, and the host reloading mid-fight. All co-op tests and the main single-player tests pass.
+- **Not tested:** real players on different networks. A player whose network blocks everyone still needs a TURN relay server; that is a different problem.
+
+## Before that: enemy respawn timer and Boss Rush (2026-12-22), pushed in `b3c649b`
 
 From player suggestions.
 
