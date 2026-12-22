@@ -45,6 +45,17 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
+## In progress: the Items update (started 2026-12-22, NOT PUSHED)
+
+Being built on the first computer, in stages. If this note is still here and nothing below says a stage is done, the work stopped part way: check `git status` on the first computer.
+
+1. **Relics:** about 12 rare finds across the six regions, each a small permanent bonus with no slot needed, shown in a new Relics tab. Shared in co-op like charms.
+2. **Materials and the Bone Smith:** Grave Dust from enemies, Soul Embers from chests, elites and bosses. A new character, the Bone Smith, upgrades weapons up to +3 for shards and materials. Materials and upgrades are each player's own.
+3. **More weapons:** about 5 that attack differently (very fast, very heavy, long reach, a throw), in chests and shops.
+4. **The Collector:** trinkets found while exploring, which a new character buys for shards. Each player sells their own.
+
+`NET_V` goes to 4 with this update, and old saves get the new fields when loaded.
+
 ## Last thing built: save options (2026-12-22), pushed and live
 
 - **Your journeys:** a filled slot has **Move** instead of Export: Download a file (`.bonesoul`), Send to another computer, or Copy as text. An empty slot's **Import** offers Load a file, Receive from another computer, or Paste text.
