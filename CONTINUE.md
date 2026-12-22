@@ -14,7 +14,7 @@ This file is only about Bonesoul. For all the projects together (Game Holder, Bo
 
 ## Where the game is now
 
-**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **and the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`). Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
+**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
@@ -45,9 +45,11 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## In progress: the Depth update and Phase 4 (started 2026-12-22), NOT PUSHED YET
+## Last thing we worked on: the Depth update and world expansion Phase 4 (2026-12-22), pushed in `af80fb8`
 
-**The Depth update is built and tested** (from a list of suggestions the user liked). It waits to be pushed together with Phase 4, which comes next.
+Both went out together. The live site was checked afterwards (see the end of this section).
+
+**The Depth update** (from a list of suggestions the user liked):
 
 - **Bestiary tab:** bosses and the dead, each with where it lives, what it leaves behind and, for bosses, their best Remembrance times (`t_beasts` in `src/ui/ui.js`).
 - **Progress tab:** a completion journal covering the whole journey as a percentage, area by area (rooms, chests, secrets) and your numbers (`t_done`). The numbers are new save fields `stats`, `best` and `bestHard`, checked in `repair`.
@@ -61,7 +63,34 @@ The older run-based game was removed. It is still in the git history at commit `
 - **Fixes:**
   - Altar travel only listed altars in the first six regions. Every area's altars now show, with rooms explored.
   - `tools/bundle.py`'s repeat-name check was greedy and missed repeats. It now stops at the first unindented line.
-- **Tested:** a new Depth test (10 checks), all older tests and all seven co-op tests, including friends seeing emotes.
+
+**Phase 4, the hidden underground and the far coast (Act Two):** six districts, 60 rooms, made by a script and placed in `src/data/rooms.js` after the City of Bone. Every room has `act: 2`, so none of it exists before the King falls.
+
+- **How you get in:**
+  - **The Lantern Hollows** (`hw*`, 10 rooms): black glass in the floor of the Very Small Room (`toyroom`, crack `hollowglass`, act door `act2hollows`).
+  - **The Rootdeep** (`rd*`, 11 rooms): black glass in the floor of the Flooded Sump (`qsump`, crack `rootglass`, act door `act2root`), then the Root Shaft. The shaft sits partly inside the quarry's box, so the Rootdeep has a `foot` rect for it in `areas.js`.
+  - **The Drowned Steeples** (`st*`, 10 rooms): a deep-water hole in the bottom of the Wreck Shallows (`bwreck`, act door `act2steeples`). Needs the Tide Lung.
+  - **The Glasscoral Reef** (`rf*`, 10 rooms): the back wall of the Sea Cave (`bcave`, act door `act2reef`).
+  - **Fort Brinewall** (`bw*`, 10 rooms): up the Coral Chimney from the reef. The Battlements' spike runs need the Lantern Hook.
+  - **The Shellwrack Isles** (`sk*`, 9 rooms): west through the fort's Sea Gate. The Narrows need the Lantern Hook, and the top of the Fire Rock needs the Gale Cloak.
+- **In each district:** an altar, a trial (an ambush behind `proving` doors), a secret room behind a crack wall, a memory and relic chests (16 new relics). The Hollows and Rootdeep maps (`hollowsMap`, `rootdeepMap`) are in their secret rooms. The coast uses the harbour chart bundle.
+- **Six new people** with talk and a backstory: Joss the Wickmaker, Burl the Rootwarden, Maren the Bell Diver, Corra the Glassblower, Captain Hask and Old Wren the Wrecker. Hask and Maren also react to a relic. Each district has a painted sign.
+- **Six new enemies,** each with its own art, moving like an older one through `like` in `FOES`: wickling (like the fuse), burrower and shell hermit (like the coffin crab), bellfish (like the eel), glass jelly (like the drowned lantern) and Brinewall guard (like the hollow guard, with its shield). `makeFoe`, the AI call and the bone burst all follow `like`.
+- **Shrine races,** one per district: `racestart` (a bell, with `id`, `par` and `n`) and `racegoal` props in the same room. A timer shows on screen (`#h-race`). Beating par the first time sets `race.<id>` and gives 2 Soul Embers. Best times go in the new save field `races`, checked in `repair`. Leaving the room or falling ends a race. The Progress page counts races won and lists best times.
+- **Also:**
+  - The "no map yet" messages read properly for maps found in chests.
+  - `window.BONE` (dev only) now also has `roomAt`, `FOES` and `mapOwned`.
+
+**Tested by scripts in a real browser:**
+
+- A new Phase 4 test (15 checks): the entrances, act gating, all six enemies moving and drawing, the Bestiary, a full race with the timer, maps, all six people, saves, travel and screenshots of every district.
+- A Phase 4 co-op test: two players see each other and the wicklings, a kill and a race win are shared, and the glass drop works.
+- The reachability check (`reach4`), district by district: every room and chest can be reached with the right skills, nothing traps you, the hook gates the Hall of Wicks, the Battlements' secret and the western isles. The top of the Fire Rock needs the Gale Cloak.
+- All older tests: depth, city, ossgate, things, items and moss (counts raised for the 16 relics and 60 rooms), phase1, saves, anim, shops, docks, bay, gale, hoar, slag and rooms. All seven older co-op tests pass too.
+
+**Not tested:** nobody has played Phase 4 by hand. Race pars are a guess (about 0.16 s a tile, plus 2). Enemy numbers and difficulty are unjudged.
+
+**Live check after pushing:** GitHub Pages had the new version about 40 seconds after the push. All 40 game files on the live site matched the commit byte for byte. The Phase 4, Depth, items, city and shops tests passed on that live copy (58 checks). The real page over https loaded in module mode with 316 rooms and no page errors.
 
 ## Before that: world expansion Phase 3, the City of Bone, finished and pushed (2026-12-22). The Ossein Gate went out in `32f14da`, the rest in the commit after `6b98ad0`
 
@@ -235,7 +264,8 @@ Still not tested: friends on really different networks, the other five bosses in
 1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built, and they are public.
 2. **Graveyard polish**, skipped so far because it needs answers to the questions below.
 3. Play the animation, shops and Ossein Gate updates and tune how they feel.
-4. Play the City of Bone and tune it. Then Phase 4: the Lantern Hollows, the Rootdeep, the Drowned Steeples, the Glasscoral Reef, Fort Brinewall and the Shellwrack Isles (see `EXPANSION.md`). Also tune item prices and upgrade costs after playing.
+4. Play the City of Bone and Phase 4 and tune them, including race pars. Also tune item prices and upgrade costs after playing.
+5. Then Phase 5: the Inkwell Galleries, the Summit Crown, the Undertow and the hidden bosses (see `EXPANSION.md`).
 
 Questions still open:
 
