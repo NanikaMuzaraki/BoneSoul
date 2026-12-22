@@ -67,9 +67,12 @@ All 320 mapped rooms in the 28 area maps are now built. The 34 new rooms were ma
 - **Fix:** a broken crack wall on the edge of a room turned back into rock after a reload (19 walls, Phase 2 onward). `buildRoom` in `src/world/tiles.js` now clears it.
 - **Co-op:** a hidden wall a friend rings now opens in your room too (`catchUp` in `src/net/coop.js`). `NET_V` was not raised: new enemy kinds are skipped by older pages, and everything else travels as flags.
 - `window.BONE` (dev only) now also has `MEMORIES`.
+- **Story pass:** `STORY.md` (new, full of spoilers) tells the whole story, the endings and the tone rules for new writing. People now point the way and react, once each (the block at the end of `src/data/npcs.js`): Iva points to the Inkwell hatch, Burl hints at the Root Mother once you have Truesight, Odo hints at the grave (go alone, bring every memory), and Sorrel, Linnet, Tallow, Sable, Ossian, Iva, Joss, Burl and Odo react to Act Three and to the hidden bosses.
+- **Boss check by script:** health lost a minute by a player standing still, and by a simple dodging bot. The new bosses are in the same range as the old six (about 10 to 30), with none far out. The Nameless hits hardest standing still. Provost Aurel is a little gentler than King Oswin when you stand still and a little harder when you move. Tune by playing.
 
 **Tested by scripts in a real browser, all on the final code:**
 
+- A story test (5 checks): every new hint and reaction shows at the right time, once.
 - A new Phase 5 test (22 checks): the hatch climb, Truesight and the hidden wall, Act Three, the lift, all four enemies, all four bosses (sleep, wake, several moves, the second phase, beaten, relic), the lamp door, all three new endings plus Linnet's, the grave bell gate, Remembrance, the kiosk, saves and screenshots.
 - A new Phase 5 co-op test (8 checks): the hidden wall, Act Three, the Mother's bell and a beaten Provost reach the friend. The grave bell stays quiet in co-op, and an ending is only the player's own.
 - Reachability per district: Inkwell 11/11 and Rootdeep 12/12 with Truesight (Your Page and the Mother's den stay shut without it), the Undertow 10/10. The Summit reached 9/10: the Crown Room's far door stays shut until the Provost falls, so `smcrown` is reached after the fight, which the Phase 5 test covers.
