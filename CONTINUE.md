@@ -14,7 +14,7 @@ This file is only about Bonesoul. For all the projects together (Game Holder, Bo
 
 ## Where the game is now
 
-**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). **Phase 5, the last part of the world expansion, with the story pass** (pushed in `25ef08e`), **and the enemy respawn timer with Boss Rush** (pushed after it). All 320 mapped rooms are built. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
+**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). **Phase 5, the last part of the world expansion, with the story pass** (pushed in `25ef08e`), **and the enemy respawn timer with Boss Rush** (pushed in `b3c649b`). All 320 mapped rooms are built. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
@@ -45,7 +45,7 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing we worked on: enemy respawn timer and Boss Rush (2026-12-22), pushed
+## Last thing we worked on: enemy respawn timer and Boss Rush (2026-12-22), pushed in `b3c649b`
 
 From player suggestions.
 
@@ -53,6 +53,7 @@ From player suggestions.
 - **Elites** no longer stay beaten (`spawnThings` in `src/world/props.js`). The `elite.<room>` flag now only means the Soul Ember was already given (`fellFoe` in `src/systems/combat.js`).
 - **Boss Rush:** `bossRush(hard)` and `rushOn` in `src/world/world.js`, built on Remembrance (`G.rematch.rush`). Opens at 3 beaten bosses; runs every beaten boss in `BOSSROOM` order; full health at the start and a third back between fights. Best time in `best.rush` / `best.rushN` (and `bestHard`), checked in `repair`; first full rush of each size gives embers (flag `rush.won.<n>`, `.hard`). Solo only, like Remembrance.
 - **Tested by script:** a new test (12 checks: timers, half-cleared rooms, nothing returns while you are in the room, the setting, resting, elites and their ember, Boss Rush locked and open, a three-boss rush, falling, saves, Progress, Settings), a full harder rush through all ten bosses, and every older single-player and co-op test.
+- **Live check:** the live site had it about 50 seconds after the push, all 41 game files matched the commit, and the respawn and Boss Rush, Phase 5 and items tests passed on the live copy (47 checks). The real page loaded in module mode with no errors.
 - **Not tested:** how it feels in play. The timer lengths are one number each in `respawnAfter`.
 
 ## Before that: world expansion Phase 5 (2026-12-22), pushed in `25ef08e`
