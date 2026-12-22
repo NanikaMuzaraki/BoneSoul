@@ -56,7 +56,8 @@ export function fellFoe(f) { // runs on the screen of everyone in the room, so e
 export function hurtPlayer(n, sx, o = {}) { if (!G.co) return takeHit(n, sx, o); const was = G.co.scope; G.co.scope = 'me'; try { return takeHit(n, sx, o); } finally { G.co.scope = was; } }
 function takeHit(n, sx, o) {
   const P = G.P, s = G.save.player; if (P.dead || (P.inv > 0 && !o.hazard) || (P.roll > 0 || P.dash > 0 || P.slam > 0) && !o.hazard) return false;
-  if (SET.assist) n = o.hazard ? 0 : 1; else n += G.st.frail; s.health -= n; P.mend = 0; P.charge = 0; P.atk = null;
+  if (SET.assist) n = o.hazard ? 0 : 1; else n += G.st.frail; if (o.hazard) { G.slips = (G.slips || 0) + 1; if (G.room.d.kind) n = Math.min(n, Math.max(0, s.health - 1)); } s.health -= n; // kind: a room to learn in, where a fall never takes the last heart
+  P.mend = 0; P.charge = 0; P.atk = null;
   if (s.health <= 0 && wears('breath') && !P.breath) { P.breath = true; s.health = 1; FX.ring(P.x, P.y - 8, 70, '#91cde2', .7, 6); Snd.play('altar'); G.white = .5; }
   P.inv = 1.15; P.hurt = .2; P.dash = 0; P.slam = 0; P.sit = 0; P.idle = 0; const d = Math.sign(P.x - sx) || -P.face; P.vx = d * 165; P.vy = -175; P.jumping = false; G.stop = .13; G.red = 1; quake(6); Snd.play('hurt'); FX.bones(P.x, P.y - 8, 4); FX.burst(P.x, P.y - 8, 8, ['#efe4c6', '#ffffff'], 130, .4);
   if (s.health <= 0) dieNow(); else if (o.hazard) hazardBack(); return true;

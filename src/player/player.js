@@ -9,7 +9,7 @@ import { strike, hurtPlayer, quake } from '../systems/combat.js';
 import { has, wears } from '../systems/progress.js';
 import { drawHero } from './art.js';
 // all the numbers that decide how it feels
-export const MOVE = { run: 116, accel: 1050, stop: 1400, air: 780, airStop: 420, grav: 980, cut: 2.3, fall: 1.12, maxFall: 330, jump: 332, leap: 292, coyote: .09, buffer: .11, roll: 225, rollT: .27, rollCd: .42, dash: 330, dashT: .2, slide: 42, kick: 150, swim: 175, surface: 310, slam: 480, slick: .2 };
+export const MOVE = { run: 116, accel: 1050, stop: 1400, air: 780, airStop: 420, grav: 980, hang: .6, cut: 2.3, fall: 1.12, maxFall: 330, jump: 332, leap: 292, coyote: .09, buffer: .11, roll: 225, rollT: .27, rollCd: .42, dash: 330, dashT: .2, slide: 42, kick: 150, swim: 175, surface: 310, slam: 480, slick: .2 };
 export const MENDCOST = 33, BURSTCOST = 33;
 export const newPlayer = (x, y) => ({ x, y, px: x, py: y, w: 8, h: 14, vx: 0, vy: 0, face: 1, ground: false, nudge: true, coyote: 0, buffer: 0, jumping: false, leapt: false, roll: 0, rollCd: 0, dash: 0, dashed: false, slam: 0, blow: 0, shift: 0, shiftCd: 0, wet: false, cling: 0, gripT: 0, gripD: 0, away: 0, atk: null, atkCd: 0, combo: 0, charge: 0, mend: 0, inv: 0, hurt: 0, lock: 0, drop: 0, squash: 0, walk: 0, idle: 0, sit: 0, joy: 0, look: 0, fear: 0, tilt: 0, blink: 2, breath: false, dead: 0, safe: { x, y }, air: 0 });
 export const HOOKR = 56, HOOKMIN = 44, HOOKPUMP = 9, HOOKHOP = 160; // catch reach, how hard leaning pumps the swing, and the hop when letting go
@@ -41,7 +41,8 @@ export function updPlayer(dt) {
     else if (P.coyote) { P.vy = -MOVE.jump; P.jumping = true; P.buffer = P.coyote = 0; P.ground = false; P.ride = null; P.squash = .32; P.mend = 0; Snd.play('jump'); FX.smoke(P.x, P.y, 3, '#4b4f63'); }
     else if (has('leap') && !P.leapt) { P.leapt = true; P.vy = -MOVE.leap; P.jumping = true; P.buffer = 0; P.squash = .35; Snd.play('leap'); FX.ring(P.x, P.y, 18, '#83dccb', .35, 3); FX.soul(P.x, P.y, '#83dccb', 8); }
   }
-  if (P.vy >= 0) P.jumping = false; const lift = P.jumping && !isDown('jump') ? MOVE.cut : P.vy > 0 ? MOVE.fall : 1; P.vy = Math.min(wears('drift') && free && isDown('jump') && !P.jumping ? 95 : P.wet ? Math.max(85, P.vy * .9) : P.cling ? MOVE.slide : MOVE.maxFall, P.vy + MOVE.grav * (P.wet && !P.jumping ? .33 : lift) * dt); if (P.dash > 0) P.vy = 0;
+  const hang = !P.ground && !P.wet && !P.cling && free && isDown('jump') && Math.abs(P.vy) < 42; // a held jump floats for a blink at the top, so a long jump can be steered
+  if (P.vy >= 0) P.jumping = false; const lift = P.jumping && !isDown('jump') ? MOVE.cut : P.vy > 0 ? MOVE.fall : 1; P.vy = Math.min(wears('drift') && free && isDown('jump') && !P.jumping ? 95 : P.wet ? Math.max(85, P.vy * .9) : P.cling ? MOVE.slide : MOVE.maxFall, P.vy + MOVE.grav * (P.wet && !P.jumping ? .33 : lift) * (hang ? MOVE.hang : 1) * dt); if (P.dash > 0) P.vy = 0;
   // ---- the three skills of the outer wilds ----
   if (P.wet && deepAt(P.x, P.y - 7)) { if (!has('lung')) { if (wetAt(P.x, P.y - 15) && !P.slam) { P.vy = Math.min(P.vy, -125); if (chance(.15)) FX.soul(P.x, P.y - 12, '#91cde2', 1); } } else if (on('down')) { P.vy = Math.min(P.vy + 700 * dt, 210); if (chance(.3)) FX.soul(P.x, P.y - 14, '#bdf1ff', 1); } } // without the Tide Lung, deep water floats you back up
   P.glide = has('gale') && free && isDown('jump') && !P.jumping && !P.wet && !P.ground && !P.cling && P.dash <= 0;
@@ -68,7 +69,8 @@ export function updPlayer(dt) {
   // ---- mend: stand still, spend soul ----
   if (free && P.ground && isDown('mend') && !P.atk && s.health < S.hp && s.soul >= MENDCOST && Math.abs(P.vx) < 40) { P.mend += dt; if (chance(.4)) FX.soul(P.x + rnd(-10, 10), P.y, '#83dccb', 1); if (P.mend >= (wears('sap') ? .55 : .85)) { P.mend = .001; s.soul -= MENDCOST; s.health++; Snd.play('mend'); FX.ring(P.x, P.y - 8, 26, '#d9fff0', .4, 3); FX.soul(P.x, P.y - 6, '#d9fff0', 12); } } else P.mend = 0;
   if (hit('shift') && has('shift') && !P.shiftCd) soulShift(P);
-  P.hooked = !!P.hook; P.phase = P.dash > 0; const vy = P.vy, was = P.ground; moveBody(P, dt, P.drop > 0); if (P.hook && (P.ground || P.wall || P.ceil || Math.hypot(P.x - P.hook.p.x, P.y - 12 - P.hook.p.hy) > P.hook.L + 6)) unhook(P, false); // something solid is in the way: let go if (P.slam && P.ground) crash(P);
+  P.hooked = !!P.hook; P.phase = P.dash > 0; const vy = P.vy, was = P.ground; moveBody(P, dt, P.drop > 0); if (!P.ground && P.wall && P.wall === mx && P.vy > 0 && P.vy < 260 && free && !P.hook) lip(P, mx); if (P.hook && (P.ground || P.wall || P.ceil || Math.hypot(P.x - P.hook.p.x, P.y - 12 - P.hook.p.hy) > P.hook.L + 6)) unhook(P, false); // something solid is in the way: let go
+  if (P.slam && P.ground) crash(P);
   if (P.ground && !was) { if (vy > 120) { P.squash = -clamp(vy / 900, .12, .36); Snd.play('land'); FX.smoke(P.x, P.y, vy > 280 ? 6 : 3, '#4b4f63'); } P.air = 0; } if (!P.ground) P.air += dt;
   if (P.ground && !P.ride && !P.lock && !G.fadeTo && !onSpikes(P) && Math.abs(P.x - P.safe.x) > 4 && floorAhead(P, 1, 8) && floorAhead(P, -1, 8) && !onThin(P) && !onTwin(P)) { P.safe = { x: P.x, y: P.y }; }
   if (onSpikes(P) && !P.lock && !G.fadeTo) hurtPlayer(1, P.x, { hazard: true });
@@ -98,6 +100,8 @@ function updSwing(P, dt) {
 }
 function burst(P) { const s = G.save.player; s.soul -= burstCost(); P.vy = Math.min(P.vy, -60); P.squash = .3; P.inv = Math.max(P.inv, .35); Snd.play('boom'); Snd.play('magic'); quake(6); G.stop = .05; const r = 48; FX.ring(P.x, P.y - 8, r, '#5fe3d0', .4, 7); FX.ring(P.x, P.y - 8, r * .7, '#d9fff0', .3, 4); FX.soul(P.x, P.y - 8, '#83dccb', 20); G.flashL = { x: P.x, y: P.y - 8, t: .35 }; strike({ x: P.x - r, y: P.y - 8 - r * .8, w: r * 2, h: r * 1.5 }, Math.round(16 * (1 + G.st.burst / 100)), { breaks: true, heavy: true, noSoul: true }); }
 
+// the toes caught the very edge of a ledge: help the last few pixels up
+function lip(P, dir) { const top = Math.floor((P.y - .01) / TS) * TS; if (P.y - top > 5 || boxHits(P.x + dir * 2, top, P.w, P.h, false, P.shift) || !boxHits(P.x + dir * 2, top + 1, P.w, P.h, false, P.shift)) return; P.y = top; P.x += dir * 2; P.vx = dir * MOVE.run * .7; P.vy = 0; }
 function crash(P) { // Soul Breaker lands: it hurts what is close and opens slabs of fused glass
   const big = wears('cinder'), r = big ? 58 : 40; P.slam = 0; P.squash = -.36; P.inv = Math.max(P.inv, .3); Snd.play('slam'); quake(6); G.stop = Math.max(G.stop, .05); FX.ring(P.x, P.y - 4, r, '#ff9f5a', .35, 6); FX.ring(P.x, P.y - 4, r * .6, '#ffe0a8', .25, 3); FX.burst(P.x, P.y - 2, 14, ['#ff9f5a', '#ffd9a0', '#756a62'], 150, .5); FX.smoke(P.x, P.y, 8, '#4b4f63');
   strike({ x: P.x - r, y: P.y - 34, w: r * 2, h: 38 }, Math.round((10 + G.st.dmg) * (1 + G.st.burst / 200) * (big ? 1.4 : 1)), { breaks: true, heavy: true, slam: true });

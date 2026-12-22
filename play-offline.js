@@ -208,7 +208,7 @@ const Snd = {
   last: {},
   play(k) { const c = this.ctx; if (!c || !SET.sfx) return; const now = c.currentTime; if (now - (this.last[k] || 0) < .035) return; this.last[k] = now; const r = rnd(.93, 1.07), T = (...a) => this.tone(...a), H = (...a) => this.hiss(...a);
     ({
-      jump() { T(240 * r, .12, { to: 420, v: .1 }); H(.08, { f: 1400, v: .06 }); }, land() { H(.09, { f: 320, to: 120, v: .22, type: 'lowpass' }); T(1100 * r, .03, { w: 'square', v: .03 }); }, leap() { T(520, .3, { w: 'sine', to: 1400, v: .16 }); H(.25, { f: 900, to: 4200, v: .1 }); }, swim() { H(.2, { f: 500, to: 260, v: .16, type: 'lowpass' }); T(210 * r, .14, { w: 'sine', to: 330, v: .07 }); }, splash() { H(.3, { f: 1500, to: 350, v: .22 }); T(300 * r, .12, { w: 'sine', to: 140, v: .1 }); }, toll() { [98, 196, 233, 294, 466].forEach((f, i) => T(f, 2.2 - i * .3, { w: 'sine', v: .2 - i * .025 })); H(.05, { f: 2600, v: .2 }); }, shiftOut() { T(330, .3, { w: 'sine', to: 990, v: .16 }); T(495, .4, { dl: .05, w: 'sine', to: 1480, v: .08 }); H(.2, { f: 900, to: 3600, v: .08 }); }, shiftIn() { T(990, .28, { w: 'sine', to: 330, v: .16 }); H(.2, { f: 3000, to: 700, v: .08 }); }, breath() { H(.42, { f: 700, to: 150, v: .3, type: 'lowpass' }); T(92, .42, { w: 'sine', to: 58, v: .22 }); }, shatter() { for (let i = 0; i < 5; i++) T(rnd(1500, 3400), .09, { dl: i * .022, v: .08 }); H(.16, { f: 4200, v: .2 }); }, flare() { H(.35, { f: 300, to: 1900, v: .3 }); T(110, .3, { to: 60, v: .16, w: 'sawtooth' }); }, phantom() { T(880, .22, { w: 'sine', to: 330, v: .14 }); H(.22, { f: 3600, to: 700, v: .16 }); }, mend() { [440, 554, 659].forEach((f, i) => T(f, .35, { w: 'sine', dl: i * .08, v: .16 })); }, charge() { T(180, .5, { w: 'sine', to: 640, v: .1 }); }, talk() { T(rnd(260, 420), .05, { w: 'square', v: .035 }); }, altar() { [220, 330, 440, 554, 659, 880].forEach((f, i) => T(f, 1.6, { w: 'sine', dl: i * .14, v: .12 })); H(1.4, { f: 600, to: 3000, v: .05 }); }, lever() { T(150, .1, { w: 'square', v: .16 }); T(95, .16, { w: 'square', dl: .12, v: .2 }); }, dig() { H(.3, { f: 240, to: 90, v: .35, type: 'lowpass' }); }, clink() { T(2100 * r, .12, { v: .16 }); T(3170, .08, { v: .08 }); },
+      mote() { T(440 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, (this.note || 1) - 1)] / 12), .16, { w: 'sine', v: .09 }); }, jump() { T(240 * r, .12, { to: 420, v: .1 }); H(.08, { f: 1400, v: .06 }); }, land() { H(.09, { f: 320, to: 120, v: .22, type: 'lowpass' }); T(1100 * r, .03, { w: 'square', v: .03 }); }, leap() { T(520, .3, { w: 'sine', to: 1400, v: .16 }); H(.25, { f: 900, to: 4200, v: .1 }); }, swim() { H(.2, { f: 500, to: 260, v: .16, type: 'lowpass' }); T(210 * r, .14, { w: 'sine', to: 330, v: .07 }); }, splash() { H(.3, { f: 1500, to: 350, v: .22 }); T(300 * r, .12, { w: 'sine', to: 140, v: .1 }); }, toll() { [98, 196, 233, 294, 466].forEach((f, i) => T(f, 2.2 - i * .3, { w: 'sine', v: .2 - i * .025 })); H(.05, { f: 2600, v: .2 }); }, shiftOut() { T(330, .3, { w: 'sine', to: 990, v: .16 }); T(495, .4, { dl: .05, w: 'sine', to: 1480, v: .08 }); H(.2, { f: 900, to: 3600, v: .08 }); }, shiftIn() { T(990, .28, { w: 'sine', to: 330, v: .16 }); H(.2, { f: 3000, to: 700, v: .08 }); }, breath() { H(.42, { f: 700, to: 150, v: .3, type: 'lowpass' }); T(92, .42, { w: 'sine', to: 58, v: .22 }); }, shatter() { for (let i = 0; i < 5; i++) T(rnd(1500, 3400), .09, { dl: i * .022, v: .08 }); H(.16, { f: 4200, v: .2 }); }, flare() { H(.35, { f: 300, to: 1900, v: .3 }); T(110, .3, { to: 60, v: .16, w: 'sawtooth' }); }, phantom() { T(880, .22, { w: 'sine', to: 330, v: .14 }); H(.22, { f: 3600, to: 700, v: .16 }); }, mend() { [440, 554, 659].forEach((f, i) => T(f, .35, { w: 'sine', dl: i * .08, v: .16 })); }, charge() { T(180, .5, { w: 'sine', to: 640, v: .1 }); }, talk() { T(rnd(260, 420), .05, { w: 'square', v: .035 }); }, altar() { [220, 330, 440, 554, 659, 880].forEach((f, i) => T(f, 1.6, { w: 'sine', dl: i * .14, v: .12 })); H(1.4, { f: 600, to: 3000, v: .05 }); }, lever() { T(150, .1, { w: 'square', v: .16 }); T(95, .16, { w: 'square', dl: .12, v: .2 }); }, dig() { H(.3, { f: 240, to: 90, v: .35, type: 'lowpass' }); }, clink() { T(2100 * r, .12, { v: .16 }); T(3170, .08, { v: .08 }); },
       step() { T(rnd(700, 1000), .025, { w: 'square', v: .02 }); }, swing() { H(.12, { f: 900 * r, to: 2600, v: .16, q: 1.5 }); }, heavy() { H(.22, { f: 400, to: 1800, v: .28 }); T(120, .15, { to: 60, v: .2 }); },
       hit() { T(420 * r, .05, { w: 'square', to: 180, v: .14 }); H(.05, { f: 2400, v: .2 }); }, crit() { T(880 * r, .14, { w: 'square', to: 300, v: .16 }); T(1320, .1, { v: .16, dl: .02 }); H(.1, { f: 3200, v: .25 }); }, block() { T(1500, .18, { v: .16 }); T(2230, .14, { v: .1 }); },
       toss() { H(.18, { f: 500, to: 1900, v: .2 }); T(300, .16, { to: 620, v: .16 }); }, bonk() { T(260 * r, .08, { w: 'square', to: 130, v: .22 }); T(900 * r, .04, { w: 'square', v: .1 }); }, catch() { T(620, .05, { w: 'square', v: .1 }); T(930, .07, { w: 'square', v: .1, dl: .05 }); },
@@ -1094,6 +1094,7 @@ for (const [k, L] of Object.entries({
 // at: where the room sits in the world, in tiles. Rooms that touch and have openings opposite each other are connected.
 // Shapes are drawn in order, in tiles from the room's top left corner:
 //   W water: swim in it by pressing jump. It is drawn over the shapes and blocks nothing
+//   F fangs: spikes that hang from the row above and hurt a head that jumps too high. Four tiles of air under them fit a short hop, not a full jump
 //   L lava: hurts like spikes. Give it two rows, level with the floor   A ash boards: a thin platform that falls away under you and comes back
 //   C slab of black glass: only Soul Breaker opens it (needs an id). What was drawn there before it is what appears when it breaks
 //   I ice wall: only Abyssal Breath melts it (needs an id)   G glazed floor: slippery, give x, the row of the floor, and the width
@@ -1103,17 +1104,20 @@ for (const [k, L] of Object.entries({
 //   S solid  E erase  P thin platform (jump up through, hold down + jump to drop)  K spikes  B cracked wall  D door (needs an id)
 // "sky: 1" leaves the roof open to the night. Every room has a two tile roof, a floor four tiles thick (row 13 in a standard room), and walls. "open" cuts exits into it: L and R, four tiles high, at floor level.
 // region: which map the room is drawn on. Without it, the graveyard.
+// kind: 1  a room to learn in: spikes never take the last heart
+// arc: a trail of small lights in the shape of a jump, with w in tiles and h in pixels (about 5 and 56 for a full jump, 3.2 and 34 for a short hop)
+// hint with "after": only shows once the player has fallen that many times in the room
 // things: [what, x, y, options], standing on the tile below row y.
 const ROOMS = {
-  grave: {
-    n: 'A Grave With No Name', sky: 1, at: [0, 17], size: [30, 17], open: 'R', biome: 'yard', map: 'S',
-    shape: [['S', 2, 12, 6, 1], ['S', 14, 11, 4, 2], ['S', 22, 10, 3, 3], ['E', 22, 0, 3, 2]],
-    things: [['start', 5, 11], ['headstone', 3, 11, { npc: 'headstone' }], ['tree', 10, 12], ['urn', 16, 10], ['hint', 9, 12, { t: 'move' }], ['hint', 19, 12, { t: 'jump' }], ['lamp', 27, 12], ['gravebell', 12, 12]]
+  grave: { // the first lesson, without a word about it: a step, a gap that forgives, the same gap with spikes, then two higher walls
+    n: 'A Grave With No Name', sky: 1, kind: 1, at: [-30, 17], size: [60, 17], open: 'R', biome: 'yard', map: 'S',
+    shape: [['S', 2, 12, 6, 1], ['S', 14, 12, 3, 1], ['E', 22, 13, 4, 2], ['E', 31, 13, 4, 2], ['K', 31, 14, 4], ['S', 44, 11, 4, 2], ['S', 52, 10, 3, 3], ['E', 52, 0, 3, 2]],
+    things: [['start', 5, 11], ['headstone', 3, 11, { npc: 'headstone' }], ['hint', 6, 12, { t: 'move' }], ['tree', 10, 12], ['hint', 14, 12, { t: 'jump' }], ['arc', 21.5, 12, { w: 5, h: 56 }], ['arc', 30.5, 12, { w: 5, h: 56 }], ['hint', 32, 12, { t: 'hold', after: 1 }], ['lamp', 28, 12], ['tree', 38, 12], ['gravebell', 42, 12], ['urn', 46, 10], ['hint', 51, 12, { t: 'hold' }], ['lamp', 57, 12]]
   },
   path: {
     n: 'The Broken Path', at: [30, 17], size: [60, 17], open: 'LR', biome: 'yard',
-    shape: [['E', 17, 13, 4, 2], ['K', 17, 14, 4], ['S', 26, 11, 7, 2], ['P', 34, 8, 4], ['P', 28, 6, 4], ['S', 40, 10, 5, 3], ['E', 50, 13, 4, 2], ['K', 50, 14, 4]],
-    things: [['urn', 5, 12], ['hint', 7, 12, { t: 'attack' }], ['crawler', 11, 12], ['lamp', 14, 12], ['crawler', 30, 10], ['chest', 30, 5, { give: ['charm', 'magnet'], id: 'magnet' }], ['chest', 35, 7, { give: ['relic', 'tooth'], id: 'rtooth' }], ['tree', 37, 12], ['crawler', 42, 9], ['urn', 41, 9], ['wisp', 47, 7], ['urn', 57, 12], ['lamp', 47, 12]]
+    shape: [['E', 17, 13, 4, 2], ['K', 17, 14, 4], ['S', 26, 11, 7, 2], ['P', 34, 8, 4], ['P', 28, 6, 4], ['S', 40, 10, 5, 3], ['S', 48, 2, 6, 6], ['F', 48, 8, 6], ['E', 50, 13, 2, 2], ['K', 50, 14, 2]],
+    things: [['arc', 16.5, 12, { w: 5, h: 56 }], ['arc', 49.4, 12, { w: 3.2, h: 34 }], ['hint', 18, 12, { t: 'hold', after: 2 }], ['hint', 50, 12, { t: 'tap', after: 1 }], ['urn', 5, 12], ['hint', 7, 12, { t: 'attack' }], ['crawler', 11, 12], ['lamp', 14, 12], ['crawler', 30, 10], ['chest', 30, 5, { give: ['charm', 'magnet'], id: 'magnet' }], ['chest', 35, 7, { give: ['relic', 'tooth'], id: 'rtooth' }], ['tree', 37, 12], ['crawler', 42, 9], ['urn', 41, 9], ['wisp', 37, 4], ['urn', 57, 12], ['lamp', 46, 12]]
   },
   hub: {
     n: "The Apprentice's Lantern", at: [90, 17], size: [30, 17], open: 'LR', biome: 'yard', map: 'A',
@@ -1203,8 +1207,8 @@ const ROOMS = {
   },
   beds: {
     n: 'The Poison Beds', region: 'forest', at: [340, 9], size: [60, 17], open: 'LR', biome: 'grove',
-    shape: [['E', 12, 13, 6, 2], ['K', 12, 14, 6], ['S', 22, 11, 6, 2], ['E', 30, 13, 9, 2], ['K', 30, 14, 9], ['P', 33, 10, 3], ['P', 37, 7, 3], ['S', 44, 11, 5, 2]],
-    things: [['sporeling', 7, 12], ['puffer', 20, 12], ['puffer', 25, 10], ['snapper', 46, 10], ['moth', 34, 5], ['cache', 38, 6, { n: 30, id: 'beds' }], ['puffer', 42, 12], ['sporeling', 53, 12], ['glow', 4, 12], ['glow', 28, 12], ['glow', 41, 12], ['urn', 57, 12], ['tree', 50, 12]]
+    shape: [['E', 12, 13, 6, 2], ['K', 12, 14, 6], ['S', 22, 11, 6, 2], ['E', 30, 13, 9, 2], ['K', 30, 14, 9], ['P', 33, 10, 3], ['P', 37, 7, 3], ['S', 44, 11, 5, 2], ['S', 50, 2, 6, 6], ['F', 50, 8, 6], ['E', 52, 13, 2, 2], ['K', 52, 14, 2]],
+    things: [['sporeling', 7, 12], ['puffer', 20, 12], ['puffer', 25, 10], ['snapper', 46, 10], ['moth', 34, 5], ['cache', 38, 6, { n: 30, id: 'beds' }], ['puffer', 42, 12], ['sporeling', 29, 12], ['glow', 4, 12], ['glow', 28, 12], ['glow', 41, 12], ['urn', 57, 12], ['tree', 10, 12]]
   },
   town: {
     n: 'Lanternroot', region: 'forest', at: [400, 9], size: [30, 17], open: 'LR', biome: 'grove', map: 'A',
@@ -1299,8 +1303,8 @@ const ROOMS = {
   },
   galleries: {
     n: 'The Leaning Galleries', region: 'sea', at: [740, 17], size: [60, 17], open: 'LR', biome: 'sea',
-    shape: [['E', 9, 13, 12, 3], ['W', 9, 13, 12, 3], ['S', 25, 10, 7, 3], ['E', 36, 13, 14, 3], ['W', 36, 13, 14, 3], ['K', 41, 15, 4], ['P', 41, 9, 4]],
-    things: [['jelly', 15, 8], ['crab', 28, 9], ['eel', 38, 9], ['cache', 43, 8, { n: 45, id: 'gal' }], ['crab', 54, 12], ['orb', 5, 12], ['orb', 23, 12], ['orb', 34, 12], ['orb', 51, 12], ['urn', 57, 12]]
+    shape: [['E', 9, 13, 12, 3], ['W', 9, 13, 12, 3], ['S', 25, 10, 7, 3], ['E', 36, 13, 14, 3], ['W', 36, 13, 14, 3], ['K', 41, 15, 4], ['P', 41, 9, 4], ['S', 50, 2, 6, 6], ['F', 50, 8, 6], ['E', 52, 13, 2, 2], ['K', 52, 14, 2]],
+    things: [['jelly', 15, 8], ['crab', 28, 9], ['eel', 38, 9], ['cache', 43, 8, { n: 45, id: 'gal' }], ['crab', 32, 12], ['orb', 5, 12], ['orb', 23, 12], ['orb', 34, 12], ['orb', 48, 12], ['urn', 30, 12]]
   },
   choirhall: {
     n: 'The Drowned Choir', region: 'sea', at: [800, 17], size: [30, 17], open: 'L', biome: 'sea',
@@ -1355,8 +1359,8 @@ const ROOMS = {
   },
   bellows: {
     n: 'The Bellows', region: 'ash', at: [1020, -19], size: [60, 17], open: 'LR', biome: 'ash',
-    shape: [['L', 8, 13, 14, 2], ['A', 11, 10, 3], ['A', 16, 8, 3], ['L', 31, 13, 15, 2], ['A', 33, 10, 3], ['A', 38, 7, 3], ['A', 42, 10, 3], ['E', 50, 13, 4, 4], ['P', 50, 13, 4], ['P', 51, 16, 2], ['C', 50, 13, 4, 1, 'cellar']],
-    things: [['kiln', 27, 12], ['cache', 39, 6, { n: 50, id: 'bellows' }], ['hound', 48, 12], ['vent', 29, 12], ['brazier', 4, 12], ['brazier', 24, 12], ['brazier', 56, 12], ['urn', 6, 12]]
+    shape: [['L', 8, 13, 14, 2], ['A', 11, 10, 3], ['A', 16, 8, 3], ['L', 31, 13, 15, 2], ['A', 33, 10, 3], ['A', 38, 7, 3], ['A', 42, 10, 3], ['E', 50, 13, 4, 4], ['P', 50, 13, 4], ['P', 51, 16, 2], ['C', 50, 13, 4, 1, 'cellar'], ['S', 24, 2, 6, 6], ['F', 24, 8, 6], ['L', 26, 13, 2, 2]],
+    things: [['kiln', 44, 12], ['cache', 39, 6, { n: 50, id: 'bellows' }], ['hound', 48, 12], ['vent', 44, 12], ['brazier', 4, 12], ['brazier', 23, 12], ['brazier', 56, 12], ['urn', 6, 12]]
   },
   cellar: {
     n: 'The Slag Cellar', region: 'ash', at: [1020, -2], size: [60, 17], biome: 'ash', secret: 1,
@@ -1411,7 +1415,7 @@ const ROOMS = {
   },
   processional: {
     n: 'The Processional', region: 'frost', at: [1300, 13], size: [60, 17], open: 'LR', biome: 'frost',
-    shape: [['G', 6, 13, 14], ['E', 20, 13, 5, 2], ['K', 20, 14, 5], ['S', 26, 11, 6, 2], ['G', 26, 11, 6], ['G', 32, 13, 11], ['E', 43, 13, 4, 2], ['K', 43, 14, 4], ['E', 52, 13, 4, 4], ['P', 52, 13, 4], ['P', 53, 16, 2], ['C', 52, 13, 4, 1, 'graves']],
+    shape: [['G', 6, 13, 14], ['E', 20, 13, 5, 2], ['K', 20, 14, 5], ['S', 26, 11, 6, 2], ['G', 26, 11, 6], ['G', 32, 13, 11], ['E', 43, 13, 4, 2], ['K', 43, 14, 4], ['E', 52, 13, 4, 4], ['P', 52, 13, 4], ['P', 53, 16, 2], ['C', 52, 13, 4, 1, 'graves'], ['E', 8, 13, 2, 2], ['K', 8, 14, 2], ['E', 13, 13, 2, 2], ['K', 13, 14, 2]],
     things: [['icicle', 11, 2], ['icicle', 15, 2], ['owl', 22, 6], ['acolyte', 29, 8], ['icicle', 35, 2], ['icicle', 39, 2], ['owl', 45, 6], ['hint', 53, 12, { t: 'slam' }], ['candle', 4, 12], ['candle', 18, 12], ['candle', 34, 12], ['candle', 49, 12], ['candle', 57, 12]]
   },
   graves: {
@@ -1482,7 +1486,7 @@ const ROOMS = {
   },
   colonnade: {
     n: 'The Processional of Souls', region: 'soul', at: [1700, -6], size: [60, 17], open: 'LR', biome: 'soul',
-    shape: [['E', 13, 13, 6, 2], ['K', 13, 14, 6], ['S', 25, 11, 6, 2], ['Y', 26, 8, 4, 1, 1], ['P', 35, 10, 4], ['S', 40, 7, 8, 1], ['Y', 40, 2, 1, 5, 0], ['Y', 47, 2, 1, 5, 0], ['E', 52, 13, 4, 4], ['P', 52, 13, 4], ['P', 53, 16, 2], ['C', 52, 13, 4, 1, 'under']],
+    shape: [['E', 13, 13, 6, 2], ['K', 13, 14, 6], ['S', 25, 11, 6, 2], ['Y', 26, 8, 4, 1, 1], ['P', 35, 10, 4], ['S', 40, 7, 8, 1], ['Y', 40, 2, 1, 5, 0], ['Y', 47, 2, 1, 5, 0], ['E', 52, 13, 4, 4], ['P', 52, 13, 4], ['P', 53, 16, 2], ['C', 52, 13, 4, 1, 'under'], ['F', 42, 8, 4], ['E', 43, 13, 2, 2], ['K', 43, 14, 2]],
     things: [['censer', 16, 7], ['warden', 28, 10], ['chorister', 38, 6], ['censer', 50, 7], ['chest', 44, 6, { give: ['bone', 'glassRibs'], id: 'glassRibs' }], ['hint', 53, 12, { t: 'slam' }], ['candle', 5, 12], ['candle', 11, 12], ['candle', 22, 12], ['candle', 34, 12], ['candle', 57, 12]]
   },
   undercroft: {
@@ -1577,7 +1581,7 @@ Object.assign(ROOMS, {
   },
   glowroot: {
     n: 'The Glowroot Tunnels', region: 'moss', at: [132, 62], size: [60, 17], open: 'LR', biome: 'moss',
-    shape: [['S', 9, 11, 5, 2], ['P', 16, 9, 3], ['E', 22, 13, 3, 2], ['K', 22, 14, 3], ['S', 27, 11, 6, 2], ['P', 30, 7, 4], ['S', 34, 5, 6, 1], ['S', 42, 11, 4, 2], ['B', 58, 9, 2, 4, 'mothwall']],
+    shape: [['S', 9, 11, 5, 2], ['P', 16, 9, 3], ['E', 22, 13, 3, 2], ['K', 22, 14, 3], ['S', 27, 11, 6, 2], ['P', 30, 7, 4], ['S', 34, 5, 6, 1], ['S', 42, 11, 4, 2], ['B', 58, 9, 2, 4, 'mothwall'], ['S', 34, 6, 6, 2], ['F', 34, 8, 6], ['E', 36, 13, 2, 2], ['K', 36, 14, 2]],
     things: [['glow', 5, 12], ['sporeling', 11, 10], ['moth', 20, 6], ['crawler', 29, 10], ['cache', 36, 4, { n: 35, id: 'glowroot' }], ['glow', 37, 4], ['snapper', 44, 10], ['moth', 50, 6], ['glow', 53, 12], ['urn', 56, 12]]
   },
   mothloft: {
@@ -1810,7 +1814,7 @@ Object.assign(ROOMS, {
   },
   deast: {
     n: 'The Breakwater', region: 'docks', at: [810, 75], size: [90, 17], open: 'LR', biome: 'docks',
-    shape: [['E', 30, 13, 6, 2], ['W', 30, 13, 6, 2], ['E', 74, 13, 5, 2], ['W', 74, 13, 5, 2], ['P', 56, 10, 5], ['P', 62, 8, 4], ['P', 57, 6, 4]],
+    shape: [['E', 30, 13, 6, 2], ['W', 30, 13, 6, 2], ['E', 74, 13, 5, 2], ['W', 74, 13, 5, 2], ['P', 56, 10, 5], ['P', 62, 8, 4], ['P', 57, 6, 4], ['E', 10, 13, 2, 2], ['K', 10, 14, 2], ['E', 14, 13, 2, 2], ['K', 14, 14, 2]],
     things: [['dockhand', 20, 12], ['bargeman', 48, 12], ['crab', 84, 12], ['jelly', 40, 8], ['cache', 58, 5, { n: 45, id: 'breakwater' }], ['lamp', 6, 12], ['lamp', 26, 12], ['lamp', 66, 12], ['urn', 86, 12]]
   },
   // ---------- the Slagfall Pits, under the Ashen Depths: where the forges poured what they did not want ----------
@@ -1912,7 +1916,7 @@ Object.assign(ROOMS, {
   },
   gpeak: {
     n: 'The Windless Peak', region: 'gale', at: [470, -115], size: [90, 17], open: 'LR', biome: 'gale', sky: 1,
-    shape: [['E', 14, 13, 6, 2], ['K', 14, 14, 6], ['E', 34, 13, 6, 2], ['K', 34, 14, 6], ['E', 56, 13, 6, 2], ['K', 56, 14, 6]],
+    shape: [['E', 14, 13, 6, 2], ['K', 14, 14, 6], ['E', 34, 13, 6, 2], ['K', 34, 14, 6], ['E', 56, 13, 6, 2], ['K', 56, 14, 6], ['E', 65, 13, 2, 2], ['K', 65, 14, 2], ['E', 69, 13, 2, 2], ['K', 69, 14, 2]],
     things: [['gustwarden', 48, 12], ['kite', 26, 6], ['kite', 68, 6], ['cache', 80, 12, { n: 50, id: 'peak' }], ['lamp', 6, 12], ['lamp', 28, 12], ['lamp', 74, 12]]
   },
   gridge: {
@@ -1989,7 +1993,7 @@ Object.assign(ROOMS, {
   },
   bdunes: {
     n: 'The Lantern Dunes', region: 'bay', at: [-480, 51], size: [80, 17], open: 'LR', biome: 'bay', sky: 1,
-    shape: [['E', 50, 0, 4, 2], ['P', 50, 0, 4], ['P', 50, 2, 4], ['P', 50, 4, 4], ['P', 50, 6, 4], ['P', 50, 8, 4], ['P', 50, 10, 4], ['P', 50, 12, 4], ['S', 12, 11, 10, 2], ['S', 30, 12, 8, 1]],
+    shape: [['E', 50, 0, 4, 2], ['P', 50, 0, 4], ['P', 50, 2, 4], ['P', 50, 4, 4], ['P', 50, 6, 4], ['P', 50, 8, 4], ['P', 50, 10, 4], ['P', 50, 12, 4], ['S', 12, 11, 10, 2], ['S', 30, 12, 8, 1], ['E', 58, 13, 4, 2], ['K', 58, 14, 4]],
     things: [['crab', 66, 12], ['dockhand', 26, 12], ['kite', 40, 5], ['lamp', 4, 12], ['lamp', 44, 12], ['lamp', 74, 12]]
   },
   bcliff: {
@@ -2058,7 +2062,7 @@ Object.assign(ROOMS, {
   },
   oyard: {
     n: 'The Lantern Yard', region: 'ossgate', act: 2, at: [1960, -57], size: [70, 17], open: 'LR', biome: 'citadel',
-    shape: [['S', 30, 4, 7, 2], ['S', 12, 11, 4, 2], ['S', 50, 10, 5, 1]],
+    shape: [['S', 30, 4, 7, 2], ['S', 12, 11, 4, 2], ['S', 50, 10, 5, 1], ['S', 31, 6, 6, 2], ['F', 31, 8, 6], ['E', 33, 13, 2, 2], ['K', 33, 14, 2]],
     things: [['warder', 20, 12], ['warder', 58, 12], ['linkboy', 44, 12], ['hook', 24, 6], ['hook', 42, 6], ['cache', 33, 3, { n: 60, id: 'yardcache' }], ['lamp', 6, 12], ['lamp', 28, 12], ['lamp', 39, 12], ['lamp', 64, 12]]
   },
   otrial: {
@@ -2078,7 +2082,7 @@ Object.assign(ROOMS, {
   },
   opost: {
     n: 'The Post House', region: 'ossgate', act: 2, at: [1900, -74], size: [60, 17], open: 'LR', biome: 'citadel',
-    shape: [['S', 10, 10, 8, 1], ['S', 36, 9, 6, 1]],
+    shape: [['S', 10, 10, 8, 1], ['S', 36, 9, 6, 1], ['S', 49, 2, 6, 6], ['F', 49, 8, 6], ['E', 51, 13, 2, 2], ['K', 51, 14, 2]],
     things: [['plaque', 30, 12, { npc: 'postnote' }], ['linkboy', 20, 12], ['warder', 46, 12], ['cache', 38, 8, { n: 50, id: 'postcache' }], ['lamp', 4, 12], ['lamp', 26, 12], ['lamp', 56, 12]]
   },
   olift: {
@@ -2126,7 +2130,7 @@ Object.assign(ROOMS, {
   },
   wwest: {
     n: "Ash Lane", region: 'ward', act: 2, at: [1800, -147], size: [60, 17], open: 'LR', biome: 'citadel',
-    shape: [["S", 14, 9, 5, 1]],
+    shape: [["S", 14, 9, 5, 1], ['S', 33, 2, 6, 6], ['F', 33, 8, 6], ['E', 35, 13, 2, 2], ['K', 35, 14, 2]],
     things: [["warder", 30, 12], ["linkboy", 48, 12], ["cache", 16, 8, {"n": 40, "id": "lanecache"}], ["lamp", 6, 12], ["lamp", 24, 12], ["lamp", 40, 12], ["lamp", 55, 12]]
   },
   wcanal: {
@@ -2151,7 +2155,7 @@ Object.assign(ROOMS, {
   },
   wupper: {
     n: "The Lamplighters' Houses", region: 'ward', act: 2, at: [1930, -164], size: [60, 17], open: 'LR', biome: 'citadel',
-    shape: [["S", 26, 9, 6, 1]],
+    shape: [["S", 26, 9, 6, 1], ['E', 46, 13, 2, 2], ['K', 46, 14, 2], ['E', 50, 13, 2, 2], ['K', 50, 14, 2]],
     things: [["warder", 18, 12], ["linkboy", 42, 12], ["cache", 28, 8, {"n": 50, "id": "housecache"}], ["lamp", 6, 12], ["lamp", 34, 12], ["lamp", 54, 12]]
   },
   wvigil: {
@@ -2306,7 +2310,7 @@ Object.assign(ROOMS, {
   },
   vledger: {
     n: "The Long Ledger", region: 'strongvault', act: 2, at: [1820, -458], size: [70, 17], open: 'LR', biome: 'citadel',
-    shape: [["S", 34, 9, 6, 1]],
+    shape: [["S", 34, 9, 6, 1], ['E', 45, 13, 2, 2], ['K', 45, 14, 2], ['E', 49, 13, 2, 2], ['K', 49, 14, 2]],
     things: [["warder", 26, 12], ["vaultkeeper", 54, 12], ["cache", 36, 8, {"n": 60, "id": "longcache"}], ["lamp", 8, 12], ["lamp", 42, 12], ["lamp", 64, 12]]
   },
   vstacks: {
@@ -2462,7 +2466,7 @@ Object.assign(ROOMS, {
   },
   hwdeep: {
     n: "The Guttered Halls", region: 'hollows', act: 2, at: [1810, 45], size: [60, 17], open: 'LR', biome: 'crypt',
-    shape: [["E", 40, 0, 4, 2], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4], ["S", 14, 10, 6, 1]],
+    shape: [["E", 40, 0, 4, 2], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4], ["S", 14, 10, 6, 1], ['S', 33, 2, 6, 6], ['F', 33, 8, 6], ['E', 35, 13, 2, 2], ['K', 35, 14, 2]],
     things: [["wickling", 22, 12], ["moth", 30, 6], ["wickling", 52, 12], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 56, 12]]
   },
   hwrace: {
@@ -2487,7 +2491,7 @@ Object.assign(ROOMS, {
   },
   rdhall: {
     n: "The Hall of Roots", region: 'rootdeep', act: 2, at: [500, 140], size: [70, 17], open: 'LR', biome: 'grove',
-    shape: [["E", 20, 13, 4, 4], ["P", 20, 14, 4], ["P", 20, 16, 4], ["S", 40, 10, 6, 1]],
+    shape: [["E", 20, 13, 4, 4], ["P", 20, 14, 4], ["P", 20, 16, 4], ["S", 40, 10, 6, 1], ['E', 12, 13, 4, 2], ['K', 12, 14, 4]],
     things: [["burrower", 34, 12], ["burrower", 58, 12], ["sporeling", 48, 12], ["cache", 42, 9, {"n": 50, "id": "rootcache"}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 64, 12]]
   },
   rdtrial: {
@@ -2502,7 +2506,7 @@ Object.assign(ROOMS, {
   },
   rdwest: {
     n: "The Old Bone", region: 'rootdeep', act: 2, at: [400, 157], size: [80, 17], open: 'LR', biome: 'grove',
-    shape: [["B", 0, 9, 2, 4, "rootwall"], ["S", 30, 10, 8, 1]],
+    shape: [["B", 0, 9, 2, 4, "rootwall"], ["S", 30, 10, 8, 1], ['S', 46, 2, 6, 6], ['F', 46, 8, 6], ['E', 48, 13, 2, 2], ['K', 48, 14, 2], ['E', 54, 13, 4, 2], ['K', 54, 14, 4]],
     things: [["burrower", 22, 12], ["burrower", 60, 12], ["crawler", 44, 12], ["cache", 33, 9, {"n": 50, "id": "oldbonecache"}], ["lamp", 8, 12], ["lamp", 40, 12], ["lamp", 74, 12]]
   },
   rdsecret: {
@@ -2557,7 +2561,7 @@ Object.assign(ROOMS, {
   },
   stlow: {
     n: "The Undercroft Pools", region: 'steeples', act: 2, at: [-450, 109], size: [80, 17], open: 'LR', biome: 'sea',
-    shape: [["E", 60, 0, 4, 2], ["P", 60, 1, 4], ["P", 60, 3, 4], ["P", 60, 5, 4], ["P", 60, 7, 4], ["P", 60, 9, 4], ["P", 60, 11, 4], ["E", 30, 13, 4, 4], ["P", 30, 14, 4], ["P", 30, 16, 4], ["E", 40, 13, 14, 2], ["W", 40, 11, 14, 4]],
+    shape: [["E", 60, 0, 4, 2], ["P", 60, 1, 4], ["P", 60, 3, 4], ["P", 60, 5, 4], ["P", 60, 7, 4], ["P", 60, 9, 4], ["P", 60, 11, 4], ["E", 30, 13, 4, 4], ["P", 30, 14, 4], ["P", 30, 16, 4], ["E", 40, 13, 14, 2], ["W", 40, 11, 14, 4], ['S', 11, 2, 6, 6], ['F', 11, 8, 6], ['E', 13, 13, 2, 2], ['K', 13, 14, 2]],
     things: [["bellfish", 46, 12], ["dockhand", 20, 12], ["dockhand", 70, 12], ["lamp", 8, 12], ["lamp", 36, 12], ["lamp", 74, 12]]
   },
   strace: {
@@ -2597,7 +2601,7 @@ Object.assign(ROOMS, {
   },
   rfwest: {
     n: "The Coral Steps", region: 'reef', act: 2, at: [-960, 51], size: [60, 17], open: 'LR', biome: 'bay',
-    shape: [["S", 20, 10, 6, 1], ["S", 28, 8, 6, 1]],
+    shape: [["S", 20, 10, 6, 1], ["S", 28, 8, 6, 1], ['E', 37, 13, 2, 2], ['K', 37, 14, 2], ['E', 41, 13, 2, 2], ['K', 41, 14, 2]],
     things: [["glassjelly", 44, 6], ["crab", 48, 12], ["cache", 30, 7, {"n": 50, "id": "coralcache"}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 54, 12]]
   },
   rfclimb: {
@@ -2637,7 +2641,7 @@ Object.assign(ROOMS, {
   },
   bwyard: {
     n: "The Parade Ground", region: 'brine', act: 2, at: [-950, 13], size: [70, 17], open: 'LR', biome: 'docks',
-    shape: [["E", 64, 0, 4, 2], ["P", 64, 1, 4], ["P", 64, 3, 4], ["P", 64, 5, 4], ["P", 64, 7, 4], ["P", 64, 9, 4], ["P", 64, 11, 4], ["S", 20, 10, 6, 1]],
+    shape: [["E", 64, 0, 4, 2], ["P", 64, 1, 4], ["P", 64, 3, 4], ["P", 64, 5, 4], ["P", 64, 7, 4], ["P", 64, 9, 4], ["P", 64, 11, 4], ["S", 20, 10, 6, 1], ['S', 37, 2, 6, 6], ['F', 37, 8, 6], ['E', 39, 13, 2, 2], ['K', 39, 14, 2], ['E', 47, 13, 4, 2], ['K', 47, 14, 4]],
     things: [["brineguard", 30, 12], ["brineguard", 56, 12], ["dockhand", 14, 12], ["cache", 22, 9, {"n": 50, "id": "paradecache"}], ["lamp", 6, 12], ["lamp", 34, 12], ["lamp", 64, 12]]
   },
   bwtrial: {
@@ -2697,7 +2701,7 @@ Object.assign(ROOMS, {
   },
   skwest: {
     n: "The Bone Reef", region: 'shellwrack', act: 2, at: [-1370, 13], size: [80, 17], open: 'LR', biome: 'bay',
-    shape: [["S", 30, 10, 8, 1]],
+    shape: [["S", 30, 10, 8, 1], ['E', 44, 13, 2, 2], ['K', 44, 14, 2], ['E', 48, 13, 2, 2], ['K', 48, 14, 2], ['E', 53, 13, 4, 2], ['K', 53, 14, 4]],
     things: [["hermit", 22, 12], ["hermit", 60, 12], ["glassjelly", 44, 6], ["cache", 33, 9, {"n": 60, "id": "bonereefcache"}], ["lamp", 8, 12], ["lamp", 40, 12], ["lamp", 74, 12]]
   },
   sktrial: {
@@ -2745,7 +2749,7 @@ Object.assign(ROOMS, {
   },
   ikeast: {
     n: "The Index", region: 'inkwell', act: 2, at: [1880, -492], size: [60, 17], open: 'LR', biome: 'citadel',
-    shape: [["E", 40, 0, 4, 2], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4]],
+    shape: [["E", 40, 0, 4, 2], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4], ['S', 45, 2, 6, 6], ['F', 45, 8, 6], ['E', 47, 13, 2, 2], ['K', 47, 14, 2]],
     things: [["npc", 12, 12, {"npc": "odo"}], ["decor", 20, 12, {"d": "table"}], ["inkblot", 30, 8], ["scrivener", 52, 8], ["lamp", 6, 12], ["lamp", 26, 12], ["lamp", 56, 12]]
   },
   iktrial: {
@@ -2900,7 +2904,7 @@ Object.assign(ROOMS, {
   }
 });
 const REGIONS = { yard: 'The Forgotten Graveyard', forest: 'Hollowroot Forest', sea: 'The Sunken Kingdom', ash: 'The Ashen Depths', frost: 'The Frozen Reliquary', soul: 'The Soul Cathedral' };
-const HINTS = { move: ['{left} {right} to walk'], jump: ['{jump} to jump. Hold it to go higher'], attack: ['{attack} to strike. Hold it for a heavy blow', '{dodge} to tumble through danger'], drop: ['Hold {down} and press {jump} to drop through boards'], leap: ['Press {jump} again in midair'], dash: ['Press {dodge} in midair to dash through the veil'], swim: ['Press {jump} in water to swim up'], cling: ['Press toward a wall in midair to hold on', '{jump} to push away from it and climb'], slam: ['In midair, hold {down} and press {special} to break the glass below'], breath: ['Hold {up} and press {special} to breathe on the ice'], shift: ['Press {shift} to step into the other world', 'Gold is solid here, violet is solid there'] };
+const HINTS = { move: ['{left} {right} to walk'], jump: ['{jump} to jump'], hold: ['Hold {jump} to jump higher and further'], tap: ['Tap {jump} for a short hop'], attack: ['{attack} to strike. Hold it for a heavy blow', '{dodge} to tumble through danger'], drop: ['Hold {down} and press {jump} to drop through boards'], leap: ['Press {jump} again in midair'], dash: ['Press {dodge} in midair to dash through the veil'], swim: ['Press {jump} in water to swim up'], cling: ['Press toward a wall in midair to hold on', '{jump} to push away from it and climb'], slam: ['In midair, hold {down} and press {special} to break the glass below'], breath: ['Hold {up} and press {special} to breathe on the ice'], shift: ['Press {shift} to step into the other world', 'Gold is solid here, violet is solid there'] };
 
 // ===== data/areas.js =====
 // ---------- the 28 area maps, in three tiers. Each room's "region" names the area it is drawn on ----------
@@ -2993,7 +2997,7 @@ const WEAR_BOSS = { gravekeeper: 'the Gravekeeper', briar: 'Old Briar', ringer: 
 
 // ===== world/tiles.js =====
 // ---------- room grids, doors and collision ----------
-const AIR = 0, SOLID = 1, PLAT = 2, SPIKE = 3, CRACK = 4, DOOR = 5, SKY = 6, VEIL = 7, SLAB = 8, LAVA = 9, ICE = 10, GOLD = 11, VIOLET = 12, SLAG = 13; // SLAG burns like lava, but Ember Stride walks on top of it // SKY blocks like a wall but is never drawn. VEIL lets only a Phantom Dash through
+const AIR = 0, SOLID = 1, PLAT = 2, SPIKE = 3, CRACK = 4, DOOR = 5, SKY = 6, VEIL = 7, SLAB = 8, LAVA = 9, ICE = 10, GOLD = 11, VIOLET = 12, SLAG = 13, FANG = 14; // SLAG burns like lava, but Ember Stride walks on top of it // SKY blocks like a wall but is never drawn. VEIL lets only a Phantom Dash through
 const FIGHT_DOORS = ['works', 'hull', 'furnace', 'eyrie', 'proving', 'mossL', 'mossR', 'arenaL', 'keyL', 'loomL', 'briarL', 'choirL', 'ringL', 'anvilL', 'smithL', 'fontL', 'abbessL', 'mirrorL', 'kingL', 'motherL', 'ninthL', 'provostL', 'nameL']; // open unless a fight shut them
 function buildRoom(id) {
   const d = ROOMS[id], [W, H] = d.size, g = new Uint8Array(W * H), doors = [], cracks = [], veils = [], water = [], lava = [], ash = [], glaze = [], wind = [], twin = [], slag = [], draft = [], open = d.open || '', F = H - 4; // F: the floor row, 13 in a standard room
@@ -3001,7 +3005,7 @@ function buildRoom(id) {
   put(0, 0, W, 2, d.sky ? SKY : SOLID); put(0, F, W, 4, SOLID); put(0, 0, 2, H, SOLID); put(W - 2, 0, 2, H, SOLID);
   if (open.includes('L')) put(0, F - 4, 2, 4, AIR); if (open.includes('R')) put(W - 2, F - 4, 2, 4, AIR);
   for (const [k, x, y, w = 1, h = 1, key] of d.shape || []) {
-    if (k === 'S') put(x, y, w, h, SOLID); if (k === 'E') put(x, y, w, h, AIR); if (k === 'P') put(x, y, w, 1, PLAT); if (k === 'K') put(x, y, w, 1, SPIKE); if (k === 'V') { put(x, y, w, h, VEIL); veils.push({ x, y, w, h }); }
+    if (k === 'S') put(x, y, w, h, SOLID); if (k === 'E') put(x, y, w, h, AIR); if (k === 'P') put(x, y, w, 1, PLAT); if (k === 'K') put(x, y, w, 1, SPIKE); if (k === 'F') put(x, y, w, 1, FANG); if (k === 'V') { put(x, y, w, h, VEIL); veils.push({ x, y, w, h }); }
     if (k === 'W') water.push({ x, y, w, h, deep: key === 'deep' }); // deep water pushes you back up without the Tide Lung
     if (k === 'Q') { put(x, y, w, h, SLAG); slag.push({ x, y, w, h }); }
     if (k === 'U') draft.push({ x, y, w, h }); // rising air: the Gale Cloak rides it up
@@ -3041,7 +3045,7 @@ const windAt = e => { let v = 0; for (const q of G.room.wind) if (e.x >= q.x * T
 const solidPx = (x, y) => blocks(tileAt(Math.floor(x / TS), Math.floor(y / TS)));
 // gold blocks stop a skeleton in the living world, violet ones after a Soul Shift. Everything without a "shift" is stopped by both
 const boxHits = (x, y, w, h, phase, shift) => { for (let ty = Math.floor((y - h) / TS); ty <= Math.floor((y - .01) / TS); ty++) for (let tx = Math.floor((x - w / 2) / TS); tx <= Math.floor((x + w / 2 - .01) / TS); tx++) { const v = tileAt(tx, ty); if (blocks(v) && !(phase && v === VEIL) && !(shift !== undefined && v === (shift ? GOLD : VIOLET))) return true; } return false; };
-function onSpikes(e) { for (let tx = Math.floor((e.x - e.w / 2 + 1) / TS); tx <= Math.floor((e.x + e.w / 2 - 1) / TS); tx++) { const ty = Math.floor((e.y - 1) / TS); const v = tileAt(tx, ty); if ((v === SPIKE || v === LAVA || v === SLAG && !e.ember) && e.y > ty * TS + 6) return true; } return false; }
+function onSpikes(e) { for (let tx = Math.floor((e.x - e.w / 2 + 1) / TS); tx <= Math.floor((e.x + e.w / 2 - 1) / TS); tx++) { const ty = Math.floor((e.y - 1) / TS); const v = tileAt(tx, ty); if ((v === SPIKE || v === LAVA || v === SLAG && !e.ember) && e.y > ty * TS + 6) return true; const hy = Math.floor((e.y - e.h) / TS); if (tileAt(tx, hy) === FANG && e.y - e.h < hy * TS + 15) return true; } return false; }
 // bodies: x is the middle, y the feet. Moves in small steps, so nothing tunnels through a tile
 function moveBody(e, dt, drop = false) {
   e.wall = 0; e.ceil = false; const was = e.ground; e.ground = false; let dx = e.vx * dt, dy = e.vy * dt;
@@ -3288,7 +3292,8 @@ function fellFoe(f) { // runs on the screen of everyone in the room, so each of 
 function hurtPlayer(n, sx, o = {}) { if (!G.co) return takeHit(n, sx, o); const was = G.co.scope; G.co.scope = 'me'; try { return takeHit(n, sx, o); } finally { G.co.scope = was; } }
 function takeHit(n, sx, o) {
   const P = G.P, s = G.save.player; if (P.dead || (P.inv > 0 && !o.hazard) || (P.roll > 0 || P.dash > 0 || P.slam > 0) && !o.hazard) return false;
-  if (SET.assist) n = o.hazard ? 0 : 1; else n += G.st.frail; s.health -= n; P.mend = 0; P.charge = 0; P.atk = null;
+  if (SET.assist) n = o.hazard ? 0 : 1; else n += G.st.frail; if (o.hazard) { G.slips = (G.slips || 0) + 1; if (G.room.d.kind) n = Math.min(n, Math.max(0, s.health - 1)); } s.health -= n; // kind: a room to learn in, where a fall never takes the last heart
+  P.mend = 0; P.charge = 0; P.atk = null;
   if (s.health <= 0 && wears('breath') && !P.breath) { P.breath = true; s.health = 1; FX.ring(P.x, P.y - 8, 70, '#91cde2', .7, 6); Snd.play('altar'); G.white = .5; }
   P.inv = 1.15; P.hurt = .2; P.dash = 0; P.slam = 0; P.sit = 0; P.idle = 0; const d = Math.sign(P.x - sx) || -P.face; P.vx = d * 165; P.vy = -175; P.jumping = false; G.stop = .13; G.red = 1; quake(6); Snd.play('hurt'); FX.bones(P.x, P.y - 8, 4); FX.burst(P.x, P.y - 8, 8, ['#efe4c6', '#ffffff'], 130, .4);
   if (s.health <= 0) dieNow(); else if (o.hazard) hazardBack(); return true;
@@ -3441,7 +3446,7 @@ function drawHero(c, x, y, P, L, t, alpha = 1) { if (P.hooked) { const h = hookO
 // ===== player/player.js =====
 // ---------- the player: movement first, everything else on top ----------
 // all the numbers that decide how it feels
-const MOVE = { run: 116, accel: 1050, stop: 1400, air: 780, airStop: 420, grav: 980, cut: 2.3, fall: 1.12, maxFall: 330, jump: 332, leap: 292, coyote: .09, buffer: .11, roll: 225, rollT: .27, rollCd: .42, dash: 330, dashT: .2, slide: 42, kick: 150, swim: 175, surface: 310, slam: 480, slick: .2 };
+const MOVE = { run: 116, accel: 1050, stop: 1400, air: 780, airStop: 420, grav: 980, hang: .6, cut: 2.3, fall: 1.12, maxFall: 330, jump: 332, leap: 292, coyote: .09, buffer: .11, roll: 225, rollT: .27, rollCd: .42, dash: 330, dashT: .2, slide: 42, kick: 150, swim: 175, surface: 310, slam: 480, slick: .2 };
 const MENDCOST = 33, BURSTCOST = 33;
 const newPlayer = (x, y) => ({ x, y, px: x, py: y, w: 8, h: 14, vx: 0, vy: 0, face: 1, ground: false, nudge: true, coyote: 0, buffer: 0, jumping: false, leapt: false, roll: 0, rollCd: 0, dash: 0, dashed: false, slam: 0, blow: 0, shift: 0, shiftCd: 0, wet: false, cling: 0, gripT: 0, gripD: 0, away: 0, atk: null, atkCd: 0, combo: 0, charge: 0, mend: 0, inv: 0, hurt: 0, lock: 0, drop: 0, squash: 0, walk: 0, idle: 0, sit: 0, joy: 0, look: 0, fear: 0, tilt: 0, blink: 2, breath: false, dead: 0, safe: { x, y }, air: 0 });
 const HOOKR = 56, HOOKMIN = 44, HOOKPUMP = 9, HOOKHOP = 160; // catch reach, how hard leaning pumps the swing, and the hop when letting go
@@ -3473,7 +3478,8 @@ function updPlayer(dt) {
     else if (P.coyote) { P.vy = -MOVE.jump; P.jumping = true; P.buffer = P.coyote = 0; P.ground = false; P.ride = null; P.squash = .32; P.mend = 0; Snd.play('jump'); FX.smoke(P.x, P.y, 3, '#4b4f63'); }
     else if (has('leap') && !P.leapt) { P.leapt = true; P.vy = -MOVE.leap; P.jumping = true; P.buffer = 0; P.squash = .35; Snd.play('leap'); FX.ring(P.x, P.y, 18, '#83dccb', .35, 3); FX.soul(P.x, P.y, '#83dccb', 8); }
   }
-  if (P.vy >= 0) P.jumping = false; const lift = P.jumping && !isDown('jump') ? MOVE.cut : P.vy > 0 ? MOVE.fall : 1; P.vy = Math.min(wears('drift') && free && isDown('jump') && !P.jumping ? 95 : P.wet ? Math.max(85, P.vy * .9) : P.cling ? MOVE.slide : MOVE.maxFall, P.vy + MOVE.grav * (P.wet && !P.jumping ? .33 : lift) * dt); if (P.dash > 0) P.vy = 0;
+  const hang = !P.ground && !P.wet && !P.cling && free && isDown('jump') && Math.abs(P.vy) < 42; // a held jump floats for a blink at the top, so a long jump can be steered
+  if (P.vy >= 0) P.jumping = false; const lift = P.jumping && !isDown('jump') ? MOVE.cut : P.vy > 0 ? MOVE.fall : 1; P.vy = Math.min(wears('drift') && free && isDown('jump') && !P.jumping ? 95 : P.wet ? Math.max(85, P.vy * .9) : P.cling ? MOVE.slide : MOVE.maxFall, P.vy + MOVE.grav * (P.wet && !P.jumping ? .33 : lift) * (hang ? MOVE.hang : 1) * dt); if (P.dash > 0) P.vy = 0;
   // ---- the three skills of the outer wilds ----
   if (P.wet && deepAt(P.x, P.y - 7)) { if (!has('lung')) { if (wetAt(P.x, P.y - 15) && !P.slam) { P.vy = Math.min(P.vy, -125); if (chance(.15)) FX.soul(P.x, P.y - 12, '#91cde2', 1); } } else if (on('down')) { P.vy = Math.min(P.vy + 700 * dt, 210); if (chance(.3)) FX.soul(P.x, P.y - 14, '#bdf1ff', 1); } } // without the Tide Lung, deep water floats you back up
   P.glide = has('gale') && free && isDown('jump') && !P.jumping && !P.wet && !P.ground && !P.cling && P.dash <= 0;
@@ -3500,7 +3506,8 @@ function updPlayer(dt) {
   // ---- mend: stand still, spend soul ----
   if (free && P.ground && isDown('mend') && !P.atk && s.health < S.hp && s.soul >= MENDCOST && Math.abs(P.vx) < 40) { P.mend += dt; if (chance(.4)) FX.soul(P.x + rnd(-10, 10), P.y, '#83dccb', 1); if (P.mend >= (wears('sap') ? .55 : .85)) { P.mend = .001; s.soul -= MENDCOST; s.health++; Snd.play('mend'); FX.ring(P.x, P.y - 8, 26, '#d9fff0', .4, 3); FX.soul(P.x, P.y - 6, '#d9fff0', 12); } } else P.mend = 0;
   if (hit('shift') && has('shift') && !P.shiftCd) soulShift(P);
-  P.hooked = !!P.hook; P.phase = P.dash > 0; const vy = P.vy, was = P.ground; moveBody(P, dt, P.drop > 0); if (P.hook && (P.ground || P.wall || P.ceil || Math.hypot(P.x - P.hook.p.x, P.y - 12 - P.hook.p.hy) > P.hook.L + 6)) unhook(P, false); // something solid is in the way: let go if (P.slam && P.ground) crash(P);
+  P.hooked = !!P.hook; P.phase = P.dash > 0; const vy = P.vy, was = P.ground; moveBody(P, dt, P.drop > 0); if (!P.ground && P.wall && P.wall === mx && P.vy > 0 && P.vy < 260 && free && !P.hook) lip(P, mx); if (P.hook && (P.ground || P.wall || P.ceil || Math.hypot(P.x - P.hook.p.x, P.y - 12 - P.hook.p.hy) > P.hook.L + 6)) unhook(P, false); // something solid is in the way: let go
+  if (P.slam && P.ground) crash(P);
   if (P.ground && !was) { if (vy > 120) { P.squash = -clamp(vy / 900, .12, .36); Snd.play('land'); FX.smoke(P.x, P.y, vy > 280 ? 6 : 3, '#4b4f63'); } P.air = 0; } if (!P.ground) P.air += dt;
   if (P.ground && !P.ride && !P.lock && !G.fadeTo && !onSpikes(P) && Math.abs(P.x - P.safe.x) > 4 && floorAhead(P, 1, 8) && floorAhead(P, -1, 8) && !onThin(P) && !onTwin(P)) { P.safe = { x: P.x, y: P.y }; }
   if (onSpikes(P) && !P.lock && !G.fadeTo) hurtPlayer(1, P.x, { hazard: true });
@@ -3530,6 +3537,8 @@ function updSwing(P, dt) {
 }
 function burst(P) { const s = G.save.player; s.soul -= burstCost(); P.vy = Math.min(P.vy, -60); P.squash = .3; P.inv = Math.max(P.inv, .35); Snd.play('boom'); Snd.play('magic'); quake(6); G.stop = .05; const r = 48; FX.ring(P.x, P.y - 8, r, '#5fe3d0', .4, 7); FX.ring(P.x, P.y - 8, r * .7, '#d9fff0', .3, 4); FX.soul(P.x, P.y - 8, '#83dccb', 20); G.flashL = { x: P.x, y: P.y - 8, t: .35 }; strike({ x: P.x - r, y: P.y - 8 - r * .8, w: r * 2, h: r * 1.5 }, Math.round(16 * (1 + G.st.burst / 100)), { breaks: true, heavy: true, noSoul: true }); }
 
+// the toes caught the very edge of a ledge: help the last few pixels up
+function lip(P, dir) { const top = Math.floor((P.y - .01) / TS) * TS; if (P.y - top > 5 || boxHits(P.x + dir * 2, top, P.w, P.h, false, P.shift) || !boxHits(P.x + dir * 2, top + 1, P.w, P.h, false, P.shift)) return; P.y = top; P.x += dir * 2; P.vx = dir * MOVE.run * .7; P.vy = 0; }
 function crash(P) { // Soul Breaker lands: it hurts what is close and opens slabs of fused glass
   const big = wears('cinder'), r = big ? 58 : 40; P.slam = 0; P.squash = -.36; P.inv = Math.max(P.inv, .3); Snd.play('slam'); quake(6); G.stop = Math.max(G.stop, .05); FX.ring(P.x, P.y - 4, r, '#ff9f5a', .35, 6); FX.ring(P.x, P.y - 4, r * .6, '#ffe0a8', .25, 3); FX.burst(P.x, P.y - 2, 14, ['#ff9f5a', '#ffd9a0', '#756a62'], 150, .5); FX.smoke(P.x, P.y, 8, '#4b4f63');
   strike({ x: P.x - r, y: P.y - 34, w: r * 2, h: 38 }, Math.round((10 + G.st.dmg) * (1 + G.st.burst / 200) * (big ? 1.4 : 1)), { breaks: true, heavy: true, slam: true });
@@ -4219,6 +4228,7 @@ function paintRoom(r) { // { main, over }: everything that never moves
   for (let ty = 0; ty < r.H; ty++) for (let tx = 0; tx < r.W; tx++) { const v = r.g[ty * r.W + tx], x = tx * TS, y = ty * TS;
     if (v === PLAT && !r.ash.some(a => a.y === ty && tx >= a.x && tx < a.x + a.w)) { const l = t(tx - 1, ty) !== PLAT, e = t(tx + 1, ty) !== PLAT; plank(g, x, y, l, e, brick, R); }
     if (v === SPIKE) for (let k = 0; k < 4; k++) { const h = 9 + ((tx * 7 + k * 5) % 5), X = x + k * 4; g.fillStyle = INK; g.fillRect(X, y + 16 - h, 4, h); g.fillStyle = RAMP.old[3]; g.fillRect(X + 1, y + 17 - h, 1, h); g.fillStyle = RAMP.old[1]; g.fillRect(X + 2, y + 19 - h, 1, h); g.fillStyle = RAMP.bone[4]; g.fillRect(X + 1, y + 17 - h, 1, 2); }
+    if (v === FANG) for (let k = 0; k < 4; k++) { const h = 9 + ((tx * 5 + k * 7) % 5), X = x + k * 4; g.fillStyle = INK; g.fillRect(X, y, 4, h); g.fillStyle = RAMP.old[3]; g.fillRect(X + 1, y, 1, h - 1); g.fillStyle = RAMP.old[1]; g.fillRect(X + 2, y, 1, h - 3); g.fillStyle = RAMP.bone[4]; g.fillRect(X + 1, y + h - 3, 1, 2); } // spikes that hang: they punish jumping too high
     if (v === ICE) { g.fillStyle = '#5c8cac'; g.fillRect(x, y, 16, 16); g.fillStyle = '#8fbcd4'; g.fillRect(x + ((tx * 5 + ty * 7) % 8), y, 5, 16); g.fillStyle = '#c3dfea'; g.fillRect(x + ((tx * 5 + ty * 7) % 8) + 1, y, 1, 16); for (let k = 0; k < 3; k++) { g.fillStyle = k ? '#f4fdff' : '#3f6786'; g.fillRect(x + (tx * 9 + ty * 5 + k * 6) % 14, y + (tx * 3 + ty * 11 + k * 5) % 13, 2, 3); } if (t(tx - 1, ty) !== ICE) { g.fillStyle = '#f4fdff'; g.fillRect(x, y, 2, 16); } if (t(tx + 1, ty) !== ICE) { g.fillStyle = '#3f6786'; g.fillRect(x + 14, y, 2, 16); } }
     if (v === SLAB) { g.fillStyle = '#0d0a12'; g.fillRect(x, y, 16, 16); g.fillStyle = '#2a2233'; g.fillRect(x, y + 1, 16, 2); g.fillStyle = '#6b5a78'; g.fillRect(x + (tx * 5) % 7, y + 1, 6, 1); g.strokeStyle = '#c2512c'; g.lineWidth = 1; const a = (tx * 7 + ty * 3) % 9; g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x + 4 + a * .4, y + 9); g.lineTo(x + 9, y + 5 + a * .4); g.lineTo(x + 16, y + 6); g.moveTo(x + 7, y + 7); g.lineTo(x + 5 + a * .5, y + 16); g.stroke(); g.fillStyle = '#ff9f5a'; g.fillRect(x + 8, y + 5 + Math.floor(a * .4), 2, 1); }
     if (v === CRACK) { g.fillStyle = B.rock[0]; g.fillRect(x, y, 16, 16); for (let k = 0; k < 4; k++) { const a = (k & 1) * 8, b = (k >> 1) * 8; g.fillStyle = B.rock[3 - ((tx + ty + k) % 2)]; g.fillRect(x + a + 1, y + b + 1, 6, 6); g.fillStyle = B.rock[4]; g.fillRect(x + a + 1, y + b + 1, 6, 1); } g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 3, y); g.lineTo(x + 9, y + 6); g.lineTo(x + 5, y + 11); g.lineTo(x + 12, y + 16); g.stroke(); }
@@ -4388,6 +4398,7 @@ function drawProp(c, p, x, y, t) {
     case 'bell': blitRot(c, memo('bellS', () => { const q = new Paint(18, 19); q.poly([[6, 4], [12, 4], [14, 12], [16, 15], [2, 15], [4, 12]], (a, b) => a < 7 ? RAMP.gold[4] : a < 11 ? RAMP.gold[3] : RAMP.gold[2]); q.rect(8, 1, 2, 3, RAMP.gold[2]); q.blob(9, 16, 1.7, 1.7, RAMP.gold); return q.outline().done(9, 2); }), x, y - 19, Math.sin(t * 2) * .12); shine(x, y - 10, '#fff0a8', 26, .45); break;
     case 'leap': { const Y = y - 22 + Math.sin(t * 1.8) * 3; for (let i = 3; i >= 0; i--) { c.fillStyle = ['#eafff8', '#83dccb', '#3fa9a6', '#23707c'][i]; c.beginPath(); c.arc(x, Y, 3 + i * 2 + Math.sin(t * 4 + i) * .8, 0, 7); c.fill(); } for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { c.fillStyle = '#d9fff0'; c.fillRect(Math.round(x + s * (10 + i * 3)), Math.round(Y - 2 - i * 2 + Math.sin(t * 5 + i) * 2), 3, 2); } shine(x, Y, '#83dccb', 70, .9); lampAt(x, Y, 150, '#8fe8dc'); break; }
     case 'remains': { const Y = y - 13 + Math.sin(t * 2.2) * 3, h = headSprite(9, 8, 'spirit'); c.globalAlpha = .85; blit(c, h, x, Y + 4); c.globalAlpha = 1; for (let i = 0; i < 3; i++) blit(c, shardSprite(), x + Math.cos(t * 2 + i * 2.1) * 12, Y + Math.sin(t * 2 + i * 2.1) * 5); shine(x, Y, '#5fe3d0', 36, .8); lampAt(x, Y, 80, '#8fe8dc'); break; }
+    case 'arc': { p.pts.forEach((q, i) => { if (q.got) return; const Y = Math.round(q.y + Math.sin(t * 2.6 + i * .7) * 1.2), X = Math.round(q.x); c.fillStyle = INK; c.fillRect(X - 2, Y - 2, 4, 4); c.fillStyle = '#83dccb'; c.fillRect(X - 1, Y - 2, 2, 4); c.fillRect(X - 2, Y - 1, 4, 2); c.fillStyle = '#d9fff0'; c.fillRect(X - 1, Y - 1, 2, 2); shine(X, Y, '#83dccb', 11, .4); }); break; }
     case 'gate': { c.fillStyle = INK; c.fillRect(x - 12, y - 68, 5, 68); c.fillRect(x + 7, y - 68, 5, 68); c.fillStyle = RAMP.rock[2]; c.fillRect(x - 11, y - 67, 3, 67); c.fillRect(x + 8, y - 67, 3, 67); break; }
     case 'door': { blit(c, memo('rootdoor', () => { const q = new Paint(66, 74); q.blob(33, 40, 30, 38, RAMP.wood); q.blob(33, 44, 21, 30, [INK, '#0e1a14', '#142a1d']); for (const [a, b, d, e, r] of [[6, 72, 12, 20, 4], [12, 20, 30, 5, 3], [60, 72, 54, 20, 4], [54, 20, 36, 4, 3], [20, 72, 26, 30, 2], [26, 30, 40, 18, 1.5], [46, 72, 42, 36, 2], [42, 36, 27, 22, 1.4]]) q.cap(a, b, d, e, r, RAMP.wood, r * .7); for (const [a, b] of [[10, 26], [22, 9], [48, 12], [56, 30], [14, 50], [52, 54]]) q.blob(a, b, 4, 2.6, RAMP.leaf); q.rect(0, 72, 66, 2, null); return q.outline().done(33, 73); }), x, y + 1); for (let i = 0; i < 5; i++) { const a = t * .5 + i * 1.7; c.fillStyle = '#b9e08a'; c.fillRect(Math.round(x + Math.sin(a) * 14), Math.round(y - 30 + Math.cos(a * 1.3) * 18), 1, 1); } shine(x, y - 30, '#9fd98a', 46, .45); lampAt(x, y - 30, 100, '#b9e08a'); break; }
     case 'npc': drawPerson(c, p.npc, x, y, t, G.P ? Math.sign(G.P.x - p.x) || 1 : 1); break;
@@ -5006,6 +5017,7 @@ function spawnThings(r) {
     if (FOES[k]) { if (!G.felled.has(key)) G.foes.push(makeFoe(k, x, y, { ...o, key })); continue; }
     if (k === 'boss') { if (!flag('boss.' + o.id) || (G.rematch && G.rematch.id === o.id && !G.rematch.won)) { const f = makeFoe(o.id, x, y, { asleep: true, key }); if (G.rematch && G.rematch.hard) { f.hp = f.max = Math.round(f.hp * 1.6); f.hard = 1; } G.foes.push(f); } else if (BOSSES[o.id].give) { if (!flag('got.relic.' + o.id)) G.props.push(relicOf(o.id, x, y)); } else if (!has('leap')) G.props.push({ k: 'leap', x, y, use: 'Take what he was guarding', age: 0 }); continue; }
     if (k === 'mover') { const Y = (ty + 1) * TS, up = (o.up || 0) * TS; G.movers.push({ x: tx * TS, y: Y, w: o.w * TS, a: tx * TS, b: (o.to ?? tx) * TS, vx: o.to === undefined ? 0 : o.sp, sp: o.sp, px: tx * TS, py: Y, t: 0, lift: up > 0, ya: Y - up, yb: Y, vy: up ? -o.sp : 0, wait: 0 }); continue; } // up: a lift that rides that many tiles up and back, resting at each end
+    if (k === 'arc') { const w = o.w * TS, n = o.n || Math.round(o.w) + 2, X = tx * TS; G.props.push({ k, x: X + w / 2, y, age: 0, got: 0, pts: Array.from({ length: n }, (_, i) => { const u = (i + .5) / n; return { x: X + w * u, y: y - 8 - o.h * 4 * u * (1 - u), got: 0 }; }) }); continue; } // a trail of lights in the shape of the jump that fits here
     const p = { k, x, y, key, age: rnd(9), ...o }, once = flag('got.' + key);
     if (k === 'urn') { if (G.felled.has(key)) continue; p.hit = true; } if (['shards', 'cache', 'memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'toyCrown', 'pedestal', 'ambush'].includes(k) && once) { if (k === 'pedestal') { p.gone = true; } else continue; }
     if (k === 'hook') { p.hy = y - 10; let top = Math.floor((y - 10) / TS) - 1; while (top > 0 && !blocks(r.g[top * r.W + tx])) top--; p.top = (top + 1) * TS; } // a lantern on a chain, hanging from the ceiling above it
@@ -5088,7 +5100,8 @@ function updProps(dt) {
   for (const p of G.props) { p.age += dt; if (p.lit) p.lit = Math.max(0, p.lit - dt * .5); if (p.gone && p.k !== 'pedestal') continue; const d = Math.abs(P.x - p.x), lvl = Math.abs(P.y - p.y) < 26;
     if (p.use && lvl && d < best && P.ground && !G.room.fight.size) { best = d; G.near = p; }
     if (p.k === 'altar' && p.use === 'Travel' && d > 44) p.use = 'Rest'; // walk off, and you can rest again
-    if (p.k === 'hint') p.show = d < 62 && Math.abs(P.y - p.y) < 90 && !(p.t === 'leap' && !has('leap')) && !(p.t === 'dash' && !has('dash')) && !(p.t === 'cling' && !has('cling')) && !(p.t === 'slam' && !has('breaker')) && !(p.t === 'breath' && !has('breath')) && !(p.t === 'shift' && !has('shift'));
+    if (p.k === 'arc') { if (!P.dead) for (const q of p.pts) if (!q.got && Math.abs(P.x - q.x) < 10 && Math.abs(P.y - 7 - q.y) < 13) { q.got = 1; p.got++; Snd.note = p.got; Snd.play('mote'); FX.soul(q.x, q.y, '#d9fff0', 3); G.save.player.soul = Math.min(G.st.soul, G.save.player.soul + 1); if (p.got === p.pts.length) FX.ring(P.x, P.y - 8, 22, '#d9fff0', .4, 3); } continue; }
+    if (p.k === 'hint') p.show = d < (['move', 'jump', 'attack', 'hold'].includes(p.t) ? 112 : 80) && (G.slips || 0) >= (p.after || 0) && Math.abs(P.y - p.y) < 90 && !(p.t === 'leap' && !has('leap')) && !(p.t === 'dash' && !has('dash')) && !(p.t === 'cling' && !has('cling')) && !(p.t === 'slam' && !has('breaker')) && !(p.t === 'breath' && !has('breath')) && !(p.t === 'shift' && !has('shift'));
     if (p.k === 'cap') { p.bend = Math.max(0, (p.bend || 0) - dt * 2.5); if (d < 15 && P.vy > 40 && !P.dead && !P.lock && P.y >= p.y - 15 && P.y <= p.y - 4) { P.y = p.y - 15; P.vy = -475; P.jumping = false; P.squash = .36; P.ground = false; refillAir(P); p.bend = 1; Snd.play('toss'); FX.soul(p.x, p.y - 14, '#b9e08a', 6); } }
     if (p.k === 'puffer') { const c = p.age % 3.6; p.sw = c < 2.2 ? 0 : c < 2.85 ? (c - 2.2) / .65 : -1; if (p.sw < 0) { if (!p.puffed) { p.puffed = true; if (d < 260) Snd.play('dig'); } if (chance(.5)) FX.smoke(p.x + rnd(-20, 20), p.y - rnd(4, 26), 1, '#8fa25f'); if (d < 27 && P.y > p.y - 34 && P.y < p.y + 8) hurtPlayer(1, p.x); } else p.puffed = false; }
     if (p.k === 'icicle') { // hangs, trembles when someone walks below, falls, and grows back
@@ -5119,7 +5132,7 @@ FX.solid = (x, y) => !!G.room && solidPx(x, y);
 const roomAt = (wx, wy) => Object.keys(ROOMS).find(k => { if ((ROOMS[k].act || 1) > (G.save.actState || 1)) return false; const [x, y] = ROOMS[k].at, [w, h] = ROOMS[k].size; return wx >= x * TS && wx < (x + w) * TS && wy >= y * TS && wy < (y + h) * TS; });
 const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy', grove: 'forest', moss: 'crypt', city: 'canopy', quarry: 'crypt', fen: 'forest', docks: 'deep', slag: 'ember', gale: 'canopy', bay: 'deep', sea: 'deep', ash: 'ember', frost: 'rime', soul: 'vesper', citadel: 'vesper' }[r.d.biome]);
 function enterRoom(id, x, y) {
-  if (G.co) G.co.entered(id); G.race = null; G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; P.shift = 0; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; G.look = 0; if (G.zoom > zoomGoal()) setZoom(zoomGoal()); snapCam(); const s = G.save;
+  if (G.co) G.co.entered(id); G.slips = 0; G.race = null; G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; P.shift = 0; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; G.look = 0; if (G.zoom > zoomGoal()) setZoom(zoomGoal()); snapCam(); const s = G.save;
   if (!s.rooms[id]) { s.rooms[id] = 1; sketch(SET.mapSync); if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGIONS.yard : id === 'rootgate' ? REGIONS.forest : id === 'landing' ? REGIONS.sea : id === 'kilngate' ? REGIONS.ash : id === 'rimegate' ? REGIONS.frost : id === 'vestibule' ? REGIONS.soul : r.d.town || newArea(id)); } Snd.music(songOf(r));
 }
 // the camera pulls back in rooms big enough to hold the wider view, so it never shows past a room's edge. Settings, Camera: 1 close, 2 up to 1.4, 3 up to 1.7
@@ -5214,7 +5227,7 @@ function tick(dt = TICK) {
 // so everyone still sees everyone. Without it, those two would each be missing from the other's game.
 const TRYSTERO = 'https://esm.sh/trystero@0.27.0'; // pinned: its API changes between versions
 const APP = 'bonesoul-adventure-coop-1';
-const PARTY_MAX = 4, NET_V = 4; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const PARTY_MAX = 4, NET_V = 5; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
 const cleanName = s => String(s || '').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 const randomId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => CODE_ABC[b % CODE_ABC.length]).join('');
@@ -5731,7 +5744,7 @@ function hud(dt) {
   put('soul', Math.round(s.soul) + '/' + S.soul, () => { el('h-soul').style.setProperty('--w', s.soul / S.soul * 100 + '%'); el('h-soul').style.setProperty('--n', S.soul / MENDCOST); el('h-soul').classList.toggle('rdy', s.soul >= MENDCOST); }); put('dry', G.P.dry > 0, v => el('h-soul').classList.toggle('dry', v)); put('sh', s.shards, v => el('h-sh').textContent = v);
   const rc = G.race ? Math.max(0, G.time - G.race.t0) : -1; put('race', rc < 0 ? '' : `${rc.toFixed(1)} / ${G.race.par} s`, v => { el('h-race').hidden = !v; el('h-race').textContent = v; el('h-race').classList.toggle('late', rc > (G.race ? G.race.par : 0)); });
   put('hide', !SET.hud, v => el('h-main').hidden = v); const b = G.boss; put('boss', !!b && b.st !== 'intro' && !b.dead, v => { el('h-boss').hidden = !v; lag = 1; }); if (b) { put('bossn', b.k, v => { document.querySelector('#h-boss p').textContent = FOES[v].n; }); const k = clamp(b.hp / b.max, 0, 1); lag += (k - lag) * Math.min(1, dt * 2); el('h-bar').style.setProperty('--w', k * 100 + '%'); el('h-bar').style.setProperty('--l', lag * 100 + '%'); }
-  const n = !UI.open && G.near && !G.P.lock ? G.near : null, h = !UI.open && G.props.find(p => p.k === 'hint' && p.show); const text = n ? `<kbd>${esc(keyLabel('use'))}</kbd> ${esc(n.use)}` : h ? hintText(h.t) : ''; put('prompt', text, v => { el('h-prompt').hidden = !v; if (v) el('h-prompt').innerHTML = v; });
+  const n = !UI.open && G.near && !G.P.lock ? G.near : null, h = !UI.open && G.props.reduce((a, p) => p.k === 'hint' && p.show && (!a || Math.abs(p.x - G.P.x) < Math.abs(a.x - G.P.x)) ? p : a, null); const text = n ? `<kbd>${esc(keyLabel('use'))}</kbd> ${esc(n.use)}` : h ? hintText(h.t) : ''; put('prompt', text, v => { el('h-prompt').hidden = !v; el('h-prompt').className = !n && h ? 'teach' : ''; if (v) el('h-prompt').innerHTML = v; });
 }
 const resetHud = () => { for (const k in last) delete last[k]; };
 

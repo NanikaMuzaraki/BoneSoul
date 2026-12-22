@@ -2,7 +2,7 @@
 import { TS, VW, VH, flag } from '../core/state.js';
 import { rng, makeNoise, clamp, lerp, TAU } from '../core/util.js';
 import { mkCanvas, hexRGB, RAMP, INK, whenArtLost } from '../core/paint.js';
-import { SOLID, PLAT, SPIKE, CRACK, SLAB, LAVA, ICE, AIR, SLAG } from './tiles.js';
+import { SOLID, PLAT, SPIKE, FANG, CRACK, SLAB, LAVA, ICE, AIR, SLAG } from './tiles.js';
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], dith = (x, y) => BAYER[(y & 3) * 4 + (x & 3)] / 16 - .47;
 // ramps run from the dark inside of the earth to its lit edge
 export const BIOME = {
@@ -123,6 +123,7 @@ export function paintRoom(r) { // { main, over }: everything that never moves
   for (let ty = 0; ty < r.H; ty++) for (let tx = 0; tx < r.W; tx++) { const v = r.g[ty * r.W + tx], x = tx * TS, y = ty * TS;
     if (v === PLAT && !r.ash.some(a => a.y === ty && tx >= a.x && tx < a.x + a.w)) { const l = t(tx - 1, ty) !== PLAT, e = t(tx + 1, ty) !== PLAT; plank(g, x, y, l, e, brick, R); }
     if (v === SPIKE) for (let k = 0; k < 4; k++) { const h = 9 + ((tx * 7 + k * 5) % 5), X = x + k * 4; g.fillStyle = INK; g.fillRect(X, y + 16 - h, 4, h); g.fillStyle = RAMP.old[3]; g.fillRect(X + 1, y + 17 - h, 1, h); g.fillStyle = RAMP.old[1]; g.fillRect(X + 2, y + 19 - h, 1, h); g.fillStyle = RAMP.bone[4]; g.fillRect(X + 1, y + 17 - h, 1, 2); }
+    if (v === FANG) for (let k = 0; k < 4; k++) { const h = 9 + ((tx * 5 + k * 7) % 5), X = x + k * 4; g.fillStyle = INK; g.fillRect(X, y, 4, h); g.fillStyle = RAMP.old[3]; g.fillRect(X + 1, y, 1, h - 1); g.fillStyle = RAMP.old[1]; g.fillRect(X + 2, y, 1, h - 3); g.fillStyle = RAMP.bone[4]; g.fillRect(X + 1, y + h - 3, 1, 2); } // spikes that hang: they punish jumping too high
     if (v === ICE) { g.fillStyle = '#5c8cac'; g.fillRect(x, y, 16, 16); g.fillStyle = '#8fbcd4'; g.fillRect(x + ((tx * 5 + ty * 7) % 8), y, 5, 16); g.fillStyle = '#c3dfea'; g.fillRect(x + ((tx * 5 + ty * 7) % 8) + 1, y, 1, 16); for (let k = 0; k < 3; k++) { g.fillStyle = k ? '#f4fdff' : '#3f6786'; g.fillRect(x + (tx * 9 + ty * 5 + k * 6) % 14, y + (tx * 3 + ty * 11 + k * 5) % 13, 2, 3); } if (t(tx - 1, ty) !== ICE) { g.fillStyle = '#f4fdff'; g.fillRect(x, y, 2, 16); } if (t(tx + 1, ty) !== ICE) { g.fillStyle = '#3f6786'; g.fillRect(x + 14, y, 2, 16); } }
     if (v === SLAB) { g.fillStyle = '#0d0a12'; g.fillRect(x, y, 16, 16); g.fillStyle = '#2a2233'; g.fillRect(x, y + 1, 16, 2); g.fillStyle = '#6b5a78'; g.fillRect(x + (tx * 5) % 7, y + 1, 6, 1); g.strokeStyle = '#c2512c'; g.lineWidth = 1; const a = (tx * 7 + ty * 3) % 9; g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x + 4 + a * .4, y + 9); g.lineTo(x + 9, y + 5 + a * .4); g.lineTo(x + 16, y + 6); g.moveTo(x + 7, y + 7); g.lineTo(x + 5 + a * .5, y + 16); g.stroke(); g.fillStyle = '#ff9f5a'; g.fillRect(x + 8, y + 5 + Math.floor(a * .4), 2, 1); }
     if (v === CRACK) { g.fillStyle = B.rock[0]; g.fillRect(x, y, 16, 16); for (let k = 0; k < 4; k++) { const a = (k & 1) * 8, b = (k >> 1) * 8; g.fillStyle = B.rock[3 - ((tx + ty + k) % 2)]; g.fillRect(x + a + 1, y + b + 1, 6, 6); g.fillStyle = B.rock[4]; g.fillRect(x + a + 1, y + b + 1, 6, 1); } g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 3, y); g.lineTo(x + 9, y + 6); g.lineTo(x + 5, y + 11); g.lineTo(x + 12, y + 16); g.stroke(); }

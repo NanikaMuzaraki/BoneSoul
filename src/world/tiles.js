@@ -2,7 +2,7 @@
 import { ROOMS } from '../data/rooms.js';
 import { G, TS, flag } from '../core/state.js';
 import { clamp } from '../core/util.js';
-export const AIR = 0, SOLID = 1, PLAT = 2, SPIKE = 3, CRACK = 4, DOOR = 5, SKY = 6, VEIL = 7, SLAB = 8, LAVA = 9, ICE = 10, GOLD = 11, VIOLET = 12, SLAG = 13; // SLAG burns like lava, but Ember Stride walks on top of it // SKY blocks like a wall but is never drawn. VEIL lets only a Phantom Dash through
+export const AIR = 0, SOLID = 1, PLAT = 2, SPIKE = 3, CRACK = 4, DOOR = 5, SKY = 6, VEIL = 7, SLAB = 8, LAVA = 9, ICE = 10, GOLD = 11, VIOLET = 12, SLAG = 13, FANG = 14; // SLAG burns like lava, but Ember Stride walks on top of it // SKY blocks like a wall but is never drawn. VEIL lets only a Phantom Dash through
 const FIGHT_DOORS = ['works', 'hull', 'furnace', 'eyrie', 'proving', 'mossL', 'mossR', 'arenaL', 'keyL', 'loomL', 'briarL', 'choirL', 'ringL', 'anvilL', 'smithL', 'fontL', 'abbessL', 'mirrorL', 'kingL', 'motherL', 'ninthL', 'provostL', 'nameL']; // open unless a fight shut them
 export function buildRoom(id) {
   const d = ROOMS[id], [W, H] = d.size, g = new Uint8Array(W * H), doors = [], cracks = [], veils = [], water = [], lava = [], ash = [], glaze = [], wind = [], twin = [], slag = [], draft = [], open = d.open || '', F = H - 4; // F: the floor row, 13 in a standard room
@@ -10,7 +10,7 @@ export function buildRoom(id) {
   put(0, 0, W, 2, d.sky ? SKY : SOLID); put(0, F, W, 4, SOLID); put(0, 0, 2, H, SOLID); put(W - 2, 0, 2, H, SOLID);
   if (open.includes('L')) put(0, F - 4, 2, 4, AIR); if (open.includes('R')) put(W - 2, F - 4, 2, 4, AIR);
   for (const [k, x, y, w = 1, h = 1, key] of d.shape || []) {
-    if (k === 'S') put(x, y, w, h, SOLID); if (k === 'E') put(x, y, w, h, AIR); if (k === 'P') put(x, y, w, 1, PLAT); if (k === 'K') put(x, y, w, 1, SPIKE); if (k === 'V') { put(x, y, w, h, VEIL); veils.push({ x, y, w, h }); }
+    if (k === 'S') put(x, y, w, h, SOLID); if (k === 'E') put(x, y, w, h, AIR); if (k === 'P') put(x, y, w, 1, PLAT); if (k === 'K') put(x, y, w, 1, SPIKE); if (k === 'F') put(x, y, w, 1, FANG); if (k === 'V') { put(x, y, w, h, VEIL); veils.push({ x, y, w, h }); }
     if (k === 'W') water.push({ x, y, w, h, deep: key === 'deep' }); // deep water pushes you back up without the Tide Lung
     if (k === 'Q') { put(x, y, w, h, SLAG); slag.push({ x, y, w, h }); }
     if (k === 'U') draft.push({ x, y, w, h }); // rising air: the Gale Cloak rides it up
@@ -50,7 +50,7 @@ export const windAt = e => { let v = 0; for (const q of G.room.wind) if (e.x >= 
 export const solidPx = (x, y) => blocks(tileAt(Math.floor(x / TS), Math.floor(y / TS)));
 // gold blocks stop a skeleton in the living world, violet ones after a Soul Shift. Everything without a "shift" is stopped by both
 export const boxHits = (x, y, w, h, phase, shift) => { for (let ty = Math.floor((y - h) / TS); ty <= Math.floor((y - .01) / TS); ty++) for (let tx = Math.floor((x - w / 2) / TS); tx <= Math.floor((x + w / 2 - .01) / TS); tx++) { const v = tileAt(tx, ty); if (blocks(v) && !(phase && v === VEIL) && !(shift !== undefined && v === (shift ? GOLD : VIOLET))) return true; } return false; };
-export function onSpikes(e) { for (let tx = Math.floor((e.x - e.w / 2 + 1) / TS); tx <= Math.floor((e.x + e.w / 2 - 1) / TS); tx++) { const ty = Math.floor((e.y - 1) / TS); const v = tileAt(tx, ty); if ((v === SPIKE || v === LAVA || v === SLAG && !e.ember) && e.y > ty * TS + 6) return true; } return false; }
+export function onSpikes(e) { for (let tx = Math.floor((e.x - e.w / 2 + 1) / TS); tx <= Math.floor((e.x + e.w / 2 - 1) / TS); tx++) { const ty = Math.floor((e.y - 1) / TS); const v = tileAt(tx, ty); if ((v === SPIKE || v === LAVA || v === SLAG && !e.ember) && e.y > ty * TS + 6) return true; const hy = Math.floor((e.y - e.h) / TS); if (tileAt(tx, hy) === FANG && e.y - e.h < hy * TS + 15) return true; } return false; }
 // bodies: x is the middle, y the feet. Moves in small steps, so nothing tunnels through a tile
 export function moveBody(e, dt, drop = false) {
   e.wall = 0; e.ceil = false; const was = e.ground; e.ground = false; let dx = e.vx * dt, dy = e.vy * dt;

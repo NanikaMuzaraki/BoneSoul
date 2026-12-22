@@ -27,6 +27,21 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
+## Platforming that teaches itself (2026-12-22), pushed
+
+Asked for by the user: the opening should teach jumping with a small punishment, without the player noticing the lesson, the rest of the game should ask for short and long jumps too, and hints should be easy to see.
+
+- **The method:** show it safely, then the same thing with spikes, then a twist. World 1-1 of Super Mario Bros. does this with a filled pit followed by a real one.
+- **The first room** (`grave`) is now 60 wide and grew to the left, so everything after it is where it was. A low step, a gap you can climb out of, the same gap with spikes, then two higher walls. `kind: 1` means spikes never take the last heart there.
+- **The Broken Path** keeps its 4 tile spike gap (long jump) and gains a 2 tile gap under hanging spikes (short hop).
+- **New pieces** in `src/data/rooms.js`, explained at its top: `F` hanging spikes, `arc` a trail of lights in the shape of the jump (each gives 1 Soul Energy), and `after` on a hint, so it only shows after that many falls.
+- **Three jump phrases:** a 4 tile spike gap (hold), a 2 tile gap under hanging spikes (tap), and two 2 tile gaps with a small island (tap, tap). They are in `beds`, `galleries`, `bellows`, `processional`, `colonnade` and 17 rooms of the later areas.
+- **Jump feel:** a held jump floats a little at the top (`MOVE.hang`), and toes that just miss a ledge are helped up (`lip`), both in `src/player/player.js`.
+- **Hints** are big and framed, with the key pressing itself, above the action. The nearest one wins.
+- **Fixed: Soul Breaker never broke black glass.** Its landing code had ended up inside a comment since `32f14da`, so the way on was shut.
+- `NET_V` is 5: everyone in a party needs this version.
+- **Tested** with a script that plays the real physics: every new gap in both directions with 8 timings each, short and long; the opening from start to the Apprentice's Lantern; ten falls in the first room; Soul Breaker on the glass in the Bellows; hints in Opera GX and Opera; the wardrobe and two-player checks. **Not tested:** by a new player, with a gamepad, or the changed later rooms with their enemies in them.
+
 ## Tidier menus, and pictures that went missing in Opera (2026-12-22)
 
 Pushed 2026-12-22. Asked for by the user: the main menu and the Escape menu looked messy, and some pictures were missing in Opera (they also use Opera GX).
@@ -48,7 +63,7 @@ Pushed 2026-12-22. Asked for by the user: the main menu and the Escape menu look
 - The cathedral door now opens the last region instead of ending the game.
 - Two of the new rooms first had the same internal names as older ones and silently replaced them. That is fixed, and `tools/bundle.py` now refuses to build when a room, item or person is defined twice.
 - Also new since 0.4: **travel between Soul Altars**. Rest, then press Interact again to pick any other altar where you have rested (`travel` in `src/world/world.js` and `src/ui/ui.js`).
-- `NET_V` was 3 in 0.5 and 0.6, and is 4 since the Items update. Raise it with the next change that stops old and new versions from playing together.
+- `NET_V` was 3 in 0.5 and 0.6, and is 4 since the Items update, and 5 since the platforming update. Raise it with the next change that stops old and new versions from playing together.
 
 **Tested by scripts in a real browser:** the whole cathedral story works, from the door through both people, the paper crown quest, the mirror fight, the gold and violet walls and the king to the ending. Every new room, exit and item can be reached, and the golden walls cannot be passed without Soul Shift. The older rooms are unchanged, and the ash, sea and ice stories and the first bosses still work. Two linked copies of the game share Soul Shift, the king, his worlds, his light and his reward. The game starts both from disk and from a web server, and drawing is as fast as in 0.5.
 
