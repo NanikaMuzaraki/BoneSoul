@@ -16,9 +16,10 @@ import { updShots } from '../systems/combat.js';
 import { refresh, sketch } from '../systems/progress.js';
 import { store } from '../systems/save.js';
 import { UI } from '../ui/ui.js';
+import { skinOf } from './skins.js';
 FX.solid = (x, y) => !!G.room && solidPx(x, y);
 export const roomAt = (wx, wy) => Object.keys(ROOMS).find(k => { if ((ROOMS[k].act || 1) > (G.save.actState || 1)) return false; const [x, y] = ROOMS[k].at, [w, h] = ROOMS[k].size; return wx >= x * TS && wx < (x + w) * TS && wy >= y * TS && wy < (y + h) * TS; });
-export const songOf = r => ({ yard: 'graveyard', crypt: 'crypt', high: 'canopy', grove: 'forest', moss: 'crypt', city: 'canopy', quarry: 'crypt', fen: 'forest', docks: 'deep', slag: 'ember', gale: 'canopy', bay: 'deep', sea: 'deep', ash: 'ember', frost: 'rime', soul: 'vesper', citadel: 'vesper' }[r.d.biome]);
+export const songOf = r => ({ yard: 'graveyard', high: 'heights', city: 'hallowmere', inside: 'home', grove: 'forest', citadel: 'ossgate' }[skinOf(r.d)] || skinOf(r.d)); // every area has its own piece: core/music.js
 export function enterRoom(id, x, y) {
   if (G.co) G.co.entered(id); G.slips = 0; G.race = null; G.later.length = 0; FX.l.length = 0; const r = G.room = buildRoom(id), P = G.P; P.x = P.px = x; P.y = P.py = y; P.ride = null; P.ground = false; P.shift = 0; if (!P.keep) P.safe = { x, y }; spawnThings(r); G.near = null; G.focus = null; G.fade = 1; G.look = 0; if (G.zoom > zoomGoal()) setZoom(zoomGoal()); snapCam(); const s = G.save;
   if (!s.rooms[id]) { s.rooms[id] = 1; sketch(SET.mapSync); if (id !== 'grave') UI.banner(r.d.n, id === 'path' ? REGIONS.yard : id === 'rootgate' ? REGIONS.forest : id === 'landing' ? REGIONS.sea : id === 'kilngate' ? REGIONS.ash : id === 'rimegate' ? REGIONS.frost : id === 'vestibule' ? REGIONS.soul : r.d.town || newArea(id)); } Snd.music(songOf(r));
@@ -105,5 +106,5 @@ export function tick(dt = TICK) {
   G.time += dt; G.save.played += dt; for (let i = G.later.length - 1; i >= 0; i--) { const q = G.later[i]; if (!q) continue; q.t -= dt; if (q.t <= 0) { G.later.splice(i, 1); q.fn(); } }
   if (G.reborn > 0) { G.reborn -= dt; if (G.reborn < .5 && !G.fadeTo) G.fadeTo = { t: .4, fn: rebirth }; if (G.fadeTo) G.reborn = 0; }
   updProps(dt); if (G.co) G.co.scope = 'me'; updPlayer(dt); if (G.co) G.co.scope = null; if (G.near && wasHit('use') && !G.P.lock && !G.P.hurt && !G.P.dead) useProp(G.near); updFoes(dt); updShots(dt); FX.upd(dt); for (const o of G.room.doors) o.t = Math.min(1, o.t + dt * 4); cross(); if (G.co) G.co.tick(dt);
-  if (G.focus && (G.focus.t -= dt) <= 0) G.focus = null; lookAhead(dt); updZoom(dt); const [x, y] = camGoal(), k = 1 - Math.pow(.004, dt); c.x += (x - c.x) * k; c.y += (y - c.y) * k;
+  if (G.focus && (G.focus.t -= dt) <= 0) G.focus = null; lookAhead(dt); updZoom(dt); const [x, y] = camGoal(), k = 1 - Math.pow(.004, dt); c.x += (x - c.x) * k; c.y += (y - c.y) * k; c.x = clamp(c.x, 0, Math.max(0, G.room.pw - G.vw)); c.y = clamp(c.y, 0, Math.max(0, G.room.ph - G.vh)); // never past the edge of the room, not even while the view widens
 }

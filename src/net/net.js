@@ -4,7 +4,7 @@
 // so everyone still sees everyone. Without it, those two would each be missing from the other's game.
 export const TRYSTERO = 'https://esm.sh/trystero@0.27.0'; // pinned: its API changes between versions
 const APP = 'bonesoul-adventure-coop-1';
-export const PARTY_MAX = 4, NET_V = 6; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const PARTY_MAX = 4, NET_V = 7; const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
 export const cleanName = s => String(s || '').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 export const randomId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => CODE_ABC[b % CODE_ABC.length]).join('');

@@ -7,7 +7,7 @@ import { FOES } from '../data/items.js';
 import { MENDCOST } from '../player/player.js';
 import { shardSprite } from '../world/propart.js';
 import { Scene } from '../world/scene.js';
-import { UI, hintText } from './ui.js';
+import { UI, hintText, padKb } from './ui.js';
 const el = id => document.getElementById(id); const last = {}; let lag = 1;
 const put = (k, v, f) => { if (last[k] !== v) { last[k] = v; f(v); } };
 let full = null, empty = null, t = 0;
@@ -18,6 +18,6 @@ export function hud(dt) {
   put('soul', Math.round(s.soul) + '/' + S.soul, () => { el('h-soul').style.setProperty('--w', s.soul / S.soul * 100 + '%'); el('h-soul').style.setProperty('--n', S.soul / MENDCOST); el('h-soul').classList.toggle('rdy', s.soul >= MENDCOST); }); put('dry', G.P.dry > 0, v => el('h-soul').classList.toggle('dry', v)); put('sh', s.shards, v => el('h-sh').textContent = v);
   const rc = G.race ? Math.max(0, G.time - G.race.t0) : -1; put('race', rc < 0 ? '' : `${rc.toFixed(1)} / ${G.race.par} s`, v => { el('h-race').hidden = !v; el('h-race').textContent = v; el('h-race').classList.toggle('late', rc > (G.race ? G.race.par : 0)); });
   put('hide', !SET.hud, v => el('h-main').hidden = v); const b = G.boss; put('boss', !!b && b.st !== 'intro' && !b.dead, v => { el('h-boss').hidden = !v; lag = 1; }); if (b) { put('bossn', b.k, v => { document.querySelector('#h-boss p').textContent = FOES[v].n; }); const k = clamp(b.hp / b.max, 0, 1); lag += (k - lag) * Math.min(1, dt * 2); el('h-bar').style.setProperty('--w', k * 100 + '%'); el('h-bar').style.setProperty('--l', lag * 100 + '%'); }
-  const n = !UI.open && G.near && !G.P.lock ? G.near : null, h = !UI.open && G.props.reduce((a, p) => p.k === 'hint' && p.show && (!a || Math.abs(p.x - G.P.x) < Math.abs(a.x - G.P.x)) ? p : a, null); const text = n ? `<kbd>${esc(keyLabel('use'))}</kbd> ${esc(n.use)}` : h ? hintText(h.t) : ''; put('prompt', text, v => { el('h-prompt').hidden = !v; el('h-prompt').className = !n && h ? 'teach' : ''; if (v) el('h-prompt').innerHTML = v; });
+  const n = !UI.open && G.near && !G.P.lock ? G.near : null, h = !UI.open && G.props.reduce((a, p) => p.k === 'hint' && p.show && (!a || Math.abs(p.x - G.P.x) < Math.abs(a.x - G.P.x)) ? p : a, null); const text = n ? `${padKb('use') || `<kbd>${esc(keyLabel('use'))}</kbd>`} ${esc(n.use)}` : h ? hintText(h.t) : ''; put('prompt', text, v => { el('h-prompt').hidden = !v; el('h-prompt').className = !n && h ? 'teach' : ''; if (v) el('h-prompt').innerHTML = v; });
 }
 export const resetHud = () => { for (const k in last) delete last[k]; };

@@ -1,6 +1,6 @@
 # Continue working on Bonesoul
 
-This file lets you pick the project up on another computer. It is updated after every finished task. Last update: 2026-12-22.
+This file lets you pick the project up on another computer. It is updated after every finished task. Last update: 2026-12-23.
 
 ## Start here
 
@@ -14,7 +14,7 @@ This file is only about Bonesoul. For all the projects together (Game Holder, Bo
 
 ## Where the game is now
 
-**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). **Phase 5, the last part of the world expansion, with the story pass** (pushed in `25ef08e`), **and the enemy respawn timer with Boss Rush** (pushed in `b3c649b`), **and the Wardrobe** (pushed in `f58778e`). **and cloud saves** (pushed 2026-12-22, in the commit after `f58778e`). All 320 mapped rooms are built. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
+**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). **Phase 5, the last part of the world expansion, with the story pass** (pushed in `25ef08e`), **and the enemy respawn timer with Boss Rush** (pushed in `b3c649b`), **and the Wardrobe** (pushed in `f58778e`). **and cloud saves** (pushed 2026-12-22, in the commit after `f58778e`). **The newest round is the section below.** The game now has 364 rooms in 29 area maps, counting houses. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
@@ -26,6 +26,20 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 - **0.6:** the Soul Cathedral, the last planned region. 14 rooms in two worlds, three enemies (Unsung Voice, Swinging Censer, Two-Hearted Warden), the last boss King Oswin, Soul Shift, and the end of the story. Also four bones, two charms, a weapon, a shop, a side quest and a map.
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
+
+## The big polish round and the Bonecarver's Ordeal (2026-12-23)
+
+Pushed 2026-12-23. Asked for by the user: too many repeated wooden scaffolds, better art, music and enemies, controller support, bigger houses, no overlapping art, and one very hard platforming area.
+
+- **The Bonecarver's Ordeal** (`src/data/ordeal.js`, region `ordeal`, seven rooms, 364 rooms in all): left of the Gold Stair in the Summit Crown, Act Three. `trial: 1` on a room means wheels and spikes take no health, you wake at the last carved mark, and Gale Cloak and Drifting do nothing. The top of the file explains the wheels. The reward is the Carver's Wheel for the back.
+- **Platforms** (`src/world/platforms.js`): each area has its own kind instead of the same board. Ropes can be climbed. `src/data/city.js` reshapes City of Bone rooms.
+- **Looks:** `src/world/skins.js` gives areas their own colours and far scenery. `src/world/houses.js` paints two-storey houses. `src/world/tidy.js` is a table of small moves, so that things do not stand in each other.
+- **Music** (`src/core/music.js`): a piece for each area, written as notes at the top of the file.
+- **Controller:** menus, map and play all work from a gamepad.
+- **Fixed: light trails broke with sound on.** The note they play read `this`, which was not there. It was in the public game before this.
+- `NET_V` is 7: everyone in a party must refresh.
+- **Any new place that keeps a canvas must clear it in `whenArtLost`** (the wheels do).
+- **Tested:** all 364 rooms open without errors; a bot finishes every stretch of the Ordeal both ways, mark to mark; four players in it on one computer; the older routes, crossings, houses, co-op, controller (simulated) and module checks; every sound; pictures in Chrome and Opera GX. **Not tested:** a real player or real controller, separate computers, and how hard the Ordeal feels to a person.
 
 ## Rooms with a reason (2026-12-22)
 
@@ -425,6 +439,7 @@ Still not tested: the other five bosses in co-op, and anyone playing by hand.
 
 Questions still open:
 
+- Is the Bonecarver's Ordeal too hard, too easy or about right?
 - Were the bosses too easy, too hard or about right, alone and with a group?
 - Did jumping, attacking, dashing, swimming, climbing, slamming, sliding on ice and shifting worlds feel good?
 - Did anything go wrong in multiplayer?

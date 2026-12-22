@@ -2,7 +2,7 @@
 import { G, TS, SET, flag } from '../core/state.js';
 import { rnd, clamp, chance } from '../core/util.js';
 import { FOES } from '../data/items.js';
-import { moveBody, floorAhead, sees, solidPx, onSpikes } from '../world/tiles.js';
+import { moveBody, tileAt, blocks, boxHits, PLAT, floorAhead, sees, solidPx, onSpikes } from '../world/tiles.js';
 import { boxOf, over, hurtPlayer, shoot, reach, away, quake } from '../systems/combat.js';
 import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
@@ -276,7 +276,18 @@ export const AI = {
     else { f.vx *= .85; if (f.t <= 0) { f.realm = f.realm ? 0 : 1; FX.ring(f.x, f.y - 14, 26, f.realm ? '#c08bff' : '#f0c457', .35, 4); Snd.play(f.realm ? 'shiftOut' : 'shiftIn'); to(f, 'idle', rnd(.5, .9)); } }
   }
 };
-const touching = (f, P) => { if (!f.dead && f.touch && !f.asleep && !(f.k === 'mimic' && !f.awake) && !away(f) && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, boxOf(P)) && f.st !== 'stun' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x); };
+const HIDES = new Set(['snapper', 'bogmaw', 'slagling', 'mimic']), HOPS = new Set(['warder', 'pickwight', 'dockhand', 'skater', 'hound']), BUSY = new Set(['shiver', 'raise', 'aim', 'brace', 'crouch', 'gather', 'draw', 'swing', 'rush', 'ram', 'dive', 'thrust', 'swoop', 'lunge', 'pounce', 'dart', 'slam', 'charge']);
+const likeOf = f => FOES[f.k].like || f.k;
+// a walker that wants to reach you hops up a step of one or two tiles, or over a gap of up to three, but only if there is somewhere to land
+function hop(f, P) {
+  if (!HOPS.has(likeOf(f)) || f.st !== 'idle' || !f.ground || f.age < (f.hopAt || 0) || Math.sign(P.x - f.x) !== f.face || Math.abs(P.x - f.x) < 30 || Math.abs(P.x - f.x) > 170 || Math.abs(P.y - f.y) > 70 || !(f.wall === f.face || !floorAhead(f, f.face, 7))) return;
+  const row = Math.floor((f.y + 1) / TS), col = Math.floor(f.x / TS); f.hopAt = f.age + .5;
+  for (let n = 1; n < 5; n++) for (let up = 2; up > -2; up--) { const r = row - up, X = (col + f.face * n) * TS + 8, v = tileAt(col + f.face * n, r); if (!(blocks(v) || v === PLAT) || n === 1 && up <= 0 || tileAt(col + f.face * n, r - 1) || boxHits(X, r * TS, f.w, f.h)) continue;
+    const T = (300 + Math.sqrt(90000 - 1800 * up * TS)) / 900, vx = f.face * Math.max(70, Math.abs(X - f.x) / T); let x = f.x, ok = false; for (let t = 0; t < T + .1; t += 1 / 60) { const y = f.y - 1 - 300 * t + 450 * t * t; if (boxHits(x, y, f.w, f.h)) { ok = t > .33 && Math.floor((x + f.face * f.w / 4) / TS) === col + f.face * n; break; } if (!boxHits(x + vx / 60, y, f.w, f.h)) x += vx / 60; } if (!ok && !(v === PLAT && Math.abs(x - X) < 20)) continue; // along a wall it rises first, then goes over the edge
+    f.vy = -300; f.y -= 1; f.ground = false; f.leap = vx; f.hopAt = f.age + 1.2; FX.smoke(f.x, f.y, 3, '#4b4f63'); return; }
+}
+const notice = (f, P) => { if (!f.seen && !f.boss && !f.asleep && !HIDES.has(likeOf(f)) && Math.hypot(P.x - f.x, P.y - f.y) < 140 && !away(f) && sees(f.x, f.y - f.h * .6, P.x, P.y - 10)) { f.seen = true; f.noteAt = f.age; } }; // the moment it sees you. Drawn over its head
+const touching = (f, P) => { notice(f, P); if (!f.dead && f.touch && !f.asleep && !(f.k === 'mimic' && !f.awake) && !away(f) && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, boxOf(P)) && f.st !== 'stun' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x); };
 function followFoes(dt) { // a friend runs this room's enemies: move them toward where they were last reported
   for (const f of G.foes) { f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); if (f.dead || f.tx === undefined) continue; f.tx += f.vx * dt; if (!f.ground) f.ty += f.vy * dt; f.x += (f.tx - f.x) * .35; f.y += (f.ty - f.y) * .4; if (!(f.rise > 0)) touching(f, G.P); }
 }
@@ -284,7 +295,8 @@ export function updFoes(dt) {
   if (G.co) { if (!G.co.owns()) return followFoes(dt); G.co.scope = 'foe'; } const P = G.P; for (const f of G.foes) {
     if (f.dead && !f.boss) continue; f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); f.hurtT = Math.max(0, f.hurtT - dt); if (f.rise > 0) { f.rise -= dt; if (chance(.5)) FX.burst(f.x + rnd(-8, 8), f.y, 1, '#565562', 60, .4); continue; }
     if (!f.boss && (G.co ? G.co.far(f) : Math.abs(f.x - G.cam.x - G.vw / 2) > G.vw / 2 + 180)) continue; // far outside the picture: rest
-    if (f.hurtT <= 0 || f.boss) AI[FOES[f.k].like || f.k](f, G.co ? G.co.target(f) : P, dt); if (!f.fly) f.vy = Math.min(330, f.vy + (f.g ?? 900) * dt); if (!f.ghosty) { if (!f.fly && !f.boss && f.ground && f.hurtT > 0 && !floorAhead(f, Math.sign(f.vx), 1)) f.vx = 0; moveBody(f, dt); if (f.x < 12 || f.x > G.room.pw - 12) { f.x = clamp(f.x, 12, G.room.pw - 12); f.wall = f.x < 100 ? -1 : 1; f.vx = 0; } }
+    if (f.leap) { f.vx = f.leap; if (f.ground || f.hurtT > 0) { f.leap = 0; f.vx = 0; } } if (!f.boss && f.st === 'idle' && f.t < .05 && G.foes.reduce((n, q) => n + (q !== f && !q.dead && !q.boss && BUSY.has(q.st) && Math.abs(q.x - f.x) < 190), 0) > 1) f.t = .3; // two at a time: the others wait for their turn
+    if ((f.hurtT <= 0 || f.boss) && !f.leap) { const who = G.co ? G.co.target(f) : P; hop(f, who); if (!f.leap) AI[FOES[f.k].like || f.k](f, who, dt); } if (!f.fly) f.vy = Math.min(330, f.vy + (f.g ?? 900) * dt); if (!f.ghosty) { if (!f.fly && !f.boss && f.ground && f.hurtT > 0 && !floorAhead(f, Math.sign(f.vx), 1)) f.vx = 0; moveBody(f, dt); if (f.x < 12 || f.x > G.room.pw - 12) { f.x = clamp(f.x, 12, G.room.pw - 12); f.wall = f.x < 100 ? -1 : 1; f.vx = 0; } }
     if (!f.fly && onSpikes(f)) f.hp = 0; if (f.hp <= 0 && !f.dead) f.dead = true;
     touching(f, P);
   } G.foes = G.foes.filter(f => !f.dead || f.boss); if (G.co) G.co.scope = null;

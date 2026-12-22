@@ -11,7 +11,7 @@ export function drawFoe(c, f, x, y, t) {
   c.translate(m.ox, m.oy); if (m.rot) { const h = (f.h || 16) / 2; c.translate(0, -h); c.rotate(m.rot); c.translate(0, h); } c.scale(m.sx, m.sy); DRAW[f.k](c, f, f.age, x, y); c.restore();
 }
 // ---------- shared motion for every enemy and boss, on top of its own drawing. Drawing only: hit boxes and timings are untouched ----------
-const WIND = new Set(['shiver', 'raise', 'aim', 'brace', 'crouch', 'gather', 'draw', 'lit']), STRIKE = new Set(['swing', 'rush', 'ram', 'dive', 'thrust', 'swoop', 'lunge', 'pounce', 'dart', 'slam', 'snap', 'bite', 'stamp', 'charge', 'heave', 'spit', 'cast', 'shock']);
+export const WIND = new Set(['shiver', 'raise', 'aim', 'brace', 'crouch', 'gather', 'draw', 'lit']), STRIKE = new Set(['swing', 'rush', 'ram', 'dive', 'thrust', 'swoop', 'lunge', 'pounce', 'dart', 'slam', 'snap', 'bite', 'stamp', 'charge', 'heave', 'spit', 'cast', 'shock']);
 function motion(f) {
   const face = f.face || 1, A = f._an || (f._an = { a: f.age, face, st: f.st, s: 9 }); let dt = f.age - A.a; A.a = f.age;
   if (!(dt >= 0 && dt < .25)) { dt = 0; A.face = face; } if (A.st !== f.st) { A.st = f.st; A.s = 0; } A.s += dt;

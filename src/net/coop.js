@@ -6,6 +6,7 @@ import { G, TS, VW, VH, SET, flag, setFlag } from '../core/state.js';
 import { clamp, esc } from '../core/util.js';
 import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
+import { bossSong } from '../core/music.js';
 import { keyLabel } from '../core/input.js';
 import { ROOMS } from '../data/rooms.js';
 import { BONES, CHARMS, WEAPONS, ABILITIES, MEMORIES, KEYITEMS, QUESTS, FOES, SLOTS, RELICS, TRINKETS } from '../data/items.js';
@@ -63,8 +64,8 @@ export const Co = {
   hit(f, dmg, o) { this.tell('hit', f.key, dmg, bits(o.dir > 0, o.dir < 0, o.down, o.up, o.heavy, o.breaks, o.node), r1(G.P.x)); },
   spot: () => Net.seat(Net.me) * 9, still() { for (const m of Co.mates.values()) { m.px = m.x; m.py = m.y; } },
   tell(k, ...a) { Net.send('ev', [k, G.room.id, ...a]); },
-  pose() { const P = G.P; return [P.x, P.y, P.vx, P.vy, P.face, bits(P.ground, P.full, P.combo, P.inv > 0, P.look > 0, P.look < 0, P.fear > .5, P.dash > 0, P.cling, P.slam > 0, P.blow > 0, P.shift, P.glide, P.hooked), P.roll, P.sit, P.mend, P.charge, P.hurt, P.joy, P.dead, P.atk ? P.atk.t : -1, P.atk ? DIRS.indexOf(P.atk.dir) : 0, P.squash, P.walk, Math.max(0, G.save.player.health), G.st.hp, P.safe.x, P.safe.y, P.emote ? P.emote.k : 0].map(r1); },
-  snapshot() { return { f: G.foes.map(f => [f.key, ...FOEKEYS.map(k => r1(f[k] ?? null))]), d: [...G.room.fight], m: G.movers.map(m => [r1(m.x), m.vx, r1(m.y), m.vy, m.wait > 0 ? 1 : 0]) }; },
+  pose() { const P = G.P; return [P.x, P.y, P.vx, P.vy, P.face, bits(P.ground, P.full, P.combo, P.inv > 0, P.look > 0, P.look < 0, P.fear > .5, P.dash > 0, P.cling || P.rope, P.slam > 0, P.blow > 0, P.shift, P.glide, P.hooked), P.roll, P.sit, P.mend, P.charge, P.hurt, P.joy, P.dead, P.atk ? P.atk.t : -1, P.atk ? DIRS.indexOf(P.atk.dir) : 0, P.squash, P.walk, Math.max(0, G.save.player.health), G.st.hp, P.safe.x, P.safe.y, P.emote ? P.emote.k : 0].map(r1); },
+  snapshot() { return { f: G.foes.map(f => [f.key, ...FOEKEYS.map(k => r1(f[k] ?? null))]), d: [...G.room.fight], m: G.movers.map(m => m.kind ? [r1(m.t), 0, 0, 0, 0] : [r1(m.x), m.vx, r1(m.y), m.vy, m.wait > 0 ? 1 : 0]) }; },
   clock() { // called twenty times a second by Net
     if (!G.co) return; if (document.hidden && G.mode === 'play') for (let i = 0; i < 3; i++) tick(STEP); if (!G.co || !G.room) return;
     const now = JSON.stringify(this.prog()); if (now !== this.last || Net.isHost && nowMs() - this.progAt > 5000) { this.last = now; this.progAt = nowMs(); Net.send('prog', { wid: G.save.wid, p: this.prog() }); }
@@ -92,9 +93,9 @@ export const Co = {
     if (!Array.isArray(w.f)) return; const seen = new Set();
     for (const a of w.f.slice(0, 40)) { if (!Array.isArray(a) || !Object.hasOwn(FOES, a[1] || '')) continue; const key = String(a[0]); let f = G.foes.find(q => q.key === key), fresh = !f; if (fresh) { if (FOES[a[1]].boss && flag('boss.' + a[1])) continue; f = makeFoe(a[1], fin(a[2]), fin(a[3]), { key, elite: !!a[1 + FOEKEYS.indexOf('elite')] }); G.foes.push(f); } seen.add(f); if (f.dead) continue;
       const fl = f.flash; FOEKEYS.forEach((k, i) => { const v = a[i + 1]; if (k === 'x') f.tx = fin(v); else if (k === 'y') f.ty = fin(v); else if (k !== 'k') f[k] = v === null ? undefined : v; }); f.flash = Math.max(fl, fin(f.flash)); if (fresh || Math.hypot(f.tx - f.x, f.ty - f.y) > 70) { f.x = f.px = f.tx; f.y = f.py = f.ty; }
-      if (f.boss && !f.asleep && !G.boss) { G.boss = f; if (f.st !== 'intro') Snd.music('boss'); } }
+      if (f.boss && !f.asleep && !G.boss) { G.boss = f; if (f.st !== 'intro') Snd.music(bossSong(f.k)); } }
     G.foes = G.foes.filter(f => seen.has(f) || f.dead && f.boss); if (Array.isArray(w.d)) { const n = w.d.map(String).sort().join(), r = G.room; if (n !== [...r.fight].sort().join()) { r.fight = new Set(n ? n.split(',') : []); this.doors(); } for (const p of G.props) if (p.k === 'ambush' && r.fight.has(p.door)) p.on = true; }
-    if (Array.isArray(w.m)) w.m.forEach((q, i) => { const m = G.movers[i]; if (m && Array.isArray(q) && Number.isFinite(q[0] + q[1])) { if (m.lift) { if (Number.isFinite(q[2] + q[3]) && Math.abs(q[2] - m.y) > 3) { m.y = q[2]; m.vy = q[3]; m.wait = q[4] ? .3 : 0; } return; } const e = q[0] - m.x; if (Math.sign(q[1]) === Math.sign(m.vx)) m.x += Math.abs(e) > 40 ? e : e * .15; else if (Math.abs(e) > 24) { m.x = q[0]; m.vx = q[1]; } } });
+    if (Array.isArray(w.m)) w.m.forEach((q, i) => { const m = G.movers[i]; if (m && Array.isArray(q) && Number.isFinite(q[0] + q[1])) { if (m.kind) { if (Math.abs(q[0] - m.t) > .25) m.t = q[0]; return; } if (m.lift) { if (Number.isFinite(q[2] + q[3]) && Math.abs(q[2] - m.y) > 3) { m.y = q[2]; m.vy = q[3]; m.wait = q[4] ? .3 : 0; } return; } const e = q[0] - m.x; if (Math.sign(q[1]) === Math.sign(m.vx)) m.x += Math.abs(e) > 40 ? e : e * .15; else if (Math.abs(e) > 24) { m.x = q[0]; m.vx = q[1]; } } });
   },
   event([k, room, ...a], from) {
     const same = G.room && room === G.room.id, who = (Net.people.get(from) || {}).name || 'A friend';

@@ -340,6 +340,7 @@ Object.assign(ABILITIES, {
 });
 Object.assign(KEYITEMS, {
   inkMap: { n: 'Map of the Inkwell Galleries', d: 'Copied out by hand from a map that was itself copied out by hand. Somewhere along the way a whole room was left out. It has been added in the margin.' },
+  ordealMap: { n: "Map of the Bonecarver's Ordeal", d: 'Seven rooms, cut into a flat piece of bone. The carver has scratched a small face beside each one. None of them are smiling.' },
   crownMap: { n: 'Map of the Summit Crown', d: 'Gold leaf on black paper. At the very top, a small lamp is drawn, and under it: THE LAST ONE.' }
 });
 Object.assign(RELICS, {

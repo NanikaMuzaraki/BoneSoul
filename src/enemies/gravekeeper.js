@@ -4,6 +4,7 @@ import { rnd, clamp, chance, pick } from '../core/util.js';
 import { shoot, reach, quake, spill } from '../systems/combat.js';
 import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
+import { bossSong } from '../core/music.js';
 import { UI } from '../ui/ui.js';
 import { award, quest } from '../systems/progress.js';
 import { setDoors } from '../world/tiles.js';
@@ -27,7 +28,7 @@ export const relicOf = (id, x, y) => ({ k: 'relic', key: 'relic.' + id, give: BO
 export const FLOOR = 13 * TS, LEFT = 2 * TS + 16, RIGHT = 38 * TS - 16;
 const go = (f, st, t) => { f.st = st; f.t = t; f.T = t; f.did = 0; };
 export function startBoss(f) { if (G.rematch) G.rematch.t0 = G.time + 3.4; go(f, 'intro', 3.4); f.asleep = false; G.room.fight.add(BOSSES[f.k].L); setDoors(G.room); G.room.dirty = true; if (G.co) { G.co.tell('boss'); G.co.call(); } wakeShow(f); }
-export function wakeShow(f) { G.boss = f; Snd.play('gate'); Snd.music('none'); G.P.lock = 3.1; G.focus = { x: f.x - 60, y: f.y - 40, t: 3.1 }; later(1.2, () => { Snd.play('boss'); quake(5); UI.banner(FOES[f.k].n, BOSSES[f.k].sub, 1); }); later(3, () => Snd.music('boss')); }
+export function wakeShow(f) { G.boss = f; Snd.play('gate'); Snd.music('none'); G.P.lock = 3.1; G.focus = { x: f.x - 60, y: f.y - 40, t: 3.1 }; later(1.2, () => { Snd.play('boss'); quake(5); UI.banner(FOES[f.k].n, BOSSES[f.k].sub, 1); }); later(3, () => Snd.music(bossSong(f.k))); }
 export function bossHurt(f, dmg, o) { f.poise = (f.poise || 0) + dmg * (o.heavy ? 1.3 : 1); if (f.poise > 130 * f.tough && f.st !== 'stagger' && f.st !== 'hop' && f.st !== 'turned') { f.poise = 0; go(f, 'stagger', 1.7); f.vx = 0; Snd.play('crit'); quake(6); FX.ring(f.x, f.y - 24, 50, '#fff7d0', .5, 5); } }
 export function bossDown(f) {
   go(f, 'dying', 3.6); f.hp = 0; f.touch = 0; f.vx = 0; G.shots.length = 0; G.stop = .35; G.white = .8; quake(10); Snd.music('none'); Snd.play('boom'); G.P.inv = 5; G.save.player.health = Math.max(1, G.save.player.health); const again = rememberWon(f); if (!again) { setFlag('boss.' + f.k); setFlag('door.' + BOSSES[f.k].R); if (BOSSES[f.k].q) quest(BOSSES[f.k].q, 3); G.save.stats.bosses++; } if (G.co && G.P.dead) G.co.rise(3); store();

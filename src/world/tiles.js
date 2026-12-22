@@ -1,12 +1,14 @@
 // ---------- room grids, doors and collision ----------
 import { ROOMS } from '../data/rooms.js';
 import '../data/ways.js';
+import '../data/city.js';
+import './tidy.js';
 import { G, TS, flag } from '../core/state.js';
 import { clamp } from '../core/util.js';
 export const AIR = 0, SOLID = 1, PLAT = 2, SPIKE = 3, CRACK = 4, DOOR = 5, SKY = 6, VEIL = 7, SLAB = 8, LAVA = 9, ICE = 10, GOLD = 11, VIOLET = 12, SLAG = 13, FANG = 14; // SLAG burns like lava, but Ember Stride walks on top of it // SKY blocks like a wall but is never drawn. VEIL lets only a Phantom Dash through
 const FIGHT_DOORS = ['works', 'hull', 'furnace', 'eyrie', 'proving', 'mossL', 'mossR', 'arenaL', 'keyL', 'loomL', 'briarL', 'choirL', 'ringL', 'anvilL', 'smithL', 'fontL', 'abbessL', 'mirrorL', 'kingL', 'motherL', 'ninthL', 'provostL', 'nameL']; // open unless a fight shut them
 export function buildRoom(id) {
-  const d = ROOMS[id], [W, H] = d.size, g = new Uint8Array(W * H), doors = [], cracks = [], veils = [], water = [], lava = [], ash = [], glaze = [], wind = [], twin = [], slag = [], draft = [], open = d.open || '', F = H - 4; // F: the floor row, 13 in a standard room
+  const d = ROOMS[id], [W, H] = d.size, g = new Uint8Array(W * H), doors = [], cracks = [], veils = [], water = [], lava = [], ash = [], glaze = [], wind = [], twin = [], slag = [], draft = [], ropes = [], open = d.open || '', F = H - 4; // F: the floor row, 13 in a standard room
   const put = (x, y, w, h, v) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < W && j < H) g[j * W + i] = v; };
   put(0, 0, W, 2, d.sky ? SKY : SOLID); put(0, F, W, 4, SOLID); put(0, 0, 2, H, SOLID); put(W - 2, 0, 2, H, SOLID);
   if (open.includes('L')) put(0, F - 4, 2, 4, AIR); if (open.includes('R')) put(W - 2, F - 4, 2, 4, AIR);
@@ -14,6 +16,7 @@ export function buildRoom(id) {
     if (k === 'S') put(x, y, w, h, SOLID); if (k === 'E') put(x, y, w, h, AIR); if (k === 'P') put(x, y, w, 1, PLAT); if (k === 'K') put(x, y, w, 1, SPIKE); if (k === 'F') put(x, y, w, 1, FANG); if (k === 'V') { put(x, y, w, h, VEIL); veils.push({ x, y, w, h }); }
     if (k === 'W') water.push({ x, y, w, h, deep: key === 'deep' }); // deep water pushes you back up without the Tide Lung
     if (k === 'Q') { put(x, y, w, h, SLAG); slag.push({ x, y, w, h }); }
+    if (k === 'R') ropes.push({ x, y, w, h }); // hold up to climb
     if (k === 'U') draft.push({ x, y, w, h }); // rising air: the Gale Cloak rides it up
     if (k === 'L') { put(x, y, w, h, LAVA); lava.push({ x, y, w, h }); }
     if (k === 'A') { put(x, y, w, 1, PLAT); ash.push({ x, y, w, t: 0, gone: 0 }); }
@@ -26,7 +29,8 @@ export function buildRoom(id) {
     if (k === 'B') { cracks.push({ id: key, x, y, w, h, hp: 3, gone: false }); if (!flag('wall.' + key)) put(x, y, w, h, CRACK); else { put(x, y, w, h, AIR); cracks[cracks.length - 1].gone = true; } } // once broken it stays open, also in a room's outer wall
     if (k === 'D') { const u = []; for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) u.push(g[j * W + i]); doors.push({ id: key, x, y, w, h, u, shut: null, t: 0 }); }
   }
-  const r = { id, d, W, H, g, doors, cracks, veils, water, lava, ash, glaze, wind, twin, slag, draft, tide: 0, x: d.at[0] * TS, y: d.at[1] * TS, pw: W * TS, ph: H * TS, fight: new Set() }; setDoors(r, true); return r;
+  for (const q of ropes) for (let k = 1; k < q.h; k++) if (g[(q.y + k) * W + q.x] === SOLID || g[(q.y + k) * W + q.x + q.w - 1] === SOLID) { q.h = k; break; } // a rope ends where rock begins
+  const r = { id, d, W, H, g, doors, cracks, veils, water, lava, ash, glaze, wind, twin, slag, draft, ropes, tide: 0, x: d.at[0] * TS, y: d.at[1] * TS, pw: W * TS, ph: H * TS, fight: new Set() }; setDoors(r, true); return r;
 }
 export const doorShut = (r, id) => FIGHT_DOORS.includes(id) ? r.fight.has(id) : /^act\d/.test(id) ? (G.save.actState || 1) < +id[3] : id.startsWith('way.') && r.fight.size ? true : !flag('door.' + id); // act2..., act3...: open from that act on
 export function setDoors(r, now = false) { // writes doors into the grid
@@ -44,6 +48,7 @@ export const onTwin = e => { const ty = Math.floor((e.y + 2) / TS); for (let tx 
 export const wetAt = (x, y, r = G.room) => r.water.some(q => x >= q.x * TS && x < (q.x + q.w) * TS && y >= q.y * TS && y < (q.y + q.h) * TS);
 export const deepAt = (x, y, r = G.room) => r.water.some(q => q.deep && x >= q.x * TS && x < (q.x + q.w) * TS && y >= q.y * TS && y < (q.y + q.h) * TS);
 export const draftAt = (e, r = G.room) => r.draft.some(q => e.x >= q.x * TS && e.x < (q.x + q.w) * TS && e.y - 7 >= q.y * TS && e.y - 7 < (q.y + q.h) * TS);
+export const ropeAt = (e, r = G.room) => r.ropes.find(q => Math.abs(e.x - (q.x + q.w / 2) * TS) < 9 && e.y > q.y * TS + 1 && e.y - 10 < (q.y + q.h) * TS) || null;
 export const grips = (e, dir) => [3, 11].every(k => { const v = tileAt(Math.floor((e.x + dir * (e.w / 2 + 1.5)) / TS), Math.floor((e.y - k) / TS)); return v === SOLID || v === CRACK || v === DOOR || v === SLAB; }); // a wall that bone can hold on to
 export const slickAt = e => G.room.glaze.some(q => Math.abs(e.y - q.y * TS) < 3 && e.x >= q.x * TS && e.x < (q.x + q.w) * TS); // glazed floor underfoot
 export const gust = t => clamp(Math.sin(t * 1.25) * 1.7 - .3, 0, 1); // the wind comes and goes. The picture uses it too
@@ -63,11 +68,11 @@ export function moveBody(e, dt, drop = false) {
     else if (dy > 0) {
       const ny = e.y + dy, ty = Math.floor((ny - .01) / TS), top = ty * TS; let land = boxHits(e.x, ny, e.w, e.h, e.phase, e.shift);
       if (!land && !drop && e.y <= top + .01 && !e.fly) for (let tx = Math.floor((e.x - e.w / 2 + .5) / TS); tx <= Math.floor((e.x + e.w / 2 - .5) / TS); tx++) { const v = tileAt(tx, ty); if (v === PLAT || v === SLAG && e.ember) land = true; }
-      let m = null; if (!e.fly && !drop) for (const q of G.movers) if (e.x + e.w / 2 > q.x && e.x - e.w / 2 < q.x + q.w && e.y <= q.y + 3 && ny >= q.y) m = q;
+      let m = null; if (!e.fly && !drop) for (const q of G.movers) if (!q.off && e.x + e.w / 2 > q.x && e.x - e.w / 2 < q.x + q.w && e.y <= q.y + 3 && ny >= q.y) m = q;
       if (m && (!land || m.y <= top + .5)) { e.y = m.y; e.ride = m; e.ground = true; e.vy = 0; dy = 0; } else if (land) { e.y = top; e.ground = true; e.vy = 0; dy = 0; } else e.y = ny;
     }
   }
-  if (!e.ground && ride && ride.lift && was && e.vy >= 0 && Math.abs(e.y - ride.y) < 5 && e.x + e.w / 2 > ride.x && e.x - e.w / 2 < ride.x + ride.w && !boxHits(e.x, ride.y, e.w, e.h, e.phase, e.shift)) { e.y = ride.y; e.ground = true; e.ride = ride; e.vy = 0; } // a lift carries whoever stands on it, up as well as down
+  if (!e.ground && ride && ride.lift && !ride.off && was && e.vy >= 0 && Math.abs(e.y - ride.y) < 5 && e.x + e.w / 2 > ride.x && e.x - e.w / 2 < ride.x + ride.w && !boxHits(e.x, ride.y, e.w, e.h, e.phase, e.shift)) { e.y = ride.y; e.ground = true; e.ride = ride; e.vy = 0; } // a lift carries whoever stands on it, up as well as down
   if (!e.ground && ride && was) e.vx += e.fly ? 0 : ride.vx * .5;
 }
 export const floorAhead = (e, dir, d = 6) => { const tx = Math.floor((e.x + dir * (e.w / 2 + d)) / TS), ty = Math.floor((e.y + 2) / TS), v = tileAt(tx, ty); return blocks(v) || v === PLAT; };

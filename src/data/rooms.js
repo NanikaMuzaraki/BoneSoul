@@ -8,6 +8,7 @@
 //   I ice wall: only Abyssal Breath melts it (needs an id)   G glazed floor: slippery, give x, the row of the floor, and the width
 //   N wind over an area, with 1 (east) or -1 (west) after the size
 //   Y blocks of one world, with 0 (gold, solid for the living) or 1 (violet, solid after a Soul Shift) after the size. Keep them away from the room's openings, and leave a tile of air between a gold wall and a violet one
+//   R rope to climb (a vine, a chain, whatever the area has): two tiles wide, with a board on its first row to step onto
 //   V veil: only a Phantom Dash gets through. Keep it one or two tiles wide, with room to land on both sides
 //   S solid  E erase  P thin platform (jump up through, hold down + jump to drop)  K spikes  B cracked wall  D door (needs an id)
 // "sky: 1" leaves the roof open to the night. Every room has a two tile roof, a floor four tiles thick (row 13 in a standard room), and walls. "open" cuts exits into it: L and R, four tiles high, at floor level.
@@ -29,7 +30,7 @@ export const ROOMS = {
   },
   hub: {
     n: "The Apprentice's Lantern", at: [90, 17], size: [30, 17], open: 'LR', biome: 'yard', map: 'A',
-    shape: [['E', 4, 0, 5, 2], ['P', 9, 8, 3], ['P', 4, 4, 3], ['P', 7, 0, 2], ['E', 20, 13, 5, 4], ['P', 20, 13, 5], ['P', 20, 16, 3]],
+    shape: [['E', 4, 0, 5, 2], ['P', 9, 8, 3], ['P', 10, 4, 3], ['P', 7, 0, 2], ['E', 20, 13, 5, 4], ['P', 20, 13, 5], ['P', 20, 16, 3]],
     things: [['altar', 15, 12, { id: 'hub' }], ['npc', 11, 12, { npc: 'apprentice' }], ['lamp', 12, 12], ['lamp', 18, 12], ['hint', 22, 12, { t: 'drop' }], ['tree', 27, 12], ['entry', 5, 12, { to: 'ihforge', at: [6, 12], sign: 'anvil', n: "Hob's Forge" }], ['entry', 24, 12, { to: 'ihcurio', at: [6, 12], sign: 'coin', n: "Penny's Curios" }]]
   },
   rows: {
@@ -120,8 +121,8 @@ export const ROOMS = {
   },
   town: {
     n: 'Lanternroot', region: 'forest', at: [400, 9], size: [30, 17], open: 'LR', biome: 'grove', map: 'A',
-    shape: [['E', 4, 13, 5, 4], ['P', 4, 13, 5], ['P', 4, 16, 3], ['E', 20, 0, 5, 2], ['P', 20, 1, 2], ['P', 21, 4, 4], ['P', 16, 7, 4], ['P', 21, 10, 3], ['V', 28, 9, 1, 4]],
-    things: [['altar', 12, 12, { id: 'town' }], ['npc', 16, 12, { npc: 'wick' }], ['entry', 22, 12, { to: 'ihnettle', at: [6, 12], sign: 'needle', n: "Nettle's Sewing Room" }], ['lamp', 10, 12], ['lamp', 18, 12], ['glow', 2, 12], ['hint', 26, 12, { t: 'dash' }], ['lamp', 26, 12]]
+    shape: [['E', 4, 13, 5, 4], ['P', 4, 13, 5], ['P', 4, 16, 3], ['E', 20, 0, 5, 2], ['P', 20, 1, 2], ['P', 17, 4, 3], ['P', 16, 7, 4], ['P', 17, 10, 3], ['V', 28, 9, 1, 4]],
+    things: [['altar', 12, 12, { id: 'town' }], ['npc', 16, 12, { npc: 'wick' }], ['entry', 24, 12, { to: 'ihnettle', at: [6, 12], sign: 'needle', n: "Nettle's Sewing Room" }], ['lamp', 10, 12], ['lamp', 14, 12], ['glow', 2, 12], ['hint', 26, 12, { t: 'dash' }]]
   },
   underroot: {
     n: 'The Underroot', region: 'forest', at: [400, 26], size: [30, 34], open: 'L', biome: 'grove',
@@ -197,7 +198,7 @@ export const ROOMS = {
   undermarket: {
     n: 'The Undermarket', region: 'sea', at: [650, 41], size: [60, 17], open: 'L', biome: 'sea',
     shape: [['S', 10, 9, 7, 1], ['S', 23, 7, 3, 6], ['S', 34, 8, 7, 1], ['K', 28, 12, 6], ['S', 46, 6, 2, 7], ['S', 46, 2, 2, 1], ['E', 50, 13, 4, 4], ['W', 0, 0, 60, 17]],
-    things: [['jelly', 20, 6], ['crab', 40, 12], ['eel', 30, 9], ['jelly', 43, 6], ['eel', 53, 9], ['pearl', 55, 12, { id: 'pearl' }], ['chest', 37, 7, { give: ['weapon', 'anchor'], id: 'anchor' }], ['memory', 13, 8, { id: 'tide' }], ['orb', 6, 12], ['orb', 19, 12], ['orb', 42, 12], ['orb', 51, 12]]
+    things: [['jelly', 20, 6], ['crab', 40, 12], ['eel', 30, 9], ['jelly', 43, 6], ['eel', 53, 9], ['pearl', 55, 12, { id: 'pearl' }], ['chest', 37, 7, { give: ['weapon', 'anchor'], id: 'anchor' }], ['memory', 13, 8, { id: 'tide' }], ['orb', 6, 12], ['orb', 19, 12], ['orb', 42, 12], ['orb', 48, 12]]
   },
   market: {
     n: 'The Drowned Market', region: 'sea', at: [650, 24], size: [60, 17], open: 'L', biome: 'sea',
@@ -212,7 +213,7 @@ export const ROOMS = {
   galleries: {
     n: 'The Leaning Galleries', region: 'sea', at: [740, 17], size: [60, 17], open: 'LR', biome: 'sea',
     shape: [['E', 9, 13, 12, 3], ['W', 9, 13, 12, 3], ['S', 25, 10, 7, 3], ['E', 36, 13, 14, 3], ['W', 36, 13, 14, 3], ['K', 41, 15, 4], ['P', 41, 9, 4], ['S', 50, 2, 6, 6], ['F', 50, 8, 6], ['E', 52, 13, 2, 2], ['K', 52, 14, 2]],
-    things: [['jelly', 15, 8], ['crab', 28, 9], ['eel', 38, 9], ['cache', 43, 8, { n: 45, id: 'gal' }], ['crab', 32, 12], ['orb', 5, 12], ['orb', 23, 12], ['orb', 34, 12], ['orb', 48, 12], ['urn', 30, 12]]
+    things: [['jelly', 15, 8], ['crab', 28, 9], ['eel', 38, 9], ['cache', 43, 8, { n: 45, id: 'gal' }], ['crab', 32, 12], ['orb', 5, 12], ['orb', 23, 12], ['orb', 34, 12], ['orb', 48, 15], ['urn', 33, 12]]
   },
   choirhall: {
     n: 'The Drowned Choir', region: 'sea', at: [800, 17], size: [30, 17], open: 'L', biome: 'sea',
@@ -297,7 +298,7 @@ export const ROOMS = {
   },
   quench: {
     n: 'The Quenching Pool', region: 'ash', at: [1170, 15], size: [30, 17], open: 'LR', biome: 'ash', map: 'A',
-    shape: [['E', 18, 13, 6, 4], ['W', 18, 13, 6, 3]],
+    shape: [['E', 18, 13, 6, 4], ['W', 18, 13, 6, 4]],
     things: [['altar', 11, 12, { id: 'quench' }], ['brazier', 6, 12], ['brazier', 15, 12], ['urn', 4, 12], ['urn', 26, 12]]
   },
   forge: {
@@ -500,7 +501,7 @@ Object.assign(ROOMS, {
   lanternpool: {
     n: 'The Lantern Pool', region: 'moss', at: [132, 90], size: [30, 17], open: 'LR', biome: 'moss',
     shape: [['S', 6, 11, 2, 2], ['S', 24, 11, 2, 2]],
-    things: [['altar', 15, 12, { id: 'mosspool' }], ['npc', 9, 12, { npc: 'surveyor' }], ['lamp', 12, 12], ['lamp', 19, 12], ['glow', 4, 10], ['glow', 26, 10], ['glow', 22, 12]]
+    things: [['altar', 15, 12, { id: 'mosspool' }], ['npc', 9, 12, { npc: 'surveyor' }], ['lamp', 12, 12], ['lamp', 19, 12], ['glow', 7, 10], ['glow', 24, 10], ['glow', 22, 12]]
   },
   shellroad: {
     n: 'The Shell Road', region: 'moss', at: [162, 90], size: [60, 17], open: 'LR', biome: 'moss',
@@ -544,7 +545,7 @@ Object.assign(ROOMS, {
   hmhigh: {
     n: 'Hallowmere, the High Street', at: [120, -34], size: [60, 34], open: 'LR', biome: 'city', sky: 1, town: 'Hallowmere',
     shape: [['S', 10, 18, 26, 2], ['P', 5, 28, 3], ['P', 2, 26, 3], ['P', 5, 24, 3], ['P', 2, 22, 3], ['P', 6, 20, 3], ['P', 38, 20, 3], ['P', 41, 22, 3], ['P', 38, 24, 3], ['P', 41, 26, 3], ['P', 38, 28, 3]],
-    things: [['tomb', 14, 29, { home: 'keeper', to: 'ihtamsin', at: [6, 12] }], ['tomb', 25, 29, { home: 'mason', to: 'ihbrindle', at: [6, 12] }], ['tomb', 49, 29, { home: 'surveyor', to: 'ihlinnet', at: [6, 12] }],
+    things: [['tomb', 12, 29, { home: 'keeper', to: 'ihtamsin', at: [6, 12] }], ['tomb', 26, 29, { home: 'mason', to: 'ihbrindle', at: [6, 12] }], ['tomb', 49, 29, { home: 'surveyor', to: 'ihlinnet', at: [6, 12] }],
       ['tomb', 16, 17], ['tomb', 30, 17], ['plaque', 57, 29, { npc: 'stairbar', not: 'door.stairDoor' }], ['lamp', 9, 29], ['lamp', 22, 17], ['lamp', 36, 29], ['lamp', 45, 29]]
   },
   hmstair: {
@@ -595,8 +596,8 @@ Object.assign(ROOMS, {
   },
   qsump: {
     n: 'The Flooded Sump', region: 'quarry', at: [380, 107], size: [70, 17], open: 'LR', biome: 'quarry',
-    shape: [['E', 6, 13, 24, 2], ['W', 6, 9, 24, 6], ['S', 34, 12, 5, 1], ['P', 35, 10, 3], ['P', 35, 8, 3], ['P', 35, 6, 3], ['P', 35, 4, 3], ['P', 35, 2, 3], ['E', 35, 0, 3, 2], ['P', 35, 0, 3], ['B', 66, 9, 2, 4, 'chapelWall'], ['E', 54, 13, 4, 4], ['P', 54, 14, 4], ['D', 54, 15, 4, 1, 'act2root'], ['P', 54, 16, 4], ['C', 54, 13, 4, 1, 'rootglass']], // black glass over the Root Shaft, down to the Rootdeep,
-    things: [['chest', 18, 14, { give: ['trinket', 'pail'], id: 'tpail' }], ['eel', 15, 11], ['pickwight', 50, 12], ['crawler', 60, 12], ['lamp', 41, 12], ['lamp', 63, 12], ['urn', 45, 12], ['lamp', 3, 12]]
+    shape: [['S', 4, 9, 2, 4], ['S', 2, 11, 2, 2], ['S', 30, 9, 2, 4], ['S', 32, 11, 2, 2], ['E', 6, 13, 24, 2], ['W', 6, 9, 24, 6], ['S', 34, 12, 5, 1], ['P', 35, 10, 3], ['P', 35, 8, 3], ['P', 35, 6, 3], ['P', 35, 4, 3], ['P', 35, 2, 3], ['E', 35, 0, 3, 2], ['P', 35, 0, 3], ['B', 66, 9, 2, 4, 'chapelWall'], ['E', 54, 13, 4, 4], ['P', 54, 14, 4], ['D', 54, 15, 4, 1, 'act2root'], ['P', 54, 16, 4], ['C', 54, 13, 4, 1, 'rootglass']], // black glass over the Root Shaft, down to the Rootdeep,
+    things: [['chest', 18, 14, { give: ['trinket', 'pail'], id: 'tpail' }], ['eel', 15, 11], ['pickwight', 50, 12], ['crawler', 60, 12], ['lamp', 41, 12], ['lamp', 63, 12], ['urn', 45, 12], ['lamp', 3, 10]]
   },
   qchapel: {
     n: 'The Fossil Chapel', region: 'quarry', at: [450, 107], size: [30, 17], open: 'L', biome: 'quarry', secret: 1,
@@ -605,7 +606,7 @@ Object.assign(ROOMS, {
   },
   qslide: {
     n: 'The Spoil Slide', region: 'quarry', at: [320, 107], size: [60, 17], open: 'LR', biome: 'quarry',
-    shape: [['S', 10, 11, 6, 2], ['S', 16, 9, 4, 4], ['S', 28, 12, 8, 1], ['E', 38, 13, 3, 2], ['K', 38, 14, 3], ['S', 46, 11, 4, 2]],
+    shape: [['S', 10, 11, 6, 2], ['S', 16, 9, 4, 4], ['S', 28, 12, 8, 1], ['E', 38, 13, 3, 2], ['K', 38, 14, 3], ['S', 46, 11, 4, 2], ['P', 46, 7, 3]],
     things: [['crawler', 6, 12], ['pickwight', 24, 12], ['pickwight', 53, 12], ['lamp', 3, 12], ['lamp', 57, 12], ['urn', 31, 11]]
   },
   qworks: {
@@ -680,8 +681,8 @@ Object.assign(ROOMS, {
   },
   dwharf: {
     n: 'The Long Wharf', region: 'docks', at: [640, 75], size: [80, 17], open: 'LR', biome: 'docks',
-    shape: [['E', 70, 0, 4, 2], ['P', 70, 11, 4], ['P', 70, 9, 4], ['P', 70, 7, 4], ['P', 70, 5, 4], ['P', 70, 3, 4], ['P', 70, 1, 4], ['E', 12, 13, 8, 2], ['W', 12, 13, 8, 2], ['E', 40, 13, 10, 4], ['W', 40, 13, 10, 4, 'deep'], ['E', 56, 13, 6, 2], ['W', 56, 13, 6, 2], ['P', 24, 10, 5], ['P', 30, 8, 4], ['P', 25, 6, 4]],
-    things: [['dockhand', 8, 12], ['dockhand', 34, 12], ['crab', 65, 12], ['jelly', 45, 9], ['cache', 26, 5, { n: 30, id: 'crane' }], ['lamp', 4, 12], ['lamp', 22, 12], ['lamp', 53, 12], ['lamp', 67, 12], ['urn', 76, 12], ['plaque', 37, 12, { npc: 'wharfnote' }], ['orb', 16, 10], ['orb', 59, 10], ['entry', 31, 12, { to: 'ihmoll', at: [6, 12], sign: 'rope', n: "Moll's Boathouse" }]]
+    shape: [['E', 70, 0, 4, 2], ['P', 70, 11, 4], ['P', 70, 9, 4], ['P', 70, 7, 4], ['P', 70, 5, 4], ['P', 70, 3, 4], ['P', 70, 1, 4], ['E', 12, 13, 8, 2], ['W', 12, 13, 8, 2], ['E', 40, 13, 10, 4], ['W', 40, 13, 10, 4, 'deep'], ['E', 56, 13, 6, 2], ['W', 56, 13, 6, 2], ['P', 24, 10, 5], ['P', 20, 8, 4], ['P', 25, 6, 4]],
+    things: [['dockhand', 8, 12], ['dockhand', 34, 12], ['crab', 65, 12], ['jelly', 45, 9], ['cache', 26, 5, { n: 30, id: 'crane' }], ['lamp', 4, 12], ['lamp', 22, 12], ['lamp', 53, 12], ['lamp', 67, 12], ['urn', 76, 12], ['plaque', 37, 12, { npc: 'wharfnote' }], ['orb', 16, 14], ['orb', 59, 14], ['entry', 33, 12, { to: 'ihmoll', at: [6, 12], sign: 'rope', n: "Moll's Boathouse" }]]
   },
   dnets: {
     n: 'The Net Lofts', region: 'docks', at: [610, 75], size: [30, 17], open: 'R', biome: 'docks',
@@ -689,9 +690,9 @@ Object.assign(ROOMS, {
     things: [['chest', 16, 4, { give: ['trinket', 'bottle'], id: 'tbottle' }], ['dockhand', 20, 12], ['lamp', 5, 12], ['lamp', 26, 12], ['urn', 12, 12], ['orb', 10, 6]]
   },
   dsmuggle: {
-    n: "The Smugglers' Nook", region: 'docks', at: [590, 75], size: [20, 17], biome: 'docks', secret: 1,
-    shape: [['E', 18, 4, 2, 3], ['S', 2, 7, 16, 6]],
-    things: [['chest', 9, 6, { give: ['relic', 'netknot'], id: 'rknot' }], ['lamp', 4, 6], ['plaque', 14, 6, { npc: 'smugglenote' }]]
+    n: "The Smugglers' Nook", region: 'docks', at: [580, 75], size: [30, 17], biome: 'docks', secret: 1,
+    shape: [['E', 28, 4, 2, 3], ['S', 2, 7, 26, 6]],
+    things: [['chest', 9, 6, { give: ['relic', 'netknot'], id: 'rknot' }], ['lamp', 4, 6], ['lamp', 22, 6], ['plaque', 15, 6, { npc: 'smugglenote' }]]
   },
   dlanding: {
     n: 'Tidewrack Landing', region: 'docks', at: [720, 75], size: [30, 17], open: 'LR', biome: 'docks',
@@ -708,7 +709,7 @@ Object.assign(ROOMS, {
   dshrine: {
     n: 'The Shrine of the Tide Lung', region: 'docks', at: [750, 109], size: [30, 17], open: 'L', biome: 'docks',
     shape: [['E', 14, 0, 4, 2], ['P', 14, 0, 4], ['P', 14, 2, 4], ['P', 14, 4, 4], ['P', 14, 6, 4], ['P', 14, 8, 4], ['P', 14, 10, 4], ['P', 14, 12, 4], ['S', 10, 8, 2, 5], ['E', 2, 13, 8, 3], ['W', 0, 8, 10, 8, 'deep']],
-    things: [['shrine', 23, 12, { skill: 'lung' }], ['memory', 27, 12, { id: 'harbour' }], ['lamp', 20, 12], ['lamp', 26, 9]]
+    things: [['shrine', 23, 12, { skill: 'lung' }], ['memory', 27, 12, { id: 'harbour' }], ['lamp', 20, 12]]
   },
   dsunk: {
     n: 'The Drowned Pier', region: 'docks', at: [720, 109], size: [30, 17], open: 'LR', biome: 'docks',
@@ -917,7 +918,7 @@ Object.assign(ROOMS, {
   blight: {
     n: 'The Lighthouse', region: 'bay', at: [-590, 17], size: [30, 51], open: 'LR', biome: 'bay',
     shape: [['E', 14, 0, 3, 2], ['P', 14, 1, 3], ['E', 0, 26, 2, 4], ['S', 2, 30, 11, 1]],
-    things: [['mover', 14, 46, { w: 3, up: 44, sp: 80 }], ['lamp', 4, 46], ['lamp', 25, 46], ['lamp', 5, 29], ['orb', 22, 20]]
+    things: [['mover', 14, 46, { w: 3, up: 44, sp: 80 }], ['lamp', 4, 46], ['lamp', 25, 46], ['lamp', 5, 29], ['orb', 11, 29]]
   },
   blamp: {
     n: 'The Lamp Room', region: 'bay', at: [-590, 0], size: [30, 17], biome: 'bay',
@@ -1024,7 +1025,7 @@ Object.assign(ROOMS, {
   wrow: {
     n: "Wickstreet", region: 'ward', act: 2, at: [1970, -147], size: [60, 17], open: 'LR', biome: 'citadel',
     shape: [["E", 22, 0, 4, 2], ["P", 22, 1, 4], ["P", 22, 3, 4], ["P", 22, 5, 4], ["P", 22, 7, 4], ["P", 22, 9, 4], ["P", 22, 11, 4]],
-    things: [["entry", 8, 12, {"to": "ihtollan", "at": [6, 12], "sign": "cup", "n": "Tollan's", "home": "tollan"}], ["decor", 8, 12, {"d": "window", "not": "freed.tollan"}], ["entry", 36, 12, {"to": "ihfennick", "at": [6, 12], "sign": "anvil", "n": "Fennick's", "home": "fennick"}], ["decor", 36, 12, {"d": "window", "not": "freed.fennick"}], ["entry", 50, 12, {"to": "ihiva", "at": [6, 12], "sign": "quill", "n": "Iva's", "home": "iva"}], ["decor", 50, 12, {"d": "window", "not": "freed.iva"}], ["plaque", 29, 12, {"npc": "rownote"}], ["lamp", 3, 12], ["lamp", 16, 12], ["lamp", 43, 12], ["lamp", 57, 12]]
+    things: [["entry", 8, 12, {"to": "ihtollan", "at": [6, 12], "sign": "cup", "n": "Tollan's", "home": "tollan"}], ["entry", 36, 12, {"to": "ihfennick", "at": [6, 12], "sign": "anvil", "n": "Fennick's", "home": "fennick"}], ["entry", 50, 12, {"to": "ihiva", "at": [6, 12], "sign": "quill", "n": "Iva's", "home": "iva"}], ["plaque", 29, 12, {"npc": "rownote"}], ["lamp", 3, 12], ["lamp", 16, 12], ["lamp", 43, 12], ["lamp", 57, 12]]
   },
   wbridge: {
     n: "The Broken Span", region: 'ward', act: 2, at: [2030, -147], size: [70, 17], open: 'LR', biome: 'citadel',
@@ -1277,7 +1278,7 @@ Object.assign(ROOMS, {
   ihnettle: {
     n: "Nettle's Sewing Room", region: 'forest', at: [2396, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'town', at: [22, 12], out: 1 }], ['npc', 12, 12, { npc: 'nettle' }], ['decor', 16, 12, { d: 'table', on: '#c9a36a' }], ['npc', 22, 12, { npc: 'collector' }], ['decor', 25, 12, { d: 'shelf' }], ['decor', 9, 12, { d: 'window' }], ['decor', 17, 12, { d: 'rug', on: '#4f6b3a' }], ['lamp', 19, 12]]
+    things: [['entry', 4, 12, { to: 'town', at: [24, 12], out: 1 }], ['npc', 12, 12, { npc: 'nettle' }], ['decor', 16, 12, { d: 'table', on: '#c9a36a' }], ['npc', 22, 12, { npc: 'collector' }], ['decor', 25, 12, { d: 'shelf' }], ['decor', 9, 12, { d: 'window' }], ['decor', 17, 12, { d: 'rug', on: '#4f6b3a' }], ['lamp', 19, 12]]
   },
   ihbarnaby: {
     n: "Barnaby's Bubble", region: 'sea', at: [2428, 400], size: [30, 17], biome: 'inside', showOnMap: false,
@@ -1302,7 +1303,7 @@ Object.assign(ROOMS, {
   ihbrindle: {
     n: "Brindle's Tomb", region: 'yard', at: [2556, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'hmhigh', at: [25, 29], out: 1 }], ['npc', 13, 12, { npc: 'mason', home: 'mason' }], ['decor', 18, 12, { d: 'anvil' }], ['decor', 24, 12, { d: 'bed', on: '#8a7d6a' }], ['decor', 9, 12, { d: 'window' }], ['lamp', 21, 12]]
+    things: [['entry', 4, 12, { to: 'hmhigh', at: [26, 29], out: 1 }], ['npc', 13, 12, { npc: 'mason', home: 'mason' }], ['decor', 18, 12, { d: 'anvil' }], ['decor', 24, 12, { d: 'bed', on: '#8a7d6a' }], ['decor', 9, 12, { d: 'window' }], ['lamp', 21, 12]]
   },
   ihhesper: {
     n: "Hesper's Tomb", region: 'yard', at: [2588, 400], size: [30, 17], biome: 'inside', showOnMap: false,
@@ -1312,7 +1313,7 @@ Object.assign(ROOMS, {
   ihtamsin: {
     n: "Tamsin's Tomb", region: 'yard', at: [2620, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'hmhigh', at: [14, 29], out: 1 }], ['npc', 13, 12, { npc: 'keeper', home: 'keeper' }], ['decor', 18, 12, { d: 'table', on: '#91cde2' }], ['decor', 24, 12, { d: 'bed', on: '#3a5a6b' }], ['decor', 9, 12, { d: 'window' }], ['lamp', 21, 12], ['orb', 16, 12]]
+    things: [['entry', 4, 12, { to: 'hmhigh', at: [12, 29], out: 1 }], ['npc', 13, 12, { npc: 'keeper', home: 'keeper' }], ['decor', 18, 12, { d: 'table', on: '#91cde2' }], ['decor', 24, 12, { d: 'bed', on: '#3a5a6b' }], ['decor', 9, 12, { d: 'window' }], ['lamp', 21, 12], ['orb', 16, 12]]
   },
   ihlinnet: {
     n: "Linnet's Tomb", region: 'yard', at: [2652, 400], size: [30, 17], biome: 'inside', showOnMap: false,
@@ -1332,7 +1333,7 @@ Object.assign(ROOMS, {
   ihmoll: {
     n: "Moll's Boathouse", region: 'docks', at: [590, 118], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'dwharf', at: [31, 12], out: 1 }], ['npc', 14, 12, { npc: 'moll' }], ['decor', 19, 12, { d: 'barrel' }], ['decor', 22, 12, { d: 'barrel' }], ['decor', 25, 12, { d: 'shelf' }], ['lamp', 9, 12]]
+    things: [['entry', 4, 12, { to: 'dwharf', at: [33, 12], out: 1 }], ['npc', 14, 12, { npc: 'moll' }], ['decor', 19, 12, { d: 'barrel' }], ['decor', 22, 12, { d: 'barrel' }], ['decor', 25, 12, { d: 'shelf' }], ['lamp', 9, 12]]
   },
 });
 // ---------- phase 4: the Lantern Hollows (162 to 171), the Rootdeep (172 to 182), the Drowned Steeples (272 to 281), the Glasscoral Reef (282 to 291), Fort Brinewall (292 to 301) and the Shellwrack Isles (302 to 310) ----------
@@ -1444,12 +1445,12 @@ Object.assign(ROOMS, {
   },
   stdive: {
     n: "The Sunken Nave", region: 'steeples', act: 2, at: [-660, 75], size: [40, 34], open: 'R', biome: 'sea',
-    shape: [["E", 16, 0, 6, 2], ["W", 2, 0, 36, 30, "deep"]],
+    shape: [["E", 16, 0, 6, 2], ["W", 2, 0, 38, 30, "deep"]],
     things: [["bellfish", 20, 14], ["bellfish", 28, 24], ["lamp", 8, 29]]
   },
   stnave: {
     n: "The Bell Aisle", region: 'steeples', act: 2, at: [-620, 92], size: [70, 17], open: 'LR', biome: 'sea',
-    shape: [["W", 2, 9, 66, 4]],
+    shape: [["W", 0, 9, 70, 4]],
     things: [["bellfish", 24, 10], ["bellfish", 48, 10], ["dockhand", 60, 12], ["lamp", 6, 12], ["lamp", 36, 12], ["lamp", 64, 12]]
   },
   stloft: {
@@ -1469,7 +1470,7 @@ Object.assign(ROOMS, {
   },
   stlow: {
     n: "The Undercroft Pools", region: 'steeples', act: 2, at: [-450, 109], size: [80, 17], open: 'LR', biome: 'sea',
-    shape: [["E", 60, 0, 4, 2], ["P", 60, 1, 4], ["P", 60, 3, 4], ["P", 60, 5, 4], ["P", 60, 7, 4], ["P", 60, 9, 4], ["P", 60, 11, 4], ["E", 30, 13, 4, 4], ["P", 30, 14, 4], ["P", 30, 16, 4], ["E", 40, 13, 14, 2], ["W", 40, 11, 14, 4], ['S', 11, 2, 6, 6], ['F', 11, 8, 6], ['E', 13, 13, 2, 2], ['K', 13, 14, 2]],
+    shape: [['S', 38, 11, 2, 2], ['S', 54, 11, 2, 2], ["E", 60, 0, 4, 2], ["P", 60, 1, 4], ["P", 60, 3, 4], ["P", 60, 5, 4], ["P", 60, 7, 4], ["P", 60, 9, 4], ["P", 60, 11, 4], ["E", 30, 13, 4, 4], ["P", 30, 14, 4], ["P", 30, 16, 4], ["E", 40, 13, 14, 2], ["W", 40, 11, 14, 4], ['S', 11, 2, 6, 6], ['F', 11, 8, 6], ['E', 13, 13, 2, 2], ['K', 13, 14, 2]],
     things: [["bellfish", 46, 12], ["dockhand", 20, 12], ["dockhand", 70, 12], ["lamp", 8, 12], ["lamp", 36, 12], ["lamp", 74, 12]]
   },
   strace: {
@@ -1499,8 +1500,8 @@ Object.assign(ROOMS, {
   },
   rfgarden: {
     n: "The Glass Gardens", region: 'reef', act: 2, at: [-840, 51], size: [70, 17], open: 'LR', biome: 'bay',
-    shape: [["E", 30, 13, 4, 4], ["P", 30, 14, 4], ["P", 30, 16, 4], ["W", 44, 9, 20, 4]],
-    things: [["glassjelly", 20, 8], ["glassjelly", 52, 8], ["crab", 58, 12], ["lamp", 6, 12], ["lamp", 40, 12], ["lamp", 64, 12]]
+    shape: [['S', 42, 9, 2, 4], ['S', 40, 11, 2, 2], ['S', 64, 9, 2, 4], ['S', 66, 11, 2, 2], ["E", 30, 13, 4, 4], ["P", 30, 14, 4], ["P", 30, 16, 4], ["W", 44, 9, 20, 4]],
+    things: [["glassjelly", 20, 8], ["glassjelly", 52, 8], ["crab", 58, 12], ["lamp", 6, 12], ["lamp", 38, 12], ["lamp", 66, 10]]
   },
   rftrial: {
     n: "The Shimmering Hall", region: 'reef', act: 2, at: [-900, 51], size: [60, 17], open: 'LR', biome: 'bay',
@@ -1524,7 +1525,7 @@ Object.assign(ROOMS, {
   },
   rfdeep: {
     n: "The Drowned Garden", region: 'reef', act: 2, at: [-840, 68], size: [70, 17], open: 'LR', biome: 'bay',
-    shape: [["E", 30, 0, 4, 2], ["P", 30, 1, 4], ["P", 30, 3, 4], ["P", 30, 5, 4], ["P", 30, 7, 4], ["P", 30, 9, 4], ["P", 30, 11, 4], ["W", 2, 2, 66, 11, "deep"], ["E", 44, 13, 4, 4], ["W", 44, 13, 4, 4, "deep"], ["D", 44, 15, 4, 1, "act3deep"]],
+    shape: [["E", 30, 0, 4, 2], ["P", 30, 1, 4], ["P", 30, 3, 4], ["P", 30, 5, 4], ["P", 30, 7, 4], ["P", 30, 9, 4], ["P", 30, 11, 4], ["W", 0, 2, 70, 11, "deep"], ["E", 44, 13, 4, 4], ["W", 44, 13, 4, 4, "deep"], ["D", 44, 15, 4, 1, "act3deep"]],
     things: [["glassjelly", 20, 8], ["glassjelly", 50, 8], ["eel", 36, 10], ["lamp", 6, 12], ["lamp", 64, 12]]
   },
   rfrace: {
@@ -1619,8 +1620,8 @@ Object.assign(ROOMS, {
   },
   sklow: {
     n: "The Tide Caves", region: 'shellwrack', act: 2, at: [-1150, 30], size: [70, 17], open: 'L', biome: 'bay',
-    shape: [["E", 40, 0, 4, 2], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4], ["W", 10, 9, 20, 4]],
-    things: [["hermit", 30, 12], ["bellfish", 18, 10], ["cache", 60, 12, {"n": 50, "id": "tidecache"}], ["lamp", 6, 12], ["lamp", 50, 12]]
+    shape: [['S', 8, 9, 2, 4], ['S', 6, 11, 2, 2], ['S', 30, 9, 2, 4], ['S', 32, 11, 2, 2], ["E", 40, 0, 4, 2], ["P", 40, 1, 4], ["P", 40, 3, 4], ["P", 40, 5, 4], ["P", 40, 7, 4], ["P", 40, 9, 4], ["P", 40, 11, 4], ["W", 10, 9, 20, 4]],
+    things: [["hermit", 36, 12], ["bellfish", 18, 10], ["cache", 60, 12, {"n": 50, "id": "tidecache"}], ["lamp", 4, 12], ["lamp", 50, 12]]
   },
   skcave: {
     n: "The Hermit Holes", region: 'shellwrack', act: 2, at: [-1230, 30], size: [80, 17], open: 'LR', biome: 'bay',
@@ -1747,37 +1748,37 @@ Object.assign(ROOMS, {
   },
   utshaft: {
     n: "The Long Fall", region: 'undertow', act: 3, at: [-810, 85], size: [30, 47], open: 'R', biome: 'sea',
-    shape: [["E", 14, 0, 4, 2], ["W", 2, 0, 26, 43, "deep"]],
+    shape: [["E", 14, 0, 4, 2], ["W", 2, 0, 28, 43, "deep"]],
     things: [["drownling", 14, 20], ["plaque", 20, 42, {"npc": "undernote"}], ["lamp", 6, 42]]
   },
   utgate: {
     n: "The Drowned Steps", region: 'undertow', act: 3, at: [-780, 115], size: [60, 17], open: 'L', biome: 'sea',
-    shape: [["E", 40, 13, 4, 4], ["P", 40, 14, 4], ["P", 40, 16, 4], ["W", 2, 2, 56, 11, "deep"], ["S", 46, 11, 6, 2]],
+    shape: [["E", 40, 13, 4, 4], ["P", 40, 14, 4], ["P", 40, 16, 4], ["W", 0, 2, 58, 11, "deep"], ["S", 46, 11, 6, 2]],
     things: [["altar", 48, 10, {"id": "undertow"}], ["npc", 26, 12, {"npc": "merrow"}], ["lamp", 8, 12], ["lamp", 34, 12]]
   },
   utfloor: {
     n: "The Sunken Road", region: 'undertow', act: 3, at: [-800, 132], size: [80, 17], open: 'L', biome: 'sea',
-    shape: [["E", 60, 0, 4, 2], ["P", 60, 1, 4], ["P", 60, 3, 4], ["P", 60, 5, 4], ["P", 60, 7, 4], ["P", 60, 9, 4], ["P", 60, 11, 4], ["W", 2, 2, 76, 11, "deep"]],
+    shape: [["E", 60, 0, 4, 2], ["P", 60, 1, 4], ["P", 60, 3, 4], ["P", 60, 5, 4], ["P", 60, 7, 4], ["P", 60, 9, 4], ["P", 60, 11, 4], ["W", 0, 2, 78, 11, "deep"]],
     things: [["drownling", 30, 10], ["bellfish", 48, 10], ["drownling", 70, 8], ["lamp", 8, 12], ["lamp", 40, 12]]
   },
   uttrial: {
     n: "The Drowning Hall", region: 'undertow', act: 3, at: [-880, 132], size: [80, 17], open: 'LR', biome: 'sea',
-    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 78, 9, 1, 4, "proving"], ["W", 2, 2, 76, 11, "deep"]],
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 78, 9, 1, 4, "proving"], ["W", 0, 2, 80, 11, "deep"]],
     things: [["ambush", 40, 12, {"door": "proving", "span": 10, "free": 1, "id": "tidetrial", "foes": [["drownling", 36, 1], ["drownling", 44], ["bellfish", 40]]}], ["lamp", 8, 12], ["lamp", 40, 12], ["lamp", 72, 12]]
   },
   utwest: {
     n: "The Low Arch", region: 'undertow', act: 3, at: [-960, 132], size: [80, 17], open: 'R', biome: 'sea',
-    shape: [["E", 20, 13, 4, 4], ["P", 20, 14, 4], ["P", 20, 16, 4], ["W", 2, 2, 76, 11, "deep"], ["S", 56, 11, 8, 2]],
+    shape: [["E", 20, 13, 4, 4], ["P", 20, 14, 4], ["P", 20, 16, 4], ["W", 2, 2, 78, 11, "deep"], ["S", 56, 11, 8, 2]],
     things: [["chest", 60, 10, {"give": ["relic", "tidebell"], "id": "rtidebell"}], ["glassjelly", 40, 8], ["cache", 72, 12, {"n": 70, "id": "archcache"}], ["lamp", 8, 12], ["lamp", 46, 12]]
   },
   utlow: {
     n: "The Pull", region: 'undertow', act: 3, at: [-960, 149], size: [80, 17], open: 'R', biome: 'sea',
-    shape: [["E", 20, 0, 4, 2], ["P", 20, 1, 4], ["P", 20, 3, 4], ["P", 20, 5, 4], ["P", 20, 7, 4], ["P", 20, 9, 4], ["P", 20, 11, 4], ["W", 2, 2, 76, 11, "deep"], ["B", 0, 9, 2, 4, "tidewall"]],
+    shape: [["E", 20, 0, 4, 2], ["P", 20, 1, 4], ["P", 20, 3, 4], ["P", 20, 5, 4], ["P", 20, 7, 4], ["P", 20, 9, 4], ["P", 20, 11, 4], ["W", 2, 2, 78, 11, "deep"], ["B", 0, 9, 2, 4, "tidewall"]],
     things: [["glassjelly", 40, 8], ["drownling", 60, 10], ["hermit", 50, 12], ["lamp", 8, 12], ["lamp", 70, 12]]
   },
   utsecret: {
     n: "The Last Lamp Carrier", region: 'undertow', act: 3, at: [-1000, 149], size: [40, 17], open: 'R', biome: 'sea', secret: 1,
-    shape: [["W", 2, 2, 36, 11, "deep"]],
+    shape: [["W", 2, 2, 38, 11, "deep"]],
     things: [["chest", 20, 12, {"give": ["relic", "drownedlamp"], "id": "rdrownedlamp"}], ["lamp", 8, 12], ["lamp", 30, 12]]
   },
   utrace: {
@@ -1787,7 +1788,7 @@ Object.assign(ROOMS, {
   },
   utdrop: {
     n: "The Edge of the Deep", region: 'undertow', act: 3, at: [-800, 149], size: [60, 17], open: 'L', biome: 'sea',
-    shape: [["E", 30, 13, 4, 4], ["P", 30, 14, 4], ["P", 30, 16, 4], ["W", 2, 2, 56, 11, "deep"], ["S", 44, 11, 8, 2]],
+    shape: [["E", 30, 13, 4, 4], ["P", 30, 14, 4], ["P", 30, 16, 4], ["W", 0, 2, 58, 11, "deep"], ["S", 44, 11, 8, 2]],
     things: [["memory", 48, 10, {"id": "longtide"}], ["drownling", 20, 10], ["lamp", 8, 12], ["lamp", 40, 12]]
   },
   utbottom: {
@@ -1826,7 +1827,7 @@ Object.assign(ROOMS, {
   cinderflue: { // over the hearth and the bellows: the smoke went this way. Everything underfoot is ash
     n: 'The Cinder Flues', region: 'ash', at: [990, -36], size: [90, 17], biome: 'ash',
     shape: [['L', 10, 13, 18, 2], ['A', 12, 11, 3], ['A', 17, 9, 3], ['A', 22, 10, 3], ['S', 32, 10, 5, 3], ['L', 41, 13, 25, 2], ['A', 43, 10, 3], ['A', 48, 8, 3], ['A', 53, 6, 3], ['S', 58, 4, 5, 1], ['A', 54, 11, 3], ['A', 59, 10, 3], ['P', 70, 10, 3]],
-    things: [['brazier', 5, 12], ['vent', 30, 12], ['fuse', 34, 9], ['brazier', 39, 12], ['chest', 61, 3, { give: ['wear', 'hat.chimneypot'], id: 'chimneypot' }], ['hound', 71, 12], ['cache', 71, 9, { n: 50, id: 'flues' }], ['brazier', 68, 12], ['brazier', 88, 12]]
+    things: [['brazier', 5, 12], ['vent', 30, 12], ['fuse', 34, 9], ['brazier', 39, 12], ['chest', 61, 3, { give: ['wear', 'hat.chimneypot'], id: 'chimneypot' }], ['hound', 71, 12], ['cache', 71, 9, { n: 50, id: 'flues' }], ['brazier', 68, 12], ['brazier', 84, 12]]
   },
   underread: { // under the hall of names: the ones nobody came to read
     n: 'The Names Nobody Read', region: 'frost', at: [1510, 13], size: [90, 17], biome: 'frost',
@@ -1850,4 +1851,4 @@ Object.assign(ROOMS, {
   }
 });
 export const REGIONS = { yard: 'The Forgotten Graveyard', forest: 'Hollowroot Forest', sea: 'The Sunken Kingdom', ash: 'The Ashen Depths', frost: 'The Frozen Reliquary', soul: 'The Soul Cathedral' };
-export const HINTS = { move: ['{left} {right} to walk'], jump: ['{jump} to jump'], hold: ['Hold {jump} to jump higher and further'], tap: ['Tap {jump} for a short hop'], attack: ['{attack} to strike. Hold it for a heavy blow', '{dodge} to tumble through danger'], drop: ['Hold {down} and press {jump} to drop through boards'], leap: ['Press {jump} again in midair'], dash: ['Press {dodge} in midair to dash through the veil'], swim: ['Press {jump} in water to swim up'], cling: ['Press toward a wall in midair to hold on', '{jump} to push away from it and climb'], slam: ['In midair, hold {down} and press {special} to break the glass below'], breath: ['Hold {up} and press {special} to breathe on the ice'], shift: ['Press {shift} to step into the other world', 'Gold is solid here, violet is solid there'] };
+export const HINTS = { move: ['{left} {right} to walk'], jump: ['{jump} to jump'], hold: ['Hold {jump} to jump higher and further'], tap: ['Tap {jump} for a short hop'], attack: ['{attack} to strike. Hold it for a heavy blow', '{dodge} to tumble through danger'], drop: ['Hold {down} and press {jump} to drop through boards'], leap: ['Press {jump} again in midair'], rope: ['Hold {up} to climb', '{jump} to leap off'], dash: ['Press {dodge} in midair to dash through the veil'], swim: ['Press {jump} in water to swim up'], cling: ['Press toward a wall in midair to hold on', '{jump} to push away from it and climb'], slam: ['In midair, hold {down} and press {special} to break the glass below'], breath: ['Hold {up} and press {special} to breathe on the ice'], shift: ['Press {shift} to step into the other world', 'Gold is solid here, violet is solid there'] };

@@ -14,7 +14,7 @@ export const AREAS = [
   // the outer wilds, wrapped around the first six
   { id: 'moss', n: 'The Mossmere Grottos', tier: 1, act: 1, nos: [88, 98], box: [0, 51, 280, 133], map: 'mossMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
   { id: 'quarry', n: 'The Marrow Quarry', tier: 1, act: 1, nos: [99, 109], box: [280, 60, 590, 135], map: 'quarryMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
-  { id: 'docks', n: 'The Tidewrack Docks', tier: 1, act: 1, nos: [110, 119], box: [590, 58, 900, 135], map: 'docksMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
+  { id: 'docks', n: 'The Tidewrack Docks', tier: 1, act: 1, nos: [110, 119], box: [580, 58, 900, 135], map: 'docksMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
   { id: 'gale', n: 'The Galestep Heights', tier: 1, act: 1, nos: [120, 129], box: [280, -115, 590, -25], map: 'galeMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
   { id: 'fen', n: 'Sallowfen', tier: 1, act: 1, nos: [130, 140], box: [-340, 0, 0, 95], map: 'fenMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
   { id: 'slag', n: 'The Slagfall Pits', tier: 1, act: 1, nos: [141, 151], box: [900, 32, 1270, 115], map: 'slagMap', src: 'Linnet, the Wandering Surveyor', chests: 3, sketch: 1, built: 1 },
@@ -28,7 +28,8 @@ export const AREAS = [
   { id: 'gearwork', n: 'The Gearwork Marrow', tier: 2, act: 2, nos: [218, 228], box: [1670, -390, 2070, -305], map: 'gearMap', src: 'A map kiosk by the lift', chests: 2, sketch: 1, built: 1 },
   { id: 'strongvault', n: 'The High Strongvaults', tier: 2, act: 2, nos: [229, 239], box: [1670, -475, 2070, -390], map: 'vaultMap', src: 'A map kiosk by the lift', chests: 3, sketch: 1, built: 1 },
   { id: 'inkwell', n: 'The Inkwell Galleries', tier: 2, act: 2, nos: [240, 250], box: [1670, -560, 2070, -475], map: 'inkMap', src: 'Found behind a hidden passage', chests: 3, sketch: 1, built: 1 },
-  { id: 'crown', n: 'The Summit Crown', tier: 2, act: 3, nos: [251, 260], box: [1750, -650, 1990, -560], map: 'crownMap', src: 'A map kiosk at the last lift', chests: 2, sketch: 1, built: 1 },
+  { id: 'crown', n: 'The Summit Crown', tier: 2, act: 3, nos: [251, 260], box: [1750, -611, 1990, -560], map: 'crownMap', src: 'A map kiosk at the last lift', chests: 2, sketch: 1, built: 1 },
+  { id: 'ordeal', n: "The Bonecarver's Ordeal", tier: 2, act: 3, nos: [321, 327], box: [1720, -660, 2030, -611], foot: [1720, -611, 1860, -594], map: 'ordealMap', src: "In a chest behind the Carver's Door", chests: 2, sketch: 1, built: 1 }, // the hard one. Its rooms are in ordeal.js
   // the coast, out past Sallowfen to the west
   { id: 'bay', n: 'Saltlantern Bay', tier: 3, act: 1, nos: [261, 271], box: [-710, 0, -340, 75], map: 'coastMaps', src: 'The harbour chart bundle, sold at the bay', chests: 3, sketch: 1, built: 1 },
   { id: 'steeples', n: 'The Drowned Steeples', tier: 3, act: 2, nos: [272, 281], box: [-710, 75, -340, 160], map: 'coastMaps', src: 'The harbour chart bundle', chests: 3, sketch: 1, built: 1 },

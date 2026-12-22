@@ -1,4 +1,5 @@
 // ---------- hits, damage and death, in both directions ----------
+import { sawHits } from '../world/platforms.js';
 import { G, SET, TS, later, setFlag, flag } from '../core/state.js';
 import { rnd, irnd, clamp } from '../core/util.js';
 import { FX } from '../core/fx.js';
@@ -23,6 +24,7 @@ export function strike(b, dmg, o = {}) {
   for (const q of G.props) if (q.hit && !q.gone && !seen.has(q) && !(q.k === 'target' && !o.toss) && over(b, q.k === 'target' ? { x: q.x - 8, y: q.y - 8, w: 16, h: 16 } : { x: q.x - 9, y: q.y - 18, w: 18, h: 18 })) { seen.add(q); hitProp(q); hit = hit || 'prop'; }
   for (const k of G.room.cracks) if (!k.gone && !seen.has(k) && (!k.slab || o.slam || o.down) && !(k.ice && o.slam) && over(b, { x: k.x * TS, y: k.y * TS, w: k.w * TS, h: k.h * TS })) { seen.add(k); if (k.slab && !o.slam) { hit = hit || 'spike'; continue; } if (k.ice) { const cx = (k.x + k.w / 2) * TS, cy = (k.y + k.h / 2) * TS; if (!o.melt) { hit = 'wall'; Snd.play('block'); FX.burst(b.x + b.w / 2, b.y + b.h / 2, 5, ['#c3dfea', '#f4fdff'], 70, .3); continue; } breakCrack(G.room, k); G.room.dirty = true; setFlag('wall.' + k.id); hit = 'wall'; Snd.play('shatter'); quake(3); FX.burst(cx, cy, 26, ['#c3dfea', '#f4fdff', '#7da4bd'], 130, .7); FX.smoke(cx, cy + 16, 16, '#a9c8de'); store(); continue; } k.hp -= o.heavy ? 2 : 1; hit = 'wall'; const cx = (k.x + k.w / 2) * TS, cy = (k.y + k.h / 2) * TS; FX.burst(cx, cy, 14, ['#565562', '#7f7d87', '#33313c'], 110, .7); Snd.play('boom'); quake(3); if (k.hp <= 0) { breakCrack(G.room, k); G.room.dirty = true; setFlag('wall.' + k.id); FX.smoke(cx, cy + 20, 24, '#565562'); quake(7); store(); } }
   for (const s of G.shots) if (s.foe && s.cut && !s.dead && over(b, { x: s.x - 4, y: s.y - 4, w: 8, h: 8 })) { s.dead = true; if (G.co) G.co.push(['cut', s.id]); FX.burst(s.x, s.y, 5, '#e6d7b0'); Snd.play('clink'); hit = hit || 'shot'; }
+  if (o.down && !hit && G.movers.some(m => m.kind === 'saw' && sawHits(m, b, 0))) hit = 'spike'; // a wheel can be bounced on, by the brave
   if (o.down && !hit) for (let tx = Math.floor(b.x / TS); tx <= (b.x + b.w) / TS; tx++) for (let ty = Math.floor(b.y / TS); ty <= (b.y + b.h) / TS; ty++) if (tileAt(tx, ty) === SPIKE) { hit = 'spike'; }
   return hit;
 }
@@ -56,7 +58,7 @@ export function fellFoe(f) { // runs on the screen of everyone in the room, so e
 export function hurtPlayer(n, sx, o = {}) { if (!G.co) return takeHit(n, sx, o); const was = G.co.scope; G.co.scope = 'me'; try { return takeHit(n, sx, o); } finally { G.co.scope = was; } }
 function takeHit(n, sx, o) {
   const P = G.P, s = G.save.player; if (P.dead || (P.inv > 0 && !o.hazard) || (P.roll > 0 || P.dash > 0 || P.slam > 0) && !o.hazard) return false;
-  if (SET.assist) n = o.hazard ? 0 : 1; else n += G.st.frail; if (o.hazard) { G.slips = (G.slips || 0) + 1; if (G.room.d.kind) n = Math.min(n, Math.max(0, s.health - 1)); } s.health -= n; // kind: a room to learn in, where a fall never takes the last heart
+  if (SET.assist || G.room.d.trial && o.hazard) n = o.hazard ? 0 : 1; else n += G.st.frail; if (o.hazard) { G.slips = (G.slips || 0) + 1; if (G.room.d.kind) n = Math.min(n, Math.max(0, s.health - 1)); } s.health -= n; // kind: a room to learn in, where a fall never takes the last heart
   P.mend = 0; P.charge = 0; P.atk = null;
   if (s.health <= 0 && wears('breath') && !P.breath) { P.breath = true; s.health = 1; FX.ring(P.x, P.y - 8, 70, '#91cde2', .7, 6); Snd.play('altar'); G.white = .5; }
   P.inv = 1.15; P.hurt = .2; P.dash = 0; P.slam = 0; P.sit = 0; P.idle = 0; const d = Math.sign(P.x - sx) || -P.face; P.vx = d * 165; P.vy = -175; P.jumping = false; G.stop = .13; G.red = 1; quake(6); Snd.play('hurt'); FX.bones(P.x, P.y - 8, 4); FX.burst(P.x, P.y - 8, 8, ['#efe4c6', '#ffffff'], 130, .4);

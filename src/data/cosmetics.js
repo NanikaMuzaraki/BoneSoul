@@ -32,6 +32,7 @@ export const BACKS = {
   cape: { n: 'Travelling Cape', d: 'Every hero has one. Now you are every hero.', cloth: 1, price: 120 },
   lantern: { n: 'Back Lantern', d: 'A lamp on a pole, for the long walks between altars.', price: 150 },
   kitetail: { n: 'Kite Tail', d: 'Someone let go of the string. You did not.', find: 'where the wind is longest' },
+  wheel: { n: "The Carver's Wheel", d: 'It turns slowly behind you. People who know what it is step aside.', find: 'past every wheel at the top of the city' },
   moth: { n: 'Moth Wings', d: 'They do not fly. They flutter, which is nearly as good.', boss: 'mother' },
   wings: { n: 'Bone Wings', d: 'You found out whose grave it was. These were in it.', boss: 'nameless' },
 };
