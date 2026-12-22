@@ -45,6 +45,10 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
+## In progress: the world expansion, step 1 (started 2026-12-22, NOT PUSHED)
+
+Plan: grow from 87 rooms to 320 mapped rooms in 28 area maps across three tiers (Lower Outer Wilds, Upper Citadel Stack above the Soul Cathedral, Coastal Archipelago to the west), one district at a time. The table of all 28 areas is `src/data/areas.js`. Step 1, being built: acts (`actState`, act-gated doors and rooms; Act 2 starts when King Oswin falls), area maps with a Quill that sketches visited rooms when you rest, a zoomable and pannable map, a camera that pulls back in big rooms (Settings, Camera: Close, Auto, Far), the big Mossback enemy (armored front, open back, a weak bulb the sling hits), and the first district, the Mossmere Grottos (rooms 88 to 98, under the Well of Boards). If this note is still here, check `git status` on the first computer.
+
 ## Last thing built: the Items update (2026-12-22), built and tested, NOT PUSHED YET
 
 The code is on the first computer only, waiting for a yes to push. If this line still says NOT PUSHED, check `git status` on the first computer before building anything else.
