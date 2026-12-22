@@ -45,9 +45,39 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing built: world expansion step 1 (2026-12-22), built and tested, NOT PUSHED YET
+## Last thing built: world expansion Phase 1 (2026-12-22), built and tested, NOT PUSHED YET
 
-Neither this nor the Items update below is pushed yet. Both wait for a yes. If this still says NOT PUSHED, check `git status` on the first computer before building anything else.
+**Three updates are built and tested on the first computer but not pushed:** this one, world expansion step 1, and the Items update (both described below). All three wait for a yes. If this still says NOT PUSHED, check `git status` on the first computer before building anything else. None of the three is on GitHub yet.
+
+The phases are listed in `EXPANSION.md`. Phase 1 built:
+
+- **Hallowmere, the city of the dead** (6 rooms on top of the graveyard, drawn on the graveyard map, extra to the 320):
+  - It starts with Old Sorrel, an altar, a well and dark tombs.
+  - Found people move into the tombs and open shops: Linnet once met, Brindle (freed in the quarry), Hesper (found in Sallowfen).
+  - `HOMES` in `src/data/npcs.js` decides who lives there, and the journal quest "The city of the dead" counts them.
+- **The Lantern Stair:** a station at each end (Hallowmere and the Quarry Stair). The city doors are barred from the inside, so you ride up from the quarry first and pull the lever. The code is `ride` and `stairSpot` in `src/world/world.js`.
+- **Linnet** now also sells the quarry map, the fen map and Chest Pins. Unopened chests only show on the map with the pins.
+- **The Marrow Quarry** (rooms 99 to 109, region `quarry`), east of the Heart of the Moss. It has:
+  - a hoist and a cart over spikes
+  - the rubble that hides Brindle
+  - an ambush in the Foreman's Works, which starts when you walk left past it
+  - a hidden Fossil Chapel
+  - 3 chests: the Stonecutter's Chisel, a Tin Lunch Pail and the Fossil Heart
+- **Sallowfen** (rooms 130 to 140, region `fen`), west of Hallowmere through the Mourners' Gate. It has bog pools, a two-screen climb, a hidden bower, Hesper's island, and a culvert whose lever opens into the Sealed Cell. Its 3 chests are the Wisp in a Bottle, a Reed Whistle and the Sallow Ring.
+- **New enemies:** the Pickwight throws its pick from far away and swings it up close. The Bogmaw lunges up out of the bog.
+- **Small changes to old rooms:**
+  - A Grave With No Name: a gap in its sky so the Mourners' Gate can drop in.
+  - Above the Lantern: boards up to the Well Square, and a step on each side of the block.
+  - The Sealed Cell: a west opening.
+  - The Heart of the Moss: an east opening, and a lower block so you can pass.
+- **Tests that passed, all on the final code:**
+  - Phase 1 test: 19 checks.
+  - Reachability, with the jump capped at 85%: every new room reached and nothing you can get stuck in. The checker now handles swimming, the stair, levers and carts.
+  - Every enemy and prop stands on a floor.
+  - 127/127 rooms, the item test, the district test, the save test, and all four co-op tests over the real servers. The new co-op test covers a rescue shared between players, the stair and its lever shared, and the Pickwight and its thrown pick seen by the other player.
+- **Note:** the old reachability note about Rows of the Unnamed still stands. The test counts in my scratch tests were updated for the new chests: 19 relics and 11 trinkets from chests.
+
+## Before that: world expansion step 1 (2026-12-22), built and tested, NOT PUSHED YET
 
 The plan (28 area maps, 320 mapped rooms, three tiers, story, skills, hidden bosses, five endings) is in `EXPANSION.md`, and the data for every area is in `src/data/areas.js`. Step 1 built:
 
@@ -117,7 +147,7 @@ Still not tested: friends on really different networks, the other five bosses in
 
 1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built, and they are public.
 2. **Graveyard polish**, skipped so far because it needs answers to the questions below.
-3. The world expansion, one district at a time (see `EXPANSION.md`). Waiting on the user: whether the hub becomes a city of the dead (Hallowmere, proposed in `EXPANSION.md`), and whether it is a 29th map or replaces a planned district. Then build it or the Marrow Quarry next. Also tune item prices and upgrade costs after playing.
+3. The world expansion: Phase 2 next (see `EXPANSION.md`). That means the Tidewrack Docks, the Galestep Heights, the Slagfall Pits, the Hoarfrost Terraces and Saltlantern Bay, with the skills Tide Lung, Gale Cloak and Ember Stride. Open the Galestep gate in the Lantern Stair station then. Also tune item prices and upgrade costs after playing.
 
 Questions still open:
 
