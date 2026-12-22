@@ -45,6 +45,20 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
+## Last thing built: save options (2026-12-22): NOT PUSHED YET
+
+The game code for this is on the first computer only, until the owner says to push it. If `src/net/send.js` is missing after a pull, it has not been pushed.
+
+- **Your journeys:** a filled slot has **Move** instead of Export: Download a file (`.bonesoul`), Send to another computer, or Copy as text. An empty slot's **Import** offers Load a file, Receive from another computer, or Paste text.
+- **Play together:** when no room is open, the screen shows **Your shared journey** with Move and Replace (or Bring one in), so shared journeys can be moved too. Before, they could not.
+- **Sending** is in `src/net/send.js`. Both computers type the same six character code. It uses the same meeting servers as co-op, in its own room (`bonesoul-adventure-send-1`, two people at most). The receiver checks the save with `repair()` before keeping it, and a different `NET_V` is refused. It gives up after three minutes.
+- `importSlot` now keeps whatever it replaces as that slot's `.backup`.
+- `TRYSTERO` in `src/net/net.js` is exported so `send.js` uses the same pinned version.
+
+Tested by clicking the real buttons: download, load the file with a real click (and a file that is not a save is refused), paste (and bad text refused), sending a slot and a shared journey between two separate browsers over the real servers (about 3 seconds), the old shared journey kept as backup, a short code refused. The web version loads the new module, and the co-op rejoin test still passes.
+
+Not tested: two really different computers or networks, phones.
+
 ## Check on 2026-12-22, after pulling 0.6 onto the first computer
 
 - All 87 rooms in the six regions load, run four seconds of play with their 147 enemies, and draw, with no errors. Every opening between rooms leads to a room. The two that meet a wall on the other side are on purpose: a cracked wall into the Sealed Cell and an ice wall into the Room Nobody Counted.
