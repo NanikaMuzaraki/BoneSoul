@@ -27,6 +27,14 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
+## Every enemy has its own death (2026-12-23), pushed
+
+- **What it is:** all 46 regular enemies (and their elites) now die in their own way: skeletons fall into head, weapon, chest and legs, glass shatters, ghosts rise and dissolve, crabs flip over and kick, moths flutter down, the Cogwheel spins flat like a coin, the Two-Hearted Warden splits in two. Bosses are unchanged.
+- **Where:** `src/enemies/deaths.js` (new). A picture is taken of the enemy, it moves (`MOVES`), then breaks up or crumbles (`ENDS`). `DEATHS` has one line per enemy: move, end, material. **A new enemy needs a line there**, otherwise it just topples and crumbles.
+- Drawing only: the enemy is out of the fight at once, so loot, timing and co-op messages are as before. `NET_V` stays 7.
+- **Tested:** every enemy photographed through its death; plain and elite, high in the air, over a pit, leaving the room halfway; four players in one party all see a guest's kill; Chrome and Opera GX; speed about the same as before. Sixteen dying in the same instant cost one slow frame of about 40 ms.
+- **Not tested:** by real players, and how the timing feels in a long fight.
+
 ## Menu picture and version label (2026-12-23), pushed
 
 - **The tombstone on the main menu** (`makeStone` and `makeHill` in `src/ui/title.js`) was pasted on top of the hill, with its flat foot showing. It now stands in the ground behind the grass, is a little taller, and is lit from the moon's side.
@@ -447,6 +455,7 @@ Still not tested: the other five bosses in co-op, and anyone playing by hand.
 Questions still open:
 
 - Is the Bonecarver's Ordeal too hard, too easy or about right?
+- Do the enemy deaths feel right, or are any too long or too busy?
 - Were the bosses too easy, too hard or about right, alone and with a group?
 - Did jumping, attacking, dashing, swimming, climbing, slamming, sliding on ice and shifting worlds feel good?
 - Did anything go wrong in multiplayer?
