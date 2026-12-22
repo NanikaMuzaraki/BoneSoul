@@ -45,7 +45,25 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing built: world expansion Phase 3, the City of Bone, finished and pushed (2026-12-22). The Ossein Gate went out in `32f14da`, the rest in the commit after `6b98ad0`
+## In progress: the Depth update and Phase 4 (started 2026-12-22), NOT PUSHED YET
+
+**The Depth update is built and tested** (from a list of suggestions the user liked). It waits to be pushed together with Phase 4, which comes next.
+
+- **Bestiary tab:** bosses and the dead, each with where it lives, what it leaves behind and, for bosses, their best Remembrance times (`t_beasts` in `src/ui/ui.js`).
+- **Progress tab:** a completion journal covering the whole journey as a percentage, area by area (rooms, chests, secrets) and your numbers (`t_done`). The numbers are new save fields `stats`, `best` and `bestHard`, checked in `repair`.
+- **The Journal** now lists the people you have met, whether they live in town, and whether you know their story.
+- **NPC reactions:** `REACT` at the end of `src/data/npcs.js`. Each line is said once (flag `said.npc.id`), only to people you have met, before their usual talk. Hob notices your weapon, Sorrel the city and the lamps, Mason the King's skull, and so on.
+- **Boss Remembrance:** remembrance stones in the Well Square (Hallowmere) and the Lantern Market. You can refight any beaten boss, normal or harder (60% more health).
+  - Your time is kept, and the first win of each gives Soul Embers. A remembered boss drops no materials, so embers cannot be farmed.
+  - Falling loses nothing. It is solo only.
+  - The code is `remember` and `rememberWon` in `src/world/world.js`.
+- **Emotes:** keys 1 to 4 (wave, cheer, sit, laugh) show a bubble, and friends see it (pose item 21). They can be rebound in Settings.
+- **Fixes:**
+  - Altar travel only listed altars in the first six regions. Every area's altars now show, with rooms explored.
+  - `tools/bundle.py`'s repeat-name check was greedy and missed repeats. It now stops at the first unindented line.
+- **Tested:** a new Depth test (10 checks), all older tests and all seven co-op tests, including friends seeing emotes.
+
+## Before that: world expansion Phase 3, the City of Bone, finished and pushed (2026-12-22). The Ossein Gate went out in `32f14da`, the rest in the commit after `6b98ad0`
 
 All of it is pushed and live.
 
