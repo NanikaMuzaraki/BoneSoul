@@ -45,7 +45,21 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing built: world expansion Phase 1 (2026-12-22), built and tested, NOT PUSHED YET
+## In progress: world expansion Phase 2 (started 2026-12-22), NOT PUSHED YET
+
+Phase 2 is being built one district at a time on the first computer. Nothing from it is on GitHub yet.
+
+- **Done and tested:**
+  - **The three skills, in the engine:**
+    - Tide Lung (`lung`): deep water is `['W', x, y, w, h, 'deep']`. Without the skill it floats you back up; with it, holding down dives.
+    - Gale Cloak (`gale`): hold jump while falling to glide. Rising air is shape `U`.
+    - Ember Stride (`ember`): slag is shape `Q`. It burns like lava without the skill, and holds you up with it.
+    - Each skill comes from a `['shrine', x, y, { skill }]`.
+  - **The Tidewrack Docks** (10 rooms, region `docks`): reached through a new hole in the Undermarket floor. The Tide Lung shrine is behind a trial in the Capsized Hull, with an elite Bargeman and two Dockhands. The Black Basin and the Drowned Pier need the Tide Lung. The new enemies are the Dockhand and the Bargeman.
+  - Tests: a Docks test with 10 checks, including the glide, rising air and slag in a test room. The reachability checker reaches 8 of 10 rooms without the Tide Lung and all 10 with it, with no softlocks. The room and placement tests pass.
+- **Still to build:** the Slagfall Pits (Ember Stride), the Galestep Heights (Gale Cloak, opening the gate in the Lantern Stair station), the Hoarfrost Terraces and Saltlantern Bay. The Breakwater's east side waits for Slagfall.
+
+## Before that: world expansion Phase 1 (2026-12-22), built and tested, NOT PUSHED YET
 
 **Three updates are built and tested on the first computer but not pushed:** this one, world expansion step 1, and the Items update (both described below). All three wait for a yes. If this still says NOT PUSHED, check `git status` on the first computer before building anything else. None of the three is on GitHub yet.
 
