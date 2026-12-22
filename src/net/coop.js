@@ -40,9 +40,12 @@ export const Co = {
   begin(s, fresh) { G.co = this; G.slot = COOP; G.save = s; this.ev = []; this.scope = null; this.last = ''; this.mates.clear(); for (const id of Net.people.keys()) this.mate(id); UI.queue = []; UI.close(); beginPlay(fresh); document.getElementById('hud').hidden = false; store(); Net.send('hi', this.hello()); },
   follow(d) { // the leader says a journey is running
     if (typeof d.wid !== 'string' || d.wid.length > 20) return; if (G.co) { G.save.wid = d.wid; this.merge(d.prog); return; } if (G.mode === 'play') return;
-    const old = partySave(), s = old && old.wid === d.wid ? old : freshSave(), known = s === old; s.wid = d.wid; if (!known && typeof d.altar === 'string') s.player.altar = d.altar; G.save = s; this.merge(d.prog, ''); this.begin(s, !known && !d.late && !d.altar); this.arrive = d.late ? nowMs() + 20000 : 0;
+    const old = partySave(); if (old && old.wid !== d.wid && old.played >= 60 && this.yes !== d.wid) { const first = !this.asking() || UI.open !== 'party'; this.pend = d; if (first) UI.party(); return; } // another journey is kept here: ask before it is replaced
+    this.pend = null; const s = old && old.wid === d.wid ? old : freshSave(), known = s === old; s.wid = d.wid; if (!known && typeof d.altar === 'string') s.player.altar = d.altar; G.save = s; this.merge(d.prog, ''); this.begin(s, !known && !d.late && !d.altar); this.arrive = d.late ? nowMs() + 20000 : 0;
   },
-  end() { if (!G.co) return; store(); G.co = null; this.hudWas = ''; this.scope = null; this.mates.clear(); this.names(); document.getElementById('h-party').innerHTML = ''; UI.menu(); },
+  asking() { return this.pend && !G.co && !Net.isHost && Net.lead.play === this.pend.wid ? this.pend : null; }, // the journey that waits for a yes
+  accept() { const d = this.asking(); if (!d) return; this.yes = d.wid; this.follow({ ...d, late: true }); },
+  end() { this.pend = null; this.yes = ''; if (!G.co) return; store(); G.co = null; this.hudWas = ''; this.scope = null; this.mates.clear(); this.names(); document.getElementById('h-party').innerHTML = ''; UI.menu(); },
   // ---------- the others ----------
   mate(id) { let m = this.mates.get(id); if (!m) { m = Object.assign(newPlayer(0, 0), { id, room: '', rank: 99, tx: 0, ty: 0, seen: nowMs(), hp: 5, max: 5, bones: PLAIN, on: false }); this.mates.set(id, m); this.dress(m); } return m; },
   dress(m) { const p = Net.people.get(m.id), e = p && p.look && p.look.equipment, q = { weapon: 'femur' }; if (e && typeof e === 'object') { for (const s in SLOTS) if (Object.hasOwn(BONES, e[s] || '')) q[s] = e[s]; if (Object.hasOwn(WEAPONS, e.weapon || '')) q.weapon = e.weapon; } m.bones = lookOf({ equipment: q }, cleanWear(p && p.look && p.look.wear)); m.name = p ? p.name : ''; m.eye = SEATCOL[Net.seat(m.id)]; },

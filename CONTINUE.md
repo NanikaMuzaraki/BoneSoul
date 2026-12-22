@@ -29,7 +29,7 @@ The older run-based game was removed. It is still in the git history at commit `
 
 ## A warning before joining replaces your shared journey (2026-12-22)
 
-**Not pushed yet: the game code for this is only on the computer where it was made.**
+Pushed 2026-12-22.
 
 - Each computer keeps one shared journey. Joining a friend's different one now asks first: keep yours in an empty slot and join, replace it, or do not join (`asking` and `accept` in `src/net/coop.js`, the screen in `party()` in `src/ui/ui.js`). It does not ask for a journey under a minute old, or for the same journey.
 - **Fixed: a shared journey lost its ID whenever it was loaded.** The line that reads `wid` and `done` in `src/systems/save.js` had ended up inside a comment since `af80fb8`. Continue gave the journey a new ID each time, so friends' own copies were replaced instead of carried on. This was the same mistake as Soul Breaker's. All of `src/` was searched, and there are no others.

@@ -15,7 +15,7 @@ Main menu, **Play together**. Open a room and send the code or the invite link (
 - Enemies have half again as much health per extra player, and the Gravekeeper seven tenths. When someone wakes him, the whole party is brought to the fight.
 - If you fall, a friend can stand next to you for two and a half seconds to put you back together. Alone, you wake at your altar as usual, and your shards wait where you fell.
 - The game does not pause. If the leader leaves, someone else leads.
-- A shared journey has its own save, apart from the three slots. Each computer holds one: joining a friend's different journey replaces the shared one you had, so use **Move** or Cloud saves first if you want to keep it. It can be moved like any other journey from the Play together screen, when no room is open.
+- A shared journey has its own save, apart from the three slots. Each computer holds one: before a friend's different journey replaces yours, the game asks, and offers to keep yours in an empty slot. It can be moved like any other journey from the Play together screen, when no room is open.
 
 Browsers connect straight to each other with [Trystero](https://github.com/dmotz/trystero), loaded only when you open or join a room. Some networks block such connections.
 
