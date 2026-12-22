@@ -5103,7 +5103,7 @@ let myName = ''; try { myName = cleanName(localStorage.getItem(NAMEKEY)); } catc
 const partyName = (n, keep = true) => { if (n !== undefined && cleanName(n)) { myName = cleanName(n); if (keep) try { localStorage.setItem(NAMEKEY, myName); } catch (e) { /* storage blocked */ } } return myName; };
 const partySave = () => loadSlot(COOP).save;
 const Co = {
-  mates: new Map(), ev: [], scope: null, rank: 1, last: '', sent: 0, progAt: 0, shotId: 0,
+  mates: new Map(), offered: new Map(), ev: [], scope: null, rank: 1, last: '', sent: 0, progAt: 0, shotId: 0,
   // ---------- starting ----------
   hello: () => ({ v: NET_V, name: myName, look: G.co && G.save ? { equipment: G.save.equipment } : 0 }),
   lead(cont) { // the leader starts a new shared journey or continues the last one
@@ -5112,7 +5112,7 @@ const Co = {
   begin(s, fresh) { G.co = this; G.slot = COOP; G.save = s; this.ev = []; this.scope = null; this.last = ''; this.mates.clear(); for (const id of Net.people.keys()) this.mate(id); UI.queue = []; UI.close(); beginPlay(fresh); document.getElementById('hud').hidden = false; store(); Net.send('hi', this.hello()); },
   follow(d) { // the leader says a journey is running
     if (typeof d.wid !== 'string' || d.wid.length > 20) return; if (G.co) { G.save.wid = d.wid; this.merge(d.prog); return; } if (G.mode === 'play') return;
-    const old = partySave(), s = old && old.wid === d.wid ? old : freshSave(), known = s === old; s.wid = d.wid; if (!known && typeof d.altar === 'string') s.player.altar = d.altar; G.save = s; this.merge(d.prog, ''); this.begin(s, !known && !d.late && !d.altar); this.arrive = d.late ? nowMs() + 6000 : 0;
+    const old = partySave(), s = old && old.wid === d.wid ? old : freshSave(), known = s === old; s.wid = d.wid; if (!known && typeof d.altar === 'string') s.player.altar = d.altar; G.save = s; this.merge(d.prog, ''); this.begin(s, !known && !d.late && !d.altar); this.arrive = d.late ? nowMs() + 20000 : 0;
   },
   end() { if (!G.co) return; store(); G.co = null; this.hudWas = ''; this.scope = null; this.mates.clear(); this.names(); document.getElementById('h-party').innerHTML = ''; UI.menu(); },
   // ---------- the others ----------
@@ -5138,6 +5138,7 @@ const Co = {
     if (!G.co) return; if (document.hidden && G.mode === 'play') for (let i = 0; i < 3; i++) tick(STEP); if (!G.co || !G.room) return;
     const now = JSON.stringify(this.prog()); if (now !== this.last || Net.isHost && nowMs() - this.progAt > 5000) { this.last = now; this.progAt = nowMs(); Net.send('prog', { wid: G.save.wid, p: this.prog() }); }
     const look = JSON.stringify(G.save.equipment); if (look !== this.wore) { this.wore = look; Net.send('hi', this.hello()); }
+    if (Net.isHost && Net.lead.play) for (const id of Net.people.keys()) { const m = this.mates.get(id), t = nowMs(); if ((!m || !m.on || t - m.seen > 6000) && t - (this.offered.get(id) || 0) > 3000) { this.offered.set(id, t); Net.send('go', this.pack(true), id); } } // someone in the room but not in the journey: let them in again, in case the first one was lost
     if (!Net.people.size) { this.ev = []; return; } const u = { r: G.room.id, k: this.rank, p: this.pose() }, near = this.here().length; if (near && this.ev.length) u.e = this.ev; if (near && this.owns()) u.w = this.snapshot(); this.ev = []; Net.send('u', u);
   },
   // ---------- receiving ----------
@@ -5149,7 +5150,7 @@ const Co = {
   update(d, from) {
     const p = d.p, m = this.mate(from); if (!Array.isArray(p) || p.length < 21 || !p.every(Number.isFinite) || !Object.hasOwn(ROOMS, d.r)) return; const jump = !m.on || m.room !== d.r || Math.hypot(p[0] - m.x, p[1] - m.y) > 90;
     Object.assign(m, { on: true, seen: nowMs(), room: d.r, rank: fin(d.k, 99), tx: p[0], ty: p[1], vx: p[2], vy: p[3], face: p[4] < 0 ? -1 : 1, ground: !!(p[5] & 1), full: !!(p[5] & 2), combo: p[5] & 4 ? 1 : 0, inv: p[5] & 8 ? 1 : 0, look: p[5] & 16 ? 1 : p[5] & 32 ? -1 : 0, fear: p[5] & 64 ? 1 : 0, dash: p[5] & 128 ? 1 : 0, cling: p[5] & 256 ? 1 : 0, slam: p[5] & 512 ? 1 : 0, blow: p[5] & 1024 ? 1 : 0, shift: p[5] & 2048 ? 1 : 0, glide: p[5] & 4096 ? 1 : 0, hooked: p[5] & 8192 ? 1 : 0, roll: p[6], sit: p[7], mend: p[8], charge: p[9], hurt: p[10], joy: p[11], dead: p[12], atk: p[13] >= 0 ? { t: p[13], dir: DIRS[p[14]] || 'side' } : null, squash: p[15], walk: p[16], hp: p[17], max: p[18], safe: { x: p[19], y: p[20] }, emote: (p[21] | 0) >= 1 && (p[21] | 0) <= 4 ? p[21] | 0 : 0 });
-    if (jump) { m.x = m.px = m.tx; m.y = m.py = m.ty; } if (this.arrive) { if (nowMs() > this.arrive) this.arrive = 0; else if (!m.dead) { this.arrive = 0; this.goTo(m.id); } }
+    if (jump) { m.x = m.px = m.tx; m.y = m.py = m.ty; } if (this.arrive) { if (nowMs() > this.arrive) this.arrive = 0; else if (!m.dead && this.goTo(m.id)) this.arrive = 0; } // arriving late: keep trying until we stand beside a friend (not while the screen is still fading in)
     if (!G.room || d.r !== G.room.id) return; if (Array.isArray(d.e)) for (const e of d.e.slice(0, 120)) try { this.show(e); } catch (x) { /* a friend with another version */ } if (d.w && !this.owns() && !this.here().some(q => q !== m && (q.rank < m.rank || q.rank === m.rank && q.id < m.id))) this.world(d.w);
   },
   show(e) { const [k, a, b, c] = e;
