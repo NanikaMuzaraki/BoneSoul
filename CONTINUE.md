@@ -14,7 +14,7 @@ This file is only about Bonesoul. For all the projects together (Game Holder, Bo
 
 ## Where the game is now
 
-**The public game is version 0.6.** Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
+**The public game is version 0.6 plus the Items update and world expansion Phases 0 to 2** (pushed in `f7814d6`). Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
@@ -47,7 +47,7 @@ The older run-based game was removed. It is still in the git history at commit `
 
 ## Last thing built: smoother animation (2026-12-22), built and tested, NOT PUSHED YET
 
-**Five updates are built and tested on the first computer but not pushed:** this one, Phase 2, Phase 1, world expansion step 1 and the Items update. All five wait for a yes. If this still says NOT PUSHED, check `git status` on the first computer before building anything else.
+**Only this update is unpushed.** It is on the first computer and waits for a yes. The four updates below (Phase 2, Phase 1, step 1 and Items) were pushed on 2026-12-22 in commit `f7814d6`, so they are live. If this still says NOT PUSHED, check `git status` on the first computer before building anything else.
 
 Drawing only: no hit box, timing, control or save changed, and nothing new is sent in co-op.
 
@@ -58,7 +58,7 @@ Drawing only: no hit box, timing, control or save changed, and nothing new is se
 - **Tests that passed:** a new animation check (turn flip, skull after landing, wind-up, hit, death, live grass), all district tests, Phase 1, items, the district test, saves, all 180 rooms with 297 enemies drawing with no errors, and all five co-op tests over the real servers.
 - **Not judged:** how it feels in play. If something looks too floaty, the blend speeds are the numbers 40 and 15 in `animate`, and the enemy amounts are in `motion`.
 
-## Before that: world expansion Phase 2 (2026-12-22), built and tested, NOT PUSHED YET
+## Before that: world expansion Phase 2 (2026-12-22), pushed in `f7814d6`
 
 Phase 2 added 52 mapped rooms in five districts, plus a 7th Hallowmere room, the Windward Walk.
 
@@ -80,7 +80,7 @@ Phase 2 added 52 mapped rooms in five districts, plus a 7th Hallowmere room, the
 
 **Not tested:** nobody has played Phase 2 by hand, so the feel of gliding, diving and slag, and the trial difficulty, are unjudged.
 
-## Before that: world expansion Phase 1 (2026-12-22), built and tested, NOT PUSHED YET
+## Before that: world expansion Phase 1 (2026-12-22), pushed in `f7814d6`
 
 The phases are listed in `EXPANSION.md`. Phase 1 built:
 
@@ -110,7 +110,7 @@ The phases are listed in `EXPANSION.md`. Phase 1 built:
   - 127/127 rooms, the item test, the district test, the save test, and all four co-op tests over the real servers. The new co-op test covers a rescue shared between players, the stair and its lever shared, and the Pickwight and its thrown pick seen by the other player.
 - **Note:** the old reachability note about Rows of the Unnamed still stands.
 
-## Before that: world expansion step 1 (2026-12-22), built and tested, NOT PUSHED YET
+## Before that: world expansion step 1 (2026-12-22), pushed in `f7814d6`
 
 The plan (28 area maps, 320 mapped rooms, three tiers, story, skills, hidden bosses, five endings) is in `EXPANSION.md`, and the data for every area is in `src/data/areas.js`. Step 1 built:
 
@@ -133,9 +133,7 @@ The plan (28 area maps, 320 mapped rooms, three tiers, story, skills, hidden bos
   - 99/99 rooms, the item test, the save test, and co-op over the real servers (maps, Quill, Act Two, split districts, friend pins, a shared chest, and a bulb hit from the second player)
 - **Note:** the reachability check flags 8 cells in Rows of the Unnamed (an old graveyard room) as hard to leave without Soul Leap when the jump is capped at 85%. It was not changed. It may be the checker's simple model, but it's worth a look in play.
 
-## Before that: the Items update (2026-12-22), built and tested, NOT PUSHED YET
-
-The code is on the first computer only, waiting for a yes to push. If this line still says NOT PUSHED, check `git status` on the first computer before building anything else.
+## Before that: the Items update (2026-12-22), pushed in `f7814d6`
 
 - **Relics** (`RELICS` in `src/data/items.js`): 12, one or two per region, in chests. Always on, shown in the new Pause tab **Relics** together with materials and trinkets. Shared in co-op like charms.
 - **Materials:** Grave Dust (1 per enemy, 3 per elite, 10 per boss, doubled by the Glass Chime) and Soul Embers (1 per elite, 2 per boss). Each player's own.
@@ -180,7 +178,7 @@ Still not tested: friends on really different networks, the other five bosses in
 
 1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built, and they are public.
 2. **Graveyard polish**, skipped so far because it needs answers to the questions below.
-3. Push the five built updates once approved, then play and tune the animation feel.
+3. Push the animation update once approved, then play and tune how it feels.
 4. The world expansion: Phase 3 next, the City of Bone (see `EXPANSION.md`). Also tune item prices and upgrade costs after playing.
 
 Questions still open:
