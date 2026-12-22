@@ -261,3 +261,35 @@ Object.assign(MEMORIES, {
   queue: { t: 'The line', d: 'A long line of lights on a long stair, all the way up into the dark. You are near the back. Someone ahead turns round and waves.' }
 });
 Object.assign(QUESTS, { hallow: { n: 'The city of the dead', steps: ['Hallowmere is nearly empty. Old Sorrel thinks people lost out in the wilds would come home, if someone found them.', 'One tomb in Hallowmere is lit again.', 'Two tombs in Hallowmere are lit again.', 'Three tombs in Hallowmere are lit again. Old Sorrel is counting.', 'Four tombs in Hallowmere are lit again, and the lamp keeper keeps the street bright.'] } });
+
+// ---------- the city of bone, phase 3: the Lamplighters' Ward, the Choir of Hollow Bells, the Gearwork Marrow and the High Strongvaults ----------
+Object.assign(KEYITEMS, {
+  wardMap: { n: "Map of the Lamplighters' Ward", d: 'Every street of the Ward. The good houses are inked in gold and the rest are in pencil.' },
+  choirMap: { n: 'Map of the Choir of Hollow Bells', d: 'Printed on a hymn sheet. The rooms sit where the notes should be.' },
+  gearMap: { n: 'Map of the Gearwork Marrow', d: 'A diagram of the machine, with arrows. Most of the arrows go round in circles.' },
+  vaultMap: { n: 'Map of the High Strongvaults', d: 'Every room is stamped NOT FOR THE PUBLIC, twice, in red.' }
+});
+Object.assign(RELICS, {
+  wickcharm: { n: 'Wick Charm', st: { soul: 10 }, icon: 'gold', d: 'A twist of old wick, knotted for luck. Lamplighters tied one to every pole. It still smells of smoke and patience.' },
+  canalcoin: { n: 'Canal Coin', st: { gain: 10 }, icon: 'iron', d: 'Thrown into the canal for a wish, back when it had water. The wish was probably for more coins.' },
+  lampseal: { n: "Lamplighter's Seal", st: { dmg: 1 }, icon: 'gold', d: 'A heavy ring with a lamp cut into it. Whoever wore it was allowed to say no to souls. You hit a little harder with it on.' },
+  clapper: { n: 'Bell Clapper', st: { burst: 10 }, icon: 'iron', d: 'The tongue of a bell that rang a soul home every hour for a thousand years. It has a lot of ringing left in it.' },
+  hushcloth: { n: 'Hush Cloth', st: { soul: 10 }, icon: 'shade', d: 'Wrapped round a bell to keep it quiet at night. Souls gather a little more readily in the quiet.' },
+  oilcan: { n: 'Oil Can', st: { spd: 5 }, icon: 'iron', d: 'A long thin spout and one drop left. Your joints have never moved so smoothly.' },
+  cogcharm: { n: 'Cog Charm', st: { charge: 12 }, icon: 'iron', d: 'A small gear on a string. It turns by itself when you hold a strike, as if it wants to help.' },
+  ledgerweight: { n: 'Ledger Weight', st: { dmg: 1 }, icon: 'old', d: 'A lead weight that held the great ledger open at the right page. It is heavier than it looks, and so are you.' },
+  namestone: { n: 'Name Stone', st: { hp: 1 }, icon: 'spirit', d: 'A smooth stone with a name on it, warm to the touch. It is not your name. You keep it anyway, for whoever it was.' },
+  provostseal: { n: "Provost's Seal", st: { reach: 6 }, icon: 'gold', d: 'The seal that stamped every taken name. Holding it, your arm feels longer, as arms do when they are used to reaching for things that are not theirs.' },
+  warmbrick: { n: 'Warm Brick', st: { hp: 1 }, icon: 'soot', d: 'Mother Tallow keeps these in the oven and lends them to guests for their beds. This one never comes back. She knows.' },
+  chimecharm: { n: 'Chime Charm', st: { burst: 10 }, icon: 'spirit', d: 'Three tiny bells on a ring. Brother Tollan tuned them himself. They ring true, which he says is rarer than it sounds.' },
+  springcoil: { n: 'Spring Coil', st: { spd: 5 }, icon: 'iron', d: 'Fennick wound it too tight on purpose. It puts a little bounce in your step.' },
+  inkpot: { n: 'Inkpot', st: { gain: 10 }, icon: 'shade', d: 'Iva says the ink was used to write down taken names. She says it is only fair that it should give something back.' }
+});
+Object.assign(MEMORIES, {
+  market: { t: 'Market day', d: 'The Ward on a market morning. Lamps hung from every stall, and souls stopped to warm their hands before the long climb up. Nobody was in a hurry. There was time, then.' },
+  hallofpoles: { t: 'The vow', d: 'A row of new Lamplighters kneeling in a long hall, each handed a pole with a hook at the end. A voice: "Carry every soul. Drop none. Judge none." Somebody later crossed out the last two words.' },
+  bells: { t: 'Rung home', d: 'A bell rang once for every soul carried up to the Heart. On busy nights the whole Choir rang without stopping, and the city could not sleep, and did not mind.' },
+  gears: { t: 'The beat', d: 'Deep in the Marrow, a great wheel turned once for every beat of the Heart. A small brass bird sat on the axle and listened, in case it ever missed one.' },
+  vaultnames: { t: 'The taken names', d: 'A clerk at a long desk, writing down a name, then folding the paper and posting it into a slot in the wall. The soul who owned the name stood very still, and then forgot why it had come.' }
+});
+Object.assign(QUESTS, { ward: { n: 'Empty houses on Wickstreet', steps: ['Mother Tallow says three houses on Wickstreet have stood empty since the Heart stopped. Their people went up into the city and never came down.', 'One house on Wickstreet is lit again.', 'Two houses on Wickstreet are lit again.', 'All three houses on Wickstreet are lit again. Mother Tallow has run out of soup bowls.'] } });

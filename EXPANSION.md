@@ -9,15 +9,15 @@ The plan for growing Bonesoul from 87 rooms to 320 mapped rooms in 28 area maps,
   - the Mossmere Grottos (rooms 88 to 98)
   - **Phase 1:** Hallowmere, the Marrow Quarry (rooms 99 to 109) and Sallowfen (rooms 130 to 140)
   - **Phase 2:** the Tidewrack Docks (Tide Lung), the Slagfall Pits (Ember Stride), the Galestep Heights (Gale Cloak), the Hoarfrost Terraces and Saltlantern Bay: 52 rooms, plus the Windward Walk as a 7th Hallowmere room
-- **Phase 3, in progress:** the Lantern Hook, the seven city enemies and the Ossein Gate (rooms 183 to 194) are built.
-- **Next:** the Lamplighters' Ward, above the Great Lift.
+  - **Phase 3:** the City of Bone. The Ossein Gate (Lantern Hook), the Lamplighters' Ward, the Choir of Hollow Bells, the Gearwork Marrow and the High Strongvaults: 57 rooms, 4 houses, the eight lost city lamps and three people who move to Wickstreet
+- **Next, Phase 4:** the Lantern Hollows, the Rootdeep, the Drowned Steeples, the Glasscoral Reef, Fort Brinewall and the Shellwrack Isles.
 
 | Phase | Districts | New rooms | Ends with |
 |---|---|---|---|
 | 0 (done) | Groundwork and the Mossmere Grottos | 11 | The first new district |
 | 1 (done) | Hallowmere, the Marrow Quarry, Sallowfen | 22, plus 6 in Hallowmere | A town that fills up with the people you find |
 | 2 (done) | Tidewrack Docks, Galestep Heights, Slagfall Pits, Hoarfrost Terraces, Saltlantern Bay | 52 | Three new skills and all of Act One |
-| 3 | Ossein Gate, Lamplighters' Ward, Choir of Hollow Bells, Gearwork Marrow, High Strongvaults | 57 | The City of Bone |
+| 3 (done) | Ossein Gate, Lamplighters' Ward, Choir of Hollow Bells, Gearwork Marrow, High Strongvaults | 57 | The City of Bone |
 | 4 | Lantern Hollows, Rootdeep, Drowned Steeples, Glasscoral Reef, Fort Brinewall, Shellwrack Isles | 60 | The hidden underground and the archipelago |
 | 5 | Inkwell Galleries, Summit Crown, Undertow, the hidden bosses | 31 | All five endings |
 

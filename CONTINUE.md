@@ -14,7 +14,7 @@ This file is only about Bonesoul. For all the projects together (Game Holder, Bo
 
 ## Where the game is now
 
-**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`). The rest of Phase 3 is built on the first computer and not pushed yet. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
+**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **and the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`). Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
@@ -45,9 +45,9 @@ The older run-based game was removed. It is still in the git history at commit `
 
 **Boss fairness, measured by script:** every attack of all six bosses can be avoided. The hardest is the king's pair of waves, one gold and one violet, half a second apart: shift between them. Up close in phase two, 4 of 120 random tries got through unhurt. Health is 380, 520, 640, 760, 880 and 1000.
 
-## Last thing built: world expansion Phase 3, the City of Bone, finished (2026-12-22). The Ossein Gate is pushed in `32f14da`; the other four districts are NOT PUSHED YET
+## Last thing built: world expansion Phase 3, the City of Bone, finished and pushed (2026-12-22). The Ossein Gate went out in `32f14da`, the rest in the commit after `6b98ad0`
 
-**Unpushed on the first computer:** the Ward, the Choir, the Gearwork, the Strongvaults and the fixes below. The game code is waiting for a yes.
+All of it is pushed and live.
 
 - **The Lantern Hook and the Ossein Gate** (pushed): hold jump near a `['hook', x, y]` lantern to catch it, lean to pump, let go to fly (`src/player/player.js`). The gate's 12 rooms sit above Outside His Door, through an `act2ossein` hatch. Hang lanterns about six rows above the floor, and keep them reachable from both sides of a gap (three per spike run).
 - **The Lamplighters' Ward** (12 rooms, ids starting `w`): the top of the Great Lift opens into the Lamplighters' Landing.
@@ -217,7 +217,7 @@ Still not tested: friends on really different networks, the other five bosses in
 1. Play 0.2 to 0.6 and tune them. This matters most now: all planned regions and abilities are built, and they are public.
 2. **Graveyard polish**, skipped so far because it needs answers to the questions below.
 3. Play the animation, shops and Ossein Gate updates and tune how they feel.
-4. Push the rest of Phase 3 once approved. Then Phase 4: the Lantern Hollows, the Rootdeep, the Drowned Steeples, the Glasscoral Reef, Fort Brinewall and the Shellwrack Isles (see `EXPANSION.md`). Also tune item prices and upgrade costs after playing.
+4. Play the City of Bone and tune it. Then Phase 4: the Lantern Hollows, the Rootdeep, the Drowned Steeples, the Glasscoral Reef, Fort Brinewall and the Shellwrack Isles (see `EXPANSION.md`). Also tune item prices and upgrade costs after playing.
 
 Questions still open:
 

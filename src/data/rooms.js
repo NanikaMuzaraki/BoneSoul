@@ -991,7 +991,7 @@ Object.assign(ROOMS, {
   },
   olift: {
     n: 'The Great Lift', region: 'ossgate', act: 2, at: [1870, -130], size: [30, 73], open: 'R', biome: 'citadel',
-    shape: [['E', 28, 31, 2, 4], ['S', 12, 35, 18, 1]],
+    shape: [['E', 12, 0, 4, 2], ['P', 12, 1, 4], ['P', 12, 3, 4], ['P', 12, 5, 4], ['E', 28, 31, 2, 4], ['S', 12, 35, 18, 1]], // the top opens into the Lamplighters' Landing
     things: [['mover', 6, 68, { w: 5, up: 62, sp: 80 }], ['plaque', 20, 68, { npc: 'liftnote' }], ['lamp', 24, 68], ['lamp', 20, 34], ['linkboy', 25, 34]]
   },
   ohook: {
@@ -1003,6 +1003,254 @@ Object.assign(ROOMS, {
     n: 'The Lamp Room', region: 'ossgate', act: 2, at: [1990, -108], size: [30, 17], open: 'L', biome: 'citadel', secret: 1,
     shape: [['S', 12, 11, 6, 2]],
     things: [['chest', 15, 10, { give: ['relic', 'polelamp'], id: 'rpolelamp' }], ['lamp', 6, 12], ['lamp', 24, 12], ['candle', 10, 12], ['candle', 20, 12]]
+  }
+});
+// ---------- the city of bone, Act Two: the Lamplighters' Ward (195 to 206), the Choir of Hollow Bells (207 to 217), the Gearwork Marrow (218 to 228) and the High Strongvaults (229 to 239) ----------
+Object.assign(ROOMS, {
+  wlanding: {
+    n: "The Lamplighters' Landing", region: 'ward', act: 2, at: [1860, -147], size: [40, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 22, 13, 4, 4], ["P", 22, 14, 4], ["P", 22, 16, 4], ["S", 4, 11, 6, 2]],
+    things: [["altar", 6, 10, {"id": "ward"}], ["npc", 14, 12, {"npc": "kioskW"}], ["plaque", 31, 12, {"npc": "wardnote"}], ["lamp", 11, 12], ["lamp", 19, 12], ["lamp", 36, 12]]
+  },
+  wmarket: {
+    n: "The Lantern Market", region: 'ward', act: 2, at: [1900, -147], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [],
+    things: [["entry", 14, 12, {"to": "ihtallow", "at": [6, 12], "sign": "cup", "n": "The Snuffed Wick"}], ["npc", 40, 12, {"npc": "crier"}], ["decor", 24, 12, {"d": "counter"}], ["decor", 30, 12, {"d": "barrel"}], ["decor", 50, 12, {"d": "table"}], ["decor", 56, 12, {"d": "barrel"}], ["lamp", 6, 12], ["lamp", 20, 12], ["lamp", 34, 12], ["lamp", 46, 12], ["lamp", 62, 12]]
+  },
+  wrow: {
+    n: "Wickstreet", region: 'ward', act: 2, at: [1970, -147], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 22, 0, 4, 2], ["P", 22, 1, 4], ["P", 22, 3, 4], ["P", 22, 5, 4], ["P", 22, 7, 4], ["P", 22, 9, 4], ["P", 22, 11, 4]],
+    things: [["entry", 8, 12, {"to": "ihtollan", "at": [6, 12], "sign": "cup", "n": "Tollan's", "home": "tollan"}], ["decor", 8, 12, {"d": "window", "not": "freed.tollan"}], ["entry", 36, 12, {"to": "ihfennick", "at": [6, 12], "sign": "anvil", "n": "Fennick's", "home": "fennick"}], ["decor", 36, 12, {"d": "window", "not": "freed.fennick"}], ["entry", 50, 12, {"to": "ihiva", "at": [6, 12], "sign": "quill", "n": "Iva's", "home": "iva"}], ["decor", 50, 12, {"d": "window", "not": "freed.iva"}], ["plaque", 29, 12, {"npc": "rownote"}], ["lamp", 3, 12], ["lamp", 16, 12], ["lamp", 43, 12], ["lamp", 57, 12]]
+  },
+  wbridge: {
+    n: "The Broken Span", region: 'ward', act: 2, at: [2030, -147], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 14, 13, 40, 2], ["K", 14, 14, 40], ["S", 18, 10, 4, 1], ["S", 26, 10, 4, 1], ["S", 34, 10, 4, 1], ["S", 42, 10, 4, 1], ["S", 50, 10, 4, 1]],
+    things: [["warder", 8, 12], ["linkboy", 62, 12], ["lamp", 4, 12], ["lamp", 57, 12], ["lamp", 66, 12]]
+  },
+  wbelfry: {
+    n: "The Empty Belfry", region: 'ward', act: 2, at: [2100, -164], size: [60, 34], open: 'L', biome: 'citadel',
+    shape: [["U", 30, 6, 4, 24], ["S", 36, 8, 20, 1], ["S", 6, 22, 8, 1]],
+    things: [["warder", 20, 29], ["plaque", 12, 29, {"npc": "belfrynote"}], ["chest", 46, 7, {"give": ["relic", "wickcharm"], "id": "rwick"}], ["memory", 52, 7, {"id": "market"}], ["citylamp", 40, 7, {"id": "w2"}], ["cache", 9, 21, {"n": 40, "id": "belfrycache"}], ["lamp", 4, 29], ["lamp", 24, 29], ["lamp", 50, 29]]
+  },
+  wwest: {
+    n: "Ash Lane", region: 'ward', act: 2, at: [1800, -147], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [["S", 14, 9, 5, 1]],
+    things: [["warder", 30, 12], ["linkboy", 48, 12], ["cache", 16, 8, {"n": 40, "id": "lanecache"}], ["lamp", 6, 12], ["lamp", 24, 12], ["lamp", 40, 12], ["lamp", 55, 12]]
+  },
+  wcanal: {
+    n: "The Dry Canal", region: 'ward', act: 2, at: [1720, -147], size: [80, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 10, 13, 60, 2]],
+    things: [["linkboy", 30, 14], ["linkboy", 56, 14], ["warder", 20, 14], ["chest", 44, 14, {"give": ["relic", "canalcoin"], "id": "rcanal"}], ["urn", 64, 14], ["lamp", 4, 12], ["lamp", 76, 12]]
+  },
+  wpoor: {
+    n: "The Wick Lanes", region: 'ward', act: 2, at: [1640, -147], size: [80, 17], open: 'R', biome: 'citadel',
+    shape: [["B", 0, 9, 2, 4, "wicklanes"], ["S", 44, 10, 6, 1]],
+    things: [["warder", 30, 12], ["linkboy", 52, 12], ["linkboy", 68, 12], ["plaque", 20, 12, {"npc": "poornote"}], ["urn", 12, 12], ["lamp", 8, 12], ["lamp", 38, 12], ["lamp", 60, 12], ["lamp", 75, 12]]
+  },
+  wsecret: {
+    n: "The Polemakers' Cellar", region: 'ward', act: 2, at: [1600, -147], size: [40, 17], open: 'R', biome: 'citadel', secret: 1,
+    shape: [],
+    things: [["chest", 22, 12, {"give": ["relic", "lampseal"], "id": "rlampseal"}], ["citylamp", 12, 12, {"id": "w1"}], ["candle", 28, 12], ["candle", 33, 12], ["lamp", 5, 12]]
+  },
+  wtower: {
+    n: "The Choir Lift", region: 'ward', act: 2, at: [1990, -220], size: [30, 73], open: 'L', biome: 'citadel',
+    shape: [["E", 2, 0, 4, 2], ["P", 2, 1, 4], ["P", 2, 3, 4], ["P", 2, 5, 4], ["E", 2, 69, 4, 4], ["P", 2, 70, 4], ["P", 2, 72, 4]],
+    things: [["mover", 8, 68, {"w": 5, "up": 62, "sp": 80}], ["plaque", 18, 68, {"npc": "towernote"}], ["linkboy", 24, 68], ["lamp", 22, 68]]
+  },
+  wupper: {
+    n: "The Lamplighters' Houses", region: 'ward', act: 2, at: [1930, -164], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [["S", 26, 9, 6, 1]],
+    things: [["warder", 18, 12], ["linkboy", 42, 12], ["cache", 28, 8, {"n": 50, "id": "housecache"}], ["lamp", 6, 12], ["lamp", 34, 12], ["lamp", 54, 12]]
+  },
+  wvigil: {
+    n: "The Hall of Poles", region: 'ward', act: 2, at: [1870, -164], size: [60, 17], open: 'R', biome: 'citadel',
+    shape: [["D", 58, 9, 1, 4, "proving"], ["S", 6, 11, 6, 2]],
+    things: [["ambush", 30, 12, {"door": "proving", "span": 10, "free": 1, "id": "wardtrial", "foes": [["warder", 26, 1], ["warder", 36], ["linkboy", 44]]}], ["memory", 8, 10, {"id": "hallofpoles"}], ["lamp", 4, 12], ["lamp", 20, 12], ["lamp", 40, 12], ["lamp", 54, 12]]
+  },
+  clift: {
+    n: "The Choir Landing", region: 'bellchoir', act: 2, at: [1980, -237], size: [40, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 12, 13, 4, 4], ["P", 12, 14, 4], ["P", 12, 16, 4], ["S", 26, 11, 6, 2]],
+    things: [["altar", 28, 10, {"id": "choir"}], ["npc", 20, 12, {"npc": "kioskC"}], ["plaque", 6, 12, {"npc": "choirnote"}], ["lamp", 3, 12], ["lamp", 9, 12], ["lamp", 36, 12]]
+  },
+  ceast: {
+    n: "The Quiet Stair", region: 'bellchoir', act: 2, at: [2020, -237], size: [50, 17], open: 'L', biome: 'citadel',
+    shape: [["S", 30, 10, 6, 1]],
+    things: [["cantor", 24, 12], ["bellwraith", 36, 6], ["chest", 44, 12, {"give": ["relic", "clapper"], "id": "rclapper"}], ["lamp", 8, 12], ["lamp", 40, 12]]
+  },
+  cnave: {
+    n: "The Long Nave", region: 'bellchoir', act: 2, at: [1910, -237], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 12, 13, 20, 2], ["K", 12, 14, 20], ["E", 36, 13, 21, 2], ["K", 36, 14, 21]],
+    things: [["hook", 16, 7], ["hook", 22, 7], ["hook", 27, 7], ["hook", 40, 7], ["hook", 46, 7], ["hook", 52, 7], ["lamp", 4, 12], ["lamp", 33, 12], ["lamp", 64, 12]]
+  },
+  cbells: {
+    n: "The Ringing Hall", region: 'bellchoir', act: 2, at: [1840, -237], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 68, 9, 1, 4, "proving"]],
+    things: [["ambush", 35, 12, {"door": "proving", "span": 10, "free": 1, "id": "choirtrial", "foes": [["cantor", 30, 1], ["bellwraith", 24], ["bellwraith", 46]]}], ["plaque", 10, 12, {"npc": "bellnote"}], ["lamp", 4, 12], ["lamp", 28, 12], ["lamp", 42, 12], ["lamp", 66, 12]]
+  },
+  cwest: {
+    n: "The Bellrope Walk", region: 'bellchoir', act: 2, at: [1770, -237], size: [70, 17], open: 'R', biome: 'citadel',
+    shape: [["B", 0, 9, 2, 4, "choirwall"], ["E", 24, 0, 4, 2], ["P", 24, 1, 4], ["P", 24, 3, 4], ["P", 24, 5, 4], ["P", 24, 7, 4], ["P", 24, 9, 4], ["P", 24, 11, 4]],
+    things: [["cantor", 44, 12], ["linkboy", 58, 12], ["urn", 6, 12], ["lamp", 12, 12], ["lamp", 34, 12], ["lamp", 52, 12], ["lamp", 66, 12]]
+  },
+  csecret: {
+    n: "The Hush Room", region: 'bellchoir', act: 2, at: [1730, -237], size: [40, 17], open: 'R', biome: 'citadel', secret: 1,
+    shape: [],
+    things: [["chest", 22, 12, {"give": ["relic", "hushcloth"], "id": "rhush"}], ["citylamp", 12, 12, {"id": "c1"}], ["candle", 28, 12], ["candle", 33, 12], ["lamp", 5, 12]]
+  },
+  cshaft: {
+    n: "The Bell Shaft", region: 'bellchoir', act: 2, at: [1790, -305], size: [30, 68], biome: 'citadel',
+    shape: [["E", 4, 64, 4, 4], ["P", 4, 65, 4], ["P", 4, 67, 4], ["E", 28, 26, 2, 4], ["S", 12, 30, 18, 1], ["E", 28, 9, 2, 4], ["S", 12, 13, 18, 1], ["E", 12, 0, 4, 2], ["P", 12, 1, 4], ["P", 12, 3, 4], ["P", 12, 5, 4], ["P", 12, 7, 4], ["P", 12, 9, 4], ["P", 12, 11, 4]],
+    things: [["mover", 8, 63, {"w": 4, "up": 56, "sp": 80}], ["bellwraith", 22, 46], ["lamp", 22, 63], ["lamp", 24, 29]]
+  },
+  cgallery: {
+    n: "The Gallery of Names", region: 'bellchoir', act: 2, at: [1820, -288], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["S", 34, 9, 6, 1]],
+    things: [["cantor", 26, 12], ["bellwraith", 50, 6], ["cache", 36, 8, {"n": 50, "id": "gallerycache"}], ["lamp", 8, 12], ["lamp", 42, 12], ["lamp", 64, 12]]
+  },
+  cchapel: {
+    n: "The Bellringers' Chapel", region: 'bellchoir', act: 2, at: [1890, -288], size: [60, 17], open: 'L', biome: 'citadel',
+    shape: [],
+    things: [["npc", 50, 12, {"npc": "tollan", "not": "freed.tollan"}], ["cantor", 22, 12], ["plaque", 40, 12, {"npc": "chapelnote"}], ["decor", 32, 12, {"d": "bed"}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 56, 12]]
+  },
+  ccrown: {
+    n: "The Bell Loft", region: 'bellchoir', act: 2, at: [1820, -305], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 14, 13, 20, 2], ["K", 14, 14, 20]],
+    things: [["hook", 18, 7], ["hook", 24, 7], ["hook", 29, 7], ["memory", 52, 12, {"id": "bells"}], ["citylamp", 44, 12, {"id": "c2"}], ["lamp", 5, 12], ["lamp", 38, 12], ["lamp", 57, 12]]
+  },
+  cbelfry: {
+    n: "The High Belfry", region: 'bellchoir', act: 2, at: [1880, -305], size: [70, 17], open: 'L', biome: 'citadel',
+    shape: [["S", 30, 9, 6, 1]],
+    things: [["bellwraith", 24, 6], ["bellwraith", 48, 6], ["cantor", 40, 12], ["cache", 62, 12, {"n": 60, "id": "belfrycache2"}], ["lamp", 6, 12], ["lamp", 36, 12], ["lamp", 66, 12]]
+  },
+  glift: {
+    n: "The Gearwork Landing", region: 'gearwork', act: 2, at: [1790, -322], size: [40, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 12, 13, 4, 4], ["P", 12, 14, 4], ["P", 12, 16, 4], ["S", 26, 11, 6, 2]],
+    things: [["altar", 28, 10, {"id": "gear"}], ["npc", 20, 12, {"npc": "kioskG"}], ["plaque", 6, 12, {"npc": "gearnote"}], ["lamp", 3, 12], ["lamp", 9, 12], ["lamp", 36, 12]]
+  },
+  gwest: {
+    n: "The Drive Shafts", region: 'gearwork', act: 2, at: [1720, -322], size: [70, 17], open: 'R', biome: 'citadel',
+    shape: [["B", 0, 9, 2, 4, "gearwall"], ["S", 20, 10, 6, 1]],
+    things: [["cogwheel", 34, 12], ["tinker", 50, 6], ["urn", 8, 12], ["lamp", 14, 12], ["lamp", 40, 12], ["lamp", 64, 12]]
+  },
+  gsecret: {
+    n: "The Oil Store", region: 'gearwork', act: 2, at: [1680, -322], size: [40, 17], open: 'R', biome: 'citadel', secret: 1,
+    shape: [],
+    things: [["chest", 22, 12, {"give": ["relic", "oilcan"], "id": "roilcan"}], ["citylamp", 12, 12, {"id": "g1"}], ["decor", 30, 12, {"d": "barrel"}], ["decor", 34, 12, {"d": "barrel"}], ["lamp", 5, 12]]
+  },
+  gpress: {
+    n: "The Gear Pit", region: 'gearwork', act: 2, at: [1830, -322], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 12, 13, 20, 2], ["K", 12, 14, 20], ["E", 36, 13, 21, 2], ["K", 36, 14, 21]],
+    things: [["hook", 16, 7], ["hook", 22, 7], ["hook", 27, 7], ["hook", 40, 7], ["hook", 46, 7], ["hook", 52, 7], ["tinker", 60, 5], ["lamp", 4, 12], ["lamp", 33, 12], ["lamp", 64, 12]]
+  },
+  gwtrial: {
+    n: "The Winding Room", region: 'gearwork', act: 2, at: [1900, -322], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 68, 9, 1, 4, "proving"]],
+    things: [["ambush", 35, 12, {"door": "proving", "span": 10, "free": 1, "id": "geartrial", "foes": [["cogwheel", 30, 1], ["tinker", 24], ["tinker", 46]]}], ["plaque", 10, 12, {"npc": "boilernote"}], ["lamp", 4, 12], ["lamp", 28, 12], ["lamp", 42, 12], ["lamp", 66, 12]]
+  },
+  geast: {
+    n: "The Escapement", region: 'gearwork', act: 2, at: [1970, -322], size: [70, 17], open: 'L', biome: 'citadel',
+    shape: [["E", 22, 0, 4, 2], ["P", 22, 1, 4], ["P", 22, 3, 4], ["P", 22, 5, 4], ["P", 22, 7, 4], ["P", 22, 9, 4], ["P", 22, 11, 4]],
+    things: [["cogwheel", 40, 12], ["tinker", 54, 6], ["chest", 64, 12, {"give": ["relic", "cogcharm"], "id": "rcog"}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 50, 12]]
+  },
+  gwshaft: {
+    n: "The Mainspring", region: 'gearwork', act: 2, at: [1980, -390], size: [30, 68], biome: 'citadel',
+    shape: [["E", 12, 64, 4, 4], ["P", 12, 65, 4], ["P", 12, 67, 4], ["E", 0, 26, 2, 4], ["S", 0, 30, 18, 1], ["E", 0, 9, 2, 4], ["S", 0, 13, 18, 1], ["E", 14, 0, 4, 2], ["P", 14, 1, 4], ["P", 14, 3, 4], ["P", 14, 5, 4], ["P", 14, 7, 4], ["P", 14, 9, 4], ["P", 14, 11, 4]],
+    things: [["mover", 20, 63, {"w": 4, "up": 56, "sp": 80}], ["tinker", 8, 46], ["lamp", 26, 63], ["lamp", 6, 29]]
+  },
+  gforge: {
+    n: "The Gear Forge", region: 'gearwork', act: 2, at: [1910, -373], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["S", 30, 9, 6, 1]],
+    things: [["cogwheel", 26, 12], ["warder", 48, 12], ["cache", 32, 8, {"n": 50, "id": "forgecache"}], ["decor", 60, 12, {"d": "forge"}], ["lamp", 6, 12], ["lamp", 40, 12], ["lamp", 66, 12]]
+  },
+  gboiler: {
+    n: "The Boiler Room", region: 'gearwork', act: 2, at: [1840, -373], size: [70, 17], open: 'R', biome: 'citadel',
+    shape: [],
+    things: [["npc", 16, 12, {"npc": "fennick", "not": "freed.fennick"}], ["tinker", 46, 6], ["cogwheel", 56, 12], ["decor", 24, 12, {"d": "anvil"}], ["lamp", 6, 12], ["lamp", 34, 12], ["lamp", 66, 12]]
+  },
+  gcrown: {
+    n: "The Great Wheel", region: 'gearwork', act: 2, at: [1920, -390], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 26, 13, 20, 2], ["K", 26, 14, 20]],
+    things: [["hook", 30, 7], ["hook", 36, 7], ["hook", 41, 7], ["tinker", 12, 5], ["lamp", 4, 12], ["lamp", 22, 12], ["lamp", 52, 12]]
+  },
+  gloft: {
+    n: "The Governor", region: 'gearwork', act: 2, at: [1850, -390], size: [70, 17], open: 'R', biome: 'citadel',
+    shape: [],
+    things: [["memory", 20, 12, {"id": "gears"}], ["citylamp", 10, 12, {"id": "g2"}], ["cache", 40, 12, {"n": 60, "id": "loftcache"}], ["cogwheel", 52, 12], ["lamp", 4, 12], ["lamp", 30, 12], ["lamp", 64, 12]]
+  },
+  vlift: {
+    n: "The Vault Landing", region: 'strongvault', act: 2, at: [1980, -407], size: [40, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 14, 13, 4, 4], ["P", 14, 14, 4], ["P", 14, 16, 4], ["S", 26, 11, 6, 2]],
+    things: [["altar", 28, 10, {"id": "vault"}], ["npc", 8, 12, {"npc": "kioskV"}], ["plaque", 22, 12, {"npc": "vaultnote"}], ["lamp", 3, 12], ["lamp", 36, 12]]
+  },
+  veast: {
+    n: "The Deposit Hall", region: 'strongvault', act: 2, at: [2020, -407], size: [50, 17], open: 'L', biome: 'citadel',
+    shape: [],
+    things: [["vaultkeeper", 28, 12], ["chest", 44, 12, {"give": ["relic", "ledgerweight"], "id": "rledger"}], ["lamp", 8, 12], ["lamp", 38, 12]]
+  },
+  vhall: {
+    n: "The Hall of Ledgers", region: 'strongvault', act: 2, at: [1910, -407], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["S", 32, 9, 6, 1]],
+    things: [["warder", 20, 12], ["tinker", 40, 6], ["warder", 56, 12], ["cache", 34, 8, {"n": 50, "id": "ledgercache"}], ["lamp", 6, 12], ["lamp", 28, 12], ["lamp", 46, 12], ["lamp", 66, 12]]
+  },
+  vtrial: {
+    n: "The Counting Room", region: 'strongvault', act: 2, at: [1840, -407], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 68, 9, 1, 4, "proving"]],
+    things: [["ambush", 35, 12, {"door": "proving", "span": 10, "free": 1, "id": "vaulttrial", "foes": [["vaultkeeper", 35, 1], ["warder", 24], ["warder", 46]]}], ["lamp", 4, 12], ["lamp", 28, 12], ["lamp", 42, 12], ["lamp", 66, 12]]
+  },
+  vwest: {
+    n: "The Name Slots", region: 'strongvault', act: 2, at: [1770, -407], size: [70, 17], open: 'R', biome: 'citadel',
+    shape: [["B", 0, 9, 2, 4, "vaultwall"], ["E", 24, 0, 4, 2], ["P", 24, 1, 4], ["P", 24, 3, 4], ["P", 24, 5, 4], ["P", 24, 7, 4], ["P", 24, 9, 4], ["P", 24, 11, 4]],
+    things: [["vaultkeeper", 46, 12], ["urn", 6, 12], ["lamp", 12, 12], ["lamp", 34, 12], ["lamp", 60, 12]]
+  },
+  vsecret: {
+    n: "The Unclaimed Vault", region: 'strongvault', act: 2, at: [1730, -407], size: [40, 17], open: 'R', biome: 'citadel', secret: 1,
+    shape: [],
+    things: [["chest", 22, 12, {"give": ["relic", "namestone"], "id": "rnamestone"}], ["citylamp", 12, 12, {"id": "v1"}], ["candle", 28, 12], ["candle", 33, 12], ["lamp", 5, 12]]
+  },
+  vshaft: {
+    n: "The Vault Shaft", region: 'strongvault', act: 2, at: [1790, -475], size: [30, 68], biome: 'citadel',
+    shape: [["E", 4, 64, 4, 4], ["P", 4, 65, 4], ["P", 4, 67, 4], ["E", 28, 26, 2, 4], ["S", 12, 30, 18, 1], ["E", 28, 9, 2, 4], ["S", 12, 13, 18, 1]],
+    things: [["mover", 8, 63, {"w": 4, "up": 56, "sp": 80}], ["tinker", 22, 46], ["lamp", 22, 63], ["lamp", 24, 29]]
+  },
+  vledger: {
+    n: "The Long Ledger", region: 'strongvault', act: 2, at: [1820, -458], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["S", 34, 9, 6, 1]],
+    things: [["warder", 26, 12], ["vaultkeeper", 54, 12], ["cache", 36, 8, {"n": 60, "id": "longcache"}], ["lamp", 8, 12], ["lamp", 42, 12], ["lamp", 64, 12]]
+  },
+  vstacks: {
+    n: "The Stacks", region: 'strongvault', act: 2, at: [1890, -458], size: [60, 17], open: 'L', biome: 'citadel',
+    shape: [],
+    things: [["npc", 48, 12, {"npc": "iva", "not": "freed.iva"}], ["tinker", 24, 6], ["plaque", 36, 12, {"npc": "stacksnote"}], ["decor", 14, 12, {"d": "shelf"}], ["decor", 20, 12, {"d": "shelf"}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 56, 12]]
+  },
+  vcrown: {
+    n: "The Provost's Gallery", region: 'strongvault', act: 2, at: [1820, -475], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 14, 13, 20, 2], ["K", 14, 14, 20]],
+    things: [["hook", 18, 7], ["hook", 24, 7], ["hook", 29, 7], ["memory", 52, 12, {"id": "vaultnames"}], ["citylamp", 44, 12, {"id": "v2"}], ["lamp", 5, 12], ["lamp", 38, 12], ["lamp", 57, 12]]
+  },
+  vnames: {
+    n: "The Vault of Names", region: 'strongvault', act: 2, at: [1880, -475], size: [70, 17], open: 'L', biome: 'citadel',
+    shape: [],
+    things: [["plaque", 40, 12, {"npc": "eightnote"}], ["vaultkeeper", 26, 12], ["chest", 62, 12, {"give": ["relic", "provostseal"], "id": "rprovost"}], ["lamp", 6, 12], ["lamp", 34, 12], ["lamp", 48, 12], ["lamp", 66, 12]]
+  },
+  ihtallow: {
+    n: "The Snuffed Wick", region: 'yard', at: [2300, 440], size: [30, 17], biome: 'inside', showOnMap: false,
+    shape: [],
+    things: [["entry", 4, 12, {"to": "wmarket", "at": [14, 12], "out": 1}], ["npc", 14, 12, {"npc": "tallow"}], ["decor", 19, 12, {"d": "counter"}], ["decor", 24, 12, {"d": "table"}], ["decor", 15, 12, {"d": "rug", "on": "#7a3a2a"}], ["decor", 27, 12, {"d": "barrel"}], ["lamp", 9, 12]]
+  },
+  ihtollan: {
+    n: "Tollan's House", region: 'yard', at: [2332, 440], size: [30, 17], biome: 'inside', showOnMap: false,
+    shape: [],
+    things: [["entry", 4, 12, {"to": "wrow", "at": [8, 12], "out": 1}], ["npc", 14, 12, {"npc": "tollan", "home": "tollan"}], ["decor", 19, 12, {"d": "shelf"}], ["decor", 24, 12, {"d": "bed", "on": "#8a8fa0"}], ["decor", 15, 12, {"d": "window"}], ["lamp", 9, 12]]
+  },
+  ihfennick: {
+    n: "Fennick's House", region: 'yard', at: [2364, 440], size: [30, 17], biome: 'inside', showOnMap: false,
+    shape: [],
+    things: [["entry", 4, 12, {"to": "wrow", "at": [36, 12], "out": 1}], ["npc", 14, 12, {"npc": "fennick", "home": "fennick"}], ["decor", 19, 12, {"d": "anvil"}], ["decor", 24, 12, {"d": "forge"}], ["decor", 15, 12, {"d": "rug", "on": "#5a3d24"}], ["lamp", 9, 12]]
+  },
+  ihiva: {
+    n: "Iva's House", region: 'yard', at: [2396, 440], size: [30, 17], biome: 'inside', showOnMap: false,
+    shape: [],
+    things: [["entry", 4, 12, {"to": "wrow", "at": [50, 12], "out": 1}], ["npc", 14, 12, {"npc": "iva", "home": "iva"}], ["decor", 19, 12, {"d": "shelf"}], ["decor", 24, 12, {"d": "table"}], ["decor", 15, 12, {"d": "maps"}], ["lamp", 9, 12]]
   }
 });
 // ---------- inside: the small rooms where people live and trade, through a door in the street. Off every map ----------

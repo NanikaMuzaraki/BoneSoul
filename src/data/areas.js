@@ -23,10 +23,10 @@ export const AREAS = [
   { id: 'rootdeep', n: 'The Rootdeep', tier: 1, act: 2, nos: [172, 182], box: [0, 140, 900, 215], map: 'rootdeepMap', src: 'Found in a chest behind a hidden passage', chests: 3, sketch: 1 },
   // the city of bone, stacked above the Soul Cathedral. It opens once the King is laid to rest
   { id: 'ossgate', n: 'The Ossein Gate', tier: 2, act: 2, nos: [183, 194], box: [1670, -130, 2070, -40], foot: [1910, -40, 2070, -23], map: 'ossgateMap', src: 'A map kiosk inside the gate', chests: 2, sketch: 1, built: 1 }, // foot: the strip below the box where the gate sits on Outside His Door, clear of Above the Evening
-  { id: 'ward', n: "The Lamplighters' Ward", tier: 2, act: 2, nos: [195, 206], box: [1580, -220, 2160, -130], map: 'wardMap', src: 'A map kiosk in the market', chests: 3, sketch: 1 },
-  { id: 'bellchoir', n: 'The Choir of Hollow Bells', tier: 2, act: 2, nos: [207, 217], box: [1670, -305, 2070, -220], map: 'choirMap', src: 'A map kiosk by the lift', chests: 2, sketch: 1 },
-  { id: 'gearwork', n: 'The Gearwork Marrow', tier: 2, act: 2, nos: [218, 228], box: [1670, -390, 2070, -305], map: 'gearMap', src: 'A map kiosk by the lift', chests: 2, sketch: 1 },
-  { id: 'strongvault', n: 'The High Strongvaults', tier: 2, act: 2, nos: [229, 239], box: [1670, -475, 2070, -390], map: 'vaultMap', src: 'A map kiosk by the lift', chests: 3, sketch: 1 },
+  { id: 'ward', n: "The Lamplighters' Ward", tier: 2, act: 2, nos: [195, 206], box: [1580, -220, 2160, -130], map: 'wardMap', src: 'A map kiosk in the market', chests: 3, sketch: 1, built: 1 },
+  { id: 'bellchoir', n: 'The Choir of Hollow Bells', tier: 2, act: 2, nos: [207, 217], box: [1670, -305, 2070, -220], map: 'choirMap', src: 'A map kiosk by the lift', chests: 2, sketch: 1, built: 1 },
+  { id: 'gearwork', n: 'The Gearwork Marrow', tier: 2, act: 2, nos: [218, 228], box: [1670, -390, 2070, -305], map: 'gearMap', src: 'A map kiosk by the lift', chests: 2, sketch: 1, built: 1 },
+  { id: 'strongvault', n: 'The High Strongvaults', tier: 2, act: 2, nos: [229, 239], box: [1670, -475, 2070, -390], map: 'vaultMap', src: 'A map kiosk by the lift', chests: 3, sketch: 1, built: 1 },
   { id: 'inkwell', n: 'The Inkwell Galleries', tier: 2, act: 2, nos: [240, 250], box: [1670, -560, 2070, -475], map: 'inkMap', src: 'Found behind a hidden passage', chests: 2, sketch: 1 },
   { id: 'crown', n: 'The Summit Crown', tier: 2, act: 3, nos: [251, 260], box: [1750, -650, 1990, -560], map: 'crownMap', src: 'A map kiosk at the last lift', chests: 2, sketch: 1 },
   // the coast, out past Sallowfen to the west

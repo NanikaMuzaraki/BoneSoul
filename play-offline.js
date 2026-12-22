@@ -516,6 +516,38 @@ Object.assign(MEMORIES, {
 });
 Object.assign(QUESTS, { hallow: { n: 'The city of the dead', steps: ['Hallowmere is nearly empty. Old Sorrel thinks people lost out in the wilds would come home, if someone found them.', 'One tomb in Hallowmere is lit again.', 'Two tombs in Hallowmere are lit again.', 'Three tombs in Hallowmere are lit again. Old Sorrel is counting.', 'Four tombs in Hallowmere are lit again, and the lamp keeper keeps the street bright.'] } });
 
+// ---------- the city of bone, phase 3: the Lamplighters' Ward, the Choir of Hollow Bells, the Gearwork Marrow and the High Strongvaults ----------
+Object.assign(KEYITEMS, {
+  wardMap: { n: "Map of the Lamplighters' Ward", d: 'Every street of the Ward. The good houses are inked in gold and the rest are in pencil.' },
+  choirMap: { n: 'Map of the Choir of Hollow Bells', d: 'Printed on a hymn sheet. The rooms sit where the notes should be.' },
+  gearMap: { n: 'Map of the Gearwork Marrow', d: 'A diagram of the machine, with arrows. Most of the arrows go round in circles.' },
+  vaultMap: { n: 'Map of the High Strongvaults', d: 'Every room is stamped NOT FOR THE PUBLIC, twice, in red.' }
+});
+Object.assign(RELICS, {
+  wickcharm: { n: 'Wick Charm', st: { soul: 10 }, icon: 'gold', d: 'A twist of old wick, knotted for luck. Lamplighters tied one to every pole. It still smells of smoke and patience.' },
+  canalcoin: { n: 'Canal Coin', st: { gain: 10 }, icon: 'iron', d: 'Thrown into the canal for a wish, back when it had water. The wish was probably for more coins.' },
+  lampseal: { n: "Lamplighter's Seal", st: { dmg: 1 }, icon: 'gold', d: 'A heavy ring with a lamp cut into it. Whoever wore it was allowed to say no to souls. You hit a little harder with it on.' },
+  clapper: { n: 'Bell Clapper', st: { burst: 10 }, icon: 'iron', d: 'The tongue of a bell that rang a soul home every hour for a thousand years. It has a lot of ringing left in it.' },
+  hushcloth: { n: 'Hush Cloth', st: { soul: 10 }, icon: 'shade', d: 'Wrapped round a bell to keep it quiet at night. Souls gather a little more readily in the quiet.' },
+  oilcan: { n: 'Oil Can', st: { spd: 5 }, icon: 'iron', d: 'A long thin spout and one drop left. Your joints have never moved so smoothly.' },
+  cogcharm: { n: 'Cog Charm', st: { charge: 12 }, icon: 'iron', d: 'A small gear on a string. It turns by itself when you hold a strike, as if it wants to help.' },
+  ledgerweight: { n: 'Ledger Weight', st: { dmg: 1 }, icon: 'old', d: 'A lead weight that held the great ledger open at the right page. It is heavier than it looks, and so are you.' },
+  namestone: { n: 'Name Stone', st: { hp: 1 }, icon: 'spirit', d: 'A smooth stone with a name on it, warm to the touch. It is not your name. You keep it anyway, for whoever it was.' },
+  provostseal: { n: "Provost's Seal", st: { reach: 6 }, icon: 'gold', d: 'The seal that stamped every taken name. Holding it, your arm feels longer, as arms do when they are used to reaching for things that are not theirs.' },
+  warmbrick: { n: 'Warm Brick', st: { hp: 1 }, icon: 'soot', d: 'Mother Tallow keeps these in the oven and lends them to guests for their beds. This one never comes back. She knows.' },
+  chimecharm: { n: 'Chime Charm', st: { burst: 10 }, icon: 'spirit', d: 'Three tiny bells on a ring. Brother Tollan tuned them himself. They ring true, which he says is rarer than it sounds.' },
+  springcoil: { n: 'Spring Coil', st: { spd: 5 }, icon: 'iron', d: 'Fennick wound it too tight on purpose. It puts a little bounce in your step.' },
+  inkpot: { n: 'Inkpot', st: { gain: 10 }, icon: 'shade', d: 'Iva says the ink was used to write down taken names. She says it is only fair that it should give something back.' }
+});
+Object.assign(MEMORIES, {
+  market: { t: 'Market day', d: 'The Ward on a market morning. Lamps hung from every stall, and souls stopped to warm their hands before the long climb up. Nobody was in a hurry. There was time, then.' },
+  hallofpoles: { t: 'The vow', d: 'A row of new Lamplighters kneeling in a long hall, each handed a pole with a hook at the end. A voice: "Carry every soul. Drop none. Judge none." Somebody later crossed out the last two words.' },
+  bells: { t: 'Rung home', d: 'A bell rang once for every soul carried up to the Heart. On busy nights the whole Choir rang without stopping, and the city could not sleep, and did not mind.' },
+  gears: { t: 'The beat', d: 'Deep in the Marrow, a great wheel turned once for every beat of the Heart. A small brass bird sat on the axle and listened, in case it ever missed one.' },
+  vaultnames: { t: 'The taken names', d: 'A clerk at a long desk, writing down a name, then folding the paper and posting it into a slot in the wall. The soul who owned the name stood very still, and then forgot why it had come.' }
+});
+Object.assign(QUESTS, { ward: { n: 'Empty houses on Wickstreet', steps: ['Mother Tallow says three houses on Wickstreet have stood empty since the Heart stopped. Their people went up into the city and never came down.', 'One house on Wickstreet is lit again.', 'Two houses on Wickstreet are lit again.', 'All three houses on Wickstreet are lit again. Mother Tallow has run out of soup bowls.'] } });
+
 // ===== data/npcs.js =====
 // ---------- who lives here and what they say. A line list is picked by the first entry whose "when" is true ----------
 const beat = () => flag('boss.gravekeeper');
@@ -653,7 +685,7 @@ const INTRO = ['Under the earth there was a kingdom called Elarion, and at its c
 // ---------- the world expansion, phase 1: the people of Hallowmere, the Marrow Quarry and Sallowfen ----------
 // HOMES: who lives in Hallowmere once found. A thing with { home: 'x' } only appears once HOMES.x() is true, and a tomb with { home: 'x' } lights up
 const HOMES = { surveyor: () => flag('met.surveyor'), mason: () => flag('freed.mason'), mourner: () => flag('freed.mourner'), keeper: () => flag('freed.keeper') };
-const homesLit = () => Object.values(HOMES).filter(f => f()).length;
+const homesLit = () => ['surveyor', 'mason', 'mourner', 'keeper'].filter(k => HOMES[k]()).length; // Hallowmere's tombs only: the Ward's houses count separately
 Object.assign(NPCS, {
   sorrel: {
     n: 'Old Sorrel, the Last in Line', role: 'Waits by the well', talk: [
@@ -776,6 +808,75 @@ const STORIES = {
   wendel: ['I am a pedlar. My father was a pedlar, and his father sold the road to the first king. Well. He sold him a map of it.', 'When the Heart stopped, the roads emptied. I kept walking them anyway. A road with nobody on it still needs a pedlar.', 'I found this hut in the quarry and stopped for one night. That was some time ago. The quarry is very comfortable, once you stop expecting it to be.', 'Everything in my pack came from somewhere far away. Some of it came from right here, but it went somewhere first.'],
   moll: ['I mended boats on the Tidewrack wharf. Hulls, sails, oars, the occasional captain.', 'When the sea came up, the boats sank at their moorings, one by one, like ducks going to sleep.', 'I stayed in the boathouse because the boathouse floats. Mostly. I keep it afloat with tar and stubbornness.', 'If a boat ever needs mending again, I will be right here. I have kept all the rope.'] };
 for (const k in STORIES) NPCS[k].story = STORIES[k];
+// ---------- the city of bone, phase 3: people, kiosks and signs ----------
+Object.assign(NPCS, {
+  kioskW: { n: 'A map kiosk', role: "Sells the map of the Lamplighters' Ward", shop: 1, wares: 'the maps', talk: [{ when: () => true, lines: ['A brass kiosk, polished by a thousand hands. A card reads: MAPS OF THE WARD. GOLD FOR THE GOOD STREETS, PENCIL FOR THE REST.'] }] },
+  kioskC: { n: 'A map kiosk', role: 'Sells the map of the Choir', shop: 1, wares: 'the maps', talk: [{ when: () => true, lines: ['A kiosk shaped like a little bell tower. MAPS OF THE CHOIR. PLEASE DO NOT RING THE KIOSK.', 'Somebody has rung the kiosk. It is slightly dented.'] }] },
+  kioskG: { n: 'A map kiosk', role: 'Sells the map of the Gearwork', shop: 1, wares: 'the maps', talk: [{ when: () => true, lines: ['A kiosk full of ticking. MAPS OF THE MARROW. THE MACHINE IS PERFECTLY SAFE.', 'The word PERFECTLY has been scratched out.'] }] },
+  kioskV: { n: 'A map kiosk', role: 'Sells the map of the Strongvaults', shop: 1, wares: 'the maps', talk: [{ when: () => true, lines: ['A kiosk with three locks and no keyhole. MAPS OF THE STRONGVAULTS. ISSUED ON REQUEST. REQUESTS ARE NOT ACCEPTED.', 'The slot takes shards anyway.'] }] },
+  wardnote: { n: 'A painted sign', silent: 1, talk: [{ when: () => true, lines: ["THE LAMPLIGHTERS' WARD. Market every morning. Lamps lit at dusk by order of the Provost.", 'It has been dusk for a very long time.'] }] },
+  rownote: { n: 'A street sign', silent: 1, talk: [{ when: () => true, lines: ["WICKSTREET. Homes of the Lamplighters' families. Quiet after the last bell, please.", 'Three doors along the street are boarded up from the inside.'] }] },
+  belfrynote: { n: 'A notice on the belfry door', silent: 1, talk: [{ when: () => true, lines: ['THE BELFRY IS CLOSED. The bell has gone up to the Choir to be retuned.', 'The bell never came back. The wind comes up through the floor instead, and it is very strong.'] }] },
+  poornote: { n: 'A scrawled board', silent: 1, talk: [{ when: () => true, lines: ["THE WICK LANES. Where the Lamplighters' poles were made, by people who were never invited to the market.", 'Underneath, smaller: we built the city too.'] }] },
+  towernote: { n: 'A brass plate', silent: 1, talk: [{ when: () => true, lines: ['THE CHOIR LIFT. For Lamplighters and their souls only.', 'It does not check.'] }] },
+  choirnote: { n: 'A hymn board', silent: 1, talk: [{ when: () => true, lines: ['THE CHOIR OF HOLLOW BELLS. One bell for every soul rung home. Please keep your voice down. The bells are listening.'] }] },
+  bellnote: { n: 'A carved lintel', silent: 1, talk: [{ when: () => true, lines: ['THE RINGING HALL. Cantors sang every name as its bell was rung, so that no soul went home unannounced.', 'The cantors are still singing. They ran out of names long ago, so they are making them up.'] }] },
+  chapelnote: { n: 'A small plaque', silent: 1, talk: [{ when: () => true, lines: ["THE BELLRINGERS' CHAPEL. Rest your arms here between souls.", 'Somebody has been resting here for a very long time.'] }] },
+  gearnote: { n: 'A warning plate', silent: 1, talk: [{ when: () => true, lines: ['THE GEARWORK MARROW. The machine that keeps the Heart beating. DO NOT TOUCH. DO NOT LISTEN TOO CLOSELY.', 'It is not beating now. It is only ticking, very fast, like something that has lost count.'] }] },
+  boilernote: { n: 'A pressure gauge', silent: 1, talk: [{ when: () => true, lines: ['The needle is in the red. A label underneath says the red is fine.', 'A second label says the first label is lying.'] }] },
+  vaultnote: { n: 'A brass plate', silent: 1, talk: [{ when: () => true, lines: ['THE HIGH STRONGVAULTS. Every name taken at the Gate is kept here, safe, for ever.', 'For ever is underlined three times.'] }] },
+  stacksnote: { n: 'A ledger on a lectern', silent: 1, talk: [{ when: () => true, lines: ['Pages and pages of names, each with a line through it.', 'The last page is blank except for one word at the top: MORE.'] }] },
+  eightnote: { n: 'A great sealed door', silent: 1, talk: [{ when: () => flag('lamps.all'), lines: ['All eight brackets around the door are warm now. The big one in the middle is still dark.', 'Something behind the door is awake. It is waiting for a reason to open it.'] }, { when: () => true, lines: ['A round door with eight empty lamp brackets around it, and a ninth in the middle, much bigger.', 'Carved underneath: WHEN EIGHT BURN IN THE CITY, THE NINTH COMES DOWN TO COUNT THEM.'] }] },
+  tallow: {
+    n: 'Mother Tallow', role: 'Keeps the Snuffed Wick, an inn', shop: 1, wares: "Mother Tallow's larder", talk: [
+      { when: () => wardLit() >= 3, lines: ['All three houses lit. Listen to them. Tollan is tuning something, Fennick is hitting something, and Iva is telling them both to be quiet.', 'Sit down. Eat something. You look as if you have not eaten in a thousand years. Well. None of us have.'] },
+      { when: () => flag('met.tallow'), lines: ['Still looking? The Choir is up the tower lift at the end of Wickstreet. The Gearwork is above that, and the Strongvaults above that. Mind the lanterns. They swing.'], then: 'wardQuest' },
+      { when: () => true, lines: ['A guest! Come in, come in, mind the step. The step is new. Well. It is nine hundred years old. That is new, for the Ward.', 'I keep the Snuffed Wick. Soup, a bed, a warm brick. The Lamplighters used to stop here on the way up.', 'Three houses on Wickstreet have been dark since the Heart stopped. Their people went up into the city to see what was wrong, and they never came down.', 'If you are going up anyway, look for them. Tell them the soup is still on.'], then: 'wardQuest' }]
+  },
+  crier: {
+    n: 'Ossian, the Crier', role: 'Calls the news, such as it is', talk: [
+      { when: () => flag('lamps.all'), lines: ['Hear ye! Eight lamps burn in the city! The Strongvaults are humming! Nobody knows why! That is the news!'] },
+      { when: () => flag('met.crier'), lines: ['Hear ye! Nothing has happened! Again! I will let you know the moment something does.'] },
+      { when: () => true, lines: ['HEAR YE! A stranger in the Ward! Skeleton, small, armed, looking about! That is the news!', 'Sorry. Habit. I have called the news in this market for nine hundred years, and for the last few hundred there has not been any.', 'The Lamplighters went up to the Summit when the Heart stopped. They took the last lamps with them, and left us the dark, and a great deal of time.', 'Some say eight lamps still burn somewhere in the city, forgotten. Some say that if you lit them all, someone would come down to see who did it. I say that would be news.'] }]
+  },
+  tollan: {
+    n: 'Brother Tollan, the Bellringer', role: 'Tunes and sells bells', shop: 1, wares: "Tollan's bells", talk: [
+      { when: () => G.room && G.room.d.region === 'bellchoir' && flag('freed.tollan'), lines: ['Go on, I will follow. I know these stairs by their notes.'] },
+      { when: () => G.room && G.room.d.region === 'bellchoir', lines: ['Shh. Shh! Do you hear it? No? Good. That is the first quiet I have had in two hundred years.', 'I came up to ring the souls home. Then there were no more souls, and the bells would not stop. I have been holding the last one still with both hands.', 'The hall is quiet now. Then I can go down. Is the Snuffed Wick still open? Is Mother Tallow still making that soup?', 'Then I am going home. Come and find me on Wickstreet. I will have bells to sell, small ones, that know when to stop.'], then: 'ward:tollan' },
+      { when: () => true, lines: ['A small bell for you? They ring true. Most bells lie a little. These do not.'] }]
+  },
+  fennick: {
+    n: 'Fennick, the Tinker', role: 'Mends and sells', shop: 1, wares: "Fennick's bench", talk: [
+      { when: () => G.room && G.room.d.region === 'gearwork' && flag('freed.fennick'), lines: ['Go on ahead. I will catch you up. I just need to tighten one more thing. Then one more.'] },
+      { when: () => G.room && G.room.d.region === 'gearwork', lines: ['Hand me that. No, the other one. No. Oh, you are not my apprentice. My apprentice is a brass bird, and it left.', 'I came up to fix the great wheel when it started to slip. I have been fixing it ever since. It is fixed now. It is fixed every hour. It slips every hour.', 'It is never going to hold, is it. Not without a Heart to drive it. Well. Then I will go down and fix something that wants fixing.', 'Wickstreet, the house with the crooked chimney. I made the chimney crooked on purpose. Come and see me.'], then: 'ward:fennick' },
+      { when: () => true, lines: ['Springs, coils, a can of oil with one drop left. All of it works. I made sure.'] }]
+  },
+  iva: {
+    n: 'Iva, the Clerk', role: 'Keeps honest books', shop: 1, wares: "Iva's desk", talk: [
+      { when: () => G.room && G.room.d.region === 'strongvault' && flag('freed.iva'), lines: ['Go on. I need to finish this page. I always finish the page.'] },
+      { when: () => G.room && G.room.d.region === 'strongvault', lines: ['Name? Oh. You do not have one. Neither do I, now. I wrote mine down by mistake and posted it into the wall.', 'I was a clerk here. I wrote down every name the Gate took, and posted them into the vaults, and never asked where they went.', 'Then the Heart stopped, and nobody came to collect them, and I started to read them. There are so many. Every one of them was somebody.', 'I cannot stay here with them. I will go down to the Ward and keep honest books for once. Come and see me on Wickstreet.'], then: 'ward:iva' },
+      { when: () => true, lines: ['I keep the books for the whole street now. Every shard accounted for. It is very satisfying.'] }]
+  }
+});
+Object.assign(SHOPS, {
+  kioskW: [{ id: 'wardMap', kind: 'key', price: 90, n: "Map of the Lamplighters' Ward", d: 'Every street of the Ward.' }],
+  kioskC: [{ id: 'choirMap', kind: 'key', price: 100, n: 'Map of the Choir of Hollow Bells', d: 'Every room of the Choir, printed on a hymn sheet.' }],
+  kioskG: [{ id: 'gearMap', kind: 'key', price: 110, n: 'Map of the Gearwork Marrow', d: 'A diagram of the whole machine.' }],
+  kioskV: [{ id: 'vaultMap', kind: 'key', price: 120, n: 'Map of the High Strongvaults', d: 'Every vault, stamped twice.' }],
+  tallow: [{ id: 'warmbrick', kind: 'relic', price: 240 }],
+  tollan: [{ id: 'chimecharm', kind: 'relic', price: 280 }],
+  fennick: [{ id: 'springcoil', kind: 'relic', price: 260 }],
+  iva: [{ id: 'inkpot', kind: 'relic', price: 260 }]
+});
+Object.assign(HOMES, { tollan: () => flag('freed.tollan'), fennick: () => flag('freed.fennick'), iva: () => flag('freed.iva') });
+const wardLit = () => ['tollan', 'fennick', 'iva'].filter(k => flag('freed.' + k)).length; // the three houses on Wickstreet
+const CITYSTORIES = {
+  tallow: ['I was a baker in the Ward when it still had flour. When the Lamplighters began taking names at the Gate, I started feeding the souls who were sent back down, so they would not go hungry on the way.', "The Provost said it was not my business. I said soup is everybody's business. He let me be, because the Lamplighters liked the soup too."],
+  crier: ["I was the Provost's crier. I called out every new law, every name struck off, every soul turned away. I called it all in the same cheerful voice.", "One day I called out my own sister's name, struck off. I kept smiling. I have been trying to stop smiling for nine hundred years."],
+  tollan: ['I joined the Choir as a boy, to ring bells. Nobody told me the bells were for souls. I thought they were for weddings.', 'I rang a bell for every soul carried up. Then the Lamplighters began to carry fewer and fewer, and they told us to ring anyway, so the city would not notice.', 'I noticed. I am a bellringer. I notice when something rings false.'],
+  fennick: ['I was the hundredth tinker in the Marrow, and the last. The others went home when the wheel began to slip. I stayed, because somebody had to.', 'The brass birds were mine. I built them to help, and to keep me company. When the Heart stopped they kept working anyway. I never taught them how to stop.'],
+  iva: ['I was a clerk of the Strongvaults for four hundred years. I had the neatest hand in the city. The Provost said so.', 'I never asked why the names were taken. A clerk writes things down. That is all a clerk does.', 'I have been asking ever since.'] };
+for (const k in CITYSTORIES) NPCS[k].story = CITYSTORIES[k];
 
 // ===== data/rooms.js =====
 // ---------- the Forgotten Graveyard, room by room, placed by hand ----------
@@ -1771,7 +1872,7 @@ Object.assign(ROOMS, {
   },
   olift: {
     n: 'The Great Lift', region: 'ossgate', act: 2, at: [1870, -130], size: [30, 73], open: 'R', biome: 'citadel',
-    shape: [['E', 28, 31, 2, 4], ['S', 12, 35, 18, 1]],
+    shape: [['E', 12, 0, 4, 2], ['P', 12, 1, 4], ['P', 12, 3, 4], ['P', 12, 5, 4], ['E', 28, 31, 2, 4], ['S', 12, 35, 18, 1]], // the top opens into the Lamplighters' Landing
     things: [['mover', 6, 68, { w: 5, up: 62, sp: 80 }], ['plaque', 20, 68, { npc: 'liftnote' }], ['lamp', 24, 68], ['lamp', 20, 34], ['linkboy', 25, 34]]
   },
   ohook: {
@@ -1783,6 +1884,254 @@ Object.assign(ROOMS, {
     n: 'The Lamp Room', region: 'ossgate', act: 2, at: [1990, -108], size: [30, 17], open: 'L', biome: 'citadel', secret: 1,
     shape: [['S', 12, 11, 6, 2]],
     things: [['chest', 15, 10, { give: ['relic', 'polelamp'], id: 'rpolelamp' }], ['lamp', 6, 12], ['lamp', 24, 12], ['candle', 10, 12], ['candle', 20, 12]]
+  }
+});
+// ---------- the city of bone, Act Two: the Lamplighters' Ward (195 to 206), the Choir of Hollow Bells (207 to 217), the Gearwork Marrow (218 to 228) and the High Strongvaults (229 to 239) ----------
+Object.assign(ROOMS, {
+  wlanding: {
+    n: "The Lamplighters' Landing", region: 'ward', act: 2, at: [1860, -147], size: [40, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 22, 13, 4, 4], ["P", 22, 14, 4], ["P", 22, 16, 4], ["S", 4, 11, 6, 2]],
+    things: [["altar", 6, 10, {"id": "ward"}], ["npc", 14, 12, {"npc": "kioskW"}], ["plaque", 31, 12, {"npc": "wardnote"}], ["lamp", 11, 12], ["lamp", 19, 12], ["lamp", 36, 12]]
+  },
+  wmarket: {
+    n: "The Lantern Market", region: 'ward', act: 2, at: [1900, -147], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [],
+    things: [["entry", 14, 12, {"to": "ihtallow", "at": [6, 12], "sign": "cup", "n": "The Snuffed Wick"}], ["npc", 40, 12, {"npc": "crier"}], ["decor", 24, 12, {"d": "counter"}], ["decor", 30, 12, {"d": "barrel"}], ["decor", 50, 12, {"d": "table"}], ["decor", 56, 12, {"d": "barrel"}], ["lamp", 6, 12], ["lamp", 20, 12], ["lamp", 34, 12], ["lamp", 46, 12], ["lamp", 62, 12]]
+  },
+  wrow: {
+    n: "Wickstreet", region: 'ward', act: 2, at: [1970, -147], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 22, 0, 4, 2], ["P", 22, 1, 4], ["P", 22, 3, 4], ["P", 22, 5, 4], ["P", 22, 7, 4], ["P", 22, 9, 4], ["P", 22, 11, 4]],
+    things: [["entry", 8, 12, {"to": "ihtollan", "at": [6, 12], "sign": "cup", "n": "Tollan's", "home": "tollan"}], ["decor", 8, 12, {"d": "window", "not": "freed.tollan"}], ["entry", 36, 12, {"to": "ihfennick", "at": [6, 12], "sign": "anvil", "n": "Fennick's", "home": "fennick"}], ["decor", 36, 12, {"d": "window", "not": "freed.fennick"}], ["entry", 50, 12, {"to": "ihiva", "at": [6, 12], "sign": "quill", "n": "Iva's", "home": "iva"}], ["decor", 50, 12, {"d": "window", "not": "freed.iva"}], ["plaque", 29, 12, {"npc": "rownote"}], ["lamp", 3, 12], ["lamp", 16, 12], ["lamp", 43, 12], ["lamp", 57, 12]]
+  },
+  wbridge: {
+    n: "The Broken Span", region: 'ward', act: 2, at: [2030, -147], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 14, 13, 40, 2], ["K", 14, 14, 40], ["S", 18, 10, 4, 1], ["S", 26, 10, 4, 1], ["S", 34, 10, 4, 1], ["S", 42, 10, 4, 1], ["S", 50, 10, 4, 1]],
+    things: [["warder", 8, 12], ["linkboy", 62, 12], ["lamp", 4, 12], ["lamp", 57, 12], ["lamp", 66, 12]]
+  },
+  wbelfry: {
+    n: "The Empty Belfry", region: 'ward', act: 2, at: [2100, -164], size: [60, 34], open: 'L', biome: 'citadel',
+    shape: [["U", 30, 6, 4, 24], ["S", 36, 8, 20, 1], ["S", 6, 22, 8, 1]],
+    things: [["warder", 20, 29], ["plaque", 12, 29, {"npc": "belfrynote"}], ["chest", 46, 7, {"give": ["relic", "wickcharm"], "id": "rwick"}], ["memory", 52, 7, {"id": "market"}], ["citylamp", 40, 7, {"id": "w2"}], ["cache", 9, 21, {"n": 40, "id": "belfrycache"}], ["lamp", 4, 29], ["lamp", 24, 29], ["lamp", 50, 29]]
+  },
+  wwest: {
+    n: "Ash Lane", region: 'ward', act: 2, at: [1800, -147], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [["S", 14, 9, 5, 1]],
+    things: [["warder", 30, 12], ["linkboy", 48, 12], ["cache", 16, 8, {"n": 40, "id": "lanecache"}], ["lamp", 6, 12], ["lamp", 24, 12], ["lamp", 40, 12], ["lamp", 55, 12]]
+  },
+  wcanal: {
+    n: "The Dry Canal", region: 'ward', act: 2, at: [1720, -147], size: [80, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 10, 13, 60, 2]],
+    things: [["linkboy", 30, 14], ["linkboy", 56, 14], ["warder", 20, 14], ["chest", 44, 14, {"give": ["relic", "canalcoin"], "id": "rcanal"}], ["urn", 64, 14], ["lamp", 4, 12], ["lamp", 76, 12]]
+  },
+  wpoor: {
+    n: "The Wick Lanes", region: 'ward', act: 2, at: [1640, -147], size: [80, 17], open: 'R', biome: 'citadel',
+    shape: [["B", 0, 9, 2, 4, "wicklanes"], ["S", 44, 10, 6, 1]],
+    things: [["warder", 30, 12], ["linkboy", 52, 12], ["linkboy", 68, 12], ["plaque", 20, 12, {"npc": "poornote"}], ["urn", 12, 12], ["lamp", 8, 12], ["lamp", 38, 12], ["lamp", 60, 12], ["lamp", 75, 12]]
+  },
+  wsecret: {
+    n: "The Polemakers' Cellar", region: 'ward', act: 2, at: [1600, -147], size: [40, 17], open: 'R', biome: 'citadel', secret: 1,
+    shape: [],
+    things: [["chest", 22, 12, {"give": ["relic", "lampseal"], "id": "rlampseal"}], ["citylamp", 12, 12, {"id": "w1"}], ["candle", 28, 12], ["candle", 33, 12], ["lamp", 5, 12]]
+  },
+  wtower: {
+    n: "The Choir Lift", region: 'ward', act: 2, at: [1990, -220], size: [30, 73], open: 'L', biome: 'citadel',
+    shape: [["E", 2, 0, 4, 2], ["P", 2, 1, 4], ["P", 2, 3, 4], ["P", 2, 5, 4], ["E", 2, 69, 4, 4], ["P", 2, 70, 4], ["P", 2, 72, 4]],
+    things: [["mover", 8, 68, {"w": 5, "up": 62, "sp": 80}], ["plaque", 18, 68, {"npc": "towernote"}], ["linkboy", 24, 68], ["lamp", 22, 68]]
+  },
+  wupper: {
+    n: "The Lamplighters' Houses", region: 'ward', act: 2, at: [1930, -164], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [["S", 26, 9, 6, 1]],
+    things: [["warder", 18, 12], ["linkboy", 42, 12], ["cache", 28, 8, {"n": 50, "id": "housecache"}], ["lamp", 6, 12], ["lamp", 34, 12], ["lamp", 54, 12]]
+  },
+  wvigil: {
+    n: "The Hall of Poles", region: 'ward', act: 2, at: [1870, -164], size: [60, 17], open: 'R', biome: 'citadel',
+    shape: [["D", 58, 9, 1, 4, "proving"], ["S", 6, 11, 6, 2]],
+    things: [["ambush", 30, 12, {"door": "proving", "span": 10, "free": 1, "id": "wardtrial", "foes": [["warder", 26, 1], ["warder", 36], ["linkboy", 44]]}], ["memory", 8, 10, {"id": "hallofpoles"}], ["lamp", 4, 12], ["lamp", 20, 12], ["lamp", 40, 12], ["lamp", 54, 12]]
+  },
+  clift: {
+    n: "The Choir Landing", region: 'bellchoir', act: 2, at: [1980, -237], size: [40, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 12, 13, 4, 4], ["P", 12, 14, 4], ["P", 12, 16, 4], ["S", 26, 11, 6, 2]],
+    things: [["altar", 28, 10, {"id": "choir"}], ["npc", 20, 12, {"npc": "kioskC"}], ["plaque", 6, 12, {"npc": "choirnote"}], ["lamp", 3, 12], ["lamp", 9, 12], ["lamp", 36, 12]]
+  },
+  ceast: {
+    n: "The Quiet Stair", region: 'bellchoir', act: 2, at: [2020, -237], size: [50, 17], open: 'L', biome: 'citadel',
+    shape: [["S", 30, 10, 6, 1]],
+    things: [["cantor", 24, 12], ["bellwraith", 36, 6], ["chest", 44, 12, {"give": ["relic", "clapper"], "id": "rclapper"}], ["lamp", 8, 12], ["lamp", 40, 12]]
+  },
+  cnave: {
+    n: "The Long Nave", region: 'bellchoir', act: 2, at: [1910, -237], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 12, 13, 20, 2], ["K", 12, 14, 20], ["E", 36, 13, 21, 2], ["K", 36, 14, 21]],
+    things: [["hook", 16, 7], ["hook", 22, 7], ["hook", 27, 7], ["hook", 40, 7], ["hook", 46, 7], ["hook", 52, 7], ["lamp", 4, 12], ["lamp", 33, 12], ["lamp", 64, 12]]
+  },
+  cbells: {
+    n: "The Ringing Hall", region: 'bellchoir', act: 2, at: [1840, -237], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 68, 9, 1, 4, "proving"]],
+    things: [["ambush", 35, 12, {"door": "proving", "span": 10, "free": 1, "id": "choirtrial", "foes": [["cantor", 30, 1], ["bellwraith", 24], ["bellwraith", 46]]}], ["plaque", 10, 12, {"npc": "bellnote"}], ["lamp", 4, 12], ["lamp", 28, 12], ["lamp", 42, 12], ["lamp", 66, 12]]
+  },
+  cwest: {
+    n: "The Bellrope Walk", region: 'bellchoir', act: 2, at: [1770, -237], size: [70, 17], open: 'R', biome: 'citadel',
+    shape: [["B", 0, 9, 2, 4, "choirwall"], ["E", 24, 0, 4, 2], ["P", 24, 1, 4], ["P", 24, 3, 4], ["P", 24, 5, 4], ["P", 24, 7, 4], ["P", 24, 9, 4], ["P", 24, 11, 4]],
+    things: [["cantor", 44, 12], ["linkboy", 58, 12], ["urn", 6, 12], ["lamp", 12, 12], ["lamp", 34, 12], ["lamp", 52, 12], ["lamp", 66, 12]]
+  },
+  csecret: {
+    n: "The Hush Room", region: 'bellchoir', act: 2, at: [1730, -237], size: [40, 17], open: 'R', biome: 'citadel', secret: 1,
+    shape: [],
+    things: [["chest", 22, 12, {"give": ["relic", "hushcloth"], "id": "rhush"}], ["citylamp", 12, 12, {"id": "c1"}], ["candle", 28, 12], ["candle", 33, 12], ["lamp", 5, 12]]
+  },
+  cshaft: {
+    n: "The Bell Shaft", region: 'bellchoir', act: 2, at: [1790, -305], size: [30, 68], biome: 'citadel',
+    shape: [["E", 4, 64, 4, 4], ["P", 4, 65, 4], ["P", 4, 67, 4], ["E", 28, 26, 2, 4], ["S", 12, 30, 18, 1], ["E", 28, 9, 2, 4], ["S", 12, 13, 18, 1], ["E", 12, 0, 4, 2], ["P", 12, 1, 4], ["P", 12, 3, 4], ["P", 12, 5, 4], ["P", 12, 7, 4], ["P", 12, 9, 4], ["P", 12, 11, 4]],
+    things: [["mover", 8, 63, {"w": 4, "up": 56, "sp": 80}], ["bellwraith", 22, 46], ["lamp", 22, 63], ["lamp", 24, 29]]
+  },
+  cgallery: {
+    n: "The Gallery of Names", region: 'bellchoir', act: 2, at: [1820, -288], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["S", 34, 9, 6, 1]],
+    things: [["cantor", 26, 12], ["bellwraith", 50, 6], ["cache", 36, 8, {"n": 50, "id": "gallerycache"}], ["lamp", 8, 12], ["lamp", 42, 12], ["lamp", 64, 12]]
+  },
+  cchapel: {
+    n: "The Bellringers' Chapel", region: 'bellchoir', act: 2, at: [1890, -288], size: [60, 17], open: 'L', biome: 'citadel',
+    shape: [],
+    things: [["npc", 50, 12, {"npc": "tollan", "not": "freed.tollan"}], ["cantor", 22, 12], ["plaque", 40, 12, {"npc": "chapelnote"}], ["decor", 32, 12, {"d": "bed"}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 56, 12]]
+  },
+  ccrown: {
+    n: "The Bell Loft", region: 'bellchoir', act: 2, at: [1820, -305], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 14, 13, 20, 2], ["K", 14, 14, 20]],
+    things: [["hook", 18, 7], ["hook", 24, 7], ["hook", 29, 7], ["memory", 52, 12, {"id": "bells"}], ["citylamp", 44, 12, {"id": "c2"}], ["lamp", 5, 12], ["lamp", 38, 12], ["lamp", 57, 12]]
+  },
+  cbelfry: {
+    n: "The High Belfry", region: 'bellchoir', act: 2, at: [1880, -305], size: [70, 17], open: 'L', biome: 'citadel',
+    shape: [["S", 30, 9, 6, 1]],
+    things: [["bellwraith", 24, 6], ["bellwraith", 48, 6], ["cantor", 40, 12], ["cache", 62, 12, {"n": 60, "id": "belfrycache2"}], ["lamp", 6, 12], ["lamp", 36, 12], ["lamp", 66, 12]]
+  },
+  glift: {
+    n: "The Gearwork Landing", region: 'gearwork', act: 2, at: [1790, -322], size: [40, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 12, 13, 4, 4], ["P", 12, 14, 4], ["P", 12, 16, 4], ["S", 26, 11, 6, 2]],
+    things: [["altar", 28, 10, {"id": "gear"}], ["npc", 20, 12, {"npc": "kioskG"}], ["plaque", 6, 12, {"npc": "gearnote"}], ["lamp", 3, 12], ["lamp", 9, 12], ["lamp", 36, 12]]
+  },
+  gwest: {
+    n: "The Drive Shafts", region: 'gearwork', act: 2, at: [1720, -322], size: [70, 17], open: 'R', biome: 'citadel',
+    shape: [["B", 0, 9, 2, 4, "gearwall"], ["S", 20, 10, 6, 1]],
+    things: [["cogwheel", 34, 12], ["tinker", 50, 6], ["urn", 8, 12], ["lamp", 14, 12], ["lamp", 40, 12], ["lamp", 64, 12]]
+  },
+  gsecret: {
+    n: "The Oil Store", region: 'gearwork', act: 2, at: [1680, -322], size: [40, 17], open: 'R', biome: 'citadel', secret: 1,
+    shape: [],
+    things: [["chest", 22, 12, {"give": ["relic", "oilcan"], "id": "roilcan"}], ["citylamp", 12, 12, {"id": "g1"}], ["decor", 30, 12, {"d": "barrel"}], ["decor", 34, 12, {"d": "barrel"}], ["lamp", 5, 12]]
+  },
+  gpress: {
+    n: "The Gear Pit", region: 'gearwork', act: 2, at: [1830, -322], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 12, 13, 20, 2], ["K", 12, 14, 20], ["E", 36, 13, 21, 2], ["K", 36, 14, 21]],
+    things: [["hook", 16, 7], ["hook", 22, 7], ["hook", 27, 7], ["hook", 40, 7], ["hook", 46, 7], ["hook", 52, 7], ["tinker", 60, 5], ["lamp", 4, 12], ["lamp", 33, 12], ["lamp", 64, 12]]
+  },
+  gwtrial: {
+    n: "The Winding Room", region: 'gearwork', act: 2, at: [1900, -322], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 68, 9, 1, 4, "proving"]],
+    things: [["ambush", 35, 12, {"door": "proving", "span": 10, "free": 1, "id": "geartrial", "foes": [["cogwheel", 30, 1], ["tinker", 24], ["tinker", 46]]}], ["plaque", 10, 12, {"npc": "boilernote"}], ["lamp", 4, 12], ["lamp", 28, 12], ["lamp", 42, 12], ["lamp", 66, 12]]
+  },
+  geast: {
+    n: "The Escapement", region: 'gearwork', act: 2, at: [1970, -322], size: [70, 17], open: 'L', biome: 'citadel',
+    shape: [["E", 22, 0, 4, 2], ["P", 22, 1, 4], ["P", 22, 3, 4], ["P", 22, 5, 4], ["P", 22, 7, 4], ["P", 22, 9, 4], ["P", 22, 11, 4]],
+    things: [["cogwheel", 40, 12], ["tinker", 54, 6], ["chest", 64, 12, {"give": ["relic", "cogcharm"], "id": "rcog"}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 50, 12]]
+  },
+  gwshaft: {
+    n: "The Mainspring", region: 'gearwork', act: 2, at: [1980, -390], size: [30, 68], biome: 'citadel',
+    shape: [["E", 12, 64, 4, 4], ["P", 12, 65, 4], ["P", 12, 67, 4], ["E", 0, 26, 2, 4], ["S", 0, 30, 18, 1], ["E", 0, 9, 2, 4], ["S", 0, 13, 18, 1], ["E", 14, 0, 4, 2], ["P", 14, 1, 4], ["P", 14, 3, 4], ["P", 14, 5, 4], ["P", 14, 7, 4], ["P", 14, 9, 4], ["P", 14, 11, 4]],
+    things: [["mover", 20, 63, {"w": 4, "up": 56, "sp": 80}], ["tinker", 8, 46], ["lamp", 26, 63], ["lamp", 6, 29]]
+  },
+  gforge: {
+    n: "The Gear Forge", region: 'gearwork', act: 2, at: [1910, -373], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["S", 30, 9, 6, 1]],
+    things: [["cogwheel", 26, 12], ["warder", 48, 12], ["cache", 32, 8, {"n": 50, "id": "forgecache"}], ["decor", 60, 12, {"d": "forge"}], ["lamp", 6, 12], ["lamp", 40, 12], ["lamp", 66, 12]]
+  },
+  gboiler: {
+    n: "The Boiler Room", region: 'gearwork', act: 2, at: [1840, -373], size: [70, 17], open: 'R', biome: 'citadel',
+    shape: [],
+    things: [["npc", 16, 12, {"npc": "fennick", "not": "freed.fennick"}], ["tinker", 46, 6], ["cogwheel", 56, 12], ["decor", 24, 12, {"d": "anvil"}], ["lamp", 6, 12], ["lamp", 34, 12], ["lamp", 66, 12]]
+  },
+  gcrown: {
+    n: "The Great Wheel", region: 'gearwork', act: 2, at: [1920, -390], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 26, 13, 20, 2], ["K", 26, 14, 20]],
+    things: [["hook", 30, 7], ["hook", 36, 7], ["hook", 41, 7], ["tinker", 12, 5], ["lamp", 4, 12], ["lamp", 22, 12], ["lamp", 52, 12]]
+  },
+  gloft: {
+    n: "The Governor", region: 'gearwork', act: 2, at: [1850, -390], size: [70, 17], open: 'R', biome: 'citadel',
+    shape: [],
+    things: [["memory", 20, 12, {"id": "gears"}], ["citylamp", 10, 12, {"id": "g2"}], ["cache", 40, 12, {"n": 60, "id": "loftcache"}], ["cogwheel", 52, 12], ["lamp", 4, 12], ["lamp", 30, 12], ["lamp", 64, 12]]
+  },
+  vlift: {
+    n: "The Vault Landing", region: 'strongvault', act: 2, at: [1980, -407], size: [40, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 14, 13, 4, 4], ["P", 14, 14, 4], ["P", 14, 16, 4], ["S", 26, 11, 6, 2]],
+    things: [["altar", 28, 10, {"id": "vault"}], ["npc", 8, 12, {"npc": "kioskV"}], ["plaque", 22, 12, {"npc": "vaultnote"}], ["lamp", 3, 12], ["lamp", 36, 12]]
+  },
+  veast: {
+    n: "The Deposit Hall", region: 'strongvault', act: 2, at: [2020, -407], size: [50, 17], open: 'L', biome: 'citadel',
+    shape: [],
+    things: [["vaultkeeper", 28, 12], ["chest", 44, 12, {"give": ["relic", "ledgerweight"], "id": "rledger"}], ["lamp", 8, 12], ["lamp", 38, 12]]
+  },
+  vhall: {
+    n: "The Hall of Ledgers", region: 'strongvault', act: 2, at: [1910, -407], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["S", 32, 9, 6, 1]],
+    things: [["warder", 20, 12], ["tinker", 40, 6], ["warder", 56, 12], ["cache", 34, 8, {"n": 50, "id": "ledgercache"}], ["lamp", 6, 12], ["lamp", 28, 12], ["lamp", 46, 12], ["lamp", 66, 12]]
+  },
+  vtrial: {
+    n: "The Counting Room", region: 'strongvault', act: 2, at: [1840, -407], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["D", 1, 9, 1, 4, "proving"], ["D", 68, 9, 1, 4, "proving"]],
+    things: [["ambush", 35, 12, {"door": "proving", "span": 10, "free": 1, "id": "vaulttrial", "foes": [["vaultkeeper", 35, 1], ["warder", 24], ["warder", 46]]}], ["lamp", 4, 12], ["lamp", 28, 12], ["lamp", 42, 12], ["lamp", 66, 12]]
+  },
+  vwest: {
+    n: "The Name Slots", region: 'strongvault', act: 2, at: [1770, -407], size: [70, 17], open: 'R', biome: 'citadel',
+    shape: [["B", 0, 9, 2, 4, "vaultwall"], ["E", 24, 0, 4, 2], ["P", 24, 1, 4], ["P", 24, 3, 4], ["P", 24, 5, 4], ["P", 24, 7, 4], ["P", 24, 9, 4], ["P", 24, 11, 4]],
+    things: [["vaultkeeper", 46, 12], ["urn", 6, 12], ["lamp", 12, 12], ["lamp", 34, 12], ["lamp", 60, 12]]
+  },
+  vsecret: {
+    n: "The Unclaimed Vault", region: 'strongvault', act: 2, at: [1730, -407], size: [40, 17], open: 'R', biome: 'citadel', secret: 1,
+    shape: [],
+    things: [["chest", 22, 12, {"give": ["relic", "namestone"], "id": "rnamestone"}], ["citylamp", 12, 12, {"id": "v1"}], ["candle", 28, 12], ["candle", 33, 12], ["lamp", 5, 12]]
+  },
+  vshaft: {
+    n: "The Vault Shaft", region: 'strongvault', act: 2, at: [1790, -475], size: [30, 68], biome: 'citadel',
+    shape: [["E", 4, 64, 4, 4], ["P", 4, 65, 4], ["P", 4, 67, 4], ["E", 28, 26, 2, 4], ["S", 12, 30, 18, 1], ["E", 28, 9, 2, 4], ["S", 12, 13, 18, 1]],
+    things: [["mover", 8, 63, {"w": 4, "up": 56, "sp": 80}], ["tinker", 22, 46], ["lamp", 22, 63], ["lamp", 24, 29]]
+  },
+  vledger: {
+    n: "The Long Ledger", region: 'strongvault', act: 2, at: [1820, -458], size: [70, 17], open: 'LR', biome: 'citadel',
+    shape: [["S", 34, 9, 6, 1]],
+    things: [["warder", 26, 12], ["vaultkeeper", 54, 12], ["cache", 36, 8, {"n": 60, "id": "longcache"}], ["lamp", 8, 12], ["lamp", 42, 12], ["lamp", 64, 12]]
+  },
+  vstacks: {
+    n: "The Stacks", region: 'strongvault', act: 2, at: [1890, -458], size: [60, 17], open: 'L', biome: 'citadel',
+    shape: [],
+    things: [["npc", 48, 12, {"npc": "iva", "not": "freed.iva"}], ["tinker", 24, 6], ["plaque", 36, 12, {"npc": "stacksnote"}], ["decor", 14, 12, {"d": "shelf"}], ["decor", 20, 12, {"d": "shelf"}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 56, 12]]
+  },
+  vcrown: {
+    n: "The Provost's Gallery", region: 'strongvault', act: 2, at: [1820, -475], size: [60, 17], open: 'LR', biome: 'citadel',
+    shape: [["E", 14, 13, 20, 2], ["K", 14, 14, 20]],
+    things: [["hook", 18, 7], ["hook", 24, 7], ["hook", 29, 7], ["memory", 52, 12, {"id": "vaultnames"}], ["citylamp", 44, 12, {"id": "v2"}], ["lamp", 5, 12], ["lamp", 38, 12], ["lamp", 57, 12]]
+  },
+  vnames: {
+    n: "The Vault of Names", region: 'strongvault', act: 2, at: [1880, -475], size: [70, 17], open: 'L', biome: 'citadel',
+    shape: [],
+    things: [["plaque", 40, 12, {"npc": "eightnote"}], ["vaultkeeper", 26, 12], ["chest", 62, 12, {"give": ["relic", "provostseal"], "id": "rprovost"}], ["lamp", 6, 12], ["lamp", 34, 12], ["lamp", 48, 12], ["lamp", 66, 12]]
+  },
+  ihtallow: {
+    n: "The Snuffed Wick", region: 'yard', at: [2300, 440], size: [30, 17], biome: 'inside', showOnMap: false,
+    shape: [],
+    things: [["entry", 4, 12, {"to": "wmarket", "at": [14, 12], "out": 1}], ["npc", 14, 12, {"npc": "tallow"}], ["decor", 19, 12, {"d": "counter"}], ["decor", 24, 12, {"d": "table"}], ["decor", 15, 12, {"d": "rug", "on": "#7a3a2a"}], ["decor", 27, 12, {"d": "barrel"}], ["lamp", 9, 12]]
+  },
+  ihtollan: {
+    n: "Tollan's House", region: 'yard', at: [2332, 440], size: [30, 17], biome: 'inside', showOnMap: false,
+    shape: [],
+    things: [["entry", 4, 12, {"to": "wrow", "at": [8, 12], "out": 1}], ["npc", 14, 12, {"npc": "tollan", "home": "tollan"}], ["decor", 19, 12, {"d": "shelf"}], ["decor", 24, 12, {"d": "bed", "on": "#8a8fa0"}], ["decor", 15, 12, {"d": "window"}], ["lamp", 9, 12]]
+  },
+  ihfennick: {
+    n: "Fennick's House", region: 'yard', at: [2364, 440], size: [30, 17], biome: 'inside', showOnMap: false,
+    shape: [],
+    things: [["entry", 4, 12, {"to": "wrow", "at": [36, 12], "out": 1}], ["npc", 14, 12, {"npc": "fennick", "home": "fennick"}], ["decor", 19, 12, {"d": "anvil"}], ["decor", 24, 12, {"d": "forge"}], ["decor", 15, 12, {"d": "rug", "on": "#5a3d24"}], ["lamp", 9, 12]]
+  },
+  ihiva: {
+    n: "Iva's House", region: 'yard', at: [2396, 440], size: [30, 17], biome: 'inside', showOnMap: false,
+    shape: [],
+    things: [["entry", 4, 12, {"to": "wrow", "at": [50, 12], "out": 1}], ["npc", 14, 12, {"npc": "iva", "home": "iva"}], ["decor", 19, 12, {"d": "shelf"}], ["decor", 24, 12, {"d": "table"}], ["decor", 15, 12, {"d": "maps"}], ["lamp", 9, 12]]
   }
 });
 // ---------- inside: the small rooms where people live and trade, through a door in the street. Off every map ----------
@@ -1892,10 +2241,10 @@ const AREAS = [
   { id: 'rootdeep', n: 'The Rootdeep', tier: 1, act: 2, nos: [172, 182], box: [0, 140, 900, 215], map: 'rootdeepMap', src: 'Found in a chest behind a hidden passage', chests: 3, sketch: 1 },
   // the city of bone, stacked above the Soul Cathedral. It opens once the King is laid to rest
   { id: 'ossgate', n: 'The Ossein Gate', tier: 2, act: 2, nos: [183, 194], box: [1670, -130, 2070, -40], foot: [1910, -40, 2070, -23], map: 'ossgateMap', src: 'A map kiosk inside the gate', chests: 2, sketch: 1, built: 1 }, // foot: the strip below the box where the gate sits on Outside His Door, clear of Above the Evening
-  { id: 'ward', n: "The Lamplighters' Ward", tier: 2, act: 2, nos: [195, 206], box: [1580, -220, 2160, -130], map: 'wardMap', src: 'A map kiosk in the market', chests: 3, sketch: 1 },
-  { id: 'bellchoir', n: 'The Choir of Hollow Bells', tier: 2, act: 2, nos: [207, 217], box: [1670, -305, 2070, -220], map: 'choirMap', src: 'A map kiosk by the lift', chests: 2, sketch: 1 },
-  { id: 'gearwork', n: 'The Gearwork Marrow', tier: 2, act: 2, nos: [218, 228], box: [1670, -390, 2070, -305], map: 'gearMap', src: 'A map kiosk by the lift', chests: 2, sketch: 1 },
-  { id: 'strongvault', n: 'The High Strongvaults', tier: 2, act: 2, nos: [229, 239], box: [1670, -475, 2070, -390], map: 'vaultMap', src: 'A map kiosk by the lift', chests: 3, sketch: 1 },
+  { id: 'ward', n: "The Lamplighters' Ward", tier: 2, act: 2, nos: [195, 206], box: [1580, -220, 2160, -130], map: 'wardMap', src: 'A map kiosk in the market', chests: 3, sketch: 1, built: 1 },
+  { id: 'bellchoir', n: 'The Choir of Hollow Bells', tier: 2, act: 2, nos: [207, 217], box: [1670, -305, 2070, -220], map: 'choirMap', src: 'A map kiosk by the lift', chests: 2, sketch: 1, built: 1 },
+  { id: 'gearwork', n: 'The Gearwork Marrow', tier: 2, act: 2, nos: [218, 228], box: [1670, -390, 2070, -305], map: 'gearMap', src: 'A map kiosk by the lift', chests: 2, sketch: 1, built: 1 },
+  { id: 'strongvault', n: 'The High Strongvaults', tier: 2, act: 2, nos: [229, 239], box: [1670, -475, 2070, -390], map: 'vaultMap', src: 'A map kiosk by the lift', chests: 3, sketch: 1, built: 1 },
   { id: 'inkwell', n: 'The Inkwell Galleries', tier: 2, act: 2, nos: [240, 250], box: [1670, -560, 2070, -475], map: 'inkMap', src: 'Found behind a hidden passage', chests: 2, sketch: 1 },
   { id: 'crown', n: 'The Summit Crown', tier: 2, act: 3, nos: [251, 260], box: [1750, -650, 1990, -560], map: 'crownMap', src: 'A map kiosk at the last lift', chests: 2, sketch: 1 },
   // the coast, out past Sallowfen to the west
@@ -3012,6 +3361,7 @@ const treeC = (seed, h) => memo('tree' + seed, () => { const c = mkCanvas(150, 1
 function drawProp(c, p, x, y, t) {
   switch (p.k) {
     case 'altar': { const on = G.save.player.altar === p.id, a = p.lit || 0; blit(c, altar(), x, y + 1); const n = on ? 1 : .45; for (let i = 0; i < 3; i++) { c.fillStyle = ['#23707c', '#5fe3d0', '#eafff8'][i]; const r = (6 - i * 2) * (.85 + Math.sin(t * 5 + i) * .12) * (.6 + n * .4) + a * 3; c.beginPath(); c.ellipse(x, y - 27 - Math.sin(t * 1.7) * 2, r * .8, r * 1.15, 0, 0, 7); c.fill(); } shine(x, y - 27, '#5fe3d0', 40 + a * 60, .5 * n + a * .5); lampAt(x, y - 24, on ? 120 : 80, '#8fe8dc'); break; }
+    case 'citylamp': { const s = memo('clamp', () => { const q = new Paint(18, 52); q.cap(9, 50, 9, 14, 1.6, RAMP.gold); q.rect(5, 49, 9, 2, RAMP.gold[1]); q.rect(4, 3, 11, 11, RAMP.gold[2]); q.rect(5, 4, 9, 9, '#ffe7b0'); q.rect(3, 1, 13, 2, RAMP.gold[3]); q.rect(3, 14, 13, 2, RAMP.gold[1]); q.px(9, 0, RAMP.gold[4]); return q.outline().done(9, 51); }); blit(c, s, x, y); if (p.lit) { const f = .9 + Math.sin(t * 7 + p.x) * .05; shine(x, y - 42, '#ffd08a', 40 * f, .65); lampAt(x, y - 42, 140 * f, '#ffd9a0'); } else { c.fillStyle = '#1c1820'; c.fillRect(x - 4, y - 47, 9, 9); c.fillStyle = 'rgba(255,180,94,' + (.25 + Math.sin(t * 2 + p.x) * .15).toFixed(2) + ')'; c.fillRect(x - 1, y - 41, 3, 2); } break; }
     case 'lamp': { const s = memo('lamp', () => { const q = new Paint(16, 48); q.cap(8, 46, 8, 14, 1.2, RAMP.iron); q.rect(5, 45, 7, 2, RAMP.iron[1]); q.rect(5, 4, 7, 9, '#ffe0a8'); q.rect(6, 5, 5, 7, '#ffc27a'); q.rect(4, 2, 9, 2, RAMP.iron[2]); q.rect(4, 13, 9, 2, RAMP.iron[1]); q.px(8, 1, RAMP.iron[3]); return q.outline().done(8, 47); }); blit(c, s, x, y); const f = .85 + Math.sin(t * 9 + p.x) * .05 + Math.sin(t * 23 + p.x) * .04; shine(x, y - 38, '#ffb45e', 34 * f, .55); lampAt(x, y - 36, 118 * f, '#ffc98c'); break; }
     case 'orb': { const s = memo('orb', () => { const q = new Paint(20, 34); q.cap(10, 32, 10, 16, 1.4, RAMP.iron); q.rect(5, 31, 11, 2, RAMP.iron[1]); q.cap(10, 17, 4, 11, 1.3, RAMP.iron, 1); q.cap(10, 17, 16, 11, 1.3, RAMP.iron, 1); q.blob(10, 9, 6, 6, ['#5398c1', '#91cde2', '#e0f8ff', '#ffffff']); return q.outline().done(10, 33); }); blit(c, s, x, y); const f = .9 + Math.sin(t * 1.3 + p.x) * .1; shine(x, y - 24, '#91cde2', 36 * f, .55); lampAt(x, y - 24, 118 * f, '#b4e2f4'); break; }
     case 'brazier': { const s = memo('brazier', () => { const q = new Paint(24, 30); q.cap(6, 28, 11, 15, 1.2, RAMP.iron); q.cap(18, 28, 13, 15, 1.2, RAMP.iron); q.blob(12, 12, 9, 6, RAMP.iron); q.rect(0, 3, 24, 7, null); q.rect(3, 9, 18, 2, RAMP.iron[3]); q.rect(6, 8, 12, 1, RAMP.dragon[3]); return q.outline().done(12, 29); }); blit(c, s, x, y); const f = .85 + Math.sin(t * 9 + p.x) * .06 + Math.sin(t * 21 + p.x) * .05; for (let i = 0; i < 5; i++) { const h = (11 - Math.abs(i - 2) * 3) * (.75 + Math.sin(t * 13 + i * 2 + p.x) * .25); c.fillStyle = RAMP.dragon[3]; c.fillRect(Math.round(x - 6 + i * 2.6), Math.round(y - 20 - h), 3, Math.ceil(h)); c.fillStyle = '#ffe0a8'; c.fillRect(Math.round(x - 5 + i * 2.6), Math.round(y - 20 - h * .5), 1, Math.ceil(h * .5)); } shine(x, y - 25, '#ff9f5a', 38 * f, .55); lampAt(x, y - 25, 120 * f, '#ffb87a'); break; }
@@ -3128,6 +3478,24 @@ function drawPerson(c, who, x, y, t, face = 1) {
     cloth(c, 0, -22, 0, 12, 24, RAMP.curse, t * .35, .6, 4); limb(c, -3, -17, 4, -12, 1.4, RAMP.bone); limb(c, 3, -17, 7, -13 + b, 1.4, RAMP.bone);
     for (let k = 0; k < 5; k++) { c.fillStyle = k & 1 ? RAMP.old[3] : RAMP.old[2]; c.fillRect(3 + k * 1.5 | 0, Math.round(-32 + b - (k % 3) * 2), 1, 22); c.fillStyle = RAMP.old[4]; c.fillRect(2 + k * 1.5 | 0, Math.round(-33 + b - (k % 3) * 2), 2, 2); }
     const h = headSprite(13, 13, 'bone', '', 'hood', false, 'shade'); blit(c, h, 0, -21 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#c9a4ee'; c.fillRect(Math.round(ex - h.ax), Math.round(-21 + b + ey - h.ay), 2, 2); } c.fillStyle = 'rgba(18,15,26,.55)'; c.fillRect(-7, Math.round(-28 + b), 14, 6); }
+  else if (who.startsWith('kiosk')) { // a brass map kiosk on a post, with a slot and a little lamp
+    c.fillStyle = INK; c.fillRect(-2, -14, 4, 14); c.fillStyle = RAMP.iron[2]; c.fillRect(-1, -14, 2, 14); c.fillStyle = INK; c.fillRect(-8, -32, 16, 19); c.fillStyle = RAMP.gold[2]; c.fillRect(-7, -31, 14, 17); c.fillStyle = RAMP.gold[3]; c.fillRect(-7, -31, 14, 2); c.fillStyle = '#efe4c6'; c.fillRect(-5, -27, 10, 7); c.fillStyle = RAMP.blood[2]; c.fillRect(-3, -25, 6, 1); c.fillRect(-3, -23, 4, 1); c.fillStyle = INK; c.fillRect(-4, -18, 8, 2); c.fillStyle = '#ffd08a'; c.fillRect(-1, -36 + Math.round(b * .5), 3, 3); shine(x, y - 34, '#ffd08a', 16, .35);
+  } else if (who === 'tallow') { // a round innkeeper in a flour-dusted apron, holding a ladle and a warm brick
+    cloth(c, 0, -19, 0, 16, 21, RAMP.blood, t * .3, .4, 3); c.fillStyle = '#efe4c6'; c.fillRect(-6, -16, 12, 14); limb(c, 5, -15, 11, -19 + b, 1.6, RAMP.bone); c.fillStyle = INK; c.fillRect(10, -30 + b | 0, 2, 12); c.fillStyle = RAMP.iron[3]; c.fillRect(8, -32 + b | 0, 5, 3); limb(c, -5, -15, -9, -10, 1.6, RAMP.bone); c.fillStyle = INK; c.fillRect(-14, -12, 7, 5); c.fillStyle = '#c2512c'; c.fillRect(-13, -11, 5, 3);
+    const h = headSprite(13, 12, 'bone'); blit(c, h, 0, -20 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ffc27a'; c.fillRect(Math.round(ex - h.ax), Math.round(-20 + b + ey - h.ay), 2, 2); } c.fillStyle = '#efe4c6'; c.fillRect(-7, Math.round(-31 + b), 14, 4); c.fillRect(-5, Math.round(-34 + b), 10, 3);
+  } else if (who === 'crier') { // a tall crier in a tabard, a handbell raised high
+    cloth(c, 0, -22, 0, 11, 22, RAMP.gold, t * .4, .5, 3); c.fillStyle = RAMP.blood[2]; c.fillRect(-4, -20, 8, 16); limb(c, -3, -18, -6, -11, 1.4, RAMP.bone); const sw = Math.sin(t * 5) * 2; limb(c, 3, -18, 8, -30, 1.4, RAMP.bone); c.fillStyle = INK; c.fillRect(5 + sw | 0, -38, 7, 7); c.fillStyle = RAMP.gold[3]; c.fillRect(6 + sw | 0, -37, 5, 5);
+    const h = headSprite(12, 11, 'bone'); blit(c, h, 0, -23 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#9fe7da'; c.fillRect(Math.round(ex - h.ax), Math.round(-23 + b + ey - h.ay), 2, 2); } c.fillStyle = INK; c.fillRect(-8, Math.round(-33 + b), 16, 3); c.fillStyle = RAMP.blood[3]; c.fillRect(-7, Math.round(-33 + b), 14, 2); c.fillRect(-3, Math.round(-37 + b), 7, 4);
+  } else if (who === 'tollan') { // a monk in a grey habit, hugging a small bell to his chest
+    cloth(c, 0, -21, 0, 12, 22, RAMP.frost, t * .3, .4, 4); limb(c, -4, -17, 2, -12, 1.5, RAMP.bone); limb(c, 4, -17, 1, -11, 1.5, RAMP.bone); c.fillStyle = INK; c.fillRect(-4, -17, 9, 9); c.fillStyle = RAMP.gold[3]; c.fillRect(-3, -16, 7, 7); c.fillStyle = RAMP.gold[1]; c.fillRect(0, -9, 1, 2);
+    const h = headSprite(13, 12, 'bone', '', 'hood', false, 'frost'); blit(c, h, 0, -21 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ffd08a'; c.fillRect(Math.round(ex - h.ax), Math.round(-21 + b + ey - h.ay), 2, 2); }
+  } else if (who === 'fennick') { // a small tinker in a leather cap and goggles, a wrench in one hand and a spring in the other
+    cloth(c, 0, -17, 0, 12, 18, RAMP.wood, t * .3, .3, 2); c.fillStyle = '#3a2a1c'; c.fillRect(-5, -14, 10, 11); limb(c, 4, -13, 10, -16 + b, 1.4, RAMP.bone); c.fillStyle = INK; c.fillRect(9, -24 + b | 0, 3, 10); c.fillStyle = RAMP.iron[3]; c.fillRect(8, -26 + b | 0, 5, 3); limb(c, -4, -13, -9, -9, 1.4, RAMP.bone); c.strokeStyle = RAMP.iron[3]; c.lineWidth = 1; c.beginPath(); for (let k = 0; k < 4; k++) c.arc(-10, -11 + k * 2 - 4, 2, 0, 7); c.stroke();
+    const h = headSprite(12, 11, 'bone'); blit(c, h, 0, -18 + b); c.fillStyle = INK; c.fillRect(-6, Math.round(-23 + b), 13, 4); c.fillStyle = '#9fe7da'; c.fillRect(-4, Math.round(-22 + b), 3, 2); c.fillRect(2, Math.round(-22 + b), 3, 2); c.fillStyle = '#5a3d24'; c.fillRect(-7, Math.round(-28 + b), 14, 4);
+  } else if (who === 'iva') { // a thin clerk in black, with a quill behind one ear and a ledger under her arm
+    cloth(c, 0, -21, 0, 10, 22, RAMP.shade, t * .3, .4, 4); limb(c, -3, -17, -6, -10, 1.3, RAMP.bone); c.fillStyle = INK; c.fillRect(-11, -17, 8, 10); c.fillStyle = RAMP.blood[1]; c.fillRect(-10, -16, 6, 8); c.fillStyle = '#efe4c6'; c.fillRect(-10, -16, 1, 8); limb(c, 3, -17, 6, -11 + b, 1.3, RAMP.bone);
+    const h = headSprite(11, 11, 'bone'); blit(c, h, 0, -22 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#c9a4ee'; c.fillRect(Math.round(ex - h.ax), Math.round(-22 + b + ey - h.ay), 2, 2); } c.fillStyle = '#fffbea'; c.fillRect(5, Math.round(-36 + b), 1, 9); c.fillRect(6, Math.round(-36 + b), 2, 3);
+  }
   else if (who === 'collector') { cloth(c, 0, -19, 0, 12, 21, RAMP.curse, t * .5, .7, 3); limb(c, -4, -16, -10, -12 + b, 1.5, RAMP.old); limb(c, 4, -16, 11, -13, 1.5, RAMP.old); c.fillStyle = INK; c.fillRect(-17, -16, 11, 14); c.fillStyle = RAMP.wood[2]; c.fillRect(-16, -15, 9, 12); for (const [i, j, col] of [[-15, -13, '#f0c457'], [-11, -13, '#a5d8ee'], [-15, -8, '#efe4c6'], [-11, -8, '#ff8b74']]) { c.fillStyle = col; c.fillRect(i, j, 2, 2); } const h = headSprite(13, 12, 'old', '', 'hood', false, 'curse'); blit(c, h, 0, -19 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#f0c457'; c.fillRect(Math.round(ex - h.ax), Math.round(-19 + b + ey - h.ay), 2, 2); } c.fillStyle = INK; c.fillRect(-7, Math.round(-33 + b), 14, 3); c.fillRect(-4, Math.round(-38 + b), 8, 6); c.fillStyle = RAMP.curse[2]; c.fillRect(-3, Math.round(-37 + b), 6, 4); }
   else { cloth(c, -1, -20, 0, 14, 24, RAMP.blood, t * .4, .6, 3); limb(c, 4, -17, 11, -14, 1.5, RAMP.old); limb(c, -4, -17, 9, -11, 1.5, RAMP.old); blitRot(c, memo('scroll', () => { const p = new Paint(24, 17); p.rect(2, 3, 20, 11, '#dccfae'); p.rect(2, 3, 20, 1, '#fffbea'); p.rect(1, 1, 3, 15, RAMP.old[3]); p.rect(20, 1, 3, 15, RAMP.old[3]); p.line(6, 6, 11, 9, RAMP.blood[2]); p.line(11, 9, 17, 6, RAMP.blood[2]); p.rect(7, 10, 4, 2, RAMP.iron[2]); return p.outline().done(12, 8); }), 13, -12, -.12 + b * .03); const h = headSprite(14, 13, 'old', '', 'crown'); blit(c, headSprite(14, 13, 'old'), 0, -20 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#c08bff'; c.fillRect(Math.round(ex - h.ax), Math.round(-20 + b + ey - h.ay), 2, 2); } c.fillStyle = '#f0c457'; c.fillRect(4, -26 + b | 0, 5, 1); c.fillRect(4, -22 + b | 0, 5, 1); c.fillRect(4, -26 + b | 0, 1, 5); c.fillRect(8, -26 + b | 0, 1, 5); }
   c.restore(); if (who === 'apprentice' && G.room) { shine(x + face * 11, y - 9, '#ffb45e', 30, .6); lampAt(x + face * 11, y - 9, 110, '#ffc98c'); }
@@ -3562,6 +3930,7 @@ function spawnThings(r) {
     if (k === 'urn') { if (G.felled.has(key)) continue; p.hit = true; } if (['shards', 'cache', 'memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'toyCrown', 'pedestal', 'ambush'].includes(k) && once) { if (k === 'pedestal') { p.gone = true; } else continue; }
     if (k === 'hook') { p.hy = y - 10; let top = Math.floor((y - 10) / TS) - 1; while (top > 0 && !blocks(r.g[top * r.W + tx])) top--; p.top = (top + 1) * TS; } // a lantern on a chain, hanging from the ceiling above it
     if (k === 'entry') p.use = o.out ? 'Go outside' : 'Go inside'; if (k === 'tomb' && o.to && HOMES[o.home]()) p.use = 'Go inside'; // doors into the small rooms where people live and trade
+    if (k === 'citylamp') { p.lit = flag('citylamp.' + o.id); if (!p.lit) p.use = 'Light the lamp'; } // one of the eight lost lamps of the city
     if (k === 'chest') { p.open = once; if (!once) p.use = 'Open'; } if (k === 'altar') p.use = 'Rest'; if (k === 'lever') { p.on = flag('door.' + o.door); p.hit = !p.on; if (!p.on) p.use = 'Pull'; } if (k === 'target') { p.on = flag('door.' + o.door); p.hit = !p.on; } // a target only something thrown can hit
     if (o.npc) p.use = NPCS[o.npc].silent ? 'Look closer' : 'Talk'; if (k === 'gate' && !flag('door.' + o.door)) p.use = 'Open the gate'; if (k === 'door' && !flag('door.' + (o.id || 'forest'))) p.use = o.id === 'cathedral' ? 'Listen at the door' : 'Touch the door'; if (k === 'choir' && !has('cling')) p.use = 'Sing the last note'; if (k === 'anvil' && !has('breaker')) p.use = 'Strike the anvil'; if (k === 'mirror' && !has('shift')) p.use = 'Touch the glass'; if (k === 'soulheart') p.use = flag('end.soul') ? 'Listen' : 'Come home'; if (k === 'font' && !has('breath')) p.use = 'Breathe in'; if (k === 'icicle') { p.home = y; p.vy = 0; p.st = 0; p.w = 0; } if (k === 'loom' && !has('dash')) p.use = 'Touch the threads'; if (k === 'shrine' && !has(o.skill)) p.use = { lung: 'Breathe the black water', gale: 'Take up the cloak', ember: 'Step into the embers', hook: 'Take down the hook' }[o.skill]; if (['memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(k)) p.use = 'Take'; if (k === 'pedestal' && !once) p.use = 'Take the key';
     if (k === 'cache') p.hit = true; if (k === 'stair') p.use = 'Ride the Lantern Stair'; G.props.push(p);
@@ -3569,6 +3938,7 @@ function spawnThings(r) {
   const m = G.save.remains; if (m && m.room === r.id && m.n > 0) G.props.push({ k: 'remains', x: m.x, y: m.y, n: m.n, age: 0 });
 }
 const take = p => { setFlag('got.' + p.key); p.gone = true; };
+const CITYLAMPS = ['w1', 'w2', 'c1', 'c2', 'g1', 'g2', 'v1', 'v2']; // two hidden in each district of the city; all eight wake the Ninth Lamplighter (Phase 5)
 function useProp(p) {
   switch (p.k) {
     case 'altar': { if (p.use === 'Travel') { UI.travel(); break; } const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); if (G.co) G.co.tell('rest'); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; const drew = sketch(true); if (store()) UI.toast('Rested. Your journey is saved', '#5fe3d0'); if (drew) UI.toast(`Your Quill sketched ${drew} room${drew > 1 ? 's' : ''} onto your maps`, '#d9c9a3'); else if (!G.save.hasQuill && unsketched()) UI.toast('Without a Quill, nothing new goes onto your maps', '#a79d8c'); else UI.toast('Rested, but this browser would not save', '#ff8b74'); setFlag('altar.' + p.id); if (UI.altars().length > 1) p.use = 'Travel'; break; }
@@ -3591,6 +3961,7 @@ function useProp(p) {
     case 'anvil': p.use = null; G.white = .9; Snd.play('forge'); quake(7); award('ability', 'breaker'); quest('ash', 2); store(); break;
     case 'choir': p.use = null; G.white = .9; award('ability', 'cling'); quest('sea', 2); store(); break;
     case 'relic': take(p); G.white = .5; award(...p.give); break;
+    case 'citylamp': { p.use = null; p.lit = 1; setFlag('citylamp.' + p.id); const n = CITYLAMPS.filter(i => flag('citylamp.' + i)).length; Snd.play('altar'); FX.ring(p.x, p.y - 38, 50, '#ffd08a', .7, 4); FX.burst(p.x, p.y - 38, 14, ['#ffd08a', '#fff0c0'], 90, .5); UI.toast(n + ' of 8 city lamps ' + (n === 1 ? 'is' : 'are') + ' lit', '#ffd08a'); if (n >= CITYLAMPS.length && !flag('lamps.all')) { setFlag('lamps.all'); UI.toast('All eight lamps burn. High in the Strongvaults, something wakes', '#ffb45e'); quake(4); } store(); break; }
     case 'shrine': p.use = null; G.white = .9; Snd.play('altar'); FX.ring(p.x, p.y - 20, 70, SHRINE[p.skill], .8, 6); award('ability', p.skill); store(); break;
     case 'loom': p.use = null; G.white = .9; award('ability', 'dash'); quest('forest', 2); store(); break;
     case 'pedestal': setFlag('got.' + p.key); p.gone = true; p.use = null; award('key', 'cryptKey'); award('ability', 'burst'); G.save.player.soul = Math.max(G.save.player.soul, 66); quest('gate', 2); break;
@@ -3864,7 +4235,7 @@ const Co = {
   prog() { const s = G.save; return { f: Object.keys(s.flags).filter(k => s.flags[k]).sort(), a: s.abilities, b: s.bones, w: s.weapons, c: s.charms, m: s.memories, k: s.keys, r: Object.keys(s.rooms), q: s.quests, d: !!s.done, x: s.relics, t: [...s.trinkets, ...s.sold] }; }, // trinkets: each player gets a copy of what anyone finds, and sells their own
   merge(p, who) {
     if (!p || typeof p !== 'object') return; const s = G.save, quiet = who === '', news = [], ids = (v, T) => Array.isArray(v) ? v.filter(k => typeof k === 'string' && Object.hasOwn(T, k)) : [];
-    for (const k of Array.isArray(p.f) ? p.f.slice(0, 400) : []) if (typeof k === 'string' && k.length < 60 && /^[\w.]+$/.test(k) && k !== '__proto__') s.flags[k] = s.flags[k] || 1;
+    for (const k of Array.isArray(p.f) ? p.f.slice(0, 1500) : []) if (typeof k === 'string' && k.length < 60 && /^[\w.]+$/.test(k) && k !== '__proto__') s.flags[k] = s.flags[k] || 1;
     for (const [L, T, v] of [[s.bones, BONES, p.b], [s.weapons, WEAPONS, p.w], [s.charms, CHARMS, p.c], [s.abilities, ABILITIES, p.a], [s.memories, MEMORIES, p.m], [s.keys, KEYITEMS, p.k], [s.relics, RELICS, p.x], [s.trinkets, TRINKETS, p.t]]) for (const id of ids(v, T)) if (!L.includes(id)) { if (T === TRINKETS && s.sold.includes(id) || id === 'bell' && T === KEYITEMS && s.flags['q.bell.done'] || ['jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(id) && T === KEYITEMS && s.flags[`q.${id}.done`]) continue; L.push(id); news.push([T, id]); }
     if (s.flags['q.bell.done']) s.keys = s.keys.filter(k => k !== 'bell'); s.keys = s.keys.filter(k => !['jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(k) || !s.flags[`q.${k === 'toyCrown' ? 'toy' : k}.done`]); for (const r of ids(p.r, ROOMS)) s.rooms[r] = 1; if (p.q && typeof p.q === 'object') for (const k in QUESTS) if (Number.isInteger(p.q[k]) && (s.quests[k] ?? -1) < p.q[k]) s.quests[k] = Math.min(p.q[k], QUESTS[k].steps.length - 1);
     if (p.d && !s.done) { s.done = true; if (!quiet) UI.toast(`${who || 'A friend'} opened the door to Hollowroot Forest`, '#5fe3d0'); }
@@ -4009,7 +4380,7 @@ const UI = {
   talk(id) { const n = NPCS[id], T = n.talk.find(t => t.when()); this.talking = { id, n, T, i: 0, at: 0, done: false }; if (n.shop) quietly(() => setFlag('met.' + id)); this.line(); },
   line() { const k = this.talking; k.at = 0; k.done = false; this.show('talk', `<div class="talk panel" data-a="talkNext"><canvas class="px" id="tface" width="72" height="72"></canvas><div><h3>${esc(k.n.n)}</h3><p id="tline"></p></div><small>${kb('use')}</small></div>`, 'low'); const c = $('#tface'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (!k.n.silent) { g.setTransform(2, 0, 0, 2, 0, 0); drawPerson(g, k.id, 16, 38, 0); } else c.hidden = true; },
   talkNext() { const k = this.talking; if (!k) return; if (!k.done) { k.at = 1e4; return; } if (++k.i < k.T.lines.length) return this.line(); this.talking = null; this.close(); G.save.npcs[k.id] = (G.save.npcs[k.id] || 0) + 1; setFlag('met.' + k.id);
-    if (k.T.then === 'gateQuest') { quest('gate', 1); } if (k.T.then === 'hallowQuest') quest('hallow', homesLit()); if (k.T.then && k.T.then.startsWith('free:')) { setFlag('freed.' + k.T.then.slice(5)); UI.toast(`${k.n.n.split(',')[0]} sets off for Hallowmere`, '#d9c9a3'); } if (flag('met.sorrel') && homesLit()) quest('hallow', homesLit()); if (k.T.then === 'askBell') { quest('bell', 0); } if (k.T.then === 'forestQuest') quest('forest', 1); if (k.T.then === 'askJar') quest('jar', 0); if (k.T.then === 'giveJar') { setFlag('q.jar.done'); G.save.keys = G.save.keys.filter(q => q !== 'jar'); quest('jar', 2); award('charm', 'sap'); } if (k.T.then === 'seaQuest') quest('sea', 1); if (k.T.then === 'askPearl') quest('pearl', 0); if (k.T.then === 'givePearl') { setFlag('q.pearl.done'); G.save.keys = G.save.keys.filter(q => q !== 'pearl'); quest('pearl', 2); award('charm', 'tide'); } if (k.T.then === 'soulQuest') quest('soul', 1); if (k.T.then === 'askToy') quest('toy', 0); if (k.T.then === 'giveToy') { setFlag('q.toy.done'); G.save.keys = G.save.keys.filter(q => q !== 'toyCrown'); quest('toy', 2); award('charm', 'twin'); } if (k.T.then === 'frostQuest') quest('frost', 1); if (k.T.then === 'askLocket') quest('locket', 0); if (k.T.then === 'giveLocket') { setFlag('q.locket.done'); G.save.keys = G.save.keys.filter(q => q !== 'locket'); quest('locket', 2); award('charm', 'skate'); } if (k.T.then === 'ashQuest') quest('ash', 1); if (k.T.then === 'askWhistle') quest('whistle', 0); if (k.T.then === 'giveWhistle') { setFlag('q.whistle.done'); G.save.keys = G.save.keys.filter(q => q !== 'whistle'); quest('whistle', 2); award('charm', 'coal'); } if (k.T.then === 'giveBell') { setFlag('q.bell.done'); G.save.keys = G.save.keys.filter(q => q !== 'bell'); quest('bell', 2); award('charm', 'breath'); } store(); if (k.story) setFlag('story.' + k.id); if (!k.n.silent && (k.n.story || k.n.shop || k.n.smith || k.n.collector)) this.choose(k.id); },
+    if (k.T.then === 'gateQuest') { quest('gate', 1); } if (k.T.then === 'hallowQuest') quest('hallow', homesLit()); if (k.T.then && k.T.then.startsWith('ward:')) { setFlag('freed.' + k.T.then.slice(5)); UI.toast(`${k.n.n.split(',')[0]} sets off for the Ward`, '#d9c9a3'); if (flag('met.tallow')) quest('ward', wardLit()); } if (k.T.then === 'wardQuest') quest('ward', wardLit()); if (k.T.then && k.T.then.startsWith('free:')) { setFlag('freed.' + k.T.then.slice(5)); UI.toast(`${k.n.n.split(',')[0]} sets off for Hallowmere`, '#d9c9a3'); } if (flag('met.sorrel') && homesLit()) quest('hallow', homesLit()); if (k.T.then === 'askBell') { quest('bell', 0); } if (k.T.then === 'forestQuest') quest('forest', 1); if (k.T.then === 'askJar') quest('jar', 0); if (k.T.then === 'giveJar') { setFlag('q.jar.done'); G.save.keys = G.save.keys.filter(q => q !== 'jar'); quest('jar', 2); award('charm', 'sap'); } if (k.T.then === 'seaQuest') quest('sea', 1); if (k.T.then === 'askPearl') quest('pearl', 0); if (k.T.then === 'givePearl') { setFlag('q.pearl.done'); G.save.keys = G.save.keys.filter(q => q !== 'pearl'); quest('pearl', 2); award('charm', 'tide'); } if (k.T.then === 'soulQuest') quest('soul', 1); if (k.T.then === 'askToy') quest('toy', 0); if (k.T.then === 'giveToy') { setFlag('q.toy.done'); G.save.keys = G.save.keys.filter(q => q !== 'toyCrown'); quest('toy', 2); award('charm', 'twin'); } if (k.T.then === 'frostQuest') quest('frost', 1); if (k.T.then === 'askLocket') quest('locket', 0); if (k.T.then === 'giveLocket') { setFlag('q.locket.done'); G.save.keys = G.save.keys.filter(q => q !== 'locket'); quest('locket', 2); award('charm', 'skate'); } if (k.T.then === 'ashQuest') quest('ash', 1); if (k.T.then === 'askWhistle') quest('whistle', 0); if (k.T.then === 'giveWhistle') { setFlag('q.whistle.done'); G.save.keys = G.save.keys.filter(q => q !== 'whistle'); quest('whistle', 2); award('charm', 'coal'); } if (k.T.then === 'giveBell') { setFlag('q.bell.done'); G.save.keys = G.save.keys.filter(q => q !== 'bell'); quest('bell', 2); award('charm', 'breath'); } store(); if (k.story) setFlag('story.' + k.id); if (!k.n.silent && (k.n.story || k.n.shop || k.n.smith || k.n.collector)) this.choose(k.id); },
   choose(id) { const n = NPCS[id], w = n.shop ? 'See ' + (n.wares || 'what is for sale') : n.smith ? 'Work on my weapon' : n.collector ? 'Sell small things' : ''; if (n.shop) this.shopOf = id; this.show('choose', `<div class="talk panel choose"><canvas class="px" id="tface" width="72" height="72"></canvas><div><h3>${esc(n.n)}</h3><div class="acts">${w ? btn('wares', w, 'pri', `data-id="${id}" data-first`) : ''}${n.story ? btn('ask', flag('story.' + id) ? 'Ask again: who are you?' : 'Who are you?', '', `data-id="${id}"`) : ''}${btn('close', 'Goodbye')}</div></div></div>`, 'low'); const g = $('#tface').getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(2, 0, 0, 2, 0, 0); drawPerson(g, id, 16, 38, 0); },
   ask(id) { const n = NPCS[id]; this.talking = { id, n, T: { lines: n.story }, i: 0, at: 0, done: false, story: true }; this.line(); },
   wares(id) { const n = NPCS[id]; if (n.shop) { this.shopOf = id; this.shop(); } else if (n.smith) this.smith(); else if (n.collector) this.collector(); },

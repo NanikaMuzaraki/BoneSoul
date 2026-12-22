@@ -135,7 +135,7 @@ export const INTRO = ['Under the earth there was a kingdom called Elarion, and a
 // ---------- the world expansion, phase 1: the people of Hallowmere, the Marrow Quarry and Sallowfen ----------
 // HOMES: who lives in Hallowmere once found. A thing with { home: 'x' } only appears once HOMES.x() is true, and a tomb with { home: 'x' } lights up
 export const HOMES = { surveyor: () => flag('met.surveyor'), mason: () => flag('freed.mason'), mourner: () => flag('freed.mourner'), keeper: () => flag('freed.keeper') };
-export const homesLit = () => Object.values(HOMES).filter(f => f()).length;
+export const homesLit = () => ['surveyor', 'mason', 'mourner', 'keeper'].filter(k => HOMES[k]()).length; // Hallowmere's tombs only: the Ward's houses count separately
 Object.assign(NPCS, {
   sorrel: {
     n: 'Old Sorrel, the Last in Line', role: 'Waits by the well', talk: [
@@ -258,3 +258,72 @@ const STORIES = {
   wendel: ['I am a pedlar. My father was a pedlar, and his father sold the road to the first king. Well. He sold him a map of it.', 'When the Heart stopped, the roads emptied. I kept walking them anyway. A road with nobody on it still needs a pedlar.', 'I found this hut in the quarry and stopped for one night. That was some time ago. The quarry is very comfortable, once you stop expecting it to be.', 'Everything in my pack came from somewhere far away. Some of it came from right here, but it went somewhere first.'],
   moll: ['I mended boats on the Tidewrack wharf. Hulls, sails, oars, the occasional captain.', 'When the sea came up, the boats sank at their moorings, one by one, like ducks going to sleep.', 'I stayed in the boathouse because the boathouse floats. Mostly. I keep it afloat with tar and stubbornness.', 'If a boat ever needs mending again, I will be right here. I have kept all the rope.'] };
 for (const k in STORIES) NPCS[k].story = STORIES[k];
+// ---------- the city of bone, phase 3: people, kiosks and signs ----------
+Object.assign(NPCS, {
+  kioskW: { n: 'A map kiosk', role: "Sells the map of the Lamplighters' Ward", shop: 1, wares: 'the maps', talk: [{ when: () => true, lines: ['A brass kiosk, polished by a thousand hands. A card reads: MAPS OF THE WARD. GOLD FOR THE GOOD STREETS, PENCIL FOR THE REST.'] }] },
+  kioskC: { n: 'A map kiosk', role: 'Sells the map of the Choir', shop: 1, wares: 'the maps', talk: [{ when: () => true, lines: ['A kiosk shaped like a little bell tower. MAPS OF THE CHOIR. PLEASE DO NOT RING THE KIOSK.', 'Somebody has rung the kiosk. It is slightly dented.'] }] },
+  kioskG: { n: 'A map kiosk', role: 'Sells the map of the Gearwork', shop: 1, wares: 'the maps', talk: [{ when: () => true, lines: ['A kiosk full of ticking. MAPS OF THE MARROW. THE MACHINE IS PERFECTLY SAFE.', 'The word PERFECTLY has been scratched out.'] }] },
+  kioskV: { n: 'A map kiosk', role: 'Sells the map of the Strongvaults', shop: 1, wares: 'the maps', talk: [{ when: () => true, lines: ['A kiosk with three locks and no keyhole. MAPS OF THE STRONGVAULTS. ISSUED ON REQUEST. REQUESTS ARE NOT ACCEPTED.', 'The slot takes shards anyway.'] }] },
+  wardnote: { n: 'A painted sign', silent: 1, talk: [{ when: () => true, lines: ["THE LAMPLIGHTERS' WARD. Market every morning. Lamps lit at dusk by order of the Provost.", 'It has been dusk for a very long time.'] }] },
+  rownote: { n: 'A street sign', silent: 1, talk: [{ when: () => true, lines: ["WICKSTREET. Homes of the Lamplighters' families. Quiet after the last bell, please.", 'Three doors along the street are boarded up from the inside.'] }] },
+  belfrynote: { n: 'A notice on the belfry door', silent: 1, talk: [{ when: () => true, lines: ['THE BELFRY IS CLOSED. The bell has gone up to the Choir to be retuned.', 'The bell never came back. The wind comes up through the floor instead, and it is very strong.'] }] },
+  poornote: { n: 'A scrawled board', silent: 1, talk: [{ when: () => true, lines: ["THE WICK LANES. Where the Lamplighters' poles were made, by people who were never invited to the market.", 'Underneath, smaller: we built the city too.'] }] },
+  towernote: { n: 'A brass plate', silent: 1, talk: [{ when: () => true, lines: ['THE CHOIR LIFT. For Lamplighters and their souls only.', 'It does not check.'] }] },
+  choirnote: { n: 'A hymn board', silent: 1, talk: [{ when: () => true, lines: ['THE CHOIR OF HOLLOW BELLS. One bell for every soul rung home. Please keep your voice down. The bells are listening.'] }] },
+  bellnote: { n: 'A carved lintel', silent: 1, talk: [{ when: () => true, lines: ['THE RINGING HALL. Cantors sang every name as its bell was rung, so that no soul went home unannounced.', 'The cantors are still singing. They ran out of names long ago, so they are making them up.'] }] },
+  chapelnote: { n: 'A small plaque', silent: 1, talk: [{ when: () => true, lines: ["THE BELLRINGERS' CHAPEL. Rest your arms here between souls.", 'Somebody has been resting here for a very long time.'] }] },
+  gearnote: { n: 'A warning plate', silent: 1, talk: [{ when: () => true, lines: ['THE GEARWORK MARROW. The machine that keeps the Heart beating. DO NOT TOUCH. DO NOT LISTEN TOO CLOSELY.', 'It is not beating now. It is only ticking, very fast, like something that has lost count.'] }] },
+  boilernote: { n: 'A pressure gauge', silent: 1, talk: [{ when: () => true, lines: ['The needle is in the red. A label underneath says the red is fine.', 'A second label says the first label is lying.'] }] },
+  vaultnote: { n: 'A brass plate', silent: 1, talk: [{ when: () => true, lines: ['THE HIGH STRONGVAULTS. Every name taken at the Gate is kept here, safe, for ever.', 'For ever is underlined three times.'] }] },
+  stacksnote: { n: 'A ledger on a lectern', silent: 1, talk: [{ when: () => true, lines: ['Pages and pages of names, each with a line through it.', 'The last page is blank except for one word at the top: MORE.'] }] },
+  eightnote: { n: 'A great sealed door', silent: 1, talk: [{ when: () => flag('lamps.all'), lines: ['All eight brackets around the door are warm now. The big one in the middle is still dark.', 'Something behind the door is awake. It is waiting for a reason to open it.'] }, { when: () => true, lines: ['A round door with eight empty lamp brackets around it, and a ninth in the middle, much bigger.', 'Carved underneath: WHEN EIGHT BURN IN THE CITY, THE NINTH COMES DOWN TO COUNT THEM.'] }] },
+  tallow: {
+    n: 'Mother Tallow', role: 'Keeps the Snuffed Wick, an inn', shop: 1, wares: "Mother Tallow's larder", talk: [
+      { when: () => wardLit() >= 3, lines: ['All three houses lit. Listen to them. Tollan is tuning something, Fennick is hitting something, and Iva is telling them both to be quiet.', 'Sit down. Eat something. You look as if you have not eaten in a thousand years. Well. None of us have.'] },
+      { when: () => flag('met.tallow'), lines: ['Still looking? The Choir is up the tower lift at the end of Wickstreet. The Gearwork is above that, and the Strongvaults above that. Mind the lanterns. They swing.'], then: 'wardQuest' },
+      { when: () => true, lines: ['A guest! Come in, come in, mind the step. The step is new. Well. It is nine hundred years old. That is new, for the Ward.', 'I keep the Snuffed Wick. Soup, a bed, a warm brick. The Lamplighters used to stop here on the way up.', 'Three houses on Wickstreet have been dark since the Heart stopped. Their people went up into the city to see what was wrong, and they never came down.', 'If you are going up anyway, look for them. Tell them the soup is still on.'], then: 'wardQuest' }]
+  },
+  crier: {
+    n: 'Ossian, the Crier', role: 'Calls the news, such as it is', talk: [
+      { when: () => flag('lamps.all'), lines: ['Hear ye! Eight lamps burn in the city! The Strongvaults are humming! Nobody knows why! That is the news!'] },
+      { when: () => flag('met.crier'), lines: ['Hear ye! Nothing has happened! Again! I will let you know the moment something does.'] },
+      { when: () => true, lines: ['HEAR YE! A stranger in the Ward! Skeleton, small, armed, looking about! That is the news!', 'Sorry. Habit. I have called the news in this market for nine hundred years, and for the last few hundred there has not been any.', 'The Lamplighters went up to the Summit when the Heart stopped. They took the last lamps with them, and left us the dark, and a great deal of time.', 'Some say eight lamps still burn somewhere in the city, forgotten. Some say that if you lit them all, someone would come down to see who did it. I say that would be news.'] }]
+  },
+  tollan: {
+    n: 'Brother Tollan, the Bellringer', role: 'Tunes and sells bells', shop: 1, wares: "Tollan's bells", talk: [
+      { when: () => G.room && G.room.d.region === 'bellchoir' && flag('freed.tollan'), lines: ['Go on, I will follow. I know these stairs by their notes.'] },
+      { when: () => G.room && G.room.d.region === 'bellchoir', lines: ['Shh. Shh! Do you hear it? No? Good. That is the first quiet I have had in two hundred years.', 'I came up to ring the souls home. Then there were no more souls, and the bells would not stop. I have been holding the last one still with both hands.', 'The hall is quiet now. Then I can go down. Is the Snuffed Wick still open? Is Mother Tallow still making that soup?', 'Then I am going home. Come and find me on Wickstreet. I will have bells to sell, small ones, that know when to stop.'], then: 'ward:tollan' },
+      { when: () => true, lines: ['A small bell for you? They ring true. Most bells lie a little. These do not.'] }]
+  },
+  fennick: {
+    n: 'Fennick, the Tinker', role: 'Mends and sells', shop: 1, wares: "Fennick's bench", talk: [
+      { when: () => G.room && G.room.d.region === 'gearwork' && flag('freed.fennick'), lines: ['Go on ahead. I will catch you up. I just need to tighten one more thing. Then one more.'] },
+      { when: () => G.room && G.room.d.region === 'gearwork', lines: ['Hand me that. No, the other one. No. Oh, you are not my apprentice. My apprentice is a brass bird, and it left.', 'I came up to fix the great wheel when it started to slip. I have been fixing it ever since. It is fixed now. It is fixed every hour. It slips every hour.', 'It is never going to hold, is it. Not without a Heart to drive it. Well. Then I will go down and fix something that wants fixing.', 'Wickstreet, the house with the crooked chimney. I made the chimney crooked on purpose. Come and see me.'], then: 'ward:fennick' },
+      { when: () => true, lines: ['Springs, coils, a can of oil with one drop left. All of it works. I made sure.'] }]
+  },
+  iva: {
+    n: 'Iva, the Clerk', role: 'Keeps honest books', shop: 1, wares: "Iva's desk", talk: [
+      { when: () => G.room && G.room.d.region === 'strongvault' && flag('freed.iva'), lines: ['Go on. I need to finish this page. I always finish the page.'] },
+      { when: () => G.room && G.room.d.region === 'strongvault', lines: ['Name? Oh. You do not have one. Neither do I, now. I wrote mine down by mistake and posted it into the wall.', 'I was a clerk here. I wrote down every name the Gate took, and posted them into the vaults, and never asked where they went.', 'Then the Heart stopped, and nobody came to collect them, and I started to read them. There are so many. Every one of them was somebody.', 'I cannot stay here with them. I will go down to the Ward and keep honest books for once. Come and see me on Wickstreet.'], then: 'ward:iva' },
+      { when: () => true, lines: ['I keep the books for the whole street now. Every shard accounted for. It is very satisfying.'] }]
+  }
+});
+Object.assign(SHOPS, {
+  kioskW: [{ id: 'wardMap', kind: 'key', price: 90, n: "Map of the Lamplighters' Ward", d: 'Every street of the Ward.' }],
+  kioskC: [{ id: 'choirMap', kind: 'key', price: 100, n: 'Map of the Choir of Hollow Bells', d: 'Every room of the Choir, printed on a hymn sheet.' }],
+  kioskG: [{ id: 'gearMap', kind: 'key', price: 110, n: 'Map of the Gearwork Marrow', d: 'A diagram of the whole machine.' }],
+  kioskV: [{ id: 'vaultMap', kind: 'key', price: 120, n: 'Map of the High Strongvaults', d: 'Every vault, stamped twice.' }],
+  tallow: [{ id: 'warmbrick', kind: 'relic', price: 240 }],
+  tollan: [{ id: 'chimecharm', kind: 'relic', price: 280 }],
+  fennick: [{ id: 'springcoil', kind: 'relic', price: 260 }],
+  iva: [{ id: 'inkpot', kind: 'relic', price: 260 }]
+});
+Object.assign(HOMES, { tollan: () => flag('freed.tollan'), fennick: () => flag('freed.fennick'), iva: () => flag('freed.iva') });
+export const wardLit = () => ['tollan', 'fennick', 'iva'].filter(k => flag('freed.' + k)).length; // the three houses on Wickstreet
+const CITYSTORIES = {
+  tallow: ['I was a baker in the Ward when it still had flour. When the Lamplighters began taking names at the Gate, I started feeding the souls who were sent back down, so they would not go hungry on the way.', "The Provost said it was not my business. I said soup is everybody's business. He let me be, because the Lamplighters liked the soup too."],
+  crier: ["I was the Provost's crier. I called out every new law, every name struck off, every soul turned away. I called it all in the same cheerful voice.", "One day I called out my own sister's name, struck off. I kept smiling. I have been trying to stop smiling for nine hundred years."],
+  tollan: ['I joined the Choir as a boy, to ring bells. Nobody told me the bells were for souls. I thought they were for weddings.', 'I rang a bell for every soul carried up. Then the Lamplighters began to carry fewer and fewer, and they told us to ring anyway, so the city would not notice.', 'I noticed. I am a bellringer. I notice when something rings false.'],
+  fennick: ['I was the hundredth tinker in the Marrow, and the last. The others went home when the wheel began to slip. I stayed, because somebody had to.', 'The brass birds were mine. I built them to help, and to keep me company. When the Heart stopped they kept working anyway. I never taught them how to stop.'],
+  iva: ['I was a clerk of the Strongvaults for four hundred years. I had the neatest hand in the city. The Provost said so.', 'I never asked why the names were taken. A clerk writes things down. That is all a clerk does.', 'I have been asking ever since.'] };
+for (const k in CITYSTORIES) NPCS[k].story = CITYSTORIES[k];
