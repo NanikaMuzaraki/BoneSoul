@@ -27,12 +27,25 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
+## Rooms with a reason (2026-12-22)
+
+**Not pushed yet: the game code for this is only on the computer where it was made.** Players said the levels were too linear and rooms had no purpose. Measured first: 17 of 28 areas had no loop at all, and 51 rooms had nothing in them but a way through. Now every area has at least one.
+
+- **Routes between rooms** (`WAYS` in `src/data/ways.js`, one line each): 41 climbs and gaps in the style of their area (crumbling ash, two-world blocks, walls to kick up between, lifts, swims). Most start barred and open with a lever on the far side. They shut during fights.
+- **Seven new rooms** at the end of `src/data/rooms.js`, each a side road that returns to the main road: `skybough`, `keeldrop`, `cinderflue`, `underread`, `longdrop`, `longmelt`, `underice`. 357 rooms in all. Six hold a new Wardrobe look (`find` in `cosmetics.js`).
+- **Waylights** (`LIGHTS` in the same file): 51 lamps at the top of climbs, in the rooms that had no reason. Lighting one gives shards and a hint towards a room not yet found. After the next boss falls, a visitor is sitting there with a gift. All of an area's lights give 2 Soul Embers; 10 and 30 lights give eye colours.
+- **Places to go back to** (`src/systems/leads.js`): the Journal lists veils, ice, black glass, cracked walls and barred ways the player has seen, and which can be opened now. The map marks them, and a new skill says how many it opens.
+- **Fixed: room names were missing from the map.** That line was inside a comment too, so the note below that said there were no others was wrong. A stricter search of `src/` now finds none.
+- `NET_V` is 6: everyone in a party must refresh.
+- **Tested:** a bot played every route both ways, to every lever, waylight and new chest; all 357 rooms open without errors; two players share routes, waylights and looks; the older co-op, join warning, cloud and module checks pass. New rooms looked at in Chrome and Opera GX. **Not tested:** a real player, the new rooms with their enemies alive, a gamepad, two real computers.
+- **Still weak:** the Drowned Steeples and the Inkwell have only one loop each, and many City of Bone rooms are still long and flat apart from the new climbs.
+
 ## A warning before joining replaces your shared journey (2026-12-22)
 
 Pushed 2026-12-22.
 
 - Each computer keeps one shared journey. Joining a friend's different one now asks first: keep yours in an empty slot and join, replace it, or do not join (`asking` and `accept` in `src/net/coop.js`, the screen in `party()` in `src/ui/ui.js`). It does not ask for a journey under a minute old, or for the same journey.
-- **Fixed: a shared journey lost its ID whenever it was loaded.** The line that reads `wid` and `done` in `src/systems/save.js` had ended up inside a comment since `af80fb8`. Continue gave the journey a new ID each time, so friends' own copies were replaced instead of carried on. This was the same mistake as Soul Breaker's. All of `src/` was searched, and there are no others.
+- **Fixed: a shared journey lost its ID whenever it was loaded.** The line that reads `wid` and `done` in `src/systems/save.js` had ended up inside a comment since `af80fb8`. Continue gave the journey a new ID each time, so friends' own copies were replaced instead of carried on. This was the same mistake as Soul Breaker's. One more was found later: see the section above.
 - **Tested** with two players on one computer in Opera GX and Chrome: keep, replace, full slots, do not join, the leader leaving during the question, and Continue on a later day. The older two-player and cloud checks pass too. **Not tested:** between two real computers.
 
 ## Platforming that teaches itself (2026-12-22), pushed
