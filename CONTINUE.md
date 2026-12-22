@@ -27,6 +27,14 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
+## A warning before joining replaces your shared journey (2026-12-22)
+
+**Not pushed yet: the game code for this is only on the computer where it was made.**
+
+- Each computer keeps one shared journey. Joining a friend's different one now asks first: keep yours in an empty slot and join, replace it, or do not join (`asking` and `accept` in `src/net/coop.js`, the screen in `party()` in `src/ui/ui.js`). It does not ask for a journey under a minute old, or for the same journey.
+- **Fixed: a shared journey lost its ID whenever it was loaded.** The line that reads `wid` and `done` in `src/systems/save.js` had ended up inside a comment since `af80fb8`. Continue gave the journey a new ID each time, so friends' own copies were replaced instead of carried on. This was the same mistake as Soul Breaker's. All of `src/` was searched, and there are no others.
+- **Tested** with two players on one computer in Opera GX and Chrome: keep, replace, full slots, do not join, the leader leaving during the question, and Continue on a later day. The older two-player and cloud checks pass too. **Not tested:** between two real computers.
+
 ## Platforming that teaches itself (2026-12-22), pushed
 
 Asked for by the user: the opening should teach jumping with a small punishment, without the player noticing the lesson, the rest of the game should ask for short and long jumps too, and hints should be easy to see.
