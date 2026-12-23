@@ -14,7 +14,7 @@ This file is only about Bonesoul. For all the projects together (Game Holder, Bo
 
 ## Where the game is now
 
-**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). **Phase 5, the last part of the world expansion, with the story pass** (pushed in `25ef08e`), **and the enemy respawn timer with Boss Rush** (pushed in `b3c649b`), **and the Wardrobe** (pushed in `f58778e`). **and cloud saves** (pushed 2026-12-22, in the commit after `f58778e`). **The newest round is the section below.** The game now has 364 rooms in 29 area maps, counting houses. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
+**The public game is version 0.6 plus the Items update, world expansion Phases 0 to 2** (pushed in `f7814d6`), **smoother animation, shops you walk into with backstories, and Phase 3 up to the Ossein Gate** (pushed 2026-12-22 in `32f14da`), **the rest of Phase 3, the whole City of Bone** (pushed after `6b98ad0`), **and the Depth update with Phase 4** (pushed in `af80fb8`). **Phase 5, the last part of the world expansion, with the story pass** (pushed in `25ef08e`), **and the enemy respawn timer with Boss Rush** (pushed in `b3c649b`), **and the Wardrobe** (pushed in `f58778e`). **and cloud saves** (pushed 2026-12-22, in the commit after `f58778e`). **The newest rounds are the sections below.** The game now has 364 rooms in 29 area maps, counting houses. Versions 0.2 to 0.5 were pushed on 2026-12-21 in commit `22155c3`, and 0.6 the same day in `22dc610`, so a fresh clone contains everything below.
 
 Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one region at a time.
 
@@ -26,6 +26,15 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 - **0.6:** the Soul Cathedral, the last planned region. 14 rooms in two worlds, three enemies (Unsung Voice, Swinging Censer, Two-Hearted Warden), the last boss King Oswin, Soul Shift, and the end of the story. Also four bones, two charms, a weapon, a shop, a side quest and a map.
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
+
+## Soul glow, Body styles, new townsfolk looks and true hitboxes (2026-12-23), pushed in `f32f4fc`
+
+- **Soul essence:** every skeleton now has a faint, coloured soul glow round its bones (`soulHalo`/`soulFigure` in `src/core/paint.js`). It is on the hero (your eye colour, purple in Soul Shift), friends (their eye colour), every townsperson (own colour per person), coats and bosses (brighter, warmer when angry). The glow is drawn from the real silhouette, so it fits any shape.
+- **Body styles (looks only):** a new Wardrobe section, Body: Plain, Lashes, Ribbon, Sweet (lashes, blush, bow), Soul hair, Soul gown, Graceful (hair, gown, lashes). Hair and gown are translucent soul shapes round the bones (`soulForm` in `src/player/art.js`). Saved in the wardrobe and sent in co-op, so friends see it. Data: `BODIES`/`BODY_PARTS` in `src/data/cosmetics.js`.
+- **Townsfolk:** a new townsperson, Maelis, the Dancer, in the square (hub, x 20). Every person now has their own build (taller, shorter, wider, hunched) and glow colour from the `FOLK` table in `src/world/propart.js`; Odo, Sable and Merrow have new designs (`BONEFOLK`). Still shared: about 11 people wear the same hood, worth varying later.
+- **Hitboxes:** enemies are now hit where they are drawn. `foeShape(f)` (enemies/art.js) measures the drawn shape once per kind, and `foeHurt(f)` (combat.js) is the area your swings hit. Before, 39 of 57 kinds had a box much smaller than their picture. Your own damage box `hurtOf(P)` now covers your skull too (9x20 instead of 8x14). Movement boxes did not change.
+- **Tested:** hitbox test (head hits land, swings above miss, enemy swings at your skull land), touch layouts, keyboard play, menu tabs on desktop and an upright phone, Skeleton menu, hub with Maelis talking, Body sheet and NPC sheet. No errors.
+- **Next ideas:** vary the shared hood, offer Body at the start of a new journey and when joining, soul wisps, fuller redraws of enemies and bosses.
 
 ## The hero's animation reworked, and no spoilers in the menu (2026-12-23), pushed in `62b293f`
 
