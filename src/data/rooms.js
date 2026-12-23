@@ -1240,22 +1240,22 @@ Object.assign(ROOMS, {
   ihtallow: {
     n: "The Snuffed Wick", region: 'yard', at: [2300, 440], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [["entry", 4, 12, {"to": "wmarket", "at": [14, 12], "out": 1}], ["npc", 14, 12, {"npc": "tallow"}], ["decor", 19, 12, {"d": "counter"}], ["decor", 24, 12, {"d": "table"}], ["decor", 15, 12, {"d": "rug", "on": "#7a3a2a"}], ["decor", 27, 12, {"d": "barrel"}], ["lamp", 9, 12]]
+    things: [["entry", 4, 12, {"to": "wmarket", "at": [14, 12], "out": 1}], ["npc", 14, 12, {"npc": "tallow"}]]
   },
   ihtollan: {
     n: "Tollan's House", region: 'yard', at: [2332, 440], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [["entry", 4, 12, {"to": "wrow", "at": [8, 12], "out": 1}], ["npc", 14, 12, {"npc": "tollan", "home": "tollan"}], ["decor", 19, 12, {"d": "shelf"}], ["decor", 24, 12, {"d": "bed", "on": "#8a8fa0"}], ["decor", 15, 12, {"d": "window"}], ["lamp", 9, 12]]
+    things: [["entry", 4, 12, {"to": "wrow", "at": [8, 12], "out": 1}], ["npc", 14, 12, {"npc": "tollan", "home": "tollan"}]]
   },
   ihfennick: {
     n: "Fennick's House", region: 'yard', at: [2364, 440], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [["entry", 4, 12, {"to": "wrow", "at": [36, 12], "out": 1}], ["npc", 14, 12, {"npc": "fennick", "home": "fennick"}], ["decor", 19, 12, {"d": "anvil"}], ["decor", 24, 12, {"d": "forge"}], ["decor", 15, 12, {"d": "rug", "on": "#5a3d24"}], ["lamp", 9, 12]]
+    things: [["entry", 4, 12, {"to": "wrow", "at": [36, 12], "out": 1}], ["npc", 14, 12, {"npc": "fennick", "home": "fennick"}]]
   },
   ihiva: {
     n: "Iva's House", region: 'yard', at: [2396, 440], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [["entry", 4, 12, {"to": "wrow", "at": [50, 12], "out": 1}], ["npc", 14, 12, {"npc": "iva", "home": "iva"}], ["decor", 19, 12, {"d": "shelf"}], ["decor", 24, 12, {"d": "table"}], ["decor", 15, 12, {"d": "maps"}], ["lamp", 9, 12]]
+    things: [["entry", 4, 12, {"to": "wrow", "at": [50, 12], "out": 1}], ["npc", 14, 12, {"npc": "iva", "home": "iva"}]]
   }
 });
 // ---------- inside: the small rooms where people live and trade, through a door in the street. Off every map ----------
@@ -1263,77 +1263,77 @@ Object.assign(ROOMS, {
   ihforge: {
     n: "Hob's Forge", region: 'yard', at: [2300, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'hub', at: [5, 12], out: 1 }], ['decor', 21, 12, { d: 'forge' }], ['decor', 15, 12, { d: 'anvil' }], ['npc', 11, 12, { npc: 'smith' }], ['decor', 26, 12, { d: 'barrel' }], ['decor', 9, 12, { d: 'window' }]]
+    things: [['entry', 4, 12, { to: 'hub', at: [5, 12], out: 1 }], ['npc', 11, 12, { npc: 'smith' }]]
   },
   ihcurio: {
     n: "Penny's Curios", region: 'yard', at: [2332, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'hub', at: [24, 12], out: 1 }], ['decor', 11, 12, { d: 'shelf' }], ['decor', 23, 12, { d: 'shelf' }], ['npc', 17, 12, { npc: 'collector' }], ['decor', 17, 12, { d: 'rug', on: '#3a4a6b' }], ['candle', 26, 12]]
+    things: [['entry', 4, 12, { to: 'hub', at: [24, 12], out: 1 }], ['npc', 17, 12, { npc: 'collector' }]]
   },
   ihmaps: {
     n: "The Map Room", region: 'yard', at: [2364, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'ossuary', at: [38, 12], out: 1 }], ['decor', 16, 12, { d: 'maps' }], ['decor', 21, 12, { d: 'table' }], ['npc', 12, 12, { npc: 'cartographer' }], ['decor', 25, 12, { d: 'shelf' }], ['lamp', 8, 12]]
+    things: [['entry', 4, 12, { to: 'ossuary', at: [38, 12], out: 1 }], ['npc', 12, 12, { npc: 'cartographer' }]]
   },
   ihnettle: {
     n: "Nettle's Sewing Room", region: 'forest', at: [2396, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'town', at: [24, 12], out: 1 }], ['npc', 12, 12, { npc: 'nettle' }], ['decor', 16, 12, { d: 'table', on: '#c9a36a' }], ['npc', 22, 12, { npc: 'collector' }], ['decor', 25, 12, { d: 'shelf' }], ['decor', 9, 12, { d: 'window' }], ['decor', 17, 12, { d: 'rug', on: '#4f6b3a' }], ['lamp', 19, 12]]
+    things: [['entry', 4, 12, { to: 'town', at: [24, 12], out: 1 }], ['npc', 12, 12, { npc: 'nettle' }], ['npc', 22, 12, { npc: 'collector' }]]
   },
   ihbarnaby: {
     n: "Barnaby's Bubble", region: 'sea', at: [2428, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'pocket', at: [24, 12], out: 1 }], ['npc', 12, 12, { npc: 'barnaby' }], ['decor', 16, 12, { d: 'barrel' }], ['npc', 22, 12, { npc: 'collector' }], ['decor', 25, 12, { d: 'shelf' }], ['orb', 9, 12], ['orb', 19, 12]]
+    things: [['entry', 4, 12, { to: 'pocket', at: [24, 12], out: 1 }], ['npc', 12, 12, { npc: 'barnaby' }], ['npc', 22, 12, { npc: 'collector' }]]
   },
   ihmags: {
     n: "Mags's Larder", region: 'ash', at: [2460, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'hearth', at: [23, 12], out: 1 }], ['npc', 12, 12, { npc: 'mags' }], ['decor', 16, 12, { d: 'table', on: '#a5b4c4' }], ['npc', 22, 12, { npc: 'collector' }], ['decor', 25, 12, { d: 'barrel' }], ['brazier', 9, 12], ['decor', 19, 12, { d: 'shelf' }]]
+    things: [['entry', 4, 12, { to: 'hearth', at: [23, 12], out: 1 }], ['npc', 12, 12, { npc: 'mags' }], ['npc', 22, 12, { npc: 'collector' }]]
   },
   ihquill: {
     n: "Quill's Scriptorium", region: 'frost', at: [2492, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'cloister', at: [20, 12], out: 1 }], ['npc', 12, 12, { npc: 'quill' }], ['decor', 16, 12, { d: 'table' }], ['npc', 22, 12, { npc: 'collector' }], ['decor', 25, 12, { d: 'shelf' }], ['decor', 9, 12, { d: 'shelf' }], ['candle', 19, 12]]
+    things: [['entry', 4, 12, { to: 'cloister', at: [20, 12], out: 1 }], ['npc', 12, 12, { npc: 'quill' }], ['npc', 22, 12, { npc: 'collector' }]]
   },
   ihvestry: {
     n: "The Vestry", region: 'soul', at: [2524, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'candlehall', at: [21, 12], out: 1 }], ['npc', 13, 12, { npc: 'tithe' }], ['npc', 22, 12, { npc: 'collector' }], ['decor', 25, 12, { d: 'shelf' }], ['candle', 9, 12], ['candle', 17, 12], ['decor', 17, 12, { d: 'rug', on: '#4b2a69' }]]
+    things: [['entry', 4, 12, { to: 'candlehall', at: [21, 12], out: 1 }], ['npc', 13, 12, { npc: 'tithe' }], ['npc', 22, 12, { npc: 'collector' }], ['candle', 9, 12], ['candle', 17, 12]]
   },
   ihbrindle: {
     n: "Brindle's Tomb", region: 'yard', at: [2556, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'hmhigh', at: [26, 29], out: 1 }], ['npc', 13, 12, { npc: 'mason', home: 'mason' }], ['decor', 18, 12, { d: 'anvil' }], ['decor', 24, 12, { d: 'bed', on: '#8a7d6a' }], ['decor', 9, 12, { d: 'window' }], ['lamp', 21, 12]]
+    things: [['entry', 4, 12, { to: 'hmhigh', at: [26, 29], out: 1 }], ['npc', 13, 12, { npc: 'mason', home: 'mason' }]]
   },
   ihhesper: {
     n: "Hesper's Tomb", region: 'yard', at: [2588, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'hmlow', at: [20, 29], out: 1 }], ['npc', 13, 12, { npc: 'mourner', home: 'mourner' }], ['decor', 18, 12, { d: 'table', on: '#9a8766' }], ['decor', 24, 12, { d: 'bed', on: '#5a3a6b' }], ['decor', 16, 12, { d: 'rug', on: '#4a5a3a' }], ['candle', 21, 12]]
+    things: [['entry', 4, 12, { to: 'hmlow', at: [20, 29], out: 1 }], ['npc', 13, 12, { npc: 'mourner', home: 'mourner' }], ['candle', 21, 12]]
   },
   ihtamsin: {
     n: "Tamsin's Tomb", region: 'yard', at: [2620, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'hmhigh', at: [12, 29], out: 1 }], ['npc', 13, 12, { npc: 'keeper', home: 'keeper' }], ['decor', 18, 12, { d: 'table', on: '#91cde2' }], ['decor', 24, 12, { d: 'bed', on: '#3a5a6b' }], ['decor', 9, 12, { d: 'window' }], ['lamp', 21, 12], ['orb', 16, 12]]
+    things: [['entry', 4, 12, { to: 'hmhigh', at: [12, 29], out: 1 }], ['npc', 13, 12, { npc: 'keeper', home: 'keeper' }]]
   },
   ihlinnet: {
     n: "Linnet's Tomb", region: 'yard', at: [2652, 400], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'hmhigh', at: [49, 29], out: 1 }], ['npc', 13, 12, { npc: 'surveyor', home: 'surveyor' }], ['decor', 18, 12, { d: 'maps' }], ['decor', 19, 12, { d: 'table' }], ['decor', 24, 12, { d: 'bed', on: '#6b5a3a' }], ['lamp', 9, 12]]
+    things: [['entry', 4, 12, { to: 'hmhigh', at: [49, 29], out: 1 }], ['npc', 13, 12, { npc: 'surveyor', home: 'surveyor' }]]
   },
   ihchart: {
     n: "The Chart House", region: 'bay', at: [-550, 7], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'bharbour', at: [50, 29], out: 1 }], ['npc', 13, 12, { npc: 'chartist' }], ['decor', 18, 12, { d: 'maps' }], ['decor', 19, 12, { d: 'table' }], ['decor', 25, 12, { d: 'shelf' }], ['decor', 9, 12, { d: 'window' }], ['lamp', 22, 12]]
+    things: [['entry', 4, 12, { to: 'bharbour', at: [50, 29], out: 1 }], ['npc', 13, 12, { npc: 'chartist' }]]
   },
   ihwendel: {
     n: "Wendel's Hut", region: 'quarry', at: [490, 118], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'qmouth', at: [10, 12], out: 1 }], ['npc', 14, 12, { npc: 'wendel' }], ['decor', 19, 12, { d: 'barrel' }], ['decor', 24, 12, { d: 'shelf' }], ['lamp', 9, 12], ['decor', 15, 12, { d: 'rug', on: '#6b4a30' }]]
+    things: [['entry', 4, 12, { to: 'qmouth', at: [10, 12], out: 1 }], ['npc', 14, 12, { npc: 'wendel' }]]
   },
   ihmoll: {
     n: "Moll's Boathouse", region: 'docks', at: [590, 118], size: [30, 17], biome: 'inside', showOnMap: false,
     shape: [],
-    things: [['entry', 4, 12, { to: 'dwharf', at: [33, 12], out: 1 }], ['npc', 14, 12, { npc: 'moll' }], ['decor', 19, 12, { d: 'barrel' }], ['decor', 22, 12, { d: 'barrel' }], ['decor', 25, 12, { d: 'shelf' }], ['lamp', 9, 12]]
+    things: [['entry', 4, 12, { to: 'dwharf', at: [33, 12], out: 1 }], ['npc', 14, 12, { npc: 'moll' }]]
   },
 });
 // ---------- phase 4: the Lantern Hollows (162 to 171), the Rootdeep (172 to 182), the Drowned Steeples (272 to 281), the Glasscoral Reef (282 to 291), Fort Brinewall (292 to 301) and the Shellwrack Isles (302 to 310) ----------

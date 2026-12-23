@@ -2,6 +2,7 @@
 import { TS, VW, VH, flag } from '../core/state.js';
 import { SKIN, skinOf, cutStone, skinBack } from './skins.js';
 import { drawHouses } from './houses.js';
+import { hasInterior, paintInterior } from './interior.js';
 import { rng, makeNoise, clamp, lerp, TAU } from '../core/util.js';
 import { mkCanvas, hexRGB, RAMP, INK, whenArtLost } from '../core/paint.js';
 import { SOLID, PLAT, SPIKE, FANG, CRACK, SLAB, LAVA, ICE, AIR, SLAG } from './tiles.js';
@@ -133,7 +134,7 @@ export function paintRoom(r) { // { main, over }: everything that never moves
     if (v === SLAB) { g.fillStyle = '#0d0a12'; g.fillRect(x, y, 16, 16); g.fillStyle = '#2a2233'; g.fillRect(x, y + 1, 16, 2); g.fillStyle = '#6b5a78'; g.fillRect(x + (tx * 5) % 7, y + 1, 6, 1); g.strokeStyle = '#c2512c'; g.lineWidth = 1; const a = (tx * 7 + ty * 3) % 9; g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x + 4 + a * .4, y + 9); g.lineTo(x + 9, y + 5 + a * .4); g.lineTo(x + 16, y + 6); g.moveTo(x + 7, y + 7); g.lineTo(x + 5 + a * .5, y + 16); g.stroke(); g.fillStyle = '#ff9f5a'; g.fillRect(x + 8, y + 5 + Math.floor(a * .4), 2, 1); }
     if (v === CRACK) { g.fillStyle = B.rock[0]; g.fillRect(x, y, 16, 16); for (let k = 0; k < 4; k++) { const a = (k & 1) * 8, b = (k >> 1) * 8; g.fillStyle = B.rock[3 - ((tx + ty + k) % 2)]; g.fillRect(x + a + 1, y + b + 1, 6, 6); g.fillStyle = B.rock[4]; g.fillRect(x + a + 1, y + b + 1, 6, 1); } g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 3, y); g.lineTo(x + 9, y + 6); g.lineTo(x + 5, y + 11); g.lineTo(x + 12, y + 16); g.stroke(); }
     if (hard(v) && !hard(t(tx, ty - 1)) && t(tx, ty - 1) !== CRACK && t(tx, ty - 1) !== LAVA && t(tx, ty - 1) !== SLAG) { if (!brick) for (let k = 0; k < 7; k++) { const X = x + R() * 16, h = 2 + R() * (R() < .2 ? 8 : 4), b = R() < .5 ? -1 : 1; const col = B.top[1 + Math.floor(R() * 3)]; if (h > 4.5) { r.sway.push(X, y, h, b, col, h > 7 ? (R() < .5 ? '#cfe3d2' : '#a9b7e6') : 0); continue; } o.fillStyle = col; for (let q = 0; q < h; q++) o.fillRect(Math.round(X + (q > h * .6 ? b : 0)), y - q + 1, 1, 1); } else if (R() < .35) { const X = Math.floor(x + R() * 12); g.fillStyle = B.rock[3]; g.fillRect(X, y - 2, 3, 2); g.fillStyle = B.rock[4]; g.fillRect(X, y - 2, 2, 1); } }
-    if (hard(v) && !hard(t(tx, ty + 1)) && ty < r.H - 1 && R() < .5) { const X = x + R() * 14, L = 5 + R() * 16; if (brick) { if (R() < .3) { g.fillStyle = RAMP.iron[1]; for (let q = 0; q < L * 1.6; q += 3) { g.fillRect(X, y + 15 + q, q % 2 ? 1 : 2, 2); } } } else { g.fillStyle = B.top[0]; for (let q = 0; q < L; q++) g.fillRect(Math.round(X + Math.sin(q * .5) * 1), y + 14 + q, 1, 1); g.fillStyle = B.top[1]; g.fillRect(Math.round(X), y + 14, 1, L * .5); } }
+    if (hard(v) && !hard(t(tx, ty + 1)) && ty < r.H - 1 && R() < .5) { const X = x + R() * 14, L = 5 + R() * 16; if (brick) { if (R() < .3 && !r.inLive) { g.fillStyle = RAMP.iron[1]; for (let q = 0; q < L * 1.6; q += 3) { g.fillRect(X, y + 15 + q, q % 2 ? 1 : 2, 2); } } } else { g.fillStyle = B.top[0]; for (let q = 0; q < L; q++) g.fillRect(Math.round(X + Math.sin(q * .5) * 1), y + 14 + q, 1, 1); g.fillStyle = B.top[1]; g.fillRect(Math.round(X), y + 14, 1, L * .5); } }
   }
   return { main, over };
 }
@@ -212,6 +213,7 @@ function dress(g, r, B, R) { // graves, crosses, fences and niches just behind w
     for (let ty = 3; ty < r.H; ty++) for (let tx = 2; tx < r.W - 2; tx++) { if (r.g[ty * r.W + tx] !== SOLID || r.g[(ty - 1) * r.W + tx] !== AIR || R() < .5) continue; const x = Math.round(tx * TS + R() * 10), y = ty * TS; g.fillStyle = B.top[2]; g.fillRect(tx * TS, y - 1, TS, 2); if (R() < .45) { const h = 3 + Math.floor(R() * 7), w = 2 + Math.floor(R() * 3); g.fillStyle = B.rock[4]; g.fillRect(x, y - h, 1, h); g.fillStyle = R() < .5 ? '#5fa58a' : '#8fd06a'; g.beginPath(); g.ellipse(x + .5, y - h, w, w * .6, 0, Math.PI, 0); g.fill(); g.fillStyle = '#e8ffc4'; g.fillRect(x, y - h - 1, 1, 1); } }
     return;
   }
+  if (hasInterior(r.id)) { paintInterior(g, r); return; }
   if (r.d.biome === 'inside') { // a skirting board along the floor, and a beam across the ceiling
     const y = floor(15); if (y) { g.fillStyle = B.back[2]; g.fillRect(32, y - 6, r.pw - 64, 6); g.fillStyle = B.rock[4]; g.fillRect(32, y - 6, r.pw - 64, 1); } g.fillStyle = B.rock[1]; g.fillRect(32, 32, r.pw - 64, 8); g.fillStyle = B.rock[3]; g.fillRect(32, 39, r.pw - 64, 1); return;
   }
