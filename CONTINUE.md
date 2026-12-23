@@ -27,7 +27,7 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Soul glow, Body styles, new townsfolk looks and true hitboxes (2026-12-23), pushed in `f32f4fc`
+## Soul glow, Body styles, new townsfolk looks and true hitboxes (2026-12-23), pushed in `f32f4fc` and checked live (all 56 files match, tests pass on the live copy)
 
 - **Soul essence:** every skeleton now has a faint, coloured soul glow round its bones (`soulHalo`/`soulFigure` in `src/core/paint.js`). It is on the hero (your eye colour, purple in Soul Shift), friends (their eye colour), every townsperson (own colour per person), coats and bosses (brighter, warmer when angry). The glow is drawn from the real silhouette, so it fits any shape.
 - **Body styles (looks only):** a new Wardrobe section, Body: Plain, Lashes, Ribbon, Sweet (lashes, blush, bow), Soul hair, Soul gown, Graceful (hair, gown, lashes). Hair and gown are translucent soul shapes round the bones (`soulForm` in `src/player/art.js`). Saved in the wardrobe and sent in co-op, so friends see it. Data: `BODIES`/`BODY_PARTS` in `src/data/cosmetics.js`.
