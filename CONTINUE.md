@@ -27,11 +27,11 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## New little skeletons and portraits for every townsperson, and no more glow (2026-12-23), game code NOT pushed yet
+## New little skeletons and portraits for every townsperson, and no more glow (2026-12-23), pushed in `ee71e76` and checked live (all 59 files match, tests pass on the live copy)
 
 Decided with the player: in the world everybody stays a small, simple skeleton. The detail is only in the 64x64 portrait in the talk box. A standing full-body figure was tried and dropped (scary), and so were the tall soul-form characters (rough, not Bonesoul any more).
 
-- **Where the code is:** only on one computer, local branch `portraits`, uncommitted. Not on GitHub. Waiting for the player's yes.
+- **Next step:** try the new look in co-op with two real players. Ideas not started: portraits that blink and move their mouths while talking; removing the old robed drawings from `personRaw`.
 - **Portraits:** all 36 people, in `src/ui/faces.js`, put together from shared parts (skulls, eyes, mouths, hair, hoods, hats, tools) in `FOLK_FACE`, one line each plus a small `x(p)` for what is only theirs. `talkFace` in `src/ui/ui.js` shows them; signs and anybody without one keep the small figure. Each is painted once, the first time you talk (about 0.1 s), then kept.
 - **In the world:** the player liked Maelis, Odo, Sable and Merrow best (real bones showing, no big robe), so everybody looks like that now, in `src/world/folk.js` (Maelis and Sable are still in `BONEFOLK` in `src/world/propart.js`): one line each in `FOLK_LOOK` (bones, eyes, hat, hair, cape, apron, tool, things on the back), matching their portrait. Heights and hunches still come from `FOLK` in `src/world/propart.js`. The old robed drawings are still in `personRaw` but no longer used for these people; they can go once the player is happy.
 - **The look the player chose:** only bone and soul, in real clothes. White skulls (no skin, no blush), dark sockets with big bright eyes, a small nose hole and a stitched smile, short round jaws. Hair and beards are soul: see-through (`fcGhost` in `src/ui/faces.js`, `fkSoul` in `src/world/folk.js`). Robes, scarves, aprons, hoods, hats and tools are solid, and the robes are closed: no ribs on show in a portrait. Keep new portraits like this.
@@ -39,7 +39,7 @@ Decided with the player: in the world everybody stays a small, simple skeleton. 
 - **No two share hair (third pass, 2026-12-23):** every visible hairstyle is used once (`HAIRS` in `faces.js`, `FK_HAIR` in `folk.js`, same names in both), every fringe under a hood is different (`FRINGE`), and each of the seven beards has its own shape (`BEARD`, and `FK_FACE.beard` in the world). A new person needs a new style, not a reused one. Same checks run again, no errors; co-op still not tested.
 - **Glow:** the glow round every figure in the world (hero, friends, townspeople, coats, bosses) is switched off with `SOUL_GLOW = false` in `src/core/paint.js`. The Body styles are unchanged.
 - **Tested:** all 36 people facing both ways and moving, the two lamps that light after a favour, drawing speed (about 0.2 ms each), the town square, all 36 portraits on desktop and an upright phone, the hitbox test, keyboard play. No errors. Not tested: co-op.
-- **Set aside:** local git stash "soul-form tall characters (set aside)". Local tags: `backup-before-glow` (`62b293f`) and `backup-with-glow` (`f32f4fc`, the live game).
+- **Set aside:** local git stash "soul-form tall characters (set aside)". Local tags: `backup-before-glow` (`62b293f`) and `backup-with-glow` (`f32f4fc`, the public game before this push).
 
 ## Soul glow, Body styles, new townsfolk looks and true hitboxes (2026-12-23), pushed in `f32f4fc` and checked live (all 56 files match, tests pass on the live copy)
 
