@@ -27,6 +27,21 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
+## Harder, and every fight its own (2026-12-23), built and tested, NOT PUSHED
+
+- **Where the code is:** only on the local branch `unique-fights` of the computer it was made on. The public game does not have it. It waits for the player's yes.
+- **Why:** the player found the game too easy once weapons came in, items too easy to get, bosses sharing attacks, and later enemies feeling like the first ones recoloured.
+- **Weapons:** a damage bonus is now scaled by swing time and counts less after the first 3 points (`stats` in `src/systems/progress.js`, `pace`). Attack speed counts half after 20%. Upgrades give 12% a level and cost more. With everything, all weapons land at 60 to 87 damage a second (measured), where fast ones used to reach about 150 to 210. Soul per hit follows swing time too.
+- **Enemies and bosses:** more health deeper in (`HARDY` in `foes.js`), hits cannot freeze an enemy again within .55 s, and bosses are harder to stagger each time. Hits take 2 hearts in the Soul Cathedral, acts two and three, and from the fourth boss on (`bite` in `combat.js`). Gentle mode stays at 1.
+- **Guarded finds:** 103 chests, 9 fragments and 67 caches seal when touched, and guards of that region rise (`WARDENS`, `wardWaves`, `wakeWard`, `updWard` in `src/world/props.js`). Guard keys contain `#` and leave no loot. A broken seal is the flag `ward.<key>`. Shop gear costs 1.6 times as much, maps cost the same. No chest was moved.
+- **Bosses:** no boss uses another's projectiles, and the copied jumps, rains and sweeps are gone. New projectiles and their pictures are in `src/enemies/shots2.js`.
+- **Enemies:** 17 have new behaviour in `src/enemies/foes2.js`. `like` in `FOES` is gone: every enemy has its own entry in the AI. Tips in the bestiary match.
+- **Co-op:** `NET_V` is 8, so everybody in a party needs the new version.
+- **Tested:** all rooms, all 10 bosses with a bot, every boss attack in pictures, every guarded find opened, 53 screens at three sizes, random keys, 60 frames a second, and co-op with two browsers (a guest wakes a guarded chest, both see the same boss attacks). No errors.
+- **Not tested:** how hard it feels to a person. The numbers above are the ones to change if it is too much.
+- **Left out on purpose:** lighting and shaders. The player asked, then took it back.
+- **Next step:** ask whether to push. After pushing, check the live copy.
+
 ## A map button, and M for the map (2026-12-23), pushed and live
 
 - **Where the code is:** on `main`, merge commits `7965500` (button) and `d63a733` (M key), version `d0ffec2d0eb6`. All 60 live files match, and the button and the keys were tried on the live copy.
