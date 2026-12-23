@@ -39,7 +39,7 @@ Hallowmere sits on top of the graveyard and is drawn on the graveyard map. That 
   - The well in the Well Square drops to Above the Lantern. From there, boards lead back up.
   - The Mourners' Gate drops into the first grave, and leads west into Sallowfen.
   - A gate to the Galestep Heights stands at the top of the stair station. A lever beside it opens it, and the Windward Walk leads out to the heights.
-- **Hidden:** the Hall of Names, above the Low Street, behind a cracked wall that you need Soul Leap to reach.
+- **Hidden:** the Worn Names, above the Low Street, behind a cracked wall that you need Soul Leap to reach.
 
 ## The story
 
