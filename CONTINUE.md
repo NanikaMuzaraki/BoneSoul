@@ -27,7 +27,7 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Pause menu rebuilt: icon grids and one card (2026-12-23), pushed
+## Pause menu rebuilt: icon grids and one card (2026-12-23), pushed in `91839e0`
 
 Players found the item screens messy: every bone, weapon, charm, hat and relic was a big card with all its text, so a full collection ran several screens long and overlapped on phones. Skeleton, Wardrobe, Abilities, Relics and Bestiary now share one layout, in the spirit of a charm screen:
 
@@ -38,6 +38,8 @@ Players found the item screens messy: every bone, weapon, charm, hat and relic w
 - **Code:** `src/ui/ui.js`: `UI.shelf(g, sections)` builds the bar, grid and card (state in `UI.gs[g]`, actions `gSec` and `gPick`, `shelfShow` swaps the card without a redraw). The Skeleton has its own version (`invCats`, `invCard`, `invShow`, actions `invCat` and `invSel`) because a slot's list depends on what is worn. A `focusin` listener on `#screen` makes keyboard and pad focus show the card. `styles/main.css`: `.kit`, `.eqs`, `.igrid`, `.ib`, `.idet`, `.badge`, plus phone rules in both touch media queries (on an upright phone the card sits under the section buttons at a steady height, so the grid never moves under your thumb).
 - The old `.pick`, `.slotrow` and `.inv` styles are still used by the shops and are left alone.
 - **Tested with a full collection** (25 bones, 12 weapons, 14 charms, 81 relics, all materials, half the abilities, 30 known monsters) at 1280x720, 390x760, 360x640 and 780x360: first tap shows, second equips; Wear and Take off; charms refuse a fourth notch; buying a top hat takes 60 shards and wears it; arrow keys show the card and Enter equips; materials show counts; unknown abilities and monsters are dark. Touch layout, scrolling and portrait tests still pass. No errors.
+- **Live check:** Pages served version `90a99f632398` about 50 seconds after the push. All 56 served files match the commit byte for byte. The tab and Skeleton tests passed on the live copy (390x760 and 1280x720), and the real https page loads to the menu with no errors.
+- **Ideas not done:** the shops (Hob's forge, wares, the Collector) still use the older big cards; they could move to the same grid and card next.
 
 ## Scrolling the pause menu on a phone (2026-12-23), pushed in `fa6640a`
 
