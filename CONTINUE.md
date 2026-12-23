@@ -27,6 +27,15 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
+## Work in progress, NOT pushed: tall "soul form" characters (2026-12-23)
+
+Goal from the player: characters whose soul shows as a whole translucent body round the bones (hair, face, clothes, wisps), cute or beautiful, not revealing. Asked for all three steps: a tall soul form for the hero, large portraits in the talk box, then every townsperson and later enemies and bosses.
+
+- **Where the code is:** only on this computer, in the local branch `soul-form`, uncommitted (kept in a git stash while this file was updated). Nothing of it is on GitHub. If this computer is lost, it is lost.
+- **Backups:** local tags `backup-before-glow` (`62b293f`, before the soul glow) and `backup-with-glow` (`f32f4fc`, the live game). Not pushed.
+- **What exists:** `src/player/soulform.js` (one rig drawn at any size, same poses as the hero), four Body styles (Wanderer, Dancer, Traveller, Sage), a soul form for every townsperson (`SOULFOLK` in `src/world/propart.js`) and a close-up portrait in the talk box (`talkFace` in `src/ui/ui.js`, canvas now 108x108).
+- **Problem:** the player says the art looks rough, and it does. Shapes drawn by code come out blocky, above all in the portraits. The open question is how to reach clean art: hand-made pixel sprites, art the player supplies, or going back to the backup.
+
 ## Soul glow, Body styles, new townsfolk looks and true hitboxes (2026-12-23), pushed in `f32f4fc` and checked live (all 56 files match, tests pass on the live copy)
 
 - **Soul essence:** every skeleton now has a faint, coloured soul glow round its bones (`soulHalo`/`soulFigure` in `src/core/paint.js`). It is on the hero (your eye colour, purple in Soul Shift), friends (their eye colour), every townsperson (own colour per person), coats and bosses (brighter, warmer when angry). The glow is drawn from the real silhouette, so it fits any shape.
