@@ -27,14 +27,15 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Portraits for every townsperson, and no more glow (2026-12-23), game code NOT pushed yet
+## New little skeletons and portraits for every townsperson, and no more glow (2026-12-23), game code NOT pushed yet
 
 Decided with the player: in the world everybody stays a small, simple skeleton. The detail is only in the 64x64 portrait in the talk box: a skull face with a see-through soul round the face and neck, soul hair and soul beards. Not revealing. A standing full-body figure was tried and dropped (scary), and so were the tall soul-form characters (rough, not Bonesoul any more).
 
 - **Where the code is:** only on one computer, local branch `portraits`, uncommitted. Not on GitHub. Waiting for the player's yes.
 - **Portraits:** all 36 people, in `src/ui/faces.js`. Maelis and Hob are drawn by hand in `FACE_ART`; the others are put together from shared parts (skulls, eyes, mouths, hair, hoods, hats, tools) in `FOLK_FACE`, one line each plus a small `x(p)` for what is only theirs. `talkFace` in `src/ui/ui.js` shows them; signs and anybody without one keep the small figure. Each is painted once, the first time you talk (about 0.1 s), then kept.
+- **In the world:** the player liked Maelis, Odo, Sable and Merrow best (real bones showing, no big robe), so the other 32 now look like that too, in `src/world/folk.js`: one line each in `FOLK_LOOK` (bones, eyes, hat, hair, cape, apron, tool, things on the back), matching their portrait. Heights and hunches still come from `FOLK` in `src/world/propart.js`. The old robed drawings are still in `personRaw` but no longer used for these people; they can go once the player is happy.
 - **Glow:** the glow round every figure in the world (hero, friends, townspeople, coats, bosses) is switched off with `SOUL_GLOW = false` in `src/core/paint.js`. The Body styles are unchanged.
-- **Tested:** all 36 portraits on desktop and an upright phone, the hitbox test, keyboard play. No errors. Not tested: co-op.
+- **Tested:** all 36 people facing both ways and moving, the two lamps that light after a favour, drawing speed (about 0.2 ms each), the town square, all 36 portraits on desktop and an upright phone, the hitbox test, keyboard play. No errors. Not tested: co-op.
 - **Set aside:** local git stash "soul-form tall characters (set aside)". Local tags: `backup-before-glow` (`62b293f`) and `backup-with-glow` (`f32f4fc`, the live game).
 
 ## Soul glow, Body styles, new townsfolk looks and true hitboxes (2026-12-23), pushed in `f32f4fc` and checked live (all 56 files match, tests pass on the live copy)
