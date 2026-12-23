@@ -62,7 +62,7 @@ Pause, **Wardrobe**: hats, something for your back (a scarf, a cape, a lantern o
 | Soul Burst (found in the crypts) | K or right mouse button | Y |
 | Mend (hold) | Q | LT |
 | Interact | E | RB |
-| Map, Skeleton, Journal | Tab, I, L | Back |
+| Map, Skeleton, Journal | M (or Tab), I, L | Back |
 | Pause | Esc | Start |
 
 The Map button in the top right corner opens the map with the mouse. Hold up on a rope to climb it, and jump to let go. Menus and the map work with a controller too.

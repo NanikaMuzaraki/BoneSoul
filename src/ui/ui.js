@@ -1,7 +1,7 @@
 // ---------- every screen: menu, dialogue, shop, pause tabs, item cards, map ----------
 import { G, SET, DEFAULT_SET, TS, flag, setFlag } from '../core/state.js';
 import { esc, clamp } from '../core/util.js';
-import { In, KEYNAME, KEYDEF, PADDEF, keyLabel, keyName, padLabel, padOf, btnName, keyOf, clearInput } from '../core/input.js';
+import { In, KEYNAME, KEYDEF, PADDEF, keyLabel, keyName, padLabel, padOf, btnName, keyOf, isKey, clearInput } from '../core/input.js';
 import { Snd } from '../core/audio.js';
 import { mkCanvas, blit, blitRot, RAMP, INK, headSprite, Paint, memo, whenArtLost } from '../core/paint.js';
 import { BONES, SLOTS, WEAPONS, CHARMS, NOTCHES, ABILITIES, MEMORIES, FOES, QUESTS, KEYITEMS, RELICS, TRINKETS, MATS, UPGRADES, DUST_PER_EMBER, sharper, MOSS_RECIPE, MOSS_PRICE } from '../data/items.js';
@@ -279,7 +279,7 @@ export function wireUI() {
   In.blocked = () => !!UI.open; In.onBlur = () => { if (G.mode === 'play' && !G.co && !UI.open && !G.sim && !G.P.dead) UI.pause('pause'); };
   In.onKey = (e, bind) => {
     Snd.wake(); if (bind) { const a = In.bind; In.bind = null; if (e.code !== 'Escape') { const old = keyOf(a); for (const k in KEYDEF) if (k !== a && keyOf(k) === e.code) SET.keys[k] = old; SET.keys[a] = e.code; storeSettings(); } UI.redraw(); return true; }
-    const is = a => keyOf(a) === e.code; if (!UI.open) { if (G.mode !== 'play' || G.P.dead && !G.co) return false; if (e.code === 'Escape') { UI.pause('pause'); return true; } for (const [a, t] of [['map', 'map'], ['inv', 'inv'], ['journal', 'journal']]) if (is(a)) { UI.pause(t); return true; } return false; }
+    const is = a => isKey(a, e.code); if (!UI.open) { if (G.mode !== 'play' || G.P.dead && !G.co) return false; if (e.code === 'Escape') { UI.pause('pause'); return true; } for (const [a, t] of [['map', 'map'], ['inv', 'inv'], ['journal', 'journal']]) if (is(a)) { UI.pause(t); return true; } return false; }
     if (UI.open === 'talk') { if (is('use') || is('attack') || is('jump') || e.code === 'Enter' || e.code === 'Escape') { e.preventDefault(); UI.talkNext(); } return true; }
     if (UI.open === 'choose' && (is('use') || is('jump'))) { e.preventDefault(); const f = document.activeElement; if (f && f.closest('#screen')) f.click(); return true; }
     if (e.code === 'Escape') { menuBack(); return true; } if (UI.open === 'pause' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) for (const [a, t] of [['map', 'map'], ['inv', 'inv'], ['journal', 'journal']]) if (is(a)) { e.preventDefault(); UI.tab === t ? UI.close() : UI.pause(t); return true; }
