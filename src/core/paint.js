@@ -124,15 +124,16 @@ export const cloth = (c, x, y0, y1, w0, w1, R, t, sway, rag = 2) => { // hanging
 // ---------- soul essence: every living-dead thing has bones for a frame, and a faint body of soul around them ----------
 // soulHalo paints a soft glow in the shape of a figure that is already drawn into an offscreen canvas (src), behind where it will be blitted.
 // Rings of the figure's own silhouette, tinted and faint, so the glow follows every pose. Drawing only.
+const SOUL_GLOW = false; // the glow round every figure in the world. Switched off: it was too much
 const HALO = { t: null }, RING8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
 export function soulHalo(c, src, x, y, w, h, col, a) {
-  if (!(a > 0) || !col) return; let o = HALO.t; if (!o || o.width < w || o.height < h) o = HALO.t = mkCanvas(Math.max(w, 160), Math.max(h, 160));
+  if (!SOUL_GLOW || !(a > 0) || !col) return; let o = HALO.t; if (!o || o.width < w || o.height < h) o = HALO.t = mkCanvas(Math.max(w, 160), Math.max(h, 160));
   const g = o.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w, h); g.drawImage(src, 0, 0, w, h, 0, 0, w, h); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
   const A = c.globalAlpha; for (const [r, k] of [[3, .22], [2, .45], [1, .8]]) { c.globalAlpha = A * a * k; for (const [dx, dy] of RING8) c.drawImage(o, 0, 0, w, h, x + dx * r, y + dy * r, w, h); } c.globalAlpha = A;
 }
 // soulFigure draws a figure with its soul around it: draw(g) paints it in world coordinates. The figure itself is still drawn straight onto c (nothing is clipped); only the glow comes from the copy.
 const FIG = { c: null };
 export function soulFigure(c, x0, y0, w, h, col, a, draw) {
-  if (a > 0 && col) { let o = FIG.c; if (!o || o.width < w || o.height < h) o = FIG.c = mkCanvas(Math.max(w, 128), Math.max(h, 128)); const g = o.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.save(); g.translate(-x0, -y0); draw(g); g.restore(); soulHalo(c, o, x0, y0, w, h, col, a); }
+  if (SOUL_GLOW && a > 0 && col) { let o = FIG.c; if (!o || o.width < w || o.height < h) o = FIG.c = mkCanvas(Math.max(w, 128), Math.max(h, 128)); const g = o.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.save(); g.translate(-x0, -y0); draw(g); g.restore(); soulHalo(c, o, x0, y0, w, h, col, a); }
   return draw(c);
 }
