@@ -554,7 +554,7 @@ Object.assign(ROOMS, {
     things: [['lever', 6, 29, { door: 'stairDoor' }], ['stair', 13, 29, { id: 'hm' }], ['lamp', 4, 29], ['lamp', 26, 29], ['lever', 26, 11, { door: 'galeGate' }], ['plaque', 24, 13, { npc: 'galenote' }]]
   },
   hmnames: {
-    n: 'The Hall of Names', at: [30, -51], size: [30, 17], biome: 'city', secret: 1, town: 'Hallowmere',
+    n: "The Worn Names", at: [30, -51], size: [30, 17], biome: 'city', secret: 1, town: 'Hallowmere',
     shape: [['E', 3, 13, 3, 4], ['P', 3, 13, 3], ['P', 3, 15, 3]],
     things: [['mural', 13, 12, { npc: 'queuemural' }], ['memory', 8, 12, { id: 'queue' }], ['chest', 22, 12, { give: ['relic', 'ledger'], id: 'rledger' }], ['lamp', 17, 12], ['lamp', 27, 12]]
   },
@@ -738,7 +738,7 @@ Object.assign(ROOMS, {
     things: [['slagling', 22, 12], ['slagling', 44, 12], ['fuse', 26, 12], ['hound', 53, 12], ['brazier', 4, 12], ['brazier', 36, 12], ['brazier', 64, 12], ['vent', 13, 12]]
   },
   sbellows: {
-    n: 'The Bellows', region: 'slag', at: [940, 58], size: [40, 17], biome: 'slag',
+    n: "The Slag Bellows", region: 'slag', at: [940, 58], size: [40, 17], biome: 'slag',
     shape: [['E', 30, 13, 4, 4], ['P', 30, 16, 4], ['P', 30, 14, 4], ['P', 30, 13, 4], ['S', 12, 10, 6, 3], ['P', 4, 9, 4]],
     things: [['chest', 5, 8, { give: ['trinket', 'tongs'], id: 'ttongs' }], ['kiln', 22, 12], ['vent', 15, 9], ['brazier', 26, 12], ['brazier', 36, 12]]
   },
@@ -1005,7 +1005,7 @@ Object.assign(ROOMS, {
     things: [['hook', 16, 7], ['hook', 25, 7], ['hook', 40, 7], ['hook', 49, 7], ['hook', 63, 7], ['hook', 72, 7], ['lamp', 33, 12], ['lamp', 57, 12], ['lamp', 4, 12], ['lamp', 82, 12]]
   },
   osecret: {
-    n: 'The Lamp Room', region: 'ossgate', act: 2, at: [1990, -108], size: [30, 17], open: 'L', biome: 'citadel', secret: 1,
+    n: "The Lampman's Closet", region: 'ossgate', act: 2, at: [1990, -108], size: [30, 17], open: 'L', biome: 'citadel', secret: 1,
     shape: [['S', 12, 11, 6, 2]],
     things: [['chest', 15, 10, { give: ['relic', 'polelamp'], id: 'rpolelamp' }], ['lamp', 6, 12], ['lamp', 24, 12], ['candle', 10, 12], ['candle', 20, 12]]
   }
@@ -1083,7 +1083,7 @@ Object.assign(ROOMS, {
     things: [["cantor", 24, 12], ["bellwraith", 36, 6], ["chest", 44, 12, {"give": ["relic", "clapper"], "id": "rclapper"}], ["lamp", 8, 12], ["lamp", 40, 12]]
   },
   cnave: {
-    n: "The Long Nave", region: 'bellchoir', act: 2, at: [1910, -237], size: [70, 17], open: 'LR', biome: 'citadel',
+    n: "The Bell Nave", region: 'bellchoir', act: 2, at: [1910, -237], size: [70, 17], open: 'LR', biome: 'citadel',
     shape: [["E", 12, 13, 20, 2], ["K", 12, 14, 20], ["E", 36, 13, 21, 2], ["K", 36, 14, 21]],
     things: [["hook", 16, 7], ["hook", 22, 7], ["hook", 27, 7], ["hook", 40, 7], ["hook", 46, 7], ["hook", 52, 7], ["lamp", 4, 12], ["lamp", 33, 12], ["lamp", 64, 12]]
   },
@@ -1459,7 +1459,7 @@ Object.assign(ROOMS, {
     things: [["altar", 8, 10, {"id": "steeples"}], ["npc", 30, 12, {"npc": "maren"}], ["plaque", 20, 12, {"npc": "steeplenote"}], ["decor", 40, 12, {"d": "shelf"}], ["lamp", 4, 12], ["lamp", 26, 12], ["lamp", 44, 12]]
   },
   sttrial: {
-    n: "The Drowned Choir", region: 'steeples', act: 2, at: [-500, 92], size: [60, 17], open: 'LR', biome: 'sea',
+    n: "The Sunken Choir Loft", region: 'steeples', act: 2, at: [-500, 92], size: [60, 17], open: 'LR', biome: 'sea',
     shape: [["D", 1, 9, 1, 4, "proving"], ["D", 58, 9, 1, 4, "proving"]],
     things: [["ambush", 30, 12, {"door": "proving", "span": 10, "free": 1, "id": "steepletrial", "foes": [["bellfish", 26, 1], ["bellfish", 34], ["dockhand", 30]]}], ["lamp", 6, 12], ["lamp", 30, 12], ["lamp", 54, 12]]
   },
@@ -1782,9 +1782,9 @@ Object.assign(ROOMS, {
     things: [["chest", 20, 12, {"give": ["relic", "drownedlamp"], "id": "rdrownedlamp"}], ["lamp", 8, 12], ["lamp", 30, 12]]
   },
   utrace: {
-    n: "The Air Pocket", region: 'undertow', act: 3, at: [-880, 149], size: [80, 17], open: 'LR', biome: 'sea',
+    n: "The Last Breath", region: 'undertow', act: 3, at: [-880, 149], size: [80, 17], open: 'LR', biome: 'sea',
     shape: [["S", 14, 11, 3, 2], ["S", 24, 10, 5, 1], ["E", 36, 13, 3, 2], ["K", 36, 14, 3], ["S", 46, 9, 4, 1], ["S", 64, 11, 3, 2]],
-    things: [["racestart", 5, 12, {"id": "undertow", "par": 14, "n": "The Air Pocket Run"}], ["racegoal", 75, 12, {"id": "undertow"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 70, 12]]
+    things: [["racestart", 5, 12, {"id": "undertow", "par": 14, "n": "The Last Breath Run"}], ["racegoal", 75, 12, {"id": "undertow"}], ["plaque", 9, 12, {"npc": "racenote"}], ["lamp", 20, 12], ["lamp", 42, 12], ["lamp", 70, 12]]
   },
   utdrop: {
     n: "The Edge of the Deep", region: 'undertow', act: 3, at: [-800, 149], size: [60, 17], open: 'L', biome: 'sea',

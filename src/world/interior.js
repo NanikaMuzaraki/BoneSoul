@@ -208,6 +208,11 @@ export function liveInterior(c, r, t) {
   }
 }
 // single pieces for the rooms outside the houses: the same furniture, painted once as a sprite whose foot is at 40, 76
-const LONE = { counter: ['counter', { w: 50, kinds: ['mug', 'box', 'bottle'] }], shelf: ['shelf', {}], anvil: ['anvil', {}], barrel: ['barrel', {}], table: ['table', { w: 32, kinds: ['mug', 'scroll', 'book'] }], bed: ['bed', {}], maps: ['worldmap', { w: 46, h: 30 }] };
+FURN.hearth = (x, y) => { // a small smith's hearth for out in the open: stone base, an arched mouth, a hood and a short chimney
+  ishade(x, 50, y); iflue(x, 6, y - 62, y - 42, RK); ibox(x - 9, y - 65, 18, 4, RK); for (let j = 0; j < 14; j++) { const w = 8 + j; iq(x - w - 1, y - 44 + j, w * 2 + 2, 1, INK); iq(x - w, y - 44 + j, w * 2, 1, IN[1]); iq(x - w, y - 44 + j, 3, 1, IN[3]); } iq(x - 24, y - 31, 48, 4, INK); iq(x - 23, y - 30, 46, 2, GD[2]); iq(x - 23, y - 30, 46, 1, GD[3]);
+  ibox(x - 21, y - 27, 42, 27, RK); istone(x - 20, y - 26, 40, 25, RK); for (let j = 0; j < 20; j++) { const w = j < 5 ? 6 + j : 11; iq(x - w - 1, y - 23 + j, w * 2 + 2, 1, RK[4]); iq(x - w, y - 22 + j, w * 2, 1, '#1c0d0e'); } iq(x - 11, y - 5, 22, 3, '#4a1810'); for (let i = 0; i < 10; i++) iq(x - 10 + i * 2, y - 5 - (i * 7 % 2), 2, 2, i % 3 ? '#8f2b22' : '#ff9f5a'); ibox(x - 24, y - 3, 48, 3, RK);
+  iline(x + 17, y - 27, x + 17, y - 14, IN[3]); iline(x + 19, y - 27, x + 19, y - 16, IN[2]); iq(x + 15, y - 14, 5, 3, IN[4]); iq(x - 19, y - 27, 1, 9, WD[3]); iq(x - 21, y - 19, 5, 3, IN[3]);
+};
+const LONE = { forge: ['hearth', {}], counter: ['counter', { w: 50, kinds: ['mug', 'box', 'bottle'] }], shelf: ['shelf', {}], anvil: ['anvil', {}], barrel: ['barrel', {}], table: ['table', { w: 32, kinds: ['mug', 'scroll', 'book'] }], bed: ['bed', {}], maps: ['worldmap', { w: 46, h: 30 }] };
 export function furniture(d, on, seed) { const [k, o] = LONE[d], c = mkCanvas(80, 80), keep = [iG, iLive]; iG = c.getContext('2d'); iLive = []; FURN[k](40, d === 'maps' ? 14 : 76, { on, ...o }, rng(seed + 3)); [iG, iLive] = keep; c.ax = 40; c.ay = 76; return c; }
 export const isLone = d => !!LONE[d];
