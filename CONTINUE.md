@@ -27,7 +27,7 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## The hero's animation reworked, and no spoilers in the menu (2026-12-23), pushed
+## The hero's animation reworked, and no spoilers in the menu (2026-12-23), pushed in `62b293f`
 
 **No spoilers:** monsters and abilities you have not found show only a dashed "?" tile (a `hide(id)` option on a shelf section draws no picture at all, so nothing is in the page either). Wardrobe pieces you do not own yet are faded in their own colours (`.ib.dim`: grayscale, half opacity), not black shapes, because you need to see what you are buying.
 
@@ -44,6 +44,8 @@ The older run-based game was removed. It is still in the git history at commit `
 - **Attacks:** the side swing steps into a lower stance and pulls the free arm back; the upward swing dips first; the downward air swing tucks the legs. **Charging** takes a low stance. **Hurt:** head snaps back, arms fly up, knees buckle. **Wall slide:** the hand reaches higher and the bones chatter. **Death:** the knees go first, then the rest folds down over 0.5 s, instead of snapping to a heap.
 - A friend's revive no longer plays the item pose.
 - **Tested:** a pose sheet of every state at large size; landing crouch and skid through `animate`; a real run, jump and attack with the keyboard, the cheer and an item pickup in game; touch tests. No errors. **Not tested:** a two-player session (friends use the same drawing code and the pose fields they already send).
+- **Live check:** Pages served version `9b89bcb2e488` about 60 seconds after the push. All 56 served files match the commit. The play test and the Bestiary test passed on the live copy, and the real https page loads to the menu with no errors.
+- **Open question for the owner:** whether to let players pick a body style for the hero (for example a softer skull with a bow or lashes) and whether to add a female skeleton townsperson; also a redesign so every townsperson looks clearly different. Not started.
 
 ## Pause menu rebuilt: icon grids and one card (2026-12-23), pushed in `91839e0`
 
