@@ -27,11 +27,16 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Full check from start to finish (2026-12-23). No game code changed
+## The polish round (2026-12-23), pushed and live
 
-- **Works, no errors:** all 364 rooms (four seconds of play each, then looked at as pictures), all 46 regular enemies drawn, a test bot against all 10 bosses (every one wakes, changes phase, falls and leaves its reward), 53 menu screens at three sizes, all talk and room names, random keys for 15 seconds in every room, 60 frames a second in nine rooms. Two browsers in co-op saw each other in the town, a house and the well square, with the new look.
-- **Nothing can lock you out:** a flood through the real tile grids, opening things only with what has been found, reaches all bosses, all four endings and all 40 memories. It ignores jump height, so it does not prove every jump.
-- **Left to polish, none of it breaks play:** (1) the later enemies are plainer and blockier than the first ones: `vaultkeeper`, `bargeman`, `cinderhulk`, `cogwheel`, `tinker`, `bellwraith`, `slagling`, `kite`; (2) shop titles without a capital: "the maps" (six kiosks), "the pack", "the boathouse shelves"; (3) six room names used twice: The Air Pocket, The Drowned Choir, The Bellows, The Long Nave, The Hall of Names, The Lamp Room; (4) the hearts and shard count stay visible behind the ending text, close together on a sideways phone; (5) the wardrobe colour swatches are 30 px on phones, a bit small for a thumb; (6) the two outdoor forges (`rfsecret`, `gforge`) still have the old drawing; (7) the far backdrop has a join that can come into view in 13 rooms (frost, gale, bay, `qsump`), hard to notice.
+- **Where the code is:** on `main`, merge commit `fa09a51`, version `dfd2b742f4ae`. The live site was checked: all 60 files match, and the tests passed on the live copy.
+- **Enemies:** `vaultkeeper`, `bargeman`, `cinderhulk`, `cogwheel`, `tinker`, `bellwraith`, `slagling` and `kite` have new drawings in `src/enemies/art.js`. Drawings only: hit areas, timings and health are the same.
+- **Outdoor forges** (`rfsecret`, `gforge`): a small stone hearth, `FURN.hearth` in `src/world/interior.js`, with a moving flame in `src/world/propart.js`.
+- **Room names:** no name is used twice now. Only the shown names changed, not the room ids: `hmnames` The Worn Names, `sbellows` The Slag Bellows, `osecret` The Lampman's Closet, `cnave` The Bell Nave, `sttrial` The Sunken Choir Loft, `utrace` The Last Breath (its race is The Last Breath Run).
+- **Screens:** shop headings start with a capital, the hearts and shards hide while an ending is on screen (`data-ui` on the page's root says which screen is open), and wardrobe colours are 40 px on touch screens.
+- **Backdrops:** hills, clouds, islands and terraces in `gale`, `bay` and `quarry` now carry on across the join of the repeating picture. The `frost` join is still there but sits between arches and is hard to see.
+- **Tested before the push:** all 364 rooms, all 10 bosses with a bot, 53 menu screens at three sizes, random keys in every room, talk, houses, co-op with two browsers, 60 frames a second in nine rooms, and each new enemy through its attacks and its death. No errors.
+- **Nothing can lock you out:** a flood through the real tile grids reaches all bosses, all endings and all 40 memories. It ignores jump height, so it does not prove every jump.
 - **Not tested:** a person playing it through, difficulty, real phones, sound by ear, co-op between two real computers with the new look.
 
 ## The insides of the houses, redrawn (2026-12-23), pushed and live
