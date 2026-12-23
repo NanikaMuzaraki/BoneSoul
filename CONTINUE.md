@@ -27,15 +27,15 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Work in progress, NOT pushed: portraits in the talk box (2026-12-23)
+## Portraits for every townsperson, and no more glow (2026-12-23), game code NOT pushed yet
 
-Decided with the player: in the world everybody stays a small, simple skeleton (the live look). When somebody talks, a detailed 64x64 portrait shows what they really look like: a skull face, with the soul form as a see-through living shape round the bones (face, neck, shoulders, hair). Keep the detail at this level, cute or beautiful, not revealing.
+Decided with the player: in the world everybody stays a small, simple skeleton. The detail is only in the 64x64 portrait in the talk box: a skull face with a see-through soul round the face and neck, soul hair and soul beards. Not revealing. A standing full-body figure was tried and dropped (scary), and so were the tall soul-form characters (rough, not Bonesoul any more).
 
-- **Where the code is:** only on one computer, local branch `portraits`, uncommitted. Not on GitHub.
-- **What exists:** `src/ui/faces.js` (the `FacePaint` painter: `shape`, `lock` for hair, `soul` for the see-through body, `map` for hand-placed pixels; one function per person in `FACE_ART`, glow colours in `FACE_SOUL`) and `talkFace` in `src/ui/ui.js`. Anybody without a portrait still shows the small figure. Done: Maelis and Hob.
-- **Tested:** the talk box on desktop and an upright phone, for both and for a person without a portrait; keyboard play. No errors.
-- **Next:** the player looks at the two; if they like them, draw the other townspeople, then push.
-- **Set aside:** the tall soul-form characters looked rough and lost the feel of the game. They are in the local git stash "soul-form tall characters (set aside)". Local tags: `backup-before-glow` (`62b293f`) and `backup-with-glow` (`f32f4fc`).
+- **Where the code is:** only on one computer, local branch `portraits`, uncommitted. Not on GitHub. Waiting for the player's yes.
+- **Portraits:** all 36 people, in `src/ui/faces.js`. Maelis and Hob are drawn by hand in `FACE_ART`; the others are put together from shared parts (skulls, eyes, mouths, hair, hoods, hats, tools) in `FOLK_FACE`, one line each plus a small `x(p)` for what is only theirs. `talkFace` in `src/ui/ui.js` shows them; signs and anybody without one keep the small figure. Each is painted once, the first time you talk (about 0.1 s), then kept.
+- **Glow:** the glow round every figure in the world (hero, friends, townspeople, coats, bosses) is switched off with `SOUL_GLOW = false` in `src/core/paint.js`. The Body styles are unchanged.
+- **Tested:** all 36 portraits on desktop and an upright phone, the hitbox test, keyboard play. No errors. Not tested: co-op.
+- **Set aside:** local git stash "soul-form tall characters (set aside)". Local tags: `backup-before-glow` (`62b293f`) and `backup-with-glow` (`f32f4fc`, the live game).
 
 ## Soul glow, Body styles, new townsfolk looks and true hitboxes (2026-12-23), pushed in `f32f4fc` and checked live (all 56 files match, tests pass on the live copy)
 
