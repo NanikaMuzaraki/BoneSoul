@@ -27,10 +27,11 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## A map button (2026-12-23), pushed and live
+## A map button, and M for the map (2026-12-23), pushed and live
 
-- **Where the code is:** on `main`, merge commit `7965500`, version `0be81aeead4f`. All 60 live files match, and the button was clicked on the live copy at three window sizes.
+- **Where the code is:** on `main`, merge commits `7965500` (button) and `d63a733` (M key), version `d0ffec2d0eb6`. All 60 live files match, and the button and the keys were tried on the live copy.
 - **Computer:** a Map button in the top right corner, showing the key or controller button that does the same. It is made in `src/ui/hud.js` (`mapButton`). It never takes the focus, so the jump key cannot press it, and it hides with the "show health" setting, on touch screens and during endings.
+- **Keys:** M opens and closes the map. Tab still does too, as long as nothing else is set to Tab. A player who had already given M to something else keeps the map on Tab (`keyOf` and `isKey` in `src/core/input.js`).
 - **Phones:** the map button was already there, but its icon was unclear. It is now a small treasure map, and the Map, Menu and Emotes buttons have their names under them (`src/ui/touch.js`).
 - **Not tested:** a real phone, and the button with a real controller.
 
