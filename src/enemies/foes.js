@@ -12,9 +12,12 @@ import { updRinger } from './ringer.js';
 import { updSmith } from './smith.js';
 import { updAbbess } from './abbess.js';
 import { updKing } from './king.js';
+import { AI2 } from './foes2.js';
 import { updMother, updNinth, updProvost, updNameless } from './hidden.js';
+// how much tougher the ordinary dead are, place by place. Not listed: the outer wilds 1.4, act two 2, act three 2.4
+const HARDY = { yard: 1, crypt: 1, high: 1, moss: 1.2, forest: 1.15, sea: 1.3, ash: 1.45, frost: 1.6, soul: 1.8 };
 export function makeFoe(k, x, y, o = {}) {
-  const d = FOES[k], L = d.like || k, tough = G.co ? G.co.tough(d.boss) : 1, hp = Math.round(d.hp * (o.elite ? 2 : 1) * tough); return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp, max: hp, tough, face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: L === 'fuse' ? 0 : 1, home: { x, y }, soft: !!d.soft, fly: !!d.fly, shield: L === 'guard', shell: k === 'mossback', node: k === 'mossback', lid: L === 'crab', heavy: d.heavy || d.boss, realm: d.realm, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
+  const d = FOES[k], tough = G.co ? G.co.tough(d.boss) : 1, hp = Math.round(d.hp * (d.boss ? 1 : HARDY[(G.room && G.room.d.region) || 'yard'] || (G.room && G.room.d.act > 2 ? 2.4 : G.room && G.room.d.act > 1 ? 2 : 1.4)) * (o.elite ? 2 : 1) * tough); return { k, x, y, px: x, py: y, w: d.w, h: d.h, vx: 0, vy: 0, hp, max: hp, tough, face: o.face || -1, st: 'idle', t: rnd(.4, 1.2), age: rnd(9), flash: 0, hurtT: 0, touch: k === 'fuse' ? 0 : 1, home: { x, y }, soft: !!d.soft, fly: !!d.fly, shield: k === 'guard' || k === 'brineguard', shell: k === 'mossback', node: k === 'mossback', lid: k === 'crab' || k === 'hermit', heavy: d.heavy || d.boss, realm: d.realm, boss: d.boss, elite: o.elite, shards: d.shards * (o.elite ? 4 : 1), ...o };
 }
 const to = (f, st, t) => { f.st = st; f.t = t; };
 export const AI = {
@@ -60,37 +63,14 @@ export const AI = {
     if (f.st === 'idle') { if (see) f.face = Math.sign(dx) || 1; const go = see ? (d < 60 ? -18 : d > 140 ? 20 : 0) : 12; if (f.ground && (f.wall || !floorAhead(f, Math.sign(go) * f.face || f.face, 4))) { f.vx = 0; if (!see) f.face *= -1; } else f.vx += (f.face * go - f.vx) * Math.min(1, dt * 5);
       if (see && f.t <= 0) { f.vx = 0; to(f, 'gather', .7); Snd.play('warn'); } }
     else if (f.st === 'gather') { f.vx = 0; if (chance(.4)) FX.soul(f.x + rnd(-6, 6), f.y - 24, '#e6d7ff', 1); if (f.t <= 0) { to(f, 'cast', .9); f.n = 3; f.nt = 0; } }
-    else if (f.st === 'cast') { f.nt -= dt; if (f.nt <= 0 && f.n > 0) { f.n--; f.nt = .28; shoot('note', f.x + f.face * 8, f.y - 9, f.face, 0); Snd.play('chime'); } if (f.t <= 0) to(f, 'tired', 1.1); }
+    else if (f.st === 'cast') { f.nt -= dt; if (f.nt <= 0 && f.n > 0) { f.n--; f.nt = .28; shoot('song', f.x + f.face * 8, f.y - 9, f.face, 0); Snd.play('chime'); } if (f.t <= 0) to(f, 'tired', 1.1); }
     else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.6, 1.2)); }
-  },
-  bellwraith(f, P, dt) { // drifts close, shivers, and rings: a shock ring all round it
-    const dx = P.x - f.x, dy = P.y - 10 - f.y, d = Math.hypot(dx, dy), see = d < 170;
-    if (f.st === 'idle') { const tx = see ? P.x - Math.sign(dx) * 30 : f.home.x + Math.sin(f.age * .6) * 24, ty = (see ? P.y - 34 : f.home.y) + Math.sin(f.age * 2) * 6; f.vx += clamp((tx - f.x) * 2 - f.vx, -200 * dt, 200 * dt) * 4; f.vy += clamp((ty - f.y) * 2 - f.vy, -200 * dt, 200 * dt) * 4; if (see) f.face = Math.sign(dx) || 1; if (see && d < 64 && f.t <= 0) { to(f, 'shiver', .55); Snd.play('warn'); } }
-    else if (f.st === 'shiver') { f.vx *= .8; f.vy *= .8; if (f.t <= 0) { to(f, 'shock', .2); Snd.play('bell'); FX.ring(f.x, f.y - 6, 44, '#e6d7ff', .3, 3); reach({ x: f.x - 40, y: f.y - 46, w: 80, h: 80 }, 1, f.x); } }
-    else if (f.st === 'shock') { if (f.t <= 0) to(f, 'tired', 1.2); }
-    else { f.vx *= .9; f.vy = (f.home.y - f.y) * .5; if (f.t <= 0) to(f, 'idle', rnd(.5, 1)); }
-  },
-  cogwheel(f, P, dt) { // rolls its track; when you are level with it, it braces and rushes
-    const dx = P.x - f.x, d = Math.abs(dx), see = d < 160 && Math.abs(P.y - f.y) < 26;
-    f.spin = (f.spin || 0) + f.vx * dt / 8;
-    if (f.st === 'idle') { f.vx += (f.face * 40 - f.vx) * Math.min(1, dt * 5); if (f.ground && (f.wall || !floorAhead(f, f.face, 2))) { f.face *= -1; f.vx = 0; } if (see && f.t <= 0 && f.ground) { f.face = Math.sign(dx) || 1; f.vx = 0; to(f, 'brace', .5); Snd.play('warn'); } }
-    else if (f.st === 'brace') { f.vx = -f.face * 10; if (chance(.4)) FX.smoke(f.x, f.y, 1, '#8a6d45'); if (f.t <= 0) { to(f, 'rush', 1.1); Snd.play('dash'); } }
-    else if (f.st === 'rush') { f.vx = f.face * 190; if (f.wall || !floorAhead(f, f.face, 2)) { f.vx = 0; quake(2); to(f, 'tired', 1); } else if (f.t <= 0) to(f, 'tired', .9); }
-    else { f.vx *= .9; if (f.t <= 0) to(f, 'idle', rnd(.5, .9)); }
   },
   tinker(f, P, dt) { // a brass bird: flies over you, stops dead, and drops a bolt
     const dx = P.x - f.x, see = Math.abs(dx) < 200 && P.y > f.y && P.y - f.y < 160;
     if (f.st === 'idle') { const tx = see ? P.x : f.home.x + Math.sin(f.age * .7) * 40, ty = f.home.y + Math.sin(f.age * 2.4) * 5; f.vx += clamp((tx - f.x) * 2.4 - f.vx, -260 * dt, 260 * dt) * 3; f.vy = (ty - f.y) * 3; if (see) f.face = Math.sign(dx) || f.face; if (see && Math.abs(dx) < 10 && f.t <= 0) { to(f, 'aim', .4); Snd.play('clink'); } }
     else if (f.st === 'aim') { f.vx *= .7; f.vy *= .7; if (f.t <= 0) { shoot('bolt', f.x, f.y + 4); to(f, 'tired', .9); } }
     else { f.vx *= .9; f.vy = (f.home.y - f.y) * 2; if (f.t <= 0) to(f, 'idle', rnd(.5, 1)); }
-  },
-  vaultkeeper(f, P, dt) { // slow and huge: raises both fists and slams, and the floor shakes both ways
-    const dx = P.x - f.x, d = Math.abs(dx), see = d < 170 && Math.abs(P.y - f.y) < 60 && sees(f.x, f.y - 20, P.x, P.y - 8);
-    if (f.st === 'idle') { if (see) f.face = Math.sign(dx) || 1; const go = see ? (d < 40 ? 0 : 20) : 10; if (f.ground && (f.wall || !floorAhead(f, f.face, 6))) { if (!see) f.face *= -1; f.vx = 0; } else f.vx += (f.face * go - f.vx) * Math.min(1, dt * 4);
-      if (see && f.t <= 0 && f.ground && d < 110) { f.vx = 0; to(f, 'heave', .75); Snd.play('warn'); } }
-    else if (f.st === 'heave') { f.vx = 0; if (f.t <= 0) { to(f, 'slam', .3); quake(6); Snd.play('crash'); for (const s of [-1, 1]) shoot('quake', f.x + s * 14, f.y, s); reach({ x: f.x - 18, y: f.y - 20, w: 36, h: 20 }, 1, f.x); FX.smoke(f.x, f.y, 8, '#8a7d6a'); } }
-    else if (f.st === 'slam') { if (f.t <= 0) to(f, 'tired', 1.2); }
-    else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.6, 1)); }
   },
   pickwight(f, P, dt) { // walks its beat, throws its pick from afar, swings it up close. It always winds up first
     const dx = P.x - f.x, d = Math.abs(dx), see = d < 170 && Math.abs(P.y - f.y) < 70 && sees(f.x, f.y - 12, P.x, P.y - 8); f.thrown = Math.max(0, (f.thrown || 0) - dt);
@@ -133,27 +113,6 @@ export const AI = {
       if (f.wall || !floorAhead(f, f.face, 4) || f.t <= 0) { const hit = f.wall; f.vx = 0; to(f, 'tired', 1.2); if (hit) { quake(5); Snd.play('heavy'); for (let i = 0; i < 4; i++) shoot('ember', P.x + rnd(-70, 70), f.y - 170, i * .2); } } }
     else if (f.st === 'stamp') { f.vx = 0; if (f.t <= 0) { to(f, 'tired', .8); quake(3); Snd.play('heavy'); shoot('scorch', f.x + 14, f.y, 1); shoot('scorch', f.x - 14, f.y, -1); } }
     else { f.vx *= .8; if (f.t <= 0) to(f, 'idle', rnd(.5, 1)); }
-  },
-  kite(f, P, dt) { // a kite of bone and old sailcloth that flies itself. It circles, lines you up, then dives along a straight line
-    const dx = P.x - f.x, dy = P.y - 8 - f.y, d = Math.hypot(dx, dy) || 1;
-    if (f.st === 'idle') { const tx = f.home.x + Math.sin(f.age * .8) * 40, ty = f.home.y + Math.sin(f.age * 1.6) * 12; f.vx += ((tx - f.x) * 1.5 - f.vx) * Math.min(1, dt * 2); f.vy += ((ty - f.y) * 1.5 - f.vy) * Math.min(1, dt * 2); f.face = Math.sign(f.vx) || f.face; if (d < 130 && f.t <= 0 && sees(f.x, f.y, P.x, P.y - 8)) { to(f, 'aim', .55); f.dx2 = dx / d; f.dy2 = dy / d; Snd.play('warn'); } }
-    else if (f.st === 'aim') { f.vx *= .85; f.vy = f.vy * .85 - 20 * dt; f.face = Math.sign(dx) || 1; if (f.t <= 0) { to(f, 'dive', .65); f.vx = f.dx2 * 220; f.vy = f.dy2 * 220; Snd.play('dash'); } }
-    else if (f.st === 'dive') { reach({ x: f.x - 7, y: f.y - 10, w: 14, h: 12 }, 1, f.x); if (f.wall || f.ceil || f.ground || f.t <= 0) to(f, 'tired', .8); }
-    else { f.vx *= .92; f.vy = f.vy * .92 - 40 * dt; if (f.t <= 0) to(f, 'idle', rnd(.8, 1.4)); }
-  },
-  gustwarden(f, P, dt) { // a hooded keeper of the heights. It hovers, gathers the wind into its sleeves, and throws it at you three at a time
-    const dx = P.x - f.x, d = Math.abs(dx), see = d < 200 && Math.abs(P.y - f.y) < 90; f.vy = (f.home.y - 6 + Math.sin(f.age * 2) * 4 - f.y) * 3;
-    if (f.st === 'idle') { if (see) f.face = Math.sign(dx) || 1; const go = see ? (d < 70 ? -20 : d > 130 ? 24 : 0) : Math.sin(f.age * .5) * 14; f.vx += (f.face * go - f.vx) * Math.min(1, dt * 3); if (f.wall) f.vx = 0; if (see && f.t <= 0) { to(f, 'gather', .6); Snd.play('warn'); } }
-    else if (f.st === 'gather') { f.vx *= .8; if (chance(.5)) FX.soul(f.x + rnd(-10, 10), f.y - 14 + rnd(-8, 8), '#e6f4ff', 1); if (f.t <= 0) { to(f, 'cast', .4); for (const k of [-1, 0, 1]) shoot('gust', f.x + f.face * 10, f.y - 14, f.face, k * 40); Snd.play('breath'); } }
-    else if (f.st === 'cast') { f.vx = -f.face * 30; if (f.t <= 0) to(f, 'tired', .9); }
-    else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.6, 1.2)); }
-  },
-  skater(f, P, dt) { // a skeleton on bone skates. It glides its beat fast, and when you are ahead of it, it crouches and rams
-    const dx = P.x - f.x, d = Math.abs(dx), ahead = Math.sign(dx) === f.face && d < 130 && Math.abs(P.y - f.y) < 30;
-    if (f.st === 'idle') { if (f.ground && (f.wall || !floorAhead(f, f.face, 6))) { f.face *= -1; f.vx *= -.3; } f.vx += (f.face * 70 - f.vx) * Math.min(1, dt * 2); if (ahead && f.t <= 0 && f.ground) { to(f, 'crouch', .45); Snd.play('warn'); } else if (!ahead && d < 90 && f.t <= 0 && Math.abs(P.y - f.y) < 30) f.face = Math.sign(dx) || f.face; }
-    else if (f.st === 'crouch') { f.vx *= .9; if (f.t <= 0) { to(f, 'ram', .8); f.vx = f.face * 240; Snd.play('dash'); } }
-    else if (f.st === 'ram') { f.vx = f.face * 240; reach({ x: f.x - 8, y: f.y - 20, w: 16, h: 20 }, 1, f.x); if (chance(.4)) FX.burst(f.x, f.y, 1, ['#c3e6f4', '#ffffff'], 40, .3); if (f.wall || !floorAhead(f, f.face, 4) || f.t <= 0) { f.vx = 0; to(f, 'tired', .9); } }
-    else { f.vx *= .9; if (f.t <= 0) to(f, 'idle', rnd(.4, .8)); }
   },
   bogmaw(f, P, dt) { // sits on the bottom of the bog, comes up in bubbles, lunges, then lies on the surface for a moment
     const dx = P.x - f.x, d = Math.abs(dx);
@@ -201,13 +160,6 @@ export const AI = {
     else if (f.st === 'shiver') { f.vx *= .9; f.vy *= .9; if (f.t <= 0) { to(f, 'shock', .24); Snd.play('magic'); Snd.play('crit'); FX.ring(f.x, f.y - 7, 38, '#e0f8ff', .3, 5); } }
     else if (f.st === 'shock') { reach({ x: f.x - 34, y: f.y - 40, w: 68, h: 66 }, 1, f.x); if (f.t <= 0) to(f, 'tired', 1.5); }
     else { f.vx *= .95; f.vy = f.vy * .95 - .6; if (f.t <= 0) to(f, 'idle', rnd(.4, .9)); }
-  },
-  crab(f, P, dt) {
-    const dx = P.x - f.x, d = Math.abs(dx);
-    if (f.st === 'idle') { f.vx += (f.face * 20 - f.vx) * Math.min(1, dt * 6); if (f.ground && (f.wall || !floorAhead(f, f.face, 3))) { f.face *= -1; f.vx = 0; } if (d < 120 && Math.abs(P.y - f.y) < 30 && f.t <= 0) { to(f, 'raise', .55); f.face = Math.sign(dx) || 1; f.vx = 0; Snd.play('warn'); } }
-    else if (f.st === 'raise') { f.vx = 0; if (f.t <= 0) { to(f, 'rush', .75); Snd.play('dash'); } }
-    else if (f.st === 'rush') { f.vx = f.face * 165; if (chance(.4)) FX.smoke(f.x, f.y, 1, '#5398c1'); if (f.t <= 0 || f.wall || !floorAhead(f, f.face, 5)) { f.vx = 0; to(f, 'tired', 1.2); } }
-    else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.5, .9)); }
   },
   eel(f, P, dt) {
     const dx = P.x - f.x, dy = P.y - 6 - f.y, see = Math.abs(dx) < 165 && Math.abs(dy) < 70 && sees(f.x, f.y - 4, P.x, P.y - 8);
@@ -257,6 +209,7 @@ export const AI = {
     else if (f.st === 'bite') { reach({ x: f.face > 0 ? f.x : f.x - 24, y: f.y - 24, w: 24, h: 24 }, 1, f.x); if (f.ground && f.t < .4 || f.t <= 0) { f.vx = 0; to(f, 'tired', 1.15); Snd.play('bonk'); } }
     else { f.vx *= .85; if (f.t <= 0) to(f, 'idle', rnd(.2, .6)); }
   },
+  ...AI2,
   gravekeeper: updGravekeeper, briar: updBriar, ringer: updRinger, smith: updSmith, abbess: updAbbess, king: updKing, mother: updMother, ninth: updNinth, provost: updProvost, nameless: updNameless,
   chorister(f, P, dt) { // sings from the other world. Its notes come through to this one
     const dx = P.x - f.x, see = Math.abs(dx) < 180 && Math.abs(P.y - f.y) < 110 && sees(f.x, f.y - 10, P.x, P.y - 8);
@@ -276,18 +229,17 @@ export const AI = {
     else { f.vx *= .85; if (f.t <= 0) { f.realm = f.realm ? 0 : 1; FX.ring(f.x, f.y - 14, 26, f.realm ? '#c08bff' : '#f0c457', .35, 4); Snd.play(f.realm ? 'shiftOut' : 'shiftIn'); to(f, 'idle', rnd(.5, .9)); } }
   }
 };
-const HIDES = new Set(['snapper', 'bogmaw', 'slagling', 'mimic']), HOPS = new Set(['warder', 'pickwight', 'dockhand', 'skater', 'hound']), BUSY = new Set(['shiver', 'raise', 'aim', 'brace', 'crouch', 'gather', 'draw', 'swing', 'rush', 'ram', 'dive', 'thrust', 'swoop', 'lunge', 'pounce', 'dart', 'slam', 'charge']);
-const likeOf = f => FOES[f.k].like || f.k;
+const HIDES = new Set(['snapper', 'bogmaw', 'slagling', 'mimic']), HOPS = new Set(['warder', 'pickwight', 'dockhand', 'skater', 'hound']), BUSY = new Set(['shiver', 'raise', 'aim', 'brace', 'crouch', 'gather', 'draw', 'swing', 'rush', 'ram', 'dive', 'thrust', 'swoop', 'lunge', 'pounce', 'dart', 'slam', 'charge', 'under', 'erupt', 'sting', 'roll', 'drop', 'jump', 'sink', 'loop']);
 // a walker that wants to reach you hops up a step of one or two tiles, or over a gap of up to three, but only if there is somewhere to land
 function hop(f, P) {
-  if (!HOPS.has(likeOf(f)) || f.st !== 'idle' || !f.ground || f.age < (f.hopAt || 0) || Math.sign(P.x - f.x) !== f.face || Math.abs(P.x - f.x) < 30 || Math.abs(P.x - f.x) > 170 || Math.abs(P.y - f.y) > 70 || !(f.wall === f.face || !floorAhead(f, f.face, 7))) return;
+  if (!HOPS.has(f.k) || f.st !== 'idle' || !f.ground || f.age < (f.hopAt || 0) || Math.sign(P.x - f.x) !== f.face || Math.abs(P.x - f.x) < 30 || Math.abs(P.x - f.x) > 170 || Math.abs(P.y - f.y) > 70 || !(f.wall === f.face || !floorAhead(f, f.face, 7))) return;
   const row = Math.floor((f.y + 1) / TS), col = Math.floor(f.x / TS); f.hopAt = f.age + .5;
   for (let n = 1; n < 5; n++) for (let up = 2; up > -2; up--) { const r = row - up, X = (col + f.face * n) * TS + 8, v = tileAt(col + f.face * n, r); if (!(blocks(v) || v === PLAT) || n === 1 && up <= 0 || tileAt(col + f.face * n, r - 1) || boxHits(X, r * TS, f.w, f.h)) continue;
     const T = (300 + Math.sqrt(90000 - 1800 * up * TS)) / 900, vx = f.face * Math.max(70, Math.abs(X - f.x) / T); let x = f.x, ok = false; for (let t = 0; t < T + .1; t += 1 / 60) { const y = f.y - 1 - 300 * t + 450 * t * t; if (boxHits(x, y, f.w, f.h)) { ok = t > .33 && Math.floor((x + f.face * f.w / 4) / TS) === col + f.face * n; break; } if (!boxHits(x + vx / 60, y, f.w, f.h)) x += vx / 60; } if (!ok && !(v === PLAT && Math.abs(x - X) < 20)) continue; // along a wall it rises first, then goes over the edge
     f.vy = -300; f.y -= 1; f.ground = false; f.leap = vx; f.hopAt = f.age + 1.2; FX.smoke(f.x, f.y, 3, '#4b4f63'); return; }
 }
-const notice = (f, P) => { if (!f.seen && !f.boss && !f.asleep && !HIDES.has(likeOf(f)) && Math.hypot(P.x - f.x, P.y - f.y) < 140 && !away(f) && sees(f.x, f.y - f.h * .6, P.x, P.y - 10)) { f.seen = true; f.noteAt = f.age; } }; // the moment it sees you. Drawn over its head
-const touching = (f, P) => { notice(f, P); if (!f.dead && f.touch && !f.asleep && !(f.k === 'mimic' && !f.awake) && !away(f) && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, hurtOf(P)) && f.st !== 'stun' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x); };
+const notice = (f, P) => { if (!f.seen && !f.boss && !f.asleep && !HIDES.has(f.k) && Math.hypot(P.x - f.x, P.y - f.y) < 140 && !away(f) && sees(f.x, f.y - f.h * .6, P.x, P.y - 10)) { f.seen = true; f.noteAt = f.age; } }; // the moment it sees you. Drawn over its head
+const touching = (f, P) => { notice(f, P); if (!f.dead && f.touch && !f.asleep && !(f.k === 'mimic' && !f.awake) && !away(f) && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, hurtOf(P)) && f.st !== 'stun' && f.st !== 'under' && f.st !== 'snuffed' && f.st !== 'fade' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x); };
 function followFoes(dt) { // a friend runs this room's enemies: move them toward where they were last reported
   for (const f of G.foes) { f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); if (f.dead || f.tx === undefined) continue; f.tx += f.vx * dt; if (!f.ground) f.ty += f.vy * dt; f.x += (f.tx - f.x) * .35; f.y += (f.ty - f.y) * .4; if (!(f.rise > 0)) touching(f, G.P); }
 }
@@ -296,7 +248,7 @@ export function updFoes(dt) {
     if (f.dead && !f.boss) continue; f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); f.hurtT = Math.max(0, f.hurtT - dt); if (f.rise > 0) { f.rise -= dt; if (chance(.5)) FX.burst(f.x + rnd(-8, 8), f.y, 1, '#565562', 60, .4); continue; }
     if (!f.boss && (G.co ? G.co.far(f) : Math.abs(f.x - G.cam.x - G.vw / 2) > G.vw / 2 + 180)) continue; // far outside the picture: rest
     if (f.leap) { f.vx = f.leap; if (f.ground || f.hurtT > 0) { f.leap = 0; f.vx = 0; } } if (!f.boss && f.st === 'idle' && f.t < .05 && G.foes.reduce((n, q) => n + (q !== f && !q.dead && !q.boss && BUSY.has(q.st) && Math.abs(q.x - f.x) < 190), 0) > 1) f.t = .3; // two at a time: the others wait for their turn
-    if ((f.hurtT <= 0 || f.boss) && !f.leap) { const who = G.co ? G.co.target(f) : P; hop(f, who); if (!f.leap) AI[FOES[f.k].like || f.k](f, who, dt); } if (!f.fly) f.vy = Math.min(330, f.vy + (f.g ?? 900) * dt); if (!f.ghosty) { if (!f.fly && !f.boss && f.ground && f.hurtT > 0 && !floorAhead(f, Math.sign(f.vx), 1)) f.vx = 0; moveBody(f, dt); if (f.x < 12 || f.x > G.room.pw - 12) { f.x = clamp(f.x, 12, G.room.pw - 12); f.wall = f.x < 100 ? -1 : 1; f.vx = 0; } }
+    if ((f.hurtT <= 0 || f.boss) && !f.leap) { const who = G.co ? G.co.target(f) : P; hop(f, who); if (!f.leap) AI[f.k](f, who, dt); } if (!f.fly) f.vy = Math.min(330, f.vy + (f.g ?? 900) * dt); if (!f.ghosty) { if (!f.fly && !f.boss && f.ground && f.hurtT > 0 && !floorAhead(f, Math.sign(f.vx), 1)) f.vx = 0; moveBody(f, dt); if (f.x < 12 || f.x > G.room.pw - 12) { f.x = clamp(f.x, 12, G.room.pw - 12); f.wall = f.x < 100 ? -1 : 1; f.vx = 0; } }
     if (!f.fly && onSpikes(f)) f.hp = 0; if (f.hp <= 0 && !f.dead) f.dead = true;
     touching(f, P);
   } G.foes = G.foes.filter(f => !f.dead || f.boss); if (G.co) G.co.scope = null;

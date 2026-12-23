@@ -1,6 +1,6 @@
 // ---------- what the player owns and what it adds up to ----------
 import { G, SET, flag, setFlag, later } from '../core/state.js';
-import { BONES, CHARMS, WEAPONS, ABILITIES, MEMORIES, KEYITEMS, NOTCHES, FOES, STATS, RELICS, TRINKETS, MATS, sharper } from '../data/items.js';
+import { BONES, CHARMS, WEAPONS, ABILITIES, MEMORIES, KEYITEMS, NOTCHES, FOES, STATS, RELICS, TRINKETS, MATS, sharper, tenth } from '../data/items.js';
 import { store } from './save.js';
 import { Snd } from '../core/audio.js';
 import { UI } from '../ui/ui.js';
@@ -12,7 +12,8 @@ import { AREAS, AREA, areaOf } from '../data/areas.js';
 export function stats() {
   const o = { hp: 5, soul: 99, dmg: 0, spd: 0, asp: 0, gain: 0, burst: 0, reach: 0, charge: 0, frail: 0 }, s = G.save, add = t => { for (const k in t) o[k] += t[k]; };
   for (const k in s.equipment) if (k !== 'weapon') add(BONES[s.equipment[k]].st); for (const c of s.worn) if (CHARMS[c].st) add(CHARMS[c].st); for (const k of s.relics) if (RELICS[k].st) add(RELICS[k].st);
-  o.hp = Math.max(1, o.hp + Math.floor(s.fragments / 2) + (SET.assist ? 3 : 0)); o.lv = s.wlv[s.equipment.weapon] || 0; o.weapon = { ...WEAPONS[s.equipment.weapon], dmg: sharper(s.equipment.weapon, o.lv) }; o.dmg = Math.max(1, o.weapon.dmg + o.dmg); return o;
+  o.hp = Math.max(1, o.hp + Math.floor(s.fragments / 2) + (SET.assist ? 3 : 0)); o.lv = s.wlv[s.equipment.weapon] || 0; o.weapon = { ...WEAPONS[s.equipment.weapon], dmg: sharper(s.equipment.weapon, o.lv) }; // a bonus is worth the same each second in any hands: less a blow with a needle, more with a maul. The first few points count in full, the rest a little less
+  const few = (v, n, k) => v > n ? n + (v - n) * k : v; o.asp = Math.round(few(o.asp, 20, .5)); o.pace = Math.min(1.5, Math.max(.5, o.weapon.rate / .3)); o.dmg = Math.max(1, tenth(o.weapon.dmg + few(o.dmg, 3, .6) * o.pace)); return o;
 }
 export const refresh = () => { G.st = stats(); const p = G.save.player; p.health = Math.min(p.health, G.st.hp); p.soul = Math.min(p.soul, G.st.soul); syncWorld(); };
 // ---------- acts, area maps and the Quill ----------

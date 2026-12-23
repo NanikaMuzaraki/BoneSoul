@@ -99,12 +99,12 @@ function swing(P, heavy) {
   if (W.throw) toss(P, a, heavy);
 }
 // the Rib Sling: a little bone flies on ahead of every swing, and hits the first thing in its way
-function toss(P, a, heavy) { const sp = 260, f = FX.bones ? { k: 'bone', x: P.x + Math.cos(a) * 8, y: P.y - 10 + Math.sin(a) * 8, z: 0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 0, c: '#efe4c6', t: .7, a: 0, va: 22, w: 5 } : null; FX.add(f); (P.tosses || (P.tosses = [])).push({ fx: f, x: f.x, y: f.y, vx: f.vx, vy: f.vy, t: .7, dmg: Math.max(1, Math.round(G.st.dmg * (heavy ? 1.6 : .8))), seen: new Set() }); }
+function toss(P, a, heavy) { const sp = 260, f = FX.bones ? { k: 'bone', x: P.x + Math.cos(a) * 8, y: P.y - 10 + Math.sin(a) * 8, z: 0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 0, c: '#efe4c6', t: .7, a: 0, va: 22, w: 5 } : null; FX.add(f); (P.tosses || (P.tosses = [])).push({ fx: f, x: f.x, y: f.y, vx: f.vx, vy: f.vy, t: .7, dmg: Math.max(1, G.st.dmg * (heavy ? 1.6 : .8)), seen: new Set() }); }
 function updTosses(P, dt) { if (!P.tosses || !P.tosses.length) return; for (const q of P.tosses) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; const hit = q.t > 0 && strike({ x: q.x - 4, y: q.y - 4, w: 8, h: 8 }, q.dmg, { seen: q.seen, dir: Math.sign(q.vx), noSoul: false, toss: true }); if (hit || q.t <= 0 || boxHits(q.x, q.y + 2, 2, 2)) { q.t = 0; if (q.fx) q.fx.t = 0; if (hit) FX.burst(q.x, q.y, 4, '#efe4c6', 60, .25); } } P.tosses = P.tosses.filter(q => q.t > 0); }
 function updSwing(P, dt) {
   const A = P.atk; A.t += dt; if (A.t >= A.on && A.t <= A.off) {
     const r = A.r, b = A.dir === 'side' ? (G.st.weapon.both ? { x: P.x - r, y: P.y - 20, w: r * 2, h: 22 } : { x: A.face > 0 ? P.x - 4 : P.x - r, y: P.y - 20, w: r + 4, h: 22 }) : A.dir === 'up' ? { x: P.x - 13, y: P.y - 10 - r, w: 26, h: r + 2 } : { x: P.x - 11, y: P.y - 8, w: 22, h: r };
-    const h = strike(b, Math.round(G.st.dmg * (A.heavy ? 2.4 : 1)), { seen: A.seen, dir: A.dir === 'side' ? A.face : 0, down: A.dir === 'down', up: A.dir === 'up', heavy: A.heavy, breaks: A.heavy });
+    const h = strike(b, G.st.dmg * (A.heavy ? 2.4 : 1), { seen: A.seen, dir: A.dir === 'side' ? A.face : 0, down: A.dir === 'down', up: A.dir === 'up', heavy: A.heavy, breaks: A.heavy });
     if (h && !A.done) { A.done = true; if (A.dir === 'down') { P.vy = -270; P.jumping = false; refillAir(P); P.squash = .25; if (h === 'spike') { Snd.play('clink'); FX.burst(P.x, P.y + 10, 5, '#dbe6ee'); } } else if (A.dir === 'side' && h !== 'prop' && h !== 'block') P.vx = -A.face * (A.heavy ? 30 : 70); else if (A.dir === 'up' && P.vy < 0) P.vy *= .5; }
   } if (A.t >= A.T) P.atk = null;
 }

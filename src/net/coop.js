@@ -13,11 +13,11 @@ import { BONES, CHARMS, WEAPONS, ABILITIES, MEMORIES, KEYITEMS, QUESTS, FOES, SL
 import { AIR, setDoors, breakCrack, boxHits, onSpikes, moveBody } from '../world/tiles.js';
 import { makeFoe } from '../enemies/foes.js';
 import { wakeShow, BOSSES } from '../enemies/gravekeeper.js';
-import { hurtFoe, hurtPlayer, fellFoe, over, boxOf, hurtOf, spill, SHOTS, quake } from '../systems/combat.js';
+import { hurtFoe, hurtPlayer, fellFoe, over, boxOf, hurtOf, spill, shotOf, quake } from '../systems/combat.js';
 import { refresh, addShards } from '../systems/progress.js';
 import { freshSave, loadSlot, eraseSlot, store } from '../systems/save.js';
 import { beginPlay, enterRoom, tick } from '../world/world.js';
-import { breakUrn } from '../world/props.js';
+import { breakUrn, wakeWard } from '../world/props.js';
 import { newPlayer } from '../player/player.js';
 import { lookOf, PLAIN } from '../player/art.js';
 import { cleanWear, wearNow } from '../systems/wardrobe.js';
@@ -88,7 +88,7 @@ export const Co = {
   show(e) { const [k, a, b, c] = e;
     if (k === 'f') { if (FXOK.includes(a) && Array.isArray(b)) FX[a](...b.map((v, i) => i === { burst: 2, bones: 2, smoke: 2, soul: 3 }[a] ? Math.min(40, v) : v)); }
     else if (k === 's') Snd.play(String(a)); else if (k === 'q') quake(clamp(fin(a), 0, 10)); else if (k === 'h') { if (a && Number.isFinite(a.x + a.y + a.w + a.h) && over(a, hurtOf(G.P))) hurtPlayer(clamp(fin(b, 1), 0, 3), fin(c)); }
-    else if (k === 'shot') { if (Object.hasOwn(SHOTS, a) && Array.isArray(b) && b.every(Number.isFinite)) G.shots.push({ ...SHOTS[a](...b), id: String(c) }); } else if (k === 'clear') G.shots.length = 0; else if (k === 'cut') for (const s of G.shots) if (s.id === a) s.dead = true; },
+    else if (k === 'shot') { if (typeof a === 'string' && shotOf(a) && Array.isArray(b) && b.every(Number.isFinite)) G.shots.push({ ...shotOf(a)(...b), id: String(c) }); } else if (k === 'clear') G.shots.length = 0; else if (k === 'cut') for (const s of G.shots) if (s.id === a) s.dead = true; },
   world(w) { // the keeper's enemies replace mine
     if (!Array.isArray(w.f)) return; const seen = new Set();
     for (const a of w.f.slice(0, 40)) { if (!Array.isArray(a) || !Object.hasOwn(FOES, a[1] || '')) continue; const key = String(a[0]); let f = G.foes.find(q => q.key === key), fresh = !f; if (fresh) { if (FOES[a[1]].boss && flag('boss.' + a[1])) continue; f = makeFoe(a[1], fin(a[2]), fin(a[3]), { key, elite: !!a[1 + FOEKEYS.indexOf('elite')] }); G.foes.push(f); } seen.add(f); if (f.dead) continue;
@@ -102,6 +102,7 @@ export const Co = {
     if (k === 'hit') { const f = same && this.owns() && G.foes.find(q => q.key === a[0]); if (!f || f.dead || f.asleep || !Number.isFinite(a[1] + a[3])) return; const b = a[2] | 0; this.scope = 'foe'; try { hurtFoe(f, clamp(a[1], 0, 200), { by: from, sx: a[3], dir: b & 1 ? 1 : b & 2 ? -1 : 0, down: !!(b & 4), up: !!(b & 8), heavy: !!(b & 16), breaks: !!(b & 32), node: !!(b & 64), noSoul: true }); } finally { this.scope = null; } }
     else if (k === 'kill') { const key = String(a[0]); if (same) { const f = G.foes.find(q => q.key === key); if (f && !f.dead) { fellFoe(f); if (!f.boss) G.foes = G.foes.filter(q => q !== f); } } G.felled.add(key); }
     else if (k === 'rest') G.felled.clear();
+    else if (k === 'ward') { const p = same && G.props.find(q => q.key === a[0] && q.ward); if (p) wakeWard(p); }
     else if (k === 'urn') { const p = same && G.props.find(q => q.key === a[0] && q.k === 'urn' && !q.gone); if (p) breakUrn(p); else G.felled.add(String(a[0])); }
     else if (k === 'loot') { const n = clamp(fin(a[0]) | 0, 0, 200); if (same && !G.P.dead) spill(fin(a[1]), fin(a[2]), n); else addShards(n); if (!same) UI.toast(`${who} found ${n} Bone Shards for each of you`, '#f0c457'); }
     else if (k === 'boss') { if (!Object.hasOwn(ROOMS, room) || G.P.dead) return; if (!same) { this.jump(room, 11 * TS, 13 * TS); UI.toast(`${who} woke ${FOES[(ROOMS[room].things.find(q => q[0] === 'boss') || [])[3]?.id || 'gravekeeper'].n}. Everyone is here`, '#ffc3a3'); } this.call(); const f = G.foes.find(q => q.boss); if (f) { f.asleep = false; f.st = 'intro'; f.t = f.T = 3.4; G.room.fight.add(BOSSES[f.k].L); this.doors(); if (UI.open) UI.close(); wakeShow(f); } }
