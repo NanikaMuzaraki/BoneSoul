@@ -27,6 +27,15 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
+## Scrolling the pause menu on a phone (2026-12-23): NOT PUSHED YET
+
+**The game fix is on this computer only, waiting for a yes to push.** Changed: `styles/main.css` (the `.page` rule), plus the rebuilt `play-offline.js` and `version.txt`.
+
+- **The bug:** with the tabs on top of the page (any screen under 820 pixels wide, including an upright phone), a tab's page grew as tall as its whole content (Bestiary about 4,170 pixels) and the panel just cut it off, so a swipe had nothing to scroll.
+- **The fix:** `.page` gets `min-height: 0` and `.panel.side > .tabs` gets `flex: none`, so the page stays inside the panel and its `.body` scrolls.
+- **Tested:** a real touch swipe on Bestiary, Progress, Wardrobe and Settings scrolls each list at 390x760, 360x640, 780x360 and on a PC at 1280x720. The touch layout tests (touchlay, touch2) still pass. No errors.
+- **Next:** push the fix, check it live, then record the commit here.
+
 ## Pause menu on an upright phone (2026-12-23), pushed in `0d4ea21`
 
 Held upright, the pause menu's 11 tabs sat in one strip and only the first four fitted (Paused, Skeleton, Wardrobe, Abilities); the rest ran off the edge.
