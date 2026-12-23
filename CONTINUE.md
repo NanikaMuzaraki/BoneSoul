@@ -27,14 +27,15 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Work in progress, NOT pushed: tall "soul form" characters (2026-12-23)
+## Work in progress, NOT pushed: portraits in the talk box (2026-12-23)
 
-Goal from the player: characters whose soul shows as a whole translucent body round the bones (hair, face, clothes, wisps), cute or beautiful, not revealing. Asked for all three steps: a tall soul form for the hero, large portraits in the talk box, then every townsperson and later enemies and bosses.
+Decided with the player: in the world everybody stays a small, simple skeleton (the live look). When somebody talks, a detailed 64x64 portrait shows what they really look like: a skull face, with the soul form as a see-through living shape round the bones (face, neck, shoulders, hair). Keep the detail at this level, cute or beautiful, not revealing.
 
-- **Where the code is:** only on this computer, in the local branch `soul-form`, uncommitted (kept in a git stash while this file was updated). Nothing of it is on GitHub. If this computer is lost, it is lost.
-- **Backups:** local tags `backup-before-glow` (`62b293f`, before the soul glow) and `backup-with-glow` (`f32f4fc`, the live game). Not pushed.
-- **What exists:** `src/player/soulform.js` (one rig drawn at any size, same poses as the hero), four Body styles (Wanderer, Dancer, Traveller, Sage), a soul form for every townsperson (`SOULFOLK` in `src/world/propart.js`) and a close-up portrait in the talk box (`talkFace` in `src/ui/ui.js`, canvas now 108x108).
-- **Problem:** the player says the art looks rough, and it does. Shapes drawn by code come out blocky, above all in the portraits. The open question is how to reach clean art: hand-made pixel sprites, art the player supplies, or going back to the backup.
+- **Where the code is:** only on one computer, local branch `portraits`, uncommitted. Not on GitHub.
+- **What exists:** `src/ui/faces.js` (the `FacePaint` painter: `shape`, `lock` for hair, `soul` for the see-through body, `map` for hand-placed pixels; one function per person in `FACE_ART`, glow colours in `FACE_SOUL`) and `talkFace` in `src/ui/ui.js`. Anybody without a portrait still shows the small figure. Done: Maelis and Hob.
+- **Tested:** the talk box on desktop and an upright phone, for both and for a person without a portrait; keyboard play. No errors.
+- **Next:** the player looks at the two; if they like them, draw the other townspeople, then push.
+- **Set aside:** the tall soul-form characters looked rough and lost the feel of the game. They are in the local git stash "soul-form tall characters (set aside)". Local tags: `backup-before-glow` (`62b293f`) and `backup-with-glow` (`f32f4fc`).
 
 ## Soul glow, Body styles, new townsfolk looks and true hitboxes (2026-12-23), pushed in `f32f4fc` and checked live (all 56 files match, tests pass on the live copy)
 
