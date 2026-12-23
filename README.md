@@ -65,7 +65,7 @@ Pause, **Wardrobe**: hats, something for your back (a scarf, a cape, a lantern o
 | Map, Skeleton, Journal | Tab, I, L | Back |
 | Pause | Esc | Start |
 
-Hold up on a rope to climb it, and jump to let go. Menus and the map work with a controller too.
+The Map button in the top right corner opens the map with the mouse. Hold up on a rope to climb it, and jump to let go. Menus and the map work with a controller too.
 
 On phones and tablets there are buttons on the screen instead: slide the left thumb to move, and use the buttons on the right. Pinch the map to zoom.
 

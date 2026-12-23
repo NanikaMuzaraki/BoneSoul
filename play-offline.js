@@ -7599,12 +7599,18 @@ function bootParty() { // an invite link, or a room of the Game Holder: ?room=CO
 const el = id => document.getElementById(id); const last = {}; let lag = 1;
 const put = (k, v, f) => { if (last[k] !== v) { last[k] = v; f(v); } };
 let full = null, empty = null, t = 0;
+// a button for the map in the top right corner, for the mouse. Touch screens have their own (ui/touch.js). It never takes the focus, or the jump key would press it again
+let mapBtn = null; function mapButton() {
+  mapBtn = document.createElement('button'); mapBtn.id = 'h-map'; mapBtn.type = 'button'; mapBtn.tabIndex = -1; mapBtn.addEventListener('mousedown', e => e.preventDefault());
+  mapBtn.addEventListener('click', () => { if (G.mode !== 'play' || UI.open || G.P.dead && !G.co) return; Snd.play('ui'); UI.pause('map'); }); el('hud').append(mapBtn);
+}
 function hud(dt) {
   if (G.mode !== 'play' || !G.save) return; if (G.co) G.co.hud(Scene.cx, Scene.cy); t += dt; const s = G.save.player, S = G.st;
   if (!full) { const mk = (r, eyes) => { const c = mkCanvas(20, 20); const h = headSprite(15, 14, r), g = c.getContext('2d'); g.drawImage(h, 10 - Math.round(h.width / 2), 10 - Math.round(h.height / 2) - 0); if (eyes) { g.fillStyle = '#5fe3d0'; for (const [x, y] of h.eyes) g.fillRect(x + 10 - Math.round(h.width / 2), y + 10 - Math.round(h.height / 2), 2, 2); } return c.toDataURL(); }; full = mk('bone', 1); empty = mk('shade', 0); const c = mkCanvas(9, 9); c.getContext('2d').drawImage(shardSprite(), 0, 0); el('h-shard').src = c.toDataURL(); }
   put('hp', s.health + '/' + S.hp, () => { el('h-hp').innerHTML = Array.from({ length: S.hp }, (_, i) => `<img class="px ${i < s.health ? '' : 'out'}" src="${i < s.health ? full : empty}" alt="">`).join(''); el('h-hp').setAttribute('aria-label', `Health ${s.health} of ${S.hp}`); el('h-hp').classList.toggle('low', s.health === 1); });
   put('soul', Math.round(s.soul) + '/' + S.soul, () => { el('h-soul').style.setProperty('--w', s.soul / S.soul * 100 + '%'); el('h-soul').style.setProperty('--n', S.soul / MENDCOST); el('h-soul').classList.toggle('rdy', s.soul >= MENDCOST); }); put('dry', G.P.dry > 0, v => el('h-soul').classList.toggle('dry', v)); put('sh', s.shards, v => el('h-sh').textContent = v);
   const rc = G.race ? Math.max(0, G.time - G.race.t0) : -1; put('race', rc < 0 ? '' : `${rc.toFixed(1)} / ${G.race.par} s`, v => { el('h-race').hidden = !v; el('h-race').textContent = v; el('h-race').classList.toggle('late', rc > (G.race ? G.race.par : 0)); });
+  if (!mapBtn) mapButton(); put('mapoff', !SET.hud || !!In.touch, v => mapBtn.hidden = v); put('mapkey', padKb('map') || `<kbd>${esc(keyLabel('map'))}</kbd>`, v => { mapBtn.innerHTML = `${icon('map')}<span>Map</span>${v}`; });
   put('hide', !SET.hud, v => el('h-main').hidden = v); const b = G.boss; put('boss', !!b && b.st !== 'intro' && !b.dead, v => { el('h-boss').hidden = !v; lag = 1; }); if (b) { put('bossn', b.k, v => { document.querySelector('#h-boss p').textContent = FOES[v].n; }); const k = clamp(b.hp / b.max, 0, 1); lag += (k - lag) * Math.min(1, dt * 2); el('h-bar').style.setProperty('--w', k * 100 + '%'); el('h-bar').style.setProperty('--l', lag * 100 + '%'); }
   const n = !UI.open && G.near && !G.P.lock ? G.near : null, h = !UI.open && G.props.reduce((a, p) => p.k === 'hint' && p.show && (!a || Math.abs(p.x - G.P.x) < Math.abs(a.x - G.P.x)) ? p : a, null); const text = n ? `${padKb('use') || `<kbd>${esc(keyLabel('use'))}</kbd>`} ${esc(n.use)}` : h ? hintText(h.t) : ''; put('prompt', text, v => { el('h-prompt').hidden = !v; el('h-prompt').className = !n && h ? 'teach' : ''; if (v) el('h-prompt').innerHTML = v; });
 }
@@ -7651,7 +7657,7 @@ const wantTouch = () => SET.touch === 2 || SET.touch === 0 && fingers();
 const ART = { // 9 by 9 dots each
   jump: '000010000 000111000 001111100 011111110 111111111 000111000 000111000 000000000 011111110', attack: '000000011 000000111 000001110 000011100 110111000 011110000 001100000 011110000 110011000', dodge: '001111100 011000110 110000011 000000011 100000011 110001110 111111100 111100000 111110000',
   special: '000010000 010010010 001010100 000111000 111111111 000111000 001010100 010010010 000010000', mend: '000000000 011000110 111101111 111111111 111111111 011111110 001111100 000111000 000010000', shift: '000111000 001111010 011110001 111110001 111110001 111110001 011110001 001111010 000111000',
-  use: '001010000 001010100 001010101 001010101 101010101 111111111 011111111 011111110 001111100', pause: '000000000 011000110 011000110 011000110 011000110 011000110 011000110 011000110 000000000', map: '000111000 001101100 001000100 001101100 000111000 000010000 011010110 110000011 011111110', emote: '001111100 010000010 100000001 100101001 100000001 101000101 100111001 010000010 001111100'
+  use: '001010000 001010100 001010101 001010101 101010101 111111111 011111111 011111110 001111100', pause: '000000000 011000110 011000110 011000110 011000110 011000110 011000110 011000110 000000000', map: '111111111 100000001 100010101 100001001 100010101 100100001 101000001 100000001 111111111', emote: '001111100 010000010 100000001 100101001 100000001 101000101 100111001 010000010 001111100'
 };
 const icon = k => `<svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${ART[k].split(' ').map((r, y) => [...r].map((q, x) => q === '1' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>`;
 // where each button sits: steps from the bottom right corner, in button sizes, and how big it is
@@ -7660,7 +7666,7 @@ const TOP = [['pause', 'Menu'], ['map', 'Map'], ['emote', 'Emotes']], FACES = [[
 let editing = null, layer = null, stick = null, spots = [], other = false, was = null, tShape = '', size = 60, thumb = null, asked = false; const t_held = new Map();
 function build() {
   layer = document.createElement('div'); layer.id = 'touch'; layer.hidden = true;
-  layer.innerHTML = '<div class="stick"><i></i></div><p class="turn">Turn it sideways for a bigger picture</p>' + B.map(([k, n]) => `<div class="tb" data-b="${k}">${icon(k)}<span>${n}</span></div>`).join('') + TOP.map(([k, n]) => `<div class="tb top" data-b="${k}" aria-label="${n}">${icon(k)}</div>`).join('') + FACES.map(([k, n]) => `<div class="tb face" data-b="${k}">${n}</div>`).join('');
+  layer.innerHTML = '<div class="stick"><i></i></div><p class="turn">Turn it sideways for a bigger picture</p>' + B.map(([k, n]) => `<div class="tb" data-b="${k}">${icon(k)}<span>${n}</span></div>`).join('') + TOP.map(([k, n]) => `<div class="tb top" data-b="${k}" aria-label="${n}">${icon(k)}<span>${n}</span></div>`).join('') + FACES.map(([k, n]) => `<div class="tb face" data-b="${k}">${n}</div>`).join('');
   document.getElementById('stage').after(layer); stick = layer.firstChild; for (const e of ['touchstart', 'touchmove', 'touchend']) layer.addEventListener(e, q => q.cancelable && q.preventDefault(), { passive: false }); // no zooming, no late clicks landing on a menu that has just opened
   layer.addEventListener('pointerdown', fingerDown); layer.addEventListener('pointermove', fingerMove); for (const e of ['pointerup', 'pointercancel']) layer.addEventListener(e, lift);
 }
