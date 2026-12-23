@@ -182,7 +182,7 @@ const setFlag = (k, v = 1) => { G.save.flags[k] = v; };
 
 // ===== core/input.js =====
 // ---------- keyboard, mouse and gamepad, all turned into named actions ----------
-const KEYDEF = { left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', jump: 'Space', dodge: 'ShiftLeft', attack: 'KeyJ', special: 'KeyK', mend: 'KeyQ', shift: 'KeyF', use: 'KeyE', map: 'Tab', inv: 'KeyI', journal: 'KeyL', wave: 'Digit1', cheer: 'Digit2', rest: 'Digit3', laugh: 'Digit4' };
+const KEYDEF = { left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', jump: 'Space', dodge: 'ShiftLeft', attack: 'KeyJ', special: 'KeyK', mend: 'KeyQ', shift: 'KeyF', use: 'KeyE', map: 'KeyM', inv: 'KeyI', journal: 'KeyL', wave: 'Digit1', cheer: 'Digit2', rest: 'Digit3', laugh: 'Digit4' };
 const KEYNAME = { left: 'Move left', right: 'Move right', up: 'Look / strike up', down: 'Down', jump: 'Jump', dodge: 'Tumble', attack: 'Attack (hold to charge)', special: 'Soul Burst', mend: 'Mend (hold)', shift: 'Soul Shift', use: 'Interact', map: 'Map', inv: 'Skeleton', journal: 'Journal', wave: 'Wave (emote)', cheer: 'Cheer (emote)', rest: 'Sit down (emote)', laugh: 'Laugh (emote)' };
 const ALT = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', dodge: 'ShiftRight' };
 const down = {}, pad = {}, mouse = {}, finger = {}; let hits = new Set(), held = new Set(), again = 0, shook = 0, life = 0;
@@ -196,7 +196,8 @@ const PADNAME = { x: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu'
 const padOf = a => a in PADFIX ? [PADFIX[a]] : Number.isInteger(SET.pad[a]) ? [SET.pad[a]] : (PADDEF[a] || []).filter(i => !Object.values(SET.pad).includes(i));
 const btnName = i => i >= 12 && i <= 15 ? '▲▼◀▶'[i - 12] : PADNAME[In.kind][i] || 'Button ' + (i + 1);
 const padLabel = a => padOf(a).map(btnName).join(' / ') || 'None';
-const keyOf = a => SET.keys[a] || KEYDEF[a];
+const keyOf = a => SET.keys[a] || (a === 'map' && Object.values(SET.keys).includes('KeyM') ? 'Tab' : KEYDEF[a]); // the map was on Tab before; it stays there for a player who already gave M to something else
+const isKey = (a, code) => keyOf(a) === code || a === 'map' && code === 'Tab' && !Object.keys(KEYDEF).some(k => keyOf(k) === 'Tab'); // and Tab still opens the map as long as nothing else uses it
 const keyName = a => keyOf(a).replace(/^Key|^Digit/, '').replace('Arrow', '').replace(/(Shift|Control|Alt)(Left|Right)/, '$1');
 const keyLabel = a => In.pad && padOf(a).length ? btnName(padOf(a)[0]) : In.touch && TOUCHNAME[a] || keyName(a);
 const isDown = a => !In.blocked() && !!(down[keyOf(a)] || (ALT[a] && down[ALT[a]]) || pad[a] || mouse[a] || finger[a]);
@@ -7560,7 +7561,7 @@ function wireUI() {
   In.blocked = () => !!UI.open; In.onBlur = () => { if (G.mode === 'play' && !G.co && !UI.open && !G.sim && !G.P.dead) UI.pause('pause'); };
   In.onKey = (e, bind) => {
     Snd.wake(); if (bind) { const a = In.bind; In.bind = null; if (e.code !== 'Escape') { const old = keyOf(a); for (const k in KEYDEF) if (k !== a && keyOf(k) === e.code) SET.keys[k] = old; SET.keys[a] = e.code; storeSettings(); } UI.redraw(); return true; }
-    const is = a => keyOf(a) === e.code; if (!UI.open) { if (G.mode !== 'play' || G.P.dead && !G.co) return false; if (e.code === 'Escape') { UI.pause('pause'); return true; } for (const [a, t] of [['map', 'map'], ['inv', 'inv'], ['journal', 'journal']]) if (is(a)) { UI.pause(t); return true; } return false; }
+    const is = a => isKey(a, e.code); if (!UI.open) { if (G.mode !== 'play' || G.P.dead && !G.co) return false; if (e.code === 'Escape') { UI.pause('pause'); return true; } for (const [a, t] of [['map', 'map'], ['inv', 'inv'], ['journal', 'journal']]) if (is(a)) { UI.pause(t); return true; } return false; }
     if (UI.open === 'talk') { if (is('use') || is('attack') || is('jump') || e.code === 'Enter' || e.code === 'Escape') { e.preventDefault(); UI.talkNext(); } return true; }
     if (UI.open === 'choose' && (is('use') || is('jump'))) { e.preventDefault(); const f = document.activeElement; if (f && f.closest('#screen')) f.click(); return true; }
     if (e.code === 'Escape') { menuBack(); return true; } if (UI.open === 'pause' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) for (const [a, t] of [['map', 'map'], ['inv', 'inv'], ['journal', 'journal']]) if (is(a)) { e.preventDefault(); UI.tab === t ? UI.close() : UI.pause(t); return true; }

@@ -1,6 +1,6 @@
 // ---------- keyboard, mouse and gamepad, all turned into named actions ----------
 import { SET, G } from './state.js';
-export const KEYDEF = { left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', jump: 'Space', dodge: 'ShiftLeft', attack: 'KeyJ', special: 'KeyK', mend: 'KeyQ', shift: 'KeyF', use: 'KeyE', map: 'Tab', inv: 'KeyI', journal: 'KeyL', wave: 'Digit1', cheer: 'Digit2', rest: 'Digit3', laugh: 'Digit4' };
+export const KEYDEF = { left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', jump: 'Space', dodge: 'ShiftLeft', attack: 'KeyJ', special: 'KeyK', mend: 'KeyQ', shift: 'KeyF', use: 'KeyE', map: 'KeyM', inv: 'KeyI', journal: 'KeyL', wave: 'Digit1', cheer: 'Digit2', rest: 'Digit3', laugh: 'Digit4' };
 export const KEYNAME = { left: 'Move left', right: 'Move right', up: 'Look / strike up', down: 'Down', jump: 'Jump', dodge: 'Tumble', attack: 'Attack (hold to charge)', special: 'Soul Burst', mend: 'Mend (hold)', shift: 'Soul Shift', use: 'Interact', map: 'Map', inv: 'Skeleton', journal: 'Journal', wave: 'Wave (emote)', cheer: 'Cheer (emote)', rest: 'Sit down (emote)', laugh: 'Laugh (emote)' };
 const ALT = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', dodge: 'ShiftRight' };
 const down = {}, pad = {}, mouse = {}, finger = {}; let hits = new Set(), held = new Set(), again = 0, shook = 0, life = 0;
@@ -14,7 +14,8 @@ const PADNAME = { x: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu'
 export const padOf = a => a in PADFIX ? [PADFIX[a]] : Number.isInteger(SET.pad[a]) ? [SET.pad[a]] : (PADDEF[a] || []).filter(i => !Object.values(SET.pad).includes(i));
 export const btnName = i => i >= 12 && i <= 15 ? '▲▼◀▶'[i - 12] : PADNAME[In.kind][i] || 'Button ' + (i + 1);
 export const padLabel = a => padOf(a).map(btnName).join(' / ') || 'None';
-export const keyOf = a => SET.keys[a] || KEYDEF[a];
+export const keyOf = a => SET.keys[a] || (a === 'map' && Object.values(SET.keys).includes('KeyM') ? 'Tab' : KEYDEF[a]); // the map was on Tab before; it stays there for a player who already gave M to something else
+export const isKey = (a, code) => keyOf(a) === code || a === 'map' && code === 'Tab' && !Object.keys(KEYDEF).some(k => keyOf(k) === 'Tab'); // and Tab still opens the map as long as nothing else uses it
 export const keyName = a => keyOf(a).replace(/^Key|^Digit/, '').replace('Arrow', '').replace(/(Shift|Control|Alt)(Left|Right)/, '$1');
 export const keyLabel = a => In.pad && padOf(a).length ? btnName(padOf(a)[0]) : In.touch && TOUCHNAME[a] || keyName(a);
 export const isDown = a => !In.blocked() && !!(down[keyOf(a)] || (ALT[a] && down[ALT[a]]) || pad[a] || mouse[a] || finger[a]);
