@@ -22,7 +22,7 @@ export const EMOTES = ['wave', 'cheer', 'rest', 'laugh'];
 export function updPlayer(dt) {
   const P = G.P, s = G.save.player, S = G.st; P.px = P.x; P.py = P.y; for (const k of ['inv', 'hurt', 'lock', 'drop', 'rollCd', 'atkCd', 'buffer', 'coyote', 'shiftCd', 'hookCd', 'fling']) P[k] = Math.max(0, P[k] - dt);
   P.squash *= Math.pow(.0005, dt); P.joy = Math.max(0, P.joy - dt); if (P.dead) { P.dead += dt; return; }
-  if (P.emote) { P.emote.t -= dt; if (P.emote.t <= 0) P.emote = null; } EMOTES.forEach((e, i) => { if (wasHit(e)) { P.emote = { k: i + 1, t: e === 'rest' ? 4 : 2.2 }; if (e === 'cheer') P.joy = 1; Snd.play('tick'); } }); // emotes: 1 wave, 2 cheer, 3 sit down, 4 laugh
+  if (P.emote) { P.emote.t -= dt; if (P.emote.t <= 0) P.emote = null; } EMOTES.forEach((e, i) => { if (wasHit(e)) { P.emote = { k: i + 1, t: e === 'rest' ? 4 : 2.2 }; Snd.play('tick'); } }); // emotes: 1 wave, 2 cheer, 3 sit down, 4 laugh
   const free = !P.lock && !P.hurt && !P.roll && !P.dash && !P.slam && !P.blow, on = a => free && isDown(a), hit = a => free && wasHit(a); let mx = (on('right') ? 1 : 0) - (on('left') ? 1 : 0); if (P.mend > 0) mx = 0;
   const wet = wetAt(P.x, P.y - 7); if (wet !== P.wet) { P.wet = wet; if (Math.abs(P.vy) > 60) { Snd.play('splash'); FX.burst(P.x, P.y - 8, 8, ['#91cde2', '#e0f8ff'], 90, .4); } if (wet) refillAir(P); } if (wet && chance(.05)) FX.soul(P.x, P.y - 12, '#91cde2', 1);
   // ---- walls: press toward one in midair to hold on ----

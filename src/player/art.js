@@ -44,7 +44,7 @@ export function drawBones(c, x, y, face, L, q, alpha = 1) {
   c.save(); c.globalAlpha = alpha; c.translate(Math.round(x), Math.round(y)); c.scale(face * (1 - q.sq * .5), 1 + q.sq * .5); if (q.spin) { c.translate(0, -8); c.rotate(q.spin); c.translate(0, 8); }
   const hy = -6 + q.sit * 4.5 + q.bob, sx = q.lean * 3, sy = hy - 5, R = k => RAMP[L[k]]; const leg = (a, k, front) => { const kx = Math.sin(a) * 3.2, ky = Math.cos(a) * 3, fx = kx + Math.sin(a - k) * 3.4, fy = Math.min(-.5 - hy, ky + Math.cos(a - k) * 3.2); limb(c, 0 + front, hy, front + kx, hy + ky, 1, R('legs')); limb(c, front + kx, hy + ky, front + fx, hy + fy, 1, R('legs')); c.fillStyle = INK; c.fillRect(Math.round(front + fx) - 2, Math.round(hy + fy) - 1, 5, 3); c.fillStyle = R('legs')[3]; c.fillRect(Math.round(front + fx) - 1, Math.round(hy + fy) - 1, 3, 1); };
   const arm = (a, b, off, hold) => { const w = L.big && hold !== undefined ? 1.6 : 1, ex = sx + off + Math.sin(a) * 3.4, ey = sy + 1 + Math.cos(a) * 3.4, hx = ex + Math.sin(b) * 3.8, hY = ey + Math.cos(b) * 3.8; limb(c, sx + off, sy + 1, ex, ey, w, R('arms')); limb(c, ex, ey, hx, hY, w, R('arms')); if (hold !== undefined && L.weapon && !q.back) { const s = weaponSprite(L.weapon); c.save(); c.translate(Math.round(hx), Math.round(hY)); c.rotate(hold); c.drawImage(s, -s.ax, -s.ay); c.restore(); } c.fillStyle = INK; c.fillRect(Math.round(hx) - 2, Math.round(hY) - 2, 4, 4); c.fillStyle = R('hands')[3]; c.fillRect(Math.round(hx) - 1, Math.round(hY) - 1, 2, 2); };
-  if (q.back && L.weapon) { const s = weaponSprite(L.weapon), hx = sx - 1.5 + Math.sin(q.a1) * 3.4 + Math.sin(q.b1) * 3.8, hY = sy + 1 + Math.cos(q.a1) * 3.4 + Math.cos(q.b1) * 3.8; c.save(); c.translate(Math.round(hx), Math.round(hY)); c.rotate(q.w); c.drawImage(s, -s.ax, -s.ay); c.restore(); }
+  if (q.back && L.weapon) { const s = weaponSprite(L.weapon), A = q.stow ? .1 : q.a1, Bq = q.stow ? 1.9 : q.b1, hx = sx - 1.5 + Math.sin(A) * 3.4 + Math.sin(Bq) * 3.8, hY = sy + 1 + Math.cos(A) * 3.4 + Math.cos(Bq) * 3.8; c.save(); c.translate(Math.round(hx), Math.round(hY)); c.rotate(q.stow ? -2.45 : q.w); c.drawImage(s, -s.ax, -s.ay); c.restore(); }
   if (q.cloak) { const Y = Math.round(sy) - 10; c.fillStyle = '#2c4a5c'; c.fillRect(-9, Y, 18, 2); c.fillRect(-7, Y - 1, 14, 1); c.fillStyle = '#4f7f93'; c.fillRect(-8, Y, 16, 1); c.fillStyle = '#2c4a5c'; for (let i = -9; i < 9; i += 3) c.fillRect(i, Y + 2, 2, 1 + ((i + 9) % 2)); c.fillStyle = '#e6f4ff'; c.fillRect(-1, Y - 1, 2, 1); } // the Gale Cloak, held up like a sail
   if (L.back) drawWorn(c, L, sx, sy, hy, q);
   arm(q.a2, q.b2, 1.5); leg(q.l2, q.k2, 1);
@@ -55,22 +55,43 @@ export function drawBones(c, x, y, face, L, q, alpha = 1) {
   arm(q.a1, q.b1, -1.5, q.w); c.restore(); return { x: x + face * hx, y: y + hY - 5 };
 }
 export const restPose = t => { const b = Math.sin(t * 2.4); return { t, sq: 0, sit: 0, bob: 0, lean: 0, spin: 0, hx: 0, hy: b * .6, tilt: 0, l1: -.12, k1: 0, l2: .18, k2: 0, a1: .1 + b * .05, b1: 1.9, a2: .3, b2: .5, w: -2.45 + b * .04, back: true }; };
+// ---------- the hero's poses. Every pose is drawing only: input is never delayed for the sake of a pose ----------
+const smooth = x => x * x * (3 - 2 * x), mix = (A, B, f) => { const o = {}; for (const k in A) o[k] = lerp(A[k], B[k], f); return o; };
+const AIRPOSE = { // three jump phases: rising (stretch, knee up), the top (tuck), falling (legs reach down for the ground)
+  up: { l1: 1, k1: 1.7, l2: -.4, k2: .5, a1: .3, b1: 1.9, a2: 2.3, b2: 2.6, hy: -.6, tilt: -.1, w: -2.6 },
+  top: { l1: 1.1, k1: 1.9, l2: .55, k2: 1.6, a1: .5, b1: 1.6, a2: 1.6, b2: 1.2, hy: 0, tilt: 0, w: -2.4 },
+  down: { l1: .3, k1: .4, l2: -.15, k2: .6, a1: .4, b1: 1.2, a2: 2.1, b2: 2.5, hy: .8, tilt: .12, w: -2.2 } };
+export const emoteOf = P => P.emote && typeof P.emote === 'object' ? P.emote.k : P.emote || 0; // a friend's emote arrives as a number
 export function heroPose(P, t) {
-  const q = restPose(t); q.sq = clamp(P.squash, -.36, .36); q.shut = P.blink < 0; q.tilt = P.tilt * .2;
+  const q = restPose(t), b = Math.sin(t * 2.4); q.sq = clamp(P.squash, -.36, .36); q.shut = P.blink < 0; q.tilt = (P.tilt || 0) * .2;
+  q.a2 = .3 + b * .06; q.b2 = .5 + b * .08; // breathing reaches the free arm too
+  const still = P.ground && Math.abs(P.vx) < 8 && !P.atk && !P.roll && !P.dash && !P.hurt && !P.mend && !(P.charge > .2);
   if (P.sit > 0) { const s = P.sit; q.sit = s; q.l1 = lerp(q.l1, 1.45, s); q.l2 = lerp(q.l2, 1.3, s); q.k1 = q.k2 = 0; q.hy += s * (Math.sin(t * 1.3) > .6 ? 1 : 0); }
   if (P.look) { q.ey = P.look; q.tilt = P.look * .16; }
   if (P.fear > 0 && P.ground) { q.hx += Math.round(Math.sin(t * 46)) * .5 * P.fear; q.a1 = lerp(q.a1, 1, P.fear); q.b1 = lerp(q.b1, 2, P.fear); q.lean = -.3 * P.fear; }
-  if (P.dead) { q.eye = '#33313c'; q.tilt = .5; q.sit = 1; q.l1 = q.l2 = 1.4; return q; }
-  if (P.ground && Math.abs(P.vx) > 8 && !P.roll) { const w = P.walk, s = Math.sin(w), k = clamp(Math.abs(P.vx) / 90, .3, 1); q.l1 = s * .95 * k; q.l2 = -s * .95 * k; q.k1 = Math.max(0, Math.cos(w)) * 1.3 * k; q.k2 = Math.max(0, -Math.cos(w)) * 1.3 * k; q.bob = -Math.abs(Math.cos(w)) * 1.4; q.lean = .35 * k; q.hx = 1; q.hy = Math.sin(w * 2 + .6) * .9; q.tilt = Math.sin(w) * .13; q.a2 = s * .9 * k; q.b2 = s * .9 + .5; q.a1 = .1 - s * .15; q.b1 = 1.9; q.w = -2.45 + s * .1; }
-  if (!P.ground) { const u = clamp(P.vy / 300, -1, 1); q.l1 = .7 - u * .5; q.k1 = 1.2 + u * .2; q.l2 = -.5 - u * .2; q.k2 = .5; q.a2 = 1.2 + u * 1.3; q.b2 = q.a2 + .3; q.a1 = .2; q.w = -2.3 - u * .3; q.hy = u * 1.2; q.tilt = u * .12; }
-  if (P.joy > 0) { const j = Math.abs(Math.sin(P.joy * 9)); q.bob -= j * 5; q.a1 = q.a2 = 2.6; q.b1 = q.b2 = 2.9; q.w = -1.2; q.back = false; q.jaw = 1; q.tilt = Math.sin(P.joy * 9) * .2; }
-  if (P.mend > 0) { q.sit = .5; q.l1 = 1.1; q.l2 = 1; q.a1 = q.a2 = 1.9; q.b1 = q.b2 = 2.8; q.w = -1.3; q.back = false; q.shut = true; q.hy = 1; }
-  if (P.charge > .2) { q.back = false; q.a1 = -1.6; q.b1 = -1.9; q.w = -2.2 + Math.sin(t * 50) * (P.full ? .1 : .03); q.lean = .3; q.eye = P.full ? '#fff7d0' : undefined; }
-  if (P.atk) { q.back = false; const A = P.atk, k = clamp(A.t / .13, 0, 1), e = 1 - (1 - k) * (1 - k); if (A.dir === 'side') { const a = P.combo ? lerp(-2.4, 1.1, e) : lerp(1.5, -1.3, e); q.w = a; q.a1 = Math.PI / 2 - a * .5; q.b1 = Math.PI / 2 - a * .8; q.lean = .5; q.hx = 1; } else if (A.dir === 'up') { q.w = lerp(-.1, -2, e); q.a1 = q.b1 = lerp(1.6, 3.6, e); q.tilt = -.25; } else { q.w = lerp(.1, 1.95, e); q.a1 = q.b1 = lerp(1.2, -.4, e); q.tilt = .25; } }
-  if (P.hurt > 0) { q.tilt = -.4; q.lean = -.6; q.jaw = 1; q.a1 = 2.2; q.a2 = 2.4; q.w = -.4; q.back = false; }
-  if (P.rope) { const h = P.hand || 0, a = Math.sin(h * Math.PI), b = Math.cos(h * Math.PI); q.lean = .1; q.a1 = 2.6 + a * .35; q.b1 = 3 + a * .2; q.a2 = 2.6 - a * .35; q.b2 = 3 - a * .2; q.l1 = .5 + b * .35; q.k1 = .9; q.l2 = .5 - b * .35; q.k2 = .9; }
-  if (P.cling) { q.lean = .4; q.hx = 1; q.tilt = -.12; q.a1 = 2.1; q.b1 = 2.5; q.a2 = 1.7; q.b2 = 2.2; q.l1 = 1.1; q.k1 = 1.4; q.l2 = .5; q.k2 = 1; }
-  if (P.glide) { q.a1 = q.a2 = 2.75; q.b1 = q.b2 = 2.95; q.l1 = .5; q.l2 = -.3; q.k1 = q.k2 = .6; q.tilt = .05; q.cloak = 1; }
+  if (P.dead) { const d = smooth(clamp(P.dead / .5, 0, 1)); q.eye = '#33313c'; q.shut = d > .9; q.sit = d; q.l1 = lerp(.2, 1.4, d); q.l2 = lerp(-.1, 1.4, d); q.k1 = q.k2 = lerp(1.2, 0, d); q.a1 = lerp(.6, -.1, d); q.a2 = lerp(.8, .1, d); q.b1 = q.b2 = lerp(.4, .2, d); q.tilt = lerp(-.25, .55, d); q.hy = lerp(-1, 2, d); q.lean = lerp(-.4, .3, d); q.stow = 1; return q; } // the knees go first, then the rest folds down
+  if (P.ground && Math.abs(P.vx) > 8 && !P.roll) { // run: contact (legs apart, a little lower) and passing (legs together, highest); arms swing against the legs
+    const w = P.walk, s = Math.sin(w), c = Math.cos(w), k = clamp(Math.abs(P.vx) / 90, .3, 1);
+    q.l1 = s * .95 * k; q.l2 = -s * .95 * k; q.k1 = (c > 0 ? c * 1.5 : .15) * k; q.k2 = (c < 0 ? -c * 1.5 : .15) * k;
+    q.bob = (.5 - Math.abs(c) * 1.7) * k; q.lean = .28 + .2 * k; q.hx = 1; q.hy = -q.bob * .35; q.tilt = .06 * k + s * .06;
+    q.a2 = s * .85 * k + .1; q.b2 = q.a2 + .7; q.a1 = .1 - s * .14 * k; q.b1 = 1.9 - s * .1; q.w = -2.45 + s * .1; }
+  if (!P.ground && !P.wet) { const u = clamp((P.vy || 0) / 240, -1, 1), A = u < 0 ? mix(AIRPOSE.top, AIRPOSE.up, smooth(-u)) : mix(AIRPOSE.top, AIRPOSE.down, smooth(u)); Object.assign(q, A); if (P.vy > 320) { const f = Math.sin(t * 15) * .18; q.a2 += f; q.b2 += f; } } // a long fall flaps the free arm a little
+  if (P.wet && !P.ground) { const m = Math.abs(P.vx) > 10, k = Math.sin(t * (m ? 9 : 5)); if (m) { q.lean = .9; q.hx = 2; q.tilt = .14; q.l1 = -.4 + k * .45; q.l2 = -.5 - k * .45; q.k1 = q.k2 = .35; const r = (t * 3.2) % 1; q.a2 = r < .55 ? lerp(2.8, .2, r / .55) : lerp(.2, 2.8, (r - .55) / .45); q.b2 = q.a2 + .3; q.a1 = .2; } else { q.l1 = .3 + k * .3; q.l2 = -.1 - k * .3; q.k1 = .9; q.k2 = .7; q.a2 = 1.5 + k * .5; q.b2 = 1.3 + k * .6; q.hy = k * .5; } } // a stroke when moving, treading water when still
+  const em = emoteOf(P);
+  if (still && em === 1) { q.stow = 1; q.a1 = 1.45; q.b1 = 2.55 + Math.sin(t * 12) * .55; q.lean = -.1; q.tilt = -.06; } // wave: the front hand out to the side, the forearm swinging
+  else if (still && em === 2) { const u = Math.abs(Math.sin(t * 7)); q.stow = 1; q.a1 = 1.25 + u * .35; q.b1 = 2.4 + u * .5; q.a2 = 1; q.b2 = 2.2; q.sit = u * .18; q.jaw = u > .5 ? 1 : 0; q.tilt = -.1; } // cheer: one fist pumps, the weapon stays on the back, no hopping
+  else if (still && em === 4) { const u = Math.abs(Math.sin(t * 14)); q.tilt = -.3 + u * .08; q.hy = -u * .8; q.jaw = 1; q.a2 = .9; q.b2 = 2.1; q.lean = -.15; q.shut = true; } // laugh: head back, shoulders shaking
+  if (P.joy > 0 && em !== 2) { const p = 1 - clamp(P.joy / .7, 0, 1), up = smooth(clamp(p / .25, 0, 1)) * (1 - smooth(clamp((p - .75) / .25, 0, 1))); if (up > .05) q.stow = 1; q.a1 = lerp(q.a1, 1.5, up); q.b1 = lerp(q.b1, 1.85, up); q.ey = up; q.ex = up; q.tilt = lerp(q.tilt, .16, up); q.lean = lerp(q.lean, .15, up); if (still) q.sit = Math.max(q.sit, p < .2 ? .3 * Math.sin(p / .2 * Math.PI) : 0); } // got something: a short dip, then it is held out in front and looked at (the arms are too short to lift it over that skull)
+  if (P.mend > 0) { q.sit = .5; q.l1 = 1.1; q.l2 = 1; q.a1 = q.a2 = 1.9; q.b1 = q.b2 = 2.8; q.w = -1.3; q.back = false; q.shut = true; q.hy = 1 + Math.sin(t * 6) * .3; }
+  if (P.charge > .2) { q.back = false; q.a1 = -1.6; q.b1 = -1.9; q.w = -2.2 + Math.sin(t * 50) * (P.full ? .1 : .03); q.lean = .3; q.sit = Math.max(q.sit, .2); q.l1 = .35; q.l2 = -.3; q.k1 = q.k2 = .5; q.eye = P.full ? '#fff7d0' : undefined; } // charging: a low stance, weapon drawn back
+  if (P.atk) { q.back = false; const A = P.atk, k = clamp(A.t / .13, 0, 1), e = 1 - (1 - k) * (1 - k);
+    if (A.dir === 'side') { const a = P.combo ? lerp(-2.4, 1.1, e) : lerp(1.5, -1.3, e); q.w = a; q.a1 = Math.PI / 2 - a * .5; q.b1 = Math.PI / 2 - a * .8; q.lean = .3 + e * .4; q.hx = 1 + e; q.tilt = .08; if (P.ground) { q.l1 = lerp(.2, .75, e); q.k1 = .3; q.l2 = lerp(-.2, -.55, e); q.k2 = .4; q.sit = Math.max(q.sit, .22); } q.a2 = lerp(.6, -.7, e); q.b2 = q.a2 + .3; } // step into the swing; the free arm pulls back
+    else if (A.dir === 'up') { q.w = lerp(-.1, -2, e); q.a1 = q.b1 = lerp(1.6, 3.6, e); q.tilt = -.25; q.hy = -e; if (P.ground) q.sit = Math.max(q.sit, .3 * (1 - e)); q.a2 = lerp(.4, 1.4, e); }
+    else { q.w = lerp(.1, 1.95, e); q.a1 = q.b1 = lerp(1.2, -.4, e); q.tilt = .25; q.l1 = 1.2; q.k1 = 1.8; q.l2 = .9; q.k2 = 1.5; q.a2 = 2; q.b2 = 2.3; } }
+  if (P.hurt > 0) { q.tilt = -.45; q.lean = -.6; q.hx = -1; q.jaw = 1; q.a1 = 2.2; q.a2 = 2.5; q.b1 = 2.6; q.b2 = 2.9; q.w = -.4; q.back = false; q.l1 = -.35; q.l2 = .45; q.k1 = q.k2 = .7; q.shut = true; } // knocked back: head snaps back, arms fly up
+  if (P.rope) { const h = P.hand || 0, a = Math.sin(h * Math.PI), c = Math.cos(h * Math.PI); q.lean = .1; q.a1 = 2.6 + a * .35; q.b1 = 3 + a * .2; q.a2 = 2.6 - a * .35; q.b2 = 3 - a * .2; q.l1 = .5 + c * .35; q.k1 = .9; q.l2 = .5 - c * .35; q.k2 = .9; }
+  if (P.cling) { const slide = (P.vy || 0) > 20; q.lean = .4; q.hx = 1; q.tilt = -.12; q.a1 = 2.1; q.b1 = 2.5; q.a2 = 1.7; q.b2 = 2.2; q.l1 = 1.1; q.k1 = 1.4; q.l2 = .5; q.k2 = 1; if (slide) { const j = Math.sin(t * 40) * .06; q.a1 = 2.5 + j; q.b1 = 2.9; q.l1 = .9 + j; q.tilt = .05; } } // sliding: the hand reaches higher and the bones chatter
+  if (P.glide) { q.a1 = q.a2 = 2.75; q.b1 = q.b2 = 2.95; q.l1 = .5; q.l2 = -.3; q.k1 = q.k2 = .6; q.tilt = .05; q.cloak = 1; q.bob = Math.sin(t * 3) * .5; }
   if (P.hooked) { const h = hookOf(P); q.a1 = q.a2 = 2.95; q.b1 = q.b2 = 3.1; q.l1 = .3; q.k1 = .4; q.l2 = -.2; q.k2 = .5; q.lean = 0; q.hx = 0; q.back = true; q.bob = 0; if (h) q.spin = -Math.atan2(P.x - h.x, P.y - 12 - h.hy) * (P.face || 1); }
   if (P.slam > 0) { q.back = false; q.l1 = .5; q.k1 = 1; q.l2 = -.35; q.k2 = .9; q.a1 = q.a2 = .3; q.b1 = q.b2 = .1; q.w = 1.6; q.hy = 1; q.eye = '#ff9f5a'; }
   if (P.blow > 0) { q.back = false; q.jaw = 1; q.lean = .45; q.hx = 2; q.tilt = -.08; q.a1 = -.9; q.b1 = -1; q.a2 = -.7; q.b2 = -.9; q.w = -2.6; q.eye = '#dfb6ee'; }
@@ -83,7 +104,12 @@ const SMOOTH = ['sit', 'bob', 'lean', 'hx', 'hy', 'tilt', 'l1', 'k1', 'l2', 'k2'
 export function animate(S, q, P, t) {
   let dt = t - S.t; S.t = t;
   if (!(dt >= 0 && dt < .25)) { S.q = { ...q }; S.face = P.face; S.vx = P.vx; S.vy = P.vy; S.hy = S.hyv = S.hx = S.hxv = 0; return P.face; } // first frame, or after a pause: no catching up
-  const quick = P.atk || P.dash > 0 || P.hurt > 0 || P.roll > 0 || P.slam > 0 || P.blow > 0, k = 1 - Math.exp(-dt * (quick ? 40 : 15));
+  const quick = P.atk || P.dash > 0 || P.hurt > 0 || P.roll > 0 || P.slam > 0 || P.blow > 0, run = P.ground && Math.abs(P.vx) > 8, k = 1 - Math.exp(-dt * (quick ? 40 : run ? 30 : 15));
+  const free = !quick && !P.dead && !P.mend && !P.cling && !P.rope && !P.hooked && !P.wet;
+  if (P.ground && !S.ground && S.vy > 140 && free) S.land = { t: Math.abs(P.vx) > 40 ? .08 : .16, m: clamp(S.vy / 520, .3, 1) }; S.ground = P.ground; // landing: the knees take the weight, then spring back
+  if (S.land) { S.land.t -= dt; const f = Math.max(0, S.land.t) / .16 * S.land.m; if (S.land.t <= 0 || !free || !P.ground) S.land = null; else { q.sit = Math.max(q.sit, f * .6); q.k1 += f * .6; q.k2 += f * .6; q.a1 += f * .4; q.a2 += f * .7; q.hy += f * 1.2; q.tilt += f * .1; } }
+  const ax = (P.vx - S.vx) / Math.max(dt, .001); if (P.ground && free && Math.abs(P.vx) > 15 && Math.sign(ax) !== Math.sign(P.vx) && Math.abs(ax) > 700) S.skid = .12; // stopping or turning hard: a short skid
+  if (S.skid > 0) { S.skid -= dt; if (P.ground && free) { const f = clamp(S.skid / .12, 0, 1); q.lean = lerp(q.lean, -.45, f); q.l1 = lerp(q.l1, .75, f); q.k1 = lerp(q.k1, .1, f); q.l2 = lerp(q.l2, -.25, f); q.k2 = lerp(q.k2, .6, f); q.sit = Math.max(q.sit, .25 * f); q.a2 = lerp(q.a2, 1.3, f); q.tilt = lerp(q.tilt, -.1, f); } }
   if (!P.ground && !P.glide && !P.wet && !P.cling && !P.rope && !P.roll) q.sq += clamp(Math.abs(P.vy) / 1600, 0, .1) * (q.sq < 0 ? 0 : 1); // a fast fall or rise stretches the bones a little
   q.sq = clamp(q.sq, -.36, .4);
   for (const n of SMOOTH) { const v = S.q[n] ?? q[n]; S.q[n] = v + (q[n] - v) * k; q[n] = S.q[n]; }

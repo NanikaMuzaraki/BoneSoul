@@ -39,14 +39,14 @@ export const notchesLeft = () => NOTCHES - G.save.worn.reduce((a, c) => a + CHAR
 export function equipBone(id) { const s = BONES[id].slot, e = G.save.equipment; if (e[s] === id) delete e[s]; else e[s] = id; refresh(); store(); }
 export function wearCharm(id) { const w = G.save.worn; if (w.includes(id)) w.splice(w.indexOf(id), 1); else if (CHARMS[id].cost <= notchesLeft()) w.push(id); else return false; refresh(); store(); return true; }
 export function award(kind, id, quiet) { // everything permanent passes through here, and is saved at once
-  if (kind === 'wear') { const [w, k] = id.split('.'), it = WEAR_KINDS[w][k]; setFlag('found.' + k); wearOwns(w, k); UI.banner(it.n, 'Yours to wear, in the Wardrobe'); Snd.play('legend'); if (G.P) G.P.joy = 1.1; store(); return; } // looks only
+  if (kind === 'wear') { const [w, k] = id.split('.'), it = WEAR_KINDS[w][k]; setFlag('found.' + k); wearOwns(w, k); UI.banner(it.n, 'Yours to wear, in the Wardrobe'); Snd.play('legend'); if (G.P) G.P.joy = .7; store(); return; } // looks only
   const s = G.save, L = { bone: s.bones, charm: s.charms, weapon: s.weapons, ability: s.abilities, memory: s.memories, key: s.keys, relic: s.relics, trinket: s.trinkets }[kind]; if (kind === 'trinket' && s.sold.includes(id)) return; if (L && L.includes(id)) return; if (L) L.push(id);
   const T = { bone: BONES, charm: CHARMS, weapon: WEAPONS, ability: ABILITIES, key: KEYITEMS, relic: RELICS, trinket: TRINKETS }[kind]; if (kind === 'key') setFlag('key.' + id);
   if (kind === 'fragment') { s.fragments++; refresh(); if (s.fragments % 2 === 0) s.player.health = G.st.hp; if (!quiet) UI.got('fragment', { n: s.fragments % 2 ? 'Soul Fragment' : 'Your soul is whole again', d: s.fragments % 2 ? 'Half of something. Find the other half to gain one health.' : 'Two halves close around each other. You have one more health.' }); }
   else if (kind === 'memory') { if (!quiet) UI.got('memory', { n: MEMORIES[id].t, d: MEMORIES[id].d }); }
   else if (!quiet) UI.got(kind, T[id], id);
   if (kind === 'ability') { const n = leadsFor(id).length; if (n) later(2.5, () => UI.toast(`${ABILITIES[id].n}: ${n} ${n === 1 ? 'place' : 'places'} you have seen can be opened now. See your journal`, '#5fe3d0')); }
-  Snd.play(kind === 'ability' ? 'evolve' : 'legend'); if (G.P) G.P.joy = 1.1; refresh(); store();
+  Snd.play(kind === 'ability' ? 'evolve' : 'legend'); if (G.P) G.P.joy = .7; refresh(); store();
 }
 export function quest(id, step) { const q = G.save.quests; if ((q[id] ?? -1) >= step) return; q[id] = step; UI.toast(step ? 'Journal updated' : 'Added to your journal', '#5fe3d0'); }
 export const learnFoe = k => { const f = G.save.foes; f[k] = (f[k] || 0) + 1; if (f[k] === 1 && FOES[k]) UI.toast(FOES[k].n + ' added to your journal', '#ad78cc'); };

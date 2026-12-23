@@ -27,6 +27,24 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
+## The hero's animation reworked, and no spoilers in the menu (2026-12-23), pushed
+
+**No spoilers:** monsters and abilities you have not found show only a dashed "?" tile (a `hide(id)` option on a shelf section draws no picture at all, so nothing is in the page either). Wardrobe pieces you do not own yet are faded in their own colours (`.ib.dim`: grayscale, half opacity), not black shapes, because you need to see what you are buying.
+
+**Animation** (`src/player/art.js`, drawing only: no pose ever delays input). Players found the hero jumping for joy at every chest and item odd. Reading on platformer animation: keep pickup feedback short and in proportion to the item, never hold up control for a pose, stretch going up and squash on landing, and let the fall pose show the landing is coming.
+
+- **Item get** (`P.joy`, now 0.7 s instead of 1.1 to 1.2 s, set by chests and `award`): a small knee dip, then the thing is held out in front at chest height and looked at. No hopping, no jaw. The arms are too short to lift anything over that skull, so it is held forward.
+- **Emotes now move the body,** not just the bubble: wave (front hand out to the side, forearm swinging), cheer (one fist pumps with a slight knee dip, no hop; it no longer borrows `P.joy`), laugh (head back, shoulders shaking). Only when standing still. Friends' emotes arrive as a number; `emoteOf(P)` reads both.
+- A new `q.stow` keeps the weapon resting across the back while the front hand is busy (item get, wave, cheer, death).
+- **Run:** contact and passing poses (lower with the legs apart, highest as they pass), a knee that only folds on the swing forward, arms against the legs, lean grows with speed. The drawn pose now follows faster while running (rate 30 instead of 15) so strides keep their full size.
+- **Jump:** three poses blended by vertical speed (`AIRPOSE.up`, `top`, `down`): rising with the knee up, a tuck at the top, legs reaching down while falling; a long fall flaps the free arm.
+- **Landing** (in `animate`): a landing faster than 140 px/s gives a short crouch, 0.16 s standing or 0.08 s while running, deeper for harder landings.
+- **Skid:** stopping or turning hard while running leans back on a planted front foot for 0.12 s. A gentle slowdown does not.
+- **Swimming** had no pose: now a stroke and kick when moving and treading water when still (local player only; `wet` is not sent to friends).
+- **Attacks:** the side swing steps into a lower stance and pulls the free arm back; the upward swing dips first; the downward air swing tucks the legs. **Charging** takes a low stance. **Hurt:** head snaps back, arms fly up, knees buckle. **Wall slide:** the hand reaches higher and the bones chatter. **Death:** the knees go first, then the rest folds down over 0.5 s, instead of snapping to a heap.
+- A friend's revive no longer plays the item pose.
+- **Tested:** a pose sheet of every state at large size; landing crouch and skid through `animate`; a real run, jump and attack with the keyboard, the cheer and an item pickup in game; touch tests. No errors. **Not tested:** a two-player session (friends use the same drawing code and the pose fields they already send).
+
 ## Pause menu rebuilt: icon grids and one card (2026-12-23), pushed in `91839e0`
 
 Players found the item screens messy: every bone, weapon, charm, hat and relic was a big card with all its text, so a full collection ran several screens long and overlapped on phones. Skeleton, Wardrobe, Abilities, Relics and Bestiary now share one layout, in the spirit of a charm screen:
