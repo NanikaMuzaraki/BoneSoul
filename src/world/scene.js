@@ -8,6 +8,7 @@ import { skinOf, SKIN } from './skins.js';
 import { drawPlat, drawTrack } from './platforms.js';
 import { drawProp, shardSprite } from './propart.js';
 import { gust } from './tiles.js';
+import { liveInterior } from './interior.js';
 import { drawHero, lookOf, drawEmote } from '../player/art.js';
 import { drawFoe, drawShot, WIND } from '../enemies/art.js';
 import { drawDying } from '../enemies/deaths.js';
@@ -46,7 +47,7 @@ export function render(al, dt) {
   glows = []; lamps = []; const sh = SET.shake * G.shake, cx = Math.round(clamp(lerp(G.cam.px, G.cam.x, al) + (Math.sin(t * 53) + Math.sin(t * 31 + 1) * .6) / 1.6 * sh, 0, r.pw - G.vw)), cy = Math.round(lerp(G.cam.py, G.cam.y, al) + (Math.cos(t * 47) + Math.sin(t * 27) * .6) / 1.6 * sh), I = (e, k) => lerp(e['p' + k] ?? e[k], e[k], al);
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; drawBack(c, look, cx + (r.d.biome === 'crypt' ? 0 : r.d.at[0] * .4), t); drawFog(c, cx, t, B.fog, r.d.biome === 'crypt' ? .1 : .22, 120);
   c.setTransform(1, 0, 0, 1, -cx, -cy); const on = (x, w = 60) => x > cx - w && x < cx + G.vw + w; const behind = p => ['tree', 'mural', 'mark', 'lamp', 'glow', 'orb', 'brazier', 'candle', 'mirror', 'soulheart', 'loom', 'choir', 'anvil', 'font', 'door', 'gate'].includes(p.k);
-  for (const p of G.props) if (p.k === 'tree' && on(p.x, 90)) drawProp(c, p, p.x, p.y, t + p.x); c.drawImage(Scene.paint.main, cx, Math.max(0, cy), G.vw, G.vh, cx, Math.max(0, cy), G.vw, G.vh);
+  for (const p of G.props) if (p.k === 'tree' && on(p.x, 90)) drawProp(c, p, p.x, p.y, t + p.x); c.drawImage(Scene.paint.main, cx, Math.max(0, cy), G.vw, G.vh, cx, Math.max(0, cy), G.vw, G.vh); if (r.inLive) liveInterior(c, r, t);
   for (const m of G.movers) if (m.kind === 'saw') drawTrack(c, m);
   for (const p of G.props) if (behind(p) && p.k !== 'tree' && on(p.x)) drawProp(c, p, p.x, p.y, t);
   for (const v of r.veils) drawVeil(c, v, t); for (const o of r.doors) drawDoor(c, o); for (const p of G.props) if (!behind(p) && on(p.x)) drawProp(c, p, p.x, p.y, t + (p.age || 0));
