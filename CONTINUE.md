@@ -27,7 +27,7 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Touch controls you can arrange (2026-12-23), pushed
+## Touch controls you can arrange (2026-12-23), pushed in `72326f3`
 
 From a player asking for a fixed stick, or a way to move the controls.
 
@@ -35,6 +35,7 @@ From a player asking for a fixed stick, or a way to move the controls.
 - **See-through:** Normal, Lighter or Faint (`SET.talpha`, the opacity of the whole layer).
 - **Arrange:** a button in Settings, Touch opens an editor over the screen (`editTouch` in `src/ui/touch.js`). Drag the stick or any of the seven buttons; tap one, then Smaller or Bigger; Reset; Done (or Escape) goes back to Settings. The layout is `SET.tlay.wide` and `SET.tlay.tall` (sideways and upright kept apart): per item `[x / width, y / height, size factor]`, applied in `placeTouch`. `loadSettings` in `src/systems/save.js` keeps only valid items. The top buttons (Menu, Map, Emotes) are not movable.
 - **Tested in an emulated phone (Chrome), with real touch events:** fixed stick steers and stays put, a far touch does nothing, floating still follows the thumb, See-through, the editor (drag Jump and the stick, Bigger, Done, saved, used in play, Jump works in its new place), upright keeps its own layout, Reset, a broken saved layout is cleaned up, no errors. A PC builds no touch buttons. Settings and the editor checked at 780x360 and 390x760.
+- **Live check:** the site had it about 50 seconds after the push, all 56 files matched, the phone test passed on the live copy (16 checks), and the real page on an emulated phone loaded `play-offline.js?v=69f4e4953bb2` with no errors.
 - **Not tested:** a real phone or Safari on iPhone. The older test scripts were not re-run (they live on the other computer).
 
 ## Credits line (2026-12-23), pushed
