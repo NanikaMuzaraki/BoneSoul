@@ -46,7 +46,7 @@ export function spawnThings(r) {
     if (k === 'waylight') { p.on = flag('waylight.' + r.id); p.guest = visitorAt(r.id); p.use = !p.on ? 'Light the lamp' : p.guest ? 'Talk' : null; }
     if (k === 'chest') { p.open = once; if (!once) p.use = 'Open'; } if (k === 'altar') p.use = 'Rest'; if (k === 'lever') { p.on = flag('door.' + o.door); p.hit = !p.on; if (!p.on) p.use = 'Pull'; } if (k === 'target') { p.on = flag('door.' + o.door); p.hit = !p.on; } // a target only something thrown can hit
     if (o.npc) p.use = NPCS[o.npc].silent ? 'Look closer' : 'Talk'; if (k === 'gate' && !flag('door.' + o.door)) p.use = 'Open the gate'; if (k === 'door' && !flag('door.' + (o.id || 'forest'))) p.use = o.id === 'cathedral' ? 'Listen at the door' : 'Touch the door'; if (k === 'choir' && !has('cling')) p.use = 'Sing the last note'; if (k === 'anvil' && !has('breaker')) p.use = 'Strike the anvil'; if (k === 'mirror' && !has('shift')) p.use = 'Touch the glass'; if (k === 'soulheart') p.use = flag('end.soul') ? 'Listen' : 'Come home'; if (k === 'font' && !has('breath')) p.use = 'Breathe in'; if (k === 'icicle') { p.home = y; p.vy = 0; p.st = 0; p.w = 0; } if (k === 'loom' && !has('dash')) p.use = 'Touch the threads'; if (k === 'shrine' && !has(o.skill)) p.use = { lung: 'Breathe the black water', gale: 'Take up the cloak', ember: 'Step into the embers', hook: 'Take down the hook' }[o.skill]; if (['memory', 'fragment', 'bell', 'jar', 'pearl', 'whistle', 'locket', 'toyCrown'].includes(k)) p.use = 'Take'; if (k === 'pedestal' && !once) p.use = 'Take the key';
-    if (k === 'cache') p.hit = true; if (k === 'stair') p.use = 'Ride the Lantern Stair'; G.props.push(p);
+    if (k === 'cache') p.hit = true; if (warded(r, p)) p.ward = 1; if (k === 'stair') p.use = 'Ride the Lantern Stair'; G.props.push(p);
   }
   const m = G.save.remains; if (m && m.room === r.id && m.n > 0) G.props.push({ k: 'remains', x: m.x, y: m.y, n: m.n, age: 0 });
 }
@@ -57,18 +57,35 @@ function raceDone(p) { // the far stone of a shrine race
   if (won && !flag('race.' + r.id)) { setFlag('race.' + r.id); s.mats.ember += 2; later(1.2, () => UI.toast('2 Soul Embers, from the shrine', '#ff9a52')); }
   store();
 }
+// ---------- what is worth having is watched. Touch it and it seals itself, and the dead who keep it get up. It opens when they are gone ----------
+const WARDENS = { yard: ['crawler', 'archer'], crypt: ['guard', 'crawler'], high: ['archer', 'guard'], moss: ['sporeling', 'crawler'], forest: ['sporeling', 'moth'], sea: ['crab', 'jelly'], ash: ['hound', 'kiln'], frost: ['acolyte', 'owl'], soul: ['warden', 'chorister'], quarry: ['pickwight', 'crawler'], fen: ['crawler', 'wisp'], docks: ['dockhand', 'crab'], slag: ['kiln', 'fuse'], gale: ['kite', 'gustwarden'], hoar: ['skater', 'acolyte'], bay: ['dockhand', 'kite'], ossgate: ['warder', 'linkboy'], ward: ['linkboy', 'warder'], bellchoir: ['cantor', 'bellwraith'], gearwork: ['cogwheel', 'tinker'], strongvault: ['vaultkeeper', 'tinker'], hollows: ['wickling', 'crawler'], rootdeep: ['burrower', 'sporeling'], steeples: ['dockhand', 'bellfish'], reef: ['crab', 'glassjelly'], brine: ['brineguard', 'dockhand'], shellwrack: ['hermit', 'glassjelly'], inkwell: ['scrivener', 'inkblot'], crown: ['aureate', 'warder'], undertow: ['drownling', 'glassjelly'] }, SOFT = ['yard', 'crypt', 'high'];
+const wardWaves = p => { const W = WARDENS[G.room.d.region], soft = SOFT.includes(G.room.d.region), g = p.k === 'chest' ? p.give[0] : p.k, [a, b] = W; if (g === 'cache' || g === 'trinket') return [[a]]; if (soft) return [[a, b]]; if (g === 'weapon' || g === 'relic') return [[a, b], [b, a, a]]; if (g === 'bone' || g === 'fragment') return [[a + '!', b]]; return [[a, b, a]]; }; // ! is an elite
+const warded = (r, p) => { const d = r.d; if (!WARDENS[d.region] || d.town || d.kind || d.trial || r.id.startsWith('hm') || flag('ward.' + p.key) || flag('got.' + p.key)) return false; if (p.k === 'cache') return p.n >= 40; if (p.k === 'chest') return !!p.give && !(p.give[0] === 'trinket' && SOFT.includes(d.region)); return p.k === 'fragment'; };
+const wardAlive = p => G.foes.some(f => !f.dead && String(f.key).startsWith(p.key + '#'));
+function callWard(p) { if (p.seal) return; if (G.co) G.co.tell('ward', p.key); wakeWard(p); }
+function sealWard(p) { p.seal = 1; p.keepUse = p.use; p.use = null; p.hit = false; p.wave = 0; p.calm = 0; Snd.play('warn'); Snd.play('gate'); FX.ring(p.x, p.y - 8, 40, '#ff8b74', .5, 4); }
+export function wakeWard(p) { if (p.seal) return; sealWard(p); quake(3); UI.toast('It is sealed. Its keepers get up', '#ff8b74'); if (!G.co || G.co.owns()) riseWard(p); }
+function riseWard(p) { // beside it where there is floor to stand on, and at its foot where there is none
+  const r = G.room, row = Math.round(p.y / TS), spots = []; for (const o of [3, -3, 4, -4, 2, -2, 5, -5]) { const tx = Math.floor(p.x / TS) + o, at = y => tx > 0 && tx < r.W - 1 && r.g[y * r.W + tx]; if (at(row) === 1 && !at(row - 1) && !at(row - 2)) spots.push(px(tx)); }
+  wardWaves(p)[p.wave].forEach((k, i) => { const x = spots.length ? spots[i % spots.length] : p.x + (i % 2 ? -8 : 8), f = makeFoe(k.replace('!', ''), x, p.y, { rise: .9, key: `${p.key}#${p.wave}${i}`, elite: k.endsWith('!') }); G.foes.push(f); }); p.wave++;
+}
+function updWard(p, lead) {
+  const here = wardAlive(p); if (!p.seal) { if (here) sealWard(p); return; } if (here) { p.calm = 0; p.seen = 1; for (const f of G.foes) if (lead && String(f.key).startsWith(p.key + '#') && f.y > G.room.H * TS + 40) f.dead = true; return; }
+  p.calm++; if (p.calm < 30) return; if (lead && p.wave < wardWaves(p).length) { p.calm = 0; riseWard(p); Snd.play('warn'); return; } if (!p.seen || p.calm < (lead ? 30 : 90)) return;
+  p.ward = 0; p.seal = 0; p.use = p.keepUse; p.hit = p.k === 'cache'; setFlag('ward.' + p.key); Snd.play('win'); FX.ring(p.x, p.y - 8, 44, '#fff0a8', .6, 5); FX.soul(p.x, p.y - 8, '#fff0a8', 14); UI.toast('The seal breaks', '#fff0a8'); store();
+}
 const take = p => { setFlag('got.' + p.key); p.gone = true; };
 export const CITYLAMPS = ['w1', 'w2', 'c1', 'c2', 'g1', 'g2', 'v1', 'v2']; // two hidden in each district of the city; all eight wake the Ninth Lamplighter (Phase 5)
 export function useProp(p) {
   switch (p.k) {
     case 'altar': { if (p.use === 'Travel') { UI.travel(); break; } const s = G.save; s.player.altar = p.id; s.player.room = G.room.id; s.player.health = G.st.hp; G.P.breath = false; G.P.vx = 0; G.P.lock = 1.1; G.P.sit = 1; G.felled.clear(); if (G.co) G.co.tell('rest'); p.lit = 1; Snd.play('altar'); FX.ring(p.x, p.y - 16, 60, '#83dccb', .9, 5); FX.soul(p.x, p.y - 14, '#83dccb', 24); G.white = .25; const drew = sketch(true); if (store()) { UI.toast('Rested. Your journey is saved', '#5fe3d0'); Cloud.rested().then(t => { if (t) UI.toast(t, t.length < 30 ? '#5fe3d0' : '#d9c9a3'); }); } else UI.toast('Rested, but this browser would not save', '#ff8b74'); if (drew) UI.toast(`Your Quill sketched ${drew} room${drew > 1 ? 's' : ''} onto your maps`, '#d9c9a3'); else if (!G.save.hasQuill && unsketched()) UI.toast('Without a Quill, nothing new goes onto your maps', '#a79d8c'); setFlag('altar.' + p.id); if (UI.altars().length > 1) p.use = 'Travel'; break; }
-    case 'chest': p.open = true; p.use = null; setFlag('got.' + p.key); G.save.stats.chests++; Snd.play('gate'); FX.burst(p.x, p.y - 10, 16, ['#f0c457', '#fff0a8'], 110, .6); G.P.joy = .7; award(...p.give); break;
+    case 'chest': if (p.ward) { callWard(p); break; } p.open = true; p.use = null; setFlag('got.' + p.key); G.save.stats.chests++; Snd.play('gate'); FX.burst(p.x, p.y - 10, 16, ['#f0c457', '#fff0a8'], 110, .6); G.P.joy = .7; award(...p.give); break;
     case 'entry': case 'tomb': goThrough(p); break;
     case 'lever': pullLever(p); break;
     case 'stair': ride(p.id); break;
     case 'gate': if (G.save.keys.includes('cryptKey')) { setFlag('door.' + p.door); setDoors(G.room); G.room.dirty = true; p.use = null; Snd.play('gate'); Snd.play('lever'); quake(4); UI.toast('The Yard Key turns', '#f0c457'); store(); } else { Snd.play('no'); UI.toast('Locked. The keyhole is as big as your head', '#ff8b74'); } break;
     case 'memory': take(p); award('memory', p.id); break;
-    case 'fragment': take(p); award('fragment', p.id); break;
+    case 'fragment': if (p.ward) { callWard(p); break; } take(p); award('fragment', p.id); break;
     case 'bell': take(p); award('key', 'bell'); quest('bell', 1); break;
     case 'jar': take(p); award('key', 'jar'); quest('jar', 1); break;
     case 'pearl': take(p); award('key', 'pearl'); quest('pearl', 1); break;
@@ -116,7 +133,7 @@ function lightWay(p) { // a light at the top of a climb. It shows where to go ne
 function pullLever(p) { if (p.on || G.room.fight.size) return; p.on = true; p.use = null; p.hit = false; setFlag('door.' + p.door); Snd.play('lever'); quake(4); FX.burst(p.x, p.y - 10, 8, '#f0c457', 90, .3); if (setDoors(G.room)) { G.room.dirty = true; Snd.play('gate'); } UI.toast(p.door === 'hatch' ? 'Something opens far above' : p.door === 'loomHatch' ? 'The boards to the village swing open' : p.door === 'stairDoor' ? 'The bar lifts. Hallowmere is through the doors' : p.door === 'culvert' ? 'The grate swings open onto the old graves' : p.door === 'galeGate' ? 'The gate to the Galestep swings open, and the wind comes in' : wayName(p.door) ? `A way opens between ${wayName(p.door)[0]} and ${wayName(p.door)[1]}` : 'A door grinds open', '#f0c457'); store(); }
 export function breakUrn(p) { p.gone = true; G.felled.add(p.key); Snd.play('bone'); Snd.play('block'); FX.burst(p.x, p.y - 7, 12, ['#6f4d37', '#96704b', '#4a3229'], 110, .5); spill(p.x, p.y - 4, irnd(1, 3)); }
 export function hitProp(p) {
-  if (p.k === 'urn') { breakUrn(p); if (G.co) G.co.tell('urn', p.key); } else if (p.k === 'cache') { take(p); Snd.play('crit'); FX.burst(p.x, p.y - 7, 16, ['#efe4c6', '#cdbb9b'], 130, .6); spill(p.x, p.y - 6, p.n); if (G.co) G.co.tell('loot', p.n, p.x, p.y - 6); } else if (p.k === 'lever' || p.k === 'target') pullLever(p);
+  if (p.k === 'urn') { breakUrn(p); if (G.co) G.co.tell('urn', p.key); } else if (p.k === 'cache' && p.ward) callWard(p); else if (p.k === 'cache') { take(p); Snd.play('crit'); FX.burst(p.x, p.y - 7, 16, ['#efe4c6', '#cdbb9b'], 130, .6); spill(p.x, p.y - 6, p.n); if (G.co) G.co.tell('loot', p.n, p.x, p.y - 6); } else if (p.k === 'lever' || p.k === 'target') pullLever(p);
 }
 export function updProps(dt) {
   const P = G.P, party = G.co ? G.co.everyone() : [P], lead = !G.co || G.co.owns(); G.near = null; let best = 26;
@@ -127,6 +144,7 @@ export function updProps(dt) {
     if (p.k === 'hint') p.show = d < (['move', 'jump', 'attack', 'hold'].includes(p.t) ? 112 : 80) && (G.slips || 0) >= (p.after || 0) && Math.abs(P.y - p.y) < 90 && !(p.t === 'leap' && !has('leap')) && !(p.t === 'dash' && !has('dash')) && !(p.t === 'cling' && !has('cling')) && !(p.t === 'slam' && !has('breaker')) && !(p.t === 'breath' && !has('breath')) && !(p.t === 'shift' && !has('shift'));
     if (p.k === 'cap') { p.bend = Math.max(0, (p.bend || 0) - dt * 2.5); if (d < 15 && P.vy > 40 && !P.dead && !P.lock && P.y >= p.y - 15 && P.y <= p.y - 4) { P.y = p.y - 15; P.vy = -475; P.jumping = false; P.squash = .36; P.ground = false; refillAir(P); p.bend = 1; Snd.play('toss'); FX.soul(p.x, p.y - 14, '#b9e08a', 6); } }
     if (p.k === 'mark') { p.lit = G.P.safe.mark === p.id; if (!p.lit && d < 14 && Math.abs(P.y - p.y) < 26 && P.ground && !P.dead && !P.lock) { P.safe = { x: p.x, y: p.y, mark: p.id }; Snd.play('clink'); FX.ring(p.x, p.y - 22, 26, '#ff8a80', .4, 3); FX.soul(p.x, p.y - 20, '#ffc0b0', 10); } } // where the Ordeal lets you wake
+    if (p.ward) updWard(p, lead);
     if (p.k === 'puffer') { const c = p.age % 3.6; p.sw = c < 2.2 ? 0 : c < 2.85 ? (c - 2.2) / .65 : -1; if (p.sw < 0) { if (!p.puffed) { p.puffed = true; if (d < 260) Snd.play('dig'); } if (chance(.5)) FX.smoke(p.x + rnd(-20, 20), p.y - rnd(4, 26), 1, '#8fa25f'); if (d < 27 && P.y > p.y - 34 && P.y < p.y + 8) hurtPlayer(1, p.x); } else p.puffed = false; }
     if (p.k === 'icicle') { // hangs, trembles when someone walks below, falls, and grows back
       p.w = Math.max(0, p.w - dt); if (p.st === 0) { if (!p.w && party.some(q => !q.dead && Math.abs(q.x - p.x) < 20 && q.y > p.home && q.y - p.home < 210)) { p.st = 1; p.w = .42; if (d < 200) Snd.play('bone'); } }

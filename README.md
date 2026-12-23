@@ -124,6 +124,8 @@ The Forgotten Graveyard:
 ## Items
 
 - **Relics:** twelve rare finds in chests across all six regions, from the Gravedigger's Tooth to The King's Purse. Each is a small bonus that always works, with no notch needed. Pause, **Relics** lists them.
+- **Sealed finds:** most chests, soul fragments and big shard caches are watched. Touch one and it seals itself, and the dead who keep it get up. Beat them and it opens. Early trinkets, towns and small caches are free.
+- **Bonuses to damage** are worth the same each second with a slow weapon as with a fast one, and each extra one adds a little less.
 - **Materials:** every enemy leaves Grave Dust (elites and bosses more), and elites and bosses also leave Soul Embers.
 - **Hob, the Bone Smith,** in Lanternroot, sharpens any weapon up to +3 for shards, dust and embers, turns 30 dust into an ember, and sells the Rib Sling and the Lantern Flail.
 - **Weapons:** five more. The Bone Needle is very fast, the Grave Pike reaches far, the Tomb Maul hits very hard and slowly, the Rib Sling throws a bone, and the Lantern Flail swings around and hits both sides. Three are in chests, two at Hob's forge.

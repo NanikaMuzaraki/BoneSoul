@@ -113,23 +113,23 @@ export const SHOPS = { surveyor: [
   { id: 'inkQuill', kind: 'key', price: 40, n: "Surveyor's Quill", d: 'Once bought, it draws on every map you own, here and everywhere else.' }
 ], cartographer: [
   { id: 'map', kind: 'key', price: 40, n: 'Map of the Forgotten Graveyard', d: 'Shows every room he has heard about.' },
-  { id: 'collector', kind: 'charm', price: 90 }, { id: 'diggerHands', kind: 'bone', price: 75 }
+  { id: 'collector', kind: 'charm', price: 140 }, { id: 'diggerHands', kind: 'bone', price: 120 }
 ], nettle: [
   { id: 'rootMap', kind: 'key', price: 60, n: 'Map of Hollowroot Forest', d: 'Shows every room she has sewn into it.' },
-  { id: 'thornHands', kind: 'bone', price: 130 }
+  { id: 'thornHands', kind: 'bone', price: 210 }
 ], barnaby: [
   { id: 'seaMap', kind: 'key', price: 80, n: 'Chart of the Sunken Kingdom', d: 'Shows every room he has fished in.' },
-  { id: 'coralHands', kind: 'bone', price: 160 }
+  { id: 'coralHands', kind: 'bone', price: 260 }
 ], mags: [
   { id: 'ashMap', kind: 'key', price: 100, n: 'Plan of the Ashen Depths', d: 'Shows every room that has not burned.' },
-  { id: 'sootSkull', kind: 'bone', price: 200 }
+  { id: 'sootSkull', kind: 'bone', price: 320 }
 ], quill: [
   { id: 'frostMap', kind: 'key', price: 120, n: 'Floor Plan of the Reliquary', d: 'Shows every room that is on the inventory.' },
-  { id: 'glassLegs', kind: 'bone', price: 240 }
+  { id: 'glassLegs', kind: 'bone', price: 380 }
 ], tithe: [
   { id: 'soulMap', kind: 'key', price: 140, n: 'Order of Service', d: 'Shows every room of the Soul Cathedral that is open to the public.' },
-  { id: 'pilgrimLegs', kind: 'bone', price: 260 },
-  { id: 'sight', kind: 'charm', price: 320 }
+  { id: 'pilgrimLegs', kind: 'bone', price: 420 },
+  { id: 'sight', kind: 'charm', price: 510 }
 ] };
 export const INTRO = ['Under the earth there was a kingdom called Elarion, and at its center beat the Soulheart.', 'Every soul that left a body went home to it. Every soul came back. Nothing was ever lost.', 'Then, one night, the Soulheart stopped. The souls went out. The kingdom went quiet.', 'That was a long time ago. Nobody is left to wonder about it.', 'So nobody sees the small light that comes on, tonight, in a grave with no name.'];
 // ---------- the world expansion, phase 1: the people of Hallowmere, the Marrow Quarry and Sallowfen ----------
@@ -217,13 +217,13 @@ SHOPS.surveyor.push(
   { id: 'docksMap', kind: 'key', price: 70, n: 'Map of the Tidewrack Docks', d: 'The harbour under the Sunken Kingdom, and its black water.' },
   { id: 'pinChests', kind: 'key', price: 30, n: "Linnet's Chest Pins", d: 'Pins every chest you have not opened on the maps you own.' });
 Object.assign(SHOPS, {
-  mason: [{ id: 'plumb', kind: 'relic', price: 260 }, { id: 'mortar', kind: 'relic', price: 220 }],
-  mourner: [{ id: 'mourncloth', kind: 'relic', price: 240 }, { id: 'reedpipe', kind: 'relic', price: 280 }],
+  mason: [{ id: 'plumb', kind: 'relic', price: 420 }, { id: 'mortar', kind: 'relic', price: 350 }],
+  mourner: [{ id: 'mourncloth', kind: 'relic', price: 380 }, { id: 'reedpipe', kind: 'relic', price: 450 }],
   chartist: [{ id: 'coastMaps', kind: 'key', price: 150, n: 'The harbour chart bundle', d: 'Every map of the coast, in one bundle.' }],
-  keeper: [{ id: 'beaconglass', kind: 'relic', price: 260 }],
+  keeper: [{ id: 'beaconglass', kind: 'relic', price: 420 }],
   kioskO: [{ id: 'ossgateMap', kind: 'key', price: 80, n: 'Map of the Ossein Gate', d: 'Every room inside the gate, printed on stiff card.' }],
-  wendel: [{ id: 'roadboots', kind: 'relic', price: 200 }, { id: 'tallycharm', kind: 'relic', price: 220 }],
-  moll: [{ id: 'tarcord', kind: 'relic', price: 200 }, { id: 'saltjar', kind: 'relic', price: 180 }]
+  wendel: [{ id: 'roadboots', kind: 'relic', price: 320 }, { id: 'tallycharm', kind: 'relic', price: 350 }],
+  moll: [{ id: 'tarcord', kind: 'relic', price: 320 }, { id: 'saltjar', kind: 'relic', price: 290 }]
 });
 Object.assign(NPCS, {
   wendel: { n: 'Wendel, the Pedlar', role: 'Sells for the road', shop: 1, wares: 'the pack', talk: [
@@ -320,10 +320,10 @@ Object.assign(SHOPS, {
   kioskC: [{ id: 'choirMap', kind: 'key', price: 100, n: 'Map of the Choir of Hollow Bells', d: 'Every room of the Choir, printed on a hymn sheet.' }],
   kioskG: [{ id: 'gearMap', kind: 'key', price: 110, n: 'Map of the Gearwork Marrow', d: 'A diagram of the whole machine.' }],
   kioskV: [{ id: 'vaultMap', kind: 'key', price: 120, n: 'Map of the High Strongvaults', d: 'Every vault, stamped twice.' }],
-  tallow: [{ id: 'warmbrick', kind: 'relic', price: 240 }],
-  tollan: [{ id: 'chimecharm', kind: 'relic', price: 280 }],
-  fennick: [{ id: 'springcoil', kind: 'relic', price: 260 }],
-  iva: [{ id: 'inkpot', kind: 'relic', price: 260 }]
+  tallow: [{ id: 'warmbrick', kind: 'relic', price: 380 }],
+  tollan: [{ id: 'chimecharm', kind: 'relic', price: 450 }],
+  fennick: [{ id: 'springcoil', kind: 'relic', price: 420 }],
+  iva: [{ id: 'inkpot', kind: 'relic', price: 420 }]
 });
 Object.assign(HOMES, { tollan: () => flag('freed.tollan'), fennick: () => flag('freed.fennick'), iva: () => flag('freed.iva') });
 export const wardLit = () => ['tollan', 'fennick', 'iva'].filter(k => flag('freed.' + k)).length; // the three houses on Wickstreet
