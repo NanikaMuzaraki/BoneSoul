@@ -5,6 +5,7 @@ import { drawBones, restPose } from '../player/art.js';
 import { G, TS, flag } from '../core/state.js';
 import { rng, clamp } from '../core/util.js';
 import { shine, lampAt } from './scene.js';
+import { hasFolkLook, drawFolk } from './folk.js';
 import { deadTree } from './terrain.js';
 import { HOMES } from '../data/npcs.js';
 import { has } from '../systems/progress.js';
@@ -116,7 +117,7 @@ const FOLK = {
   fennick: [-1, 0, 0, '#c8e8ff'], iva: [1, 0, 0, '#d8c8ff'], collector: [0, 1, 0, '#e8b0ff'], cartographer: [1, 0, 1, '#ffe0b0'], maelis: [3, 0, 0, '#ffb3d9'], odo: [2, 0, 2, '#c3dfea'], sable: [-4, 0, 0, '#ffd08a'], merrow: [3, 0, 0, '#8ad8ff'] };
 // people drawn with the hero's own bones, dressed from the wardrobe
 const BONEFOLK = {
-  maelis: { skull: 'bone', style: '', arms: 'bone', ribs: 'bone', spine: 'bone', hands: 'bone', legs: 'bone', weapon: null, body: 'graceful', eye: '#ffb3d9', soul: '#ffb3d9', hat: 'flower', hatC: ['#5e1f3c', '#c0447a', '#ff9ac8'] },
+  maelis: { skull: 'bone', style: '', arms: 'bone', ribs: 'bone', spine: 'bone', hands: 'bone', legs: 'bone', weapon: null, body: 'graceful', eye: '#ff8fc4', soul: '#f0569f', hat: 'flower', hatC: ['#5e1f3c', '#c0447a', '#ff9ac8'] },
   odo: { skull: 'old', style: '', arms: 'old', ribs: 'old', spine: 'old', hands: 'shade', legs: 'old', weapon: null, eye: '#c3dfea', soul: '#c3dfea', hat: 'hood' },
   sable: { skull: 'bone', style: '', arms: 'bone', ribs: 'bone', spine: 'bone', hands: 'bone', legs: 'bone', weapon: null, eye: '#ffd08a', soul: '#ffd08a', hat: 'wick', back: 'lantern' },
   merrow: { skull: 'frost', style: '', arms: 'frost', ribs: 'frost', spine: 'frost', hands: 'frost', legs: 'frost', weapon: null, eye: '#8ad8ff', soul: '#8ad8ff', hat: 'barnacle', back: 'scarf', backC: ['#123a42', '#1f6670', '#3fa3a0'] } };
@@ -131,8 +132,8 @@ export function drawPerson(c, who, x, y, t, face = 1) {
   const S = FOLK[who]; if (!S) return personRaw(c, who, x, y, t, face);
   if (!FC.a) { FC.a = mkCanvas(PW0, PH0); FC.b = mkCanvas(PW0, PH0); FC.d = mkCanvas(PW0, PH0); } const a = FC.a.getContext('2d'), b = FC.b.getContext('2d'), d = FC.d.getContext('2d'), sway = Math.sin(t * .9 + who.length) * .5;
   for (const g of [a, b, d]) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, PW0, PH0); g.imageSmoothingEnabled = false; }
-  personRaw(a, who, PX0, PY0, t, face, true);
-  const [rows, cols, hunch, soul] = S; // wider: the left half moves left and the right half right, the middle column fills the gap
+  const own = hasFolkLook(who); if (own) { a.save(); a.translate(PX0, PY0); a.scale(face, 1); drawFolk(a, who, t); a.restore(); } else personRaw(a, who, PX0, PY0, t, face, true);
+  const [rows, cols0, hunch, soul] = S, cols = own ? 0 : cols0; // wider: the left half moves left and the right half right, the middle column fills the gap
   if (cols) { b.drawImage(FC.a, 0, 0, PX0, PH0, -cols, 0, PX0, PH0); b.drawImage(FC.a, PX0, 0, PW0 - PX0, PH0, PX0 + cols, 0, PW0 - PX0, PH0); for (let i = -cols; i < cols; i++) b.drawImage(FC.a, PX0, 0, 1, PH0, PX0 + i, 0, 1, PH0); } else b.drawImage(FC.a, 0, 0);
   const w = PY0 - PWAIST; d.drawImage(FC.b, 0, w, PW0, PH0 - w, 0, w, PW0, PH0 - w); // below the waist stays put
   const top = w - Math.max(0, -rows), lift = rows; // taller: the waist row repeats; shorter: rows just above the waist are dropped
