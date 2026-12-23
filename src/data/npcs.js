@@ -258,6 +258,13 @@ const STORIES = {
   wendel: ['I am a pedlar. My father was a pedlar, and his father sold the road to the first king. Well. He sold him a map of it.', 'When the Heart stopped, the roads emptied. I kept walking them anyway. A road with nobody on it still needs a pedlar.', 'I found this hut in the quarry and stopped for one night. That was some time ago. The quarry is very comfortable, once you stop expecting it to be.', 'Everything in my pack came from somewhere far away. Some of it came from right here, but it went somewhere first.'],
   moll: ['I mended boats on the Tidewrack wharf. Hulls, sails, oars, the occasional captain.', 'When the sea came up, the boats sank at their moorings, one by one, like ducks going to sleep.', 'I stayed in the boathouse because the boathouse floats. Mostly. I keep it afloat with tar and stubbornness.', 'If a boat ever needs mending again, I will be right here. I have kept all the rope.'] };
 for (const k in STORIES) NPCS[k].story = STORIES[k];
+// Maelis dances in Hallowmere's square. Talk only. In the fiction she is why the Wardrobe has a Body section: the soul round your bones can remember a shape
+NPCS.maelis = {
+  n: 'Maelis, the Dancer', role: 'Dances in the square', talk: [
+    { when: () => flag('met.maelis'), lines: ['Still here? Good. A square with nobody watching is only a floor.', 'If your soul has remembered a shape, come and show me. I always notice.'] },
+    { when: () => true, lines: ['Oh! A little one. Do not stop on my account. The music is all in my head anyway.', 'I danced at every festival in this square. When the lights went out I kept going. If I stopped, it would be very still here, and I do not like still.', 'Your bones are lovely, by the way. But your soul is shy. It remembers more than your bones do: long hair, a gown, a ribbon. Let it show. Look in your wardrobe.'] }],
+  story: ['I was the dancer at the lantern festivals, up on the boards by the fountain. Little skeletons used to copy me from the back of the crowd.', 'I am mostly bones now, like everyone. But when I dance, my soul remembers the gown, and the gown remembers me.', 'People think a soul is only a light. It is not. It is the shape you wanted to be, kept warm.', 'So I keep dancing. Somebody has to remind this place what it looked like when it was happy.']
+};
 // ---------- the city of bone, phase 3: people, kiosks and signs ----------
 Object.assign(NPCS, {
   kioskW: { n: 'A map kiosk', role: "Sells the map of the Lamplighters' Ward", shop: 1, wares: 'the maps', talk: [{ when: () => true, lines: ['A brass kiosk, polished by a thousand hands. A card reads: MAPS OF THE WARD. GOLD FOR THE GOOD STREETS, PENCIL FOR THE REST.'] }] },

@@ -401,3 +401,13 @@ Object.assign(DRAW, {
     const h = headSprite(12, 11, 'bone'); blit(c, h, 1, -19 + (down ? 2 : 0)); c.globalAlpha = 1; const ec = sleep || down ? '#33313c' : f.mad ? '#ffffff' : '#d9fff0'; for (const [ex, ey] of h.eyes) eye(c, 1 + ex - h.ax, -19 + (down ? 2 : 0) + ey - h.ay, ec, 1); if (!sleep) shine(x, y - 28, '#d9fff0', 22, .35);
   }
 });
+
+// ---------- how big each kind really looks: measured once from its own drawing, facing right, from the feet: [left, top, right, bottom] ----------
+// combat.js uses it so a swing at a head or a raised arm lands; the box that moves the enemy (f.w by f.h) stays as it is
+const SHAPES = {}; let shapeC = null;
+export function foeShape(f) {
+  if (Object.hasOwn(SHAPES, f.k)) return SHAPES[f.k]; if (!shapeC) shapeC = mkCanvas(260, 260); const g = shapeC.getContext('2d', { willReadFrequently: true }); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, 260, 260);
+  const face = f.face; f.face = 1; try { drawFoe(g, f, 130, 200, 1); } catch (e) { /* a kind that cannot be drawn alone keeps its plain box */ } f.face = face;
+  const d = g.getImageData(0, 0, 260, 260).data; let x0 = 260, y0 = 260, x1 = -1, y1 = -1; for (let y = 0; y < 260; y++) for (let x = 0; x < 260; x++) if (d[(y * 260 + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return SHAPES[f.k] = x1 < 0 ? null : [x0 - 130, y0 - 200, x1 - 129, y1 - 199];
+}

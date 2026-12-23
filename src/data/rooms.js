@@ -31,7 +31,7 @@ export const ROOMS = {
   hub: {
     n: "The Apprentice's Lantern", at: [90, 17], size: [30, 17], open: 'LR', biome: 'yard', map: 'A',
     shape: [['E', 4, 0, 5, 2], ['P', 9, 8, 3], ['P', 10, 4, 3], ['P', 7, 0, 2], ['E', 20, 13, 5, 4], ['P', 20, 13, 5], ['P', 20, 16, 3]],
-    things: [['altar', 15, 12, { id: 'hub' }], ['npc', 11, 12, { npc: 'apprentice' }], ['lamp', 12, 12], ['lamp', 18, 12], ['hint', 22, 12, { t: 'drop' }], ['tree', 27, 12], ['entry', 5, 12, { to: 'ihforge', at: [6, 12], sign: 'anvil', n: "Hob's Forge" }], ['entry', 24, 12, { to: 'ihcurio', at: [6, 12], sign: 'coin', n: "Penny's Curios" }]]
+    things: [['altar', 15, 12, { id: 'hub' }], ['npc', 11, 12, { npc: 'apprentice' }], ['npc', 20, 12, { npc: 'maelis' }], ['lamp', 12, 12], ['lamp', 18, 12], ['hint', 22, 12, { t: 'drop' }], ['tree', 27, 12], ['entry', 5, 12, { to: 'ihforge', at: [6, 12], sign: 'anvil', n: "Hob's Forge" }], ['entry', 24, 12, { to: 'ihcurio', at: [6, 12], sign: 'coin', n: "Penny's Curios" }]]
   },
   rows: {
     n: 'Rows of the Unnamed', at: [120, 17], size: [60, 17], open: 'LR', biome: 'yard',

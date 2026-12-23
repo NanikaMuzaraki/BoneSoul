@@ -3,7 +3,7 @@ import { G, TS, SET, flag } from '../core/state.js';
 import { rnd, clamp, chance } from '../core/util.js';
 import { FOES } from '../data/items.js';
 import { moveBody, tileAt, blocks, boxHits, PLAT, floorAhead, sees, solidPx, onSpikes } from '../world/tiles.js';
-import { boxOf, over, hurtPlayer, shoot, reach, away, quake } from '../systems/combat.js';
+import { boxOf, hurtOf, over, hurtPlayer, shoot, reach, away, quake } from '../systems/combat.js';
 import { FX } from '../core/fx.js';
 import { Snd } from '../core/audio.js';
 import { updGravekeeper } from './gravekeeper.js';
@@ -287,7 +287,7 @@ function hop(f, P) {
     f.vy = -300; f.y -= 1; f.ground = false; f.leap = vx; f.hopAt = f.age + 1.2; FX.smoke(f.x, f.y, 3, '#4b4f63'); return; }
 }
 const notice = (f, P) => { if (!f.seen && !f.boss && !f.asleep && !HIDES.has(likeOf(f)) && Math.hypot(P.x - f.x, P.y - f.y) < 140 && !away(f) && sees(f.x, f.y - f.h * .6, P.x, P.y - 10)) { f.seen = true; f.noteAt = f.age; } }; // the moment it sees you. Drawn over its head
-const touching = (f, P) => { notice(f, P); if (!f.dead && f.touch && !f.asleep && !(f.k === 'mimic' && !f.awake) && !away(f) && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, boxOf(P)) && f.st !== 'stun' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x); };
+const touching = (f, P) => { notice(f, P); if (!f.dead && f.touch && !f.asleep && !(f.k === 'mimic' && !f.awake) && !away(f) && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, hurtOf(P)) && f.st !== 'stun' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x); };
 function followFoes(dt) { // a friend runs this room's enemies: move them toward where they were last reported
   for (const f of G.foes) { f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); if (f.dead || f.tx === undefined) continue; f.tx += f.vx * dt; if (!f.ground) f.ty += f.vy * dt; f.x += (f.tx - f.x) * .35; f.y += (f.ty - f.y) * .4; if (!(f.rise > 0)) touching(f, G.P); }
 }

@@ -11,7 +11,12 @@ import { tileAt, SPIKE, breakCrack, onSpikes, groundBelow } from '../world/tiles
 import { bossDown, bossHurt, FLOOR, LEFT, RIGHT } from '../enemies/gravekeeper.js';
 import { hitProp } from '../world/props.js';
 import { dieNow } from '../world/world.js';
+import { foeShape } from '../enemies/art.js';
 export const boxOf = e => ({ x: e.x - e.w / 2, y: e.y - e.h, w: e.w, h: e.h });
+// where the hero can be hurt: most of the skull counts too. The movement box (8 by 14) still decides gaps, ceilings and floors
+export const hurtOf = P => ({ x: P.x - 4.5, y: P.y - 20, w: 9, h: 20 });
+// where an enemy can be hit: its drawn body, not only its movement box. A little generous to the player, but never the full length of a held spear
+export function foeHurt(f) { const b = boxOf(f), s = f.k ? foeShape(f) : null; if (!s) return b; const half = f.w / 2, top = Math.max(f.h, Math.min(-s[1], f.h * 2.2)), bot = clamp(s[3], 0, 14), l = Math.max(half, Math.min(-s[0], half + 10)), r = Math.max(half, Math.min(s[2], half + 10)), L = f.face < 0 ? r : l, R = f.face < 0 ? l : r; return { x: f.x - L, y: f.y - top, w: L + R, h: top + bot }; }
 export const over = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 export const quake = n => { G.shake = Math.max(G.shake, n); if (G.co && G.co.scope === 'foe') G.co.push(['q', n]); };
 export function spill(x, y, n) { while (n > 0) { const v = n >= 10 ? 5 : 1; n -= v; G.picks.push({ x: x + rnd(-4, 4), y: y - 6, w: 4, h: 4, vx: rnd(-70, 70), vy: rnd(-190, -90), v, t: 0, px: x, py: y }); } }
@@ -19,7 +24,7 @@ export const away = e => Number.isFinite(e.realm) && e.realm !== G.P.shift; // i
 // strike everything inside a box. seen keeps one swing from hitting twice. Returns what was struck
 export function strike(b, dmg, o = {}) {
   const seen = o.seen || new Set(); let hit = null;
-  for (const f of [...G.foes]) if (!f.dead && !f.asleep && !seen.has(f) && over(b, boxOf(f))) { seen.add(f); let n = dmg; if (away(f)) { if (!wears('sight')) { FX.soul(f.x, f.y - f.h / 2, f.realm ? '#c08bff' : '#f0c457', 4); Snd.play('phantom'); continue; } n = Math.max(1, Math.round(dmg / 2)); } hit = hurtFoe(f, n, o) || hit || 'foe'; }
+  for (const f of [...G.foes]) if (!f.dead && !f.asleep && !seen.has(f) && over(b, foeHurt(f))) { seen.add(f); let n = dmg; if (away(f)) { if (!wears('sight')) { FX.soul(f.x, f.y - f.h / 2, f.realm ? '#c08bff' : '#f0c457', 4); Snd.play('phantom'); continue; } n = Math.max(1, Math.round(dmg / 2)); } hit = hurtFoe(f, n, o) || hit || 'foe'; }
   if (o.toss) for (const f of [...G.foes]) if (f.node && !f.dead && !f.asleep && f.st !== 'stun' && !seen.has(f) && over(b, nodeBox(f))) { seen.add(f); hit = hurtFoe(f, 0, { ...o, node: true }) || hit; } // the lamp on a Mossback's head: only something thrown reaches it
   for (const q of G.props) if (q.hit && !q.gone && !seen.has(q) && !(q.k === 'target' && !o.toss) && over(b, q.k === 'target' ? { x: q.x - 8, y: q.y - 8, w: 16, h: 16 } : { x: q.x - 9, y: q.y - 18, w: 18, h: 18 })) { seen.add(q); hitProp(q); hit = hit || 'prop'; }
   for (const k of G.room.cracks) if (!k.gone && !seen.has(k) && (!k.slab || o.slam || o.down) && !(k.ice && o.slam) && over(b, { x: k.x * TS, y: k.y * TS, w: k.w * TS, h: k.h * TS })) { seen.add(k); if (k.slab && !o.slam) { hit = hit || 'spike'; continue; } if (k.ice) { const cx = (k.x + k.w / 2) * TS, cy = (k.y + k.h / 2) * TS; if (!o.melt) { hit = 'wall'; Snd.play('block'); FX.burst(b.x + b.w / 2, b.y + b.h / 2, 5, ['#c3dfea', '#f4fdff'], 70, .3); continue; } breakCrack(G.room, k); G.room.dirty = true; setFlag('wall.' + k.id); hit = 'wall'; Snd.play('shatter'); quake(3); FX.burst(cx, cy, 26, ['#c3dfea', '#f4fdff', '#7da4bd'], 130, .7); FX.smoke(cx, cy + 16, 16, '#a9c8de'); store(); continue; } k.hp -= o.heavy ? 2 : 1; hit = 'wall'; const cx = (k.x + k.w / 2) * TS, cy = (k.y + k.h / 2) * TS; FX.burst(cx, cy, 14, ['#565562', '#7f7d87', '#33313c'], 110, .7); Snd.play('boom'); quake(3); if (k.hp <= 0) { breakCrack(G.room, k); G.room.dirty = true; setFlag('wall.' + k.id); FX.smoke(cx, cy + 20, 24, '#565562'); quake(7); store(); } }
@@ -101,12 +106,12 @@ export const SHOTS = {
   gale: (x, dir) => shot({ x, y: FLOOR, base: FLOOR, vx: dir * 150, wave: true, art: 'gale', t: 5, box: s => ({ x: s.x - 6, y: s.y - 62, w: 12, h: 62 }) })
 };
 export function shoot(k, ...a) { const s = SHOTS[k](...a); if (G.co) s.id = G.co.threw(k, a); G.shots.push(s); }
-export function reach(b, n, sx) { if (G.co) G.co.push(['h', b, n, sx]); if (over(b, boxOf(G.P))) hurtPlayer(n, sx); } // an enemy's swing, for whoever stands in it
+export function reach(b, n, sx) { if (G.co) G.co.push(['h', b, n, sx]); if (over(b, hurtOf(G.P))) hurtPlayer(n, sx); } // an enemy's swing, for whoever stands in it
 export function updShots(dt) {
   const P = G.P; for (const s of G.shots) {
     s.px = s.x; s.py = s.y; s.t -= dt; s.age = (s.age || 0) + dt; if (s.wait > 0) { s.wait -= dt; if (s.wait <= 0 && s.wake) s.wake(s); continue; } s.vy += (s.g || 0) * dt; if (s.ax) s.vx += s.ax * dt; if (s.bob) s.vy = Math.cos(s.age * 5) * 40 + (s.drift || 0); s.x += s.vx * dt; s.y += s.vy * dt; if (s.t <= 0) s.dead = true;
     if (s.wave) { s.y = s.base; const ahead = tileAt(Math.floor((s.x + Math.sign(s.vx) * 6) / TS), Math.floor((s.y - 6) / TS)); if (ahead === 1 || ahead === 5) s.dead = true; if (!s.dead && irnd(0, 2) === 0) FX.burst(s.x, s.y, 1, ['#565562', '#83dccb'], 50, .3); }
     else if (!s.ghost && tileAt(Math.floor(s.x / TS), Math.floor(s.y / TS)) === 1 || tileAt(Math.floor(s.x / TS), Math.floor(s.y / TS)) === 5) { s.dead = true; if (s.pop) s.pop(s); else FX.burst(s.x, s.y, 5, s.c || '#e6d7b0', 60, .3); }
-    const b = s.box ? s.box(s) : { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }; if (!s.dead && b && over(b, boxOf(P)) && !away(s) && hurtPlayer(s.dmg, s.x - s.vx * .1) && !s.wave && !s.stay) s.dead = true;
+    const b = s.box ? s.box(s) : { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }; if (!s.dead && b && over(b, hurtOf(P)) && !away(s) && hurtPlayer(s.dmg, s.x - s.vx * .1) && !s.wave && !s.stay) s.dead = true;
   } G.shots = G.shots.filter(s => !s.dead);
 }

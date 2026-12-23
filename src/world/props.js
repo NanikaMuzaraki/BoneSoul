@@ -8,7 +8,7 @@ import { NPCS, HOMES } from '../data/npcs.js';
 import { makeFoe } from '../enemies/foes.js';
 import { startBoss, relicOf, BOSSES } from '../enemies/gravekeeper.js';
 import { setDoors, solidPx, moveBody, updAsh, groundBelow, blocks } from './tiles.js';
-import { spill, quake, over, boxOf, hurtPlayer } from '../systems/combat.js';
+import { spill, quake, over, boxOf, hurtOf, hurtPlayer } from '../systems/combat.js';
 import { refillAir } from '../player/player.js';
 import { award, quest, addShards, addMat, wears, has, refresh, sketch, unsketched, actNow } from '../systems/progress.js';
 import { store } from '../systems/save.js';
@@ -131,7 +131,7 @@ export function updProps(dt) {
     if (p.k === 'icicle') { // hangs, trembles when someone walks below, falls, and grows back
       p.w = Math.max(0, p.w - dt); if (p.st === 0) { if (!p.w && party.some(q => !q.dead && Math.abs(q.x - p.x) < 20 && q.y > p.home && q.y - p.home < 210)) { p.st = 1; p.w = .42; if (d < 200) Snd.play('bone'); } }
       else if (p.st === 1) { if (!p.w) { p.st = 2; p.vy = 40; p.end = groundBelow(p.x, p.home + 4); } }
-      else if (p.st === 2) { p.vy = Math.min(360, p.vy + 900 * dt); p.y += p.vy * dt; if (d < 9 && P.y > p.y - 12 && P.y - 14 < p.y) hurtPlayer(1, p.x); if (p.y >= p.end) { p.st = 3; p.w = 2.6; if (d < 260) Snd.play('shatter'); FX.burst(p.x, p.end - 3, 9, ['#c3dfea', '#f4fdff', '#7da4bd'], 90, .4); p.y = p.home; } }
+      else if (p.st === 2) { p.vy = Math.min(360, p.vy + 900 * dt); p.y += p.vy * dt; if (d < 9 && P.y > p.y - 12 && P.y - 20 < p.y) hurtPlayer(1, p.x); if (p.y >= p.end) { p.st = 3; p.w = 2.6; if (d < 260) Snd.play('shatter'); FX.burst(p.x, p.end - 3, 9, ['#c3dfea', '#f4fdff', '#7da4bd'], 90, .4); p.y = p.home; } }
       else if (!p.w) p.st = 0; }
     if (p.k === 'vent') { const c = p.age % 3.4; p.sw = c < 1.8 ? 0 : c < 2.5 ? (c - 1.8) / .7 : -1; if (p.sw < 0) { if (!p.puffed) { p.puffed = true; if (d < 260) Snd.play('flare'); } if (d < 11 && P.y > p.y - 58 && P.y < p.y + 8) hurtPlayer(1, p.x); } else p.puffed = false; } // smokes, then throws up a tongue of fire
     if (p.k === 'racegoal' && G.race && G.race.id === p.id && d < 16 && Math.abs(P.y - p.y) < 40 && !P.dead) raceDone(p);
@@ -145,7 +145,7 @@ export function updProps(dt) {
   if (G.room.d.tide) { const b = G.boss, want = b && b.k === 'ringer' && b.turned && !b.dead ? 5 : 0, r = G.room; r.tide += clamp(want - r.tide, -dt * 2.2, dt * 2.2); r.water = r.tide > .05 ? [{ x: 2, y: 13 - r.tide, w: r.W - 4, h: r.tide }] : []; } // the boss lets the sea in
   if (G.room.d.rime) { const b = G.boss; G.room.glaze = b && b.k === 'abbess' && b.turned && !b.dead ? [{ x: 2, y: 13, w: G.room.W - 4 }] : []; } // the floor freezes over halfway through
   const boss = G.foes.find(f => f.boss); if (lead && boss && boss.asleep && party.some(q => q.x > 9 * TS && !q.dead) && (!BOSSES[boss.k].bell || flag('rung.' + boss.k) || G.rematch)) startBoss(boss); // a hidden boss with bell sleeps until the Truesight Bell rings
-  for (const m of G.movers) { m.px = m.x; m.py = m.y; if (m.kind) { stepPlat(m, dt); if (m.kind === 'saw' && !P.dead && !P.lock && !G.fadeTo && sawHits(m, boxOf(P))) { FX.burst(P.x, P.y - 8, 10, ['#fff8e4', '#e8465a'], 150, .5); hurtPlayer(1, m.x, { hazard: true }); } continue; } if (m.lift) { if (m.wait > 0) { m.wait -= dt; continue; } m.y += m.vy * dt; if (m.y < m.ya) { m.y = m.ya; m.vy = m.sp; m.wait = 1.4; } if (m.y > m.yb) { m.y = m.yb; m.vy = -m.sp; m.wait = 1.4; } continue; } m.x += m.vx * dt; if (m.x > m.b) { m.x = m.b; m.vx = -m.sp; } if (m.x < m.a) { m.x = m.a; m.vx = m.sp; } }
+  for (const m of G.movers) { m.px = m.x; m.py = m.y; if (m.kind) { stepPlat(m, dt); if (m.kind === 'saw' && !P.dead && !P.lock && !G.fadeTo && sawHits(m, hurtOf(P))) { FX.burst(P.x, P.y - 8, 10, ['#fff8e4', '#e8465a'], 150, .5); hurtPlayer(1, m.x, { hazard: true }); } continue; } if (m.lift) { if (m.wait > 0) { m.wait -= dt; continue; } m.y += m.vy * dt; if (m.y < m.ya) { m.y = m.ya; m.vy = m.sp; m.wait = 1.4; } if (m.y > m.yb) { m.y = m.yb; m.vy = -m.sp; m.wait = 1.4; } continue; } m.x += m.vx * dt; if (m.x > m.b) { m.x = m.b; m.vx = -m.sp; } if (m.x < m.a) { m.x = m.a; m.vx = m.sp; } }
   for (const s of G.picks) { s.px = s.x; s.py = s.y; s.t += dt; const dx = P.x - s.x, dy = P.y - 8 - s.y, d = Math.hypot(dx, dy) || 1, R = wears('magnet') ? 150 : 34; if (s.t > .35 && d < R && !P.dead) { s.fly = true; s.vx += dx / d * 900 * dt; s.vy += dy / d * 900 * dt; s.vx *= .94; s.vy *= .94; s.x += s.vx * dt; s.y += s.vy * dt; } else { s.fly = false; s.vy += 700 * dt; const v = s.vy; moveBody(s, dt); if (s.ground) { s.vx *= .8; if (v > 60) { s.vy = -v * .4; Snd.play('bone'); } } } if (s.t > .25 && d < 12 && !P.dead) { s.got = true; addShards(s.v); Snd.play('clink'); FX.burst(s.x, s.y, 3, '#fffbea', 50, .25); } if (s.t > 25) s.got = true; }
   G.picks = G.picks.filter(s => !s.got);
 }

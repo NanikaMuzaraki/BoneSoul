@@ -1,6 +1,7 @@
 // ---------- altars, chests, lanterns and the people of the graveyard ----------
 import { signAt } from './houses.js';
-import { Paint, RAMP, INK, memo, blit, blitRot, limb, cloth, headSprite, mkCanvas } from '../core/paint.js';
+import { Paint, RAMP, INK, memo, blit, blitRot, limb, cloth, headSprite, mkCanvas, soulHalo } from '../core/paint.js';
+import { drawBones, restPose } from '../player/art.js';
 import { G, TS, flag } from '../core/state.js';
 import { rng, clamp } from '../core/util.js';
 import { shine, lampAt } from './scene.js';
@@ -105,7 +106,42 @@ const f = .85 + Math.sin(t * 6 + p.x) * .05, [ox, oy] = signAt(p); shine(X, Y - 
   }
 }
 export function fireColumn(c, x, y, h, w, t) { for (let j = 0; j < h; j += 3) { const k = j / h, s = w * (1 - k * k * .7) * (.8 + Math.sin(t * 30 + j * .4) * .2), X = x + Math.sin(t * 18 + j * .22) * 2 * k; c.fillStyle = '#b83d2a'; c.fillRect(Math.round(X - s), Math.round(y - j) - 3, Math.round(s * 2), 3); c.fillStyle = '#ffbf69'; c.fillRect(Math.round(X - s * .6), Math.round(y - j) - 3, Math.round(s * 1.2), 3); if (k < .7) { c.fillStyle = '#fff0c8'; c.fillRect(Math.round(X - s * .25), Math.round(y - j) - 3, Math.max(1, Math.round(s * .5)), 3); } } }
+// ---------- townsfolk: each one has a build of their own and a soul of their own colour ----------
+// [rows taller (+) or shorter (-), columns wider on each side, hunch in pixels, soul colour]. Reshaped by repeating or dropping whole pixel rows and columns, so the art stays crisp
+const FOLK = {
+  apprentice: [-2, 0, 0, '#9fd8ff'], wick: [3, 0, 1, '#ffd08a'], odile: [4, 0, 0, '#c9d8ff'], barnaby: [0, 1, 0, '#ffe08a'], oriel: [-1, 0, 2, '#fff0b0'], pell: [2, 0, 1, '#c3dfea'], quill: [-3, 0, 0, '#b8f0ff'],
+  bram: [1, 2, 0, '#ffb07a'], mags: [-1, 1, 0, '#ff9f7a'], nettle: [0, 0, 2, '#b0ff9a'], smith: [0, 2, 0, '#ffa060'], surveyor: [3, 0, 0, '#a8ffcf'], sorrel: [1, 0, 0, '#8affea'], mason: [2, 1, 0, '#e0c8a0'],
+  chartist: [-2, 0, 0, '#ffe6a8'], wendel: [1, 0, 1, '#c8ffb0'], moll: [0, 1, 0, '#ffcf8a'], keeper: [5, 0, 0, '#bcd8ff'], mourner: [2, 0, 0, '#d4b8ff'], tallow: [0, 2, 0, '#fff1c0'], joss: [-4, 0, 0, '#ffd9a0'],
+  burl: [2, 2, 0, '#c0e0a0'], maren: [1, 0, 0, '#8ad8ff'], corra: [2, 0, 0, '#e0a8ff'], hask: [0, 0, 2, '#ff9a9a'], wren: [-5, 0, 0, '#ffd0e8'], crier: [3, 0, 0, '#ffe080'], tollan: [0, 1, 0, '#a8d8ff'],
+  fennick: [-1, 0, 0, '#c8e8ff'], iva: [1, 0, 0, '#d8c8ff'], collector: [0, 1, 0, '#e8b0ff'], cartographer: [1, 0, 1, '#ffe0b0'], maelis: [3, 0, 0, '#ffb3d9'], odo: [2, 0, 2, '#c3dfea'], sable: [-4, 0, 0, '#ffd08a'], merrow: [3, 0, 0, '#8ad8ff'] };
+// people drawn with the hero's own bones, dressed from the wardrobe
+const BONEFOLK = {
+  maelis: { skull: 'bone', style: '', arms: 'bone', ribs: 'bone', spine: 'bone', hands: 'bone', legs: 'bone', weapon: null, body: 'graceful', eye: '#ffb3d9', soul: '#ffb3d9', hat: 'flower', hatC: ['#5e1f3c', '#c0447a', '#ff9ac8'] },
+  odo: { skull: 'old', style: '', arms: 'old', ribs: 'old', spine: 'old', hands: 'shade', legs: 'old', weapon: null, eye: '#c3dfea', soul: '#c3dfea', hat: 'hood' },
+  sable: { skull: 'bone', style: '', arms: 'bone', ribs: 'bone', spine: 'bone', hands: 'bone', legs: 'bone', weapon: null, eye: '#ffd08a', soul: '#ffd08a', hat: 'wick', back: 'lantern' },
+  merrow: { skull: 'frost', style: '', arms: 'frost', ribs: 'frost', spine: 'frost', hands: 'frost', legs: 'frost', weapon: null, eye: '#8ad8ff', soul: '#8ad8ff', hat: 'barnacle', back: 'scarf', backC: ['#123a42', '#1f6670', '#3fa3a0'] } };
+function boneFolk(c, who, t) { const q = restPose(t), s = Math.sin(t * 1.6); q.back = false; q.stow = 1;
+  if (who === 'maelis') { q.a1 = 1.6 + s * .2; q.b1 = 1.1 + s * .3; q.a2 = 2.5; q.b2 = 2.9 - s * .2; q.l1 = .25 + s * .15; q.l2 = -.25 + s * .1; q.k2 = .5; q.bob = -Math.abs(s) * .6; q.tilt = s * .08; q.lean = s * .15; } // a slow dance on the spot
+  else if (who === 'odo') { q.a1 = 1.3; q.b1 = 1.9 + Math.sin(t * 9) * .12; q.a2 = 1.1; q.b2 = 1.5; q.tilt = .2; q.lean = .3; q.ey = 1; } // writing, always writing
+  else if (who === 'sable') { q.a1 = .4; q.b1 = 1.2; q.a2 = .2 + s * .1; q.b2 = .5; q.tilt = s * .06; q.ey = -1; } // small, looking up
+  else { q.a1 = 1.5; q.b1 = 2.3; q.a2 = .3; q.b2 = .5; q.tilt = -.05; q.lean = -.1; } // standing watch
+  const L = BONEFOLK[who]; q.t = t; drawBones(c, 0, 0, 1, { ...L, hatC: L.hatC || ['#232338', '#3b3b5c', '#5c5c8a'], backC: L.backC || ['#5e1f24', '#8f2d3c', '#c4504a'] }, q); }
+const FC = { a: null, b: null, d: null }, PW0 = 96, PH0 = 96, PX0 = 48, PY0 = 84, PWAIST = 9;
 export function drawPerson(c, who, x, y, t, face = 1) {
+  const S = FOLK[who]; if (!S) return personRaw(c, who, x, y, t, face);
+  if (!FC.a) { FC.a = mkCanvas(PW0, PH0); FC.b = mkCanvas(PW0, PH0); FC.d = mkCanvas(PW0, PH0); } const a = FC.a.getContext('2d'), b = FC.b.getContext('2d'), d = FC.d.getContext('2d'), sway = Math.sin(t * .9 + who.length) * .5;
+  for (const g of [a, b, d]) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, PW0, PH0); g.imageSmoothingEnabled = false; }
+  personRaw(a, who, PX0, PY0, t, face, true);
+  const [rows, cols, hunch, soul] = S; // wider: the left half moves left and the right half right, the middle column fills the gap
+  if (cols) { b.drawImage(FC.a, 0, 0, PX0, PH0, -cols, 0, PX0, PH0); b.drawImage(FC.a, PX0, 0, PW0 - PX0, PH0, PX0 + cols, 0, PW0 - PX0, PH0); for (let i = -cols; i < cols; i++) b.drawImage(FC.a, PX0, 0, 1, PH0, PX0 + i, 0, 1, PH0); } else b.drawImage(FC.a, 0, 0);
+  const w = PY0 - PWAIST; d.drawImage(FC.b, 0, w, PW0, PH0 - w, 0, w, PW0, PH0 - w); // below the waist stays put
+  const top = w - Math.max(0, -rows), lift = rows; // taller: the waist row repeats; shorter: rows just above the waist are dropped
+  for (let i = 1; i <= rows; i++) d.drawImage(FC.b, 0, w, PW0, 1, 0, w - i, PW0, 1);
+  for (let r = 0; r < top; r++) { const k = 1 - r / top, off = Math.round((hunch * k * k + sway * k) * face); d.drawImage(FC.b, 0, r, PW0, 1, off, r - lift + (rows < 0 ? -rows : 0) - (rows < 0 ? 0 : 0), PW0, 1); }
+  const X = Math.round(x) - PX0, Y = Math.round(y) - PY0; soulHalo(c, FC.d, X, Y, PW0, PH0, soul, .2 + Math.sin(t * 1.7 + who.length) * .04); c.drawImage(FC.d, X, Y);
+  if (who === 'apprentice' && G.room) { shine(x + face * 11, y - 9, '#ffb45e', 30, .6); lampAt(x + face * 11, y - 9, 110, '#ffc98c'); }
+}
+function personRaw(c, who, x, y, t, face = 1, quiet = false) {
   c.save(); c.translate(Math.round(x), Math.round(y)); c.scale(face, 1); const b = Math.sin(t * 2) * .7;
   if (who === 'apprentice') { for (const s of [-1, 1]) limb(c, s * 2.5, -8, s * 3, -1, 1.5, RAMP.bone); cloth(c, 0, -21, -5, 10, 15, RAMP.frost, t * .6, 1, 3); limb(c, -3, -18, -7, -11, 1.5, RAMP.bone); limb(c, 3, -18, 9, -17 + b, 1.5, RAMP.bone); blit(c, memo('applamp', () => { const p = new Paint(11, 14); p.rect(2, 3, 7, 8, '#ffe0a8'); p.rect(3, 4, 5, 6, '#ffc27a'); p.rect(1, 1, 9, 2, RAMP.iron[2]); p.rect(1, 11, 9, 2, RAMP.iron[1]); return p.outline().done(5, 1); }), 11, -16 + b); const h = headSprite(13, 13, 'bone', '', 'hood', false, 'frost'); blit(c, h, 0, -21 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ffd9a0'; c.fillRect(Math.round(ex - h.ax), Math.round(-21 + b + ey - h.ay), 2, 2); } }
   else if (who === 'wick') { cloth(c, 0, -17, 0, 12, 19, RAMP.wood, t * .4, .5, 2); limb(c, 4, -14, 11, -20 + b, 1.5, RAMP.old); c.fillStyle = INK; c.fillRect(11, -34, 2, 34); c.fillStyle = RAMP.wood[3]; c.fillRect(11, -33, 1, 33); const lit = !!G.save && flag('q.jar.done'); c.fillStyle = INK; c.fillRect(8, -42, 8, 10); c.fillStyle = lit ? '#fff0a8' : '#4a4034'; c.fillRect(9, -41, 6, 8); const h = headSprite(14, 12, 'old'); blit(c, h, 0, -16 + b); c.fillStyle = INK; c.fillRect(-9, Math.round(-27 + b), 19, 4); c.fillStyle = RAMP.blood[3]; c.beginPath(); c.ellipse(0, Math.round(-25 + b), 9, 7, 0, Math.PI, 0); c.fill(); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ffd9a0'; c.fillRect(Math.round(ex - h.ax), Math.round(-16 + b + ey - h.ay), 2, 2); } }
@@ -183,6 +219,7 @@ export function drawPerson(c, who, x, y, t, face = 1) {
     const h = headSprite(11, 11, 'bone'); blit(c, h, 0, -22 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#c9a4ee'; c.fillRect(Math.round(ex - h.ax), Math.round(-22 + b + ey - h.ay), 2, 2); } c.fillStyle = '#fffbea'; c.fillRect(5, Math.round(-36 + b), 1, 9); c.fillRect(6, Math.round(-36 + b), 2, 3);
   }
   else if (who === 'collector') { cloth(c, 0, -19, 0, 12, 21, RAMP.curse, t * .5, .7, 3); limb(c, -4, -16, -10, -12 + b, 1.5, RAMP.old); limb(c, 4, -16, 11, -13, 1.5, RAMP.old); c.fillStyle = INK; c.fillRect(-17, -16, 11, 14); c.fillStyle = RAMP.wood[2]; c.fillRect(-16, -15, 9, 12); for (const [i, j, col] of [[-15, -13, '#f0c457'], [-11, -13, '#a5d8ee'], [-15, -8, '#efe4c6'], [-11, -8, '#ff8b74']]) { c.fillStyle = col; c.fillRect(i, j, 2, 2); } const h = headSprite(13, 12, 'old', '', 'hood', false, 'curse'); blit(c, h, 0, -19 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#f0c457'; c.fillRect(Math.round(ex - h.ax), Math.round(-19 + b + ey - h.ay), 2, 2); } c.fillStyle = INK; c.fillRect(-7, Math.round(-33 + b), 14, 3); c.fillRect(-4, Math.round(-38 + b), 8, 6); c.fillStyle = RAMP.curse[2]; c.fillRect(-3, Math.round(-37 + b), 6, 4); }
+  else if (BONEFOLK[who]) boneFolk(c, who, t);
   else { cloth(c, -1, -20, 0, 14, 24, RAMP.blood, t * .4, .6, 3); limb(c, 4, -17, 11, -14, 1.5, RAMP.old); limb(c, -4, -17, 9, -11, 1.5, RAMP.old); blitRot(c, memo('scroll', () => { const p = new Paint(24, 17); p.rect(2, 3, 20, 11, '#dccfae'); p.rect(2, 3, 20, 1, '#fffbea'); p.rect(1, 1, 3, 15, RAMP.old[3]); p.rect(20, 1, 3, 15, RAMP.old[3]); p.line(6, 6, 11, 9, RAMP.blood[2]); p.line(11, 9, 17, 6, RAMP.blood[2]); p.rect(7, 10, 4, 2, RAMP.iron[2]); return p.outline().done(12, 8); }), 13, -12, -.12 + b * .03); const h = headSprite(14, 13, 'old', '', 'crown'); blit(c, headSprite(14, 13, 'old'), 0, -20 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#c08bff'; c.fillRect(Math.round(ex - h.ax), Math.round(-20 + b + ey - h.ay), 2, 2); } c.fillStyle = '#f0c457'; c.fillRect(4, -26 + b | 0, 5, 1); c.fillRect(4, -22 + b | 0, 5, 1); c.fillRect(4, -26 + b | 0, 1, 5); c.fillRect(8, -26 + b | 0, 1, 5); }
-  c.restore(); if (who === 'apprentice' && G.room) { shine(x + face * 11, y - 9, '#ffb45e', 30, .6); lampAt(x + face * 11, y - 9, 110, '#ffc98c'); }
+  c.restore(); if (!quiet && who === 'apprentice' && G.room) { shine(x + face * 11, y - 9, '#ffb45e', 30, .6); lampAt(x + face * 11, y - 9, 110, '#ffc98c'); }
 }

@@ -48,5 +48,16 @@ export const EYES = {
   dawn: { n: 'Dawn', c: '#ffb45e', lights: 10 },
   beacon: { n: 'Beacon', c: '#fff6c8', lights: 30 },
 };
-export const WEAR_KINDS = { hat: HATS, back: BACKS, eye: EYES };
+// the body: your bones stay the same, but the soul round them can remember a shape. All free, looks only
+export const BODIES = {
+  plain: { n: 'Plain', d: 'Just your bones, and the soul round them.' },
+  lashes: { n: 'Long lashes', d: 'Painted on with soot, very carefully.' },
+  ribbon: { n: 'Ribbon', d: 'A bow tied round the skull. It takes the hat colour.' },
+  sweet: { n: 'Sweet', d: 'Long lashes, rosy cheeks and a ribbon.' },
+  hair: { n: 'Soul hair', d: 'Your soul remembers long hair, and wears it.' },
+  gown: { n: 'Soul gown', d: 'Your soul remembers a gown that moved when you did.' },
+  graceful: { n: 'Graceful', d: 'Soul hair, a soul gown and long lashes.' },
+};
+export const BODY_PARTS = { plain: {}, lashes: { lash: 1 }, ribbon: { bow: 1 }, sweet: { lash: 1, blush: 1, bow: 1 }, hair: { hair: 1 }, gown: { gown: 1 }, graceful: { hair: 1, gown: 1, lash: 1 } };
+export const WEAR_KINDS = { hat: HATS, back: BACKS, eye: EYES, body: BODIES };
 export const WEAR_BOSS = { gravekeeper: 'the Gravekeeper', briar: 'Old Briar', ringer: 'the Drowned Bellringer', smith: 'Orrun, the Last Smith', abbess: 'the Abbess of Names', king: 'King Oswin', mother: 'the Root Mother', nameless: 'the Nameless' };

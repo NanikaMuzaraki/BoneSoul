@@ -13,7 +13,7 @@ import { BONES, CHARMS, WEAPONS, ABILITIES, MEMORIES, KEYITEMS, QUESTS, FOES, SL
 import { AIR, setDoors, breakCrack, boxHits, onSpikes, moveBody } from '../world/tiles.js';
 import { makeFoe } from '../enemies/foes.js';
 import { wakeShow, BOSSES } from '../enemies/gravekeeper.js';
-import { hurtFoe, hurtPlayer, fellFoe, over, boxOf, spill, SHOTS, quake } from '../systems/combat.js';
+import { hurtFoe, hurtPlayer, fellFoe, over, boxOf, hurtOf, spill, SHOTS, quake } from '../systems/combat.js';
 import { refresh, addShards } from '../systems/progress.js';
 import { freshSave, loadSlot, eraseSlot, store } from '../systems/save.js';
 import { beginPlay, enterRoom, tick } from '../world/world.js';
@@ -87,7 +87,7 @@ export const Co = {
   },
   show(e) { const [k, a, b, c] = e;
     if (k === 'f') { if (FXOK.includes(a) && Array.isArray(b)) FX[a](...b.map((v, i) => i === { burst: 2, bones: 2, smoke: 2, soul: 3 }[a] ? Math.min(40, v) : v)); }
-    else if (k === 's') Snd.play(String(a)); else if (k === 'q') quake(clamp(fin(a), 0, 10)); else if (k === 'h') { if (a && Number.isFinite(a.x + a.y + a.w + a.h) && over(a, boxOf(G.P))) hurtPlayer(clamp(fin(b, 1), 0, 3), fin(c)); }
+    else if (k === 's') Snd.play(String(a)); else if (k === 'q') quake(clamp(fin(a), 0, 10)); else if (k === 'h') { if (a && Number.isFinite(a.x + a.y + a.w + a.h) && over(a, hurtOf(G.P))) hurtPlayer(clamp(fin(b, 1), 0, 3), fin(c)); }
     else if (k === 'shot') { if (Object.hasOwn(SHOTS, a) && Array.isArray(b) && b.every(Number.isFinite)) G.shots.push({ ...SHOTS[a](...b), id: String(c) }); } else if (k === 'clear') G.shots.length = 0; else if (k === 'cut') for (const s of G.shots) if (s.id === a) s.dead = true; },
   world(w) { // the keeper's enemies replace mine
     if (!Array.isArray(w.f)) return; const seen = new Set();

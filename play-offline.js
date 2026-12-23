@@ -148,6 +148,21 @@ function headSprite(w, h, rampName, style = '', dress = '', back = false, dressR
 const cloth = (c, x, y0, y1, w0, w1, R, t, sway, rag = 2) => { // hanging cloth, drawn row by row
   const n = y1 - y0; for (let pass = 0; pass < 2; pass++) for (let i = 0; i <= n; i++) { const k = i / n, w = lerp(w0, w1, k), ox = x + Math.sin(t * 4 + k * 2.2) * sway * k - sway * k * .6; const l = Math.round(ox - w / 2), W = Math.round(w), y = Math.round(y0 + i); if (!pass) { c.fillStyle = INK; c.fillRect(l - 1, y, W + 2, i === n ? 1 : 2); } else { c.fillStyle = R[1]; c.fillRect(l, y, W, 1); c.fillStyle = R[2]; c.fillRect(l, y, Math.ceil(W * .4), 1); c.fillStyle = R[3]; c.fillRect(l, y, 1, 1); if (i > n - rag) { c.fillStyle = INK; for (let q = l + 1; q < l + W; q += 4) c.fillRect(q, y, 2, 1); } } }
 };
+// ---------- soul essence: every living-dead thing has bones for a frame, and a faint body of soul around them ----------
+// soulHalo paints a soft glow in the shape of a figure that is already drawn into an offscreen canvas (src), behind where it will be blitted.
+// Rings of the figure's own silhouette, tinted and faint, so the glow follows every pose. Drawing only.
+const HALO = { t: null }, RING8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+function soulHalo(c, src, x, y, w, h, col, a) {
+  if (!(a > 0) || !col) return; let o = HALO.t; if (!o || o.width < w || o.height < h) o = HALO.t = mkCanvas(Math.max(w, 160), Math.max(h, 160));
+  const g = o.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w, h); g.drawImage(src, 0, 0, w, h, 0, 0, w, h); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+  const A = c.globalAlpha; for (const [r, k] of [[3, .22], [2, .45], [1, .8]]) { c.globalAlpha = A * a * k; for (const [dx, dy] of RING8) c.drawImage(o, 0, 0, w, h, x + dx * r, y + dy * r, w, h); } c.globalAlpha = A;
+}
+// soulFigure draws a figure with its soul around it: draw(g) paints it in world coordinates. The figure itself is still drawn straight onto c (nothing is clipped); only the glow comes from the copy.
+const FIG = { c: null };
+function soulFigure(c, x0, y0, w, h, col, a, draw) {
+  if (a > 0 && col) { let o = FIG.c; if (!o || o.width < w || o.height < h) o = FIG.c = mkCanvas(Math.max(w, 128), Math.max(h, 128)); const g = o.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.save(); g.translate(-x0, -y0); draw(g); g.restore(); soulHalo(c, o, x0, y0, w, h, col, a); }
+  return draw(c);
+}
 
 // ===== core/state.js =====
 // ---------- shared game state. Everything that must survive a refresh lives in G.save ----------
@@ -1012,6 +1027,13 @@ const STORIES = {
   wendel: ['I am a pedlar. My father was a pedlar, and his father sold the road to the first king. Well. He sold him a map of it.', 'When the Heart stopped, the roads emptied. I kept walking them anyway. A road with nobody on it still needs a pedlar.', 'I found this hut in the quarry and stopped for one night. That was some time ago. The quarry is very comfortable, once you stop expecting it to be.', 'Everything in my pack came from somewhere far away. Some of it came from right here, but it went somewhere first.'],
   moll: ['I mended boats on the Tidewrack wharf. Hulls, sails, oars, the occasional captain.', 'When the sea came up, the boats sank at their moorings, one by one, like ducks going to sleep.', 'I stayed in the boathouse because the boathouse floats. Mostly. I keep it afloat with tar and stubbornness.', 'If a boat ever needs mending again, I will be right here. I have kept all the rope.'] };
 for (const k in STORIES) NPCS[k].story = STORIES[k];
+// Maelis dances in Hallowmere's square. Talk only. In the fiction she is why the Wardrobe has a Body section: the soul round your bones can remember a shape
+NPCS.maelis = {
+  n: 'Maelis, the Dancer', role: 'Dances in the square', talk: [
+    { when: () => flag('met.maelis'), lines: ['Still here? Good. A square with nobody watching is only a floor.', 'If your soul has remembered a shape, come and show me. I always notice.'] },
+    { when: () => true, lines: ['Oh! A little one. Do not stop on my account. The music is all in my head anyway.', 'I danced at every festival in this square. When the lights went out I kept going. If I stopped, it would be very still here, and I do not like still.', 'Your bones are lovely, by the way. But your soul is shy. It remembers more than your bones do: long hair, a gown, a ribbon. Let it show. Look in your wardrobe.'] }],
+  story: ['I was the dancer at the lantern festivals, up on the boards by the fountain. Little skeletons used to copy me from the back of the crowd.', 'I am mostly bones now, like everyone. But when I dance, my soul remembers the gown, and the gown remembers me.', 'People think a soul is only a light. It is not. It is the shape you wanted to be, kept warm.', 'So I keep dancing. Somebody has to remind this place what it looked like when it was happy.']
+};
 // ---------- the city of bone, phase 3: people, kiosks and signs ----------
 Object.assign(NPCS, {
   kioskW: { n: 'A map kiosk', role: "Sells the map of the Lamplighters' Ward", shop: 1, wares: 'the maps', talk: [{ when: () => true, lines: ['A brass kiosk, polished by a thousand hands. A card reads: MAPS OF THE WARD. GOLD FOR THE GOOD STREETS, PENCIL FOR THE REST.'] }] },
@@ -1247,7 +1269,7 @@ const ROOMS = {
   hub: {
     n: "The Apprentice's Lantern", at: [90, 17], size: [30, 17], open: 'LR', biome: 'yard', map: 'A',
     shape: [['E', 4, 0, 5, 2], ['P', 9, 8, 3], ['P', 10, 4, 3], ['P', 7, 0, 2], ['E', 20, 13, 5, 4], ['P', 20, 13, 5], ['P', 20, 16, 3]],
-    things: [['altar', 15, 12, { id: 'hub' }], ['npc', 11, 12, { npc: 'apprentice' }], ['lamp', 12, 12], ['lamp', 18, 12], ['hint', 22, 12, { t: 'drop' }], ['tree', 27, 12], ['entry', 5, 12, { to: 'ihforge', at: [6, 12], sign: 'anvil', n: "Hob's Forge" }], ['entry', 24, 12, { to: 'ihcurio', at: [6, 12], sign: 'coin', n: "Penny's Curios" }]]
+    things: [['altar', 15, 12, { id: 'hub' }], ['npc', 11, 12, { npc: 'apprentice' }], ['npc', 20, 12, { npc: 'maelis' }], ['lamp', 12, 12], ['lamp', 18, 12], ['hint', 22, 12, { t: 'drop' }], ['tree', 27, 12], ['entry', 5, 12, { to: 'ihforge', at: [6, 12], sign: 'anvil', n: "Hob's Forge" }], ['entry', 24, 12, { to: 'ihcurio', at: [6, 12], sign: 'coin', n: "Penny's Curios" }]]
   },
   rows: {
     n: 'Rows of the Unnamed', at: [120, 17], size: [60, 17], open: 'LR', biome: 'yard',
@@ -3616,7 +3638,18 @@ const EYES = {
   dawn: { n: 'Dawn', c: '#ffb45e', lights: 10 },
   beacon: { n: 'Beacon', c: '#fff6c8', lights: 30 },
 };
-const WEAR_KINDS = { hat: HATS, back: BACKS, eye: EYES };
+// the body: your bones stay the same, but the soul round them can remember a shape. All free, looks only
+const BODIES = {
+  plain: { n: 'Plain', d: 'Just your bones, and the soul round them.' },
+  lashes: { n: 'Long lashes', d: 'Painted on with soot, very carefully.' },
+  ribbon: { n: 'Ribbon', d: 'A bow tied round the skull. It takes the hat colour.' },
+  sweet: { n: 'Sweet', d: 'Long lashes, rosy cheeks and a ribbon.' },
+  hair: { n: 'Soul hair', d: 'Your soul remembers long hair, and wears it.' },
+  gown: { n: 'Soul gown', d: 'Your soul remembers a gown that moved when you did.' },
+  graceful: { n: 'Graceful', d: 'Soul hair, a soul gown and long lashes.' },
+};
+const BODY_PARTS = { plain: {}, lashes: { lash: 1 }, ribbon: { bow: 1 }, sweet: { lash: 1, blush: 1, bow: 1 }, hair: { hair: 1 }, gown: { gown: 1 }, graceful: { hair: 1, gown: 1, lash: 1 } };
+const WEAR_KINDS = { hat: HATS, back: BACKS, eye: EYES, body: BODIES };
 const WEAR_BOSS = { gravekeeper: 'the Gravekeeper', briar: 'Old Briar', ringer: 'the Drowned Bellringer', smith: 'Orrun, the Last Smith', abbess: 'the Abbess of Names', king: 'King Oswin', mother: 'the Root Mother', nameless: 'the Nameless' };
 
 // ===== world/tiles.js =====
@@ -3734,20 +3767,20 @@ const storeSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(SE
 const WKEY = 'bonesoul.adventure.wear', COLS = ['hatCol', 'backCol'];
 const pickOf = (T, v, d) => typeof v === 'string' && Object.hasOwn(T, v) ? v : d;
 // anything from storage or from a friend passes through here, so only known pieces are ever drawn
-const cleanWear = w => { w = w && typeof w === 'object' ? w : {}; return { hat: pickOf(WEAR_KINDS.hat, w.hat, ''), back: pickOf(WEAR_KINDS.back, w.back, ''), eye: pickOf(WEAR_KINDS.eye, w.eye, 'soul'), hatCol: pickOf(CLOTH, w.hatCol, 'night'), backCol: pickOf(CLOTH, w.backCol, 'ember') }; };
+const cleanWear = w => { w = w && typeof w === 'object' ? w : {}; return { hat: pickOf(WEAR_KINDS.hat, w.hat, ''), back: pickOf(WEAR_KINDS.back, w.back, ''), eye: pickOf(WEAR_KINDS.eye, w.eye, 'soul'), body: pickOf(WEAR_KINDS.body, w.body, 'plain'), hatCol: pickOf(CLOTH, w.hatCol, 'night'), backCol: pickOf(CLOTH, w.backCol, 'ember') }; };
 const Wear = { ...cleanWear(null), owned: [] };
-try { const d = JSON.parse(localStorage.getItem(WKEY)); Object.assign(Wear, cleanWear(d)); if (d && Array.isArray(d.owned)) Wear.owned = d.owned.filter(k => typeof k === 'string' && /^(hat|back|eye)\.\w+$/.test(k) && Object.hasOwn(WEAR_KINDS[k.split('.')[0]], k.split('.')[1])).slice(0, 100); } catch (e) { /* nothing kept yet, or storage blocked */ }
+try { const d = JSON.parse(localStorage.getItem(WKEY)); Object.assign(Wear, cleanWear(d)); if (d && Array.isArray(d.owned)) Wear.owned = d.owned.filter(k => typeof k === 'string' && /^(hat|back|eye|body)\.\w+$/.test(k) && Object.hasOwn(WEAR_KINDS[k.split('.')[0]], k.split('.')[1])).slice(0, 100); } catch (e) { /* nothing kept yet, or storage blocked */ }
 const keepWear = () => { try { localStorage.setItem(WKEY, JSON.stringify(Wear)); } catch (e) { /* storage blocked: it lasts until the page closes */ } };
 // what the drawing needs: piece names and the actual colours
-const wearLook = w => { const c = cleanWear(w); return { hat: c.hat, back: c.back, eye: WEAR_KINDS.eye[c.eye].c, hatC: CLOTH[c.hatCol].c, backC: CLOTH[c.backCol].c }; };
+const wearLook = w => { const c = cleanWear(w); return { hat: c.hat, back: c.back, eye: WEAR_KINDS.eye[c.eye].c, body: c.body, hatC: CLOTH[c.hatCol].c, backC: CLOTH[c.backCol].c }; };
 const wearNow = () => cleanWear(Wear);
 // free, bought, or earned in this journey (then kept for good)
 function wearOwns(kind, id) {
   const it = WEAR_KINDS[kind] && WEAR_KINDS[kind][id]; if (!it) return false; if (!it.price && !it.boss && !it.end && !it.find && !it.lights) return true; const k = kind + '.' + id; if (Wear.owned.includes(k)) return true;
   if (G.save && (it.boss && flag('boss.' + it.boss) || it.end && flag('end.' + it.end) || it.find && flag('found.' + id) || it.lights && lightsLit() >= it.lights)) { Wear.owned.push(k); keepWear(); return true; } return false;
 }
-function putOn(kind, id) { // the same piece again takes it off. Eyes always have a colour
-  if (!WEAR_KINDS[kind]) return false; if (kind !== 'eye' && (!id || Wear[kind] === id)) { Wear[kind] = ''; keepWear(); return true; } if (!wearOwns(kind, id)) return false; Wear[kind] = id; keepWear(); return true;
+function putOn(kind, id) { // the same piece again takes it off. Eyes always have a colour, and a body always has a shape
+  if (!WEAR_KINDS[kind]) return false; if (kind !== 'eye' && kind !== 'body' && (!id || Wear[kind] === id)) { Wear[kind] = ''; keepWear(); return true; } if (!wearOwns(kind, id)) return false; Wear[kind] = id; keepWear(); return true;
 }
 function dye(which, col) { if (!COLS.includes(which) || !Object.hasOwn(CLOTH, col)) return false; Wear[which] = col; keepWear(); return true; }
 function buyWear(kind, id) {
@@ -3912,6 +3945,10 @@ const statText = st => Object.entries(st || {}).map(([k, v]) => ({ good: k === '
 // ===== systems/combat.js =====
 // ---------- hits, damage and death, in both directions ----------
 const boxOf = e => ({ x: e.x - e.w / 2, y: e.y - e.h, w: e.w, h: e.h });
+// where the hero can be hurt: most of the skull counts too. The movement box (8 by 14) still decides gaps, ceilings and floors
+const hurtOf = P => ({ x: P.x - 4.5, y: P.y - 20, w: 9, h: 20 });
+// where an enemy can be hit: its drawn body, not only its movement box. A little generous to the player, but never the full length of a held spear
+function foeHurt(f) { const b = boxOf(f), s = f.k ? foeShape(f) : null; if (!s) return b; const half = f.w / 2, top = Math.max(f.h, Math.min(-s[1], f.h * 2.2)), bot = clamp(s[3], 0, 14), l = Math.max(half, Math.min(-s[0], half + 10)), r = Math.max(half, Math.min(s[2], half + 10)), L = f.face < 0 ? r : l, R = f.face < 0 ? l : r; return { x: f.x - L, y: f.y - top, w: L + R, h: top + bot }; }
 const over = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const quake = n => { G.shake = Math.max(G.shake, n); if (G.co && G.co.scope === 'foe') G.co.push(['q', n]); };
 function spill(x, y, n) { while (n > 0) { const v = n >= 10 ? 5 : 1; n -= v; G.picks.push({ x: x + rnd(-4, 4), y: y - 6, w: 4, h: 4, vx: rnd(-70, 70), vy: rnd(-190, -90), v, t: 0, px: x, py: y }); } }
@@ -3919,7 +3956,7 @@ const away = e => Number.isFinite(e.realm) && e.realm !== G.P.shift; // it is in
 // strike everything inside a box. seen keeps one swing from hitting twice. Returns what was struck
 function strike(b, dmg, o = {}) {
   const seen = o.seen || new Set(); let hit = null;
-  for (const f of [...G.foes]) if (!f.dead && !f.asleep && !seen.has(f) && over(b, boxOf(f))) { seen.add(f); let n = dmg; if (away(f)) { if (!wears('sight')) { FX.soul(f.x, f.y - f.h / 2, f.realm ? '#c08bff' : '#f0c457', 4); Snd.play('phantom'); continue; } n = Math.max(1, Math.round(dmg / 2)); } hit = hurtFoe(f, n, o) || hit || 'foe'; }
+  for (const f of [...G.foes]) if (!f.dead && !f.asleep && !seen.has(f) && over(b, foeHurt(f))) { seen.add(f); let n = dmg; if (away(f)) { if (!wears('sight')) { FX.soul(f.x, f.y - f.h / 2, f.realm ? '#c08bff' : '#f0c457', 4); Snd.play('phantom'); continue; } n = Math.max(1, Math.round(dmg / 2)); } hit = hurtFoe(f, n, o) || hit || 'foe'; }
   if (o.toss) for (const f of [...G.foes]) if (f.node && !f.dead && !f.asleep && f.st !== 'stun' && !seen.has(f) && over(b, nodeBox(f))) { seen.add(f); hit = hurtFoe(f, 0, { ...o, node: true }) || hit; } // the lamp on a Mossback's head: only something thrown reaches it
   for (const q of G.props) if (q.hit && !q.gone && !seen.has(q) && !(q.k === 'target' && !o.toss) && over(b, q.k === 'target' ? { x: q.x - 8, y: q.y - 8, w: 16, h: 16 } : { x: q.x - 9, y: q.y - 18, w: 18, h: 18 })) { seen.add(q); hitProp(q); hit = hit || 'prop'; }
   for (const k of G.room.cracks) if (!k.gone && !seen.has(k) && (!k.slab || o.slam || o.down) && !(k.ice && o.slam) && over(b, { x: k.x * TS, y: k.y * TS, w: k.w * TS, h: k.h * TS })) { seen.add(k); if (k.slab && !o.slam) { hit = hit || 'spike'; continue; } if (k.ice) { const cx = (k.x + k.w / 2) * TS, cy = (k.y + k.h / 2) * TS; if (!o.melt) { hit = 'wall'; Snd.play('block'); FX.burst(b.x + b.w / 2, b.y + b.h / 2, 5, ['#c3dfea', '#f4fdff'], 70, .3); continue; } breakCrack(G.room, k); G.room.dirty = true; setFlag('wall.' + k.id); hit = 'wall'; Snd.play('shatter'); quake(3); FX.burst(cx, cy, 26, ['#c3dfea', '#f4fdff', '#7da4bd'], 130, .7); FX.smoke(cx, cy + 16, 16, '#a9c8de'); store(); continue; } k.hp -= o.heavy ? 2 : 1; hit = 'wall'; const cx = (k.x + k.w / 2) * TS, cy = (k.y + k.h / 2) * TS; FX.burst(cx, cy, 14, ['#565562', '#7f7d87', '#33313c'], 110, .7); Snd.play('boom'); quake(3); if (k.hp <= 0) { breakCrack(G.room, k); G.room.dirty = true; setFlag('wall.' + k.id); FX.smoke(cx, cy + 20, 24, '#565562'); quake(7); store(); } }
@@ -4001,13 +4038,13 @@ const SHOTS = {
   gale: (x, dir) => shot({ x, y: FLOOR, base: FLOOR, vx: dir * 150, wave: true, art: 'gale', t: 5, box: s => ({ x: s.x - 6, y: s.y - 62, w: 12, h: 62 }) })
 };
 function shoot(k, ...a) { const s = SHOTS[k](...a); if (G.co) s.id = G.co.threw(k, a); G.shots.push(s); }
-function reach(b, n, sx) { if (G.co) G.co.push(['h', b, n, sx]); if (over(b, boxOf(G.P))) hurtPlayer(n, sx); } // an enemy's swing, for whoever stands in it
+function reach(b, n, sx) { if (G.co) G.co.push(['h', b, n, sx]); if (over(b, hurtOf(G.P))) hurtPlayer(n, sx); } // an enemy's swing, for whoever stands in it
 function updShots(dt) {
   const P = G.P; for (const s of G.shots) {
     s.px = s.x; s.py = s.y; s.t -= dt; s.age = (s.age || 0) + dt; if (s.wait > 0) { s.wait -= dt; if (s.wait <= 0 && s.wake) s.wake(s); continue; } s.vy += (s.g || 0) * dt; if (s.ax) s.vx += s.ax * dt; if (s.bob) s.vy = Math.cos(s.age * 5) * 40 + (s.drift || 0); s.x += s.vx * dt; s.y += s.vy * dt; if (s.t <= 0) s.dead = true;
     if (s.wave) { s.y = s.base; const ahead = tileAt(Math.floor((s.x + Math.sign(s.vx) * 6) / TS), Math.floor((s.y - 6) / TS)); if (ahead === 1 || ahead === 5) s.dead = true; if (!s.dead && irnd(0, 2) === 0) FX.burst(s.x, s.y, 1, ['#565562', '#83dccb'], 50, .3); }
     else if (!s.ghost && tileAt(Math.floor(s.x / TS), Math.floor(s.y / TS)) === 1 || tileAt(Math.floor(s.x / TS), Math.floor(s.y / TS)) === 5) { s.dead = true; if (s.pop) s.pop(s); else FX.burst(s.x, s.y, 5, s.c || '#e6d7b0', 60, .3); }
-    const b = s.box ? s.box(s) : { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }; if (!s.dead && b && over(b, boxOf(P)) && !away(s) && hurtPlayer(s.dmg, s.x - s.vx * .1) && !s.wave && !s.stay) s.dead = true;
+    const b = s.box ? s.box(s) : { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }; if (!s.dead && b && over(b, hurtOf(P)) && !away(s) && hurtPlayer(s.dmg, s.x - s.vx * .1) && !s.wave && !s.stay) s.dead = true;
   } G.shots = G.shots.filter(s => !s.dead);
 }
 
@@ -4037,6 +4074,19 @@ function drawHat(c, k, C, T) {
   else if (k === 'icicles') { box(c, -7, -12, 14, 4, INK); box(c, -6, -11, 12, 2, '#9fd8ff'); for (const [x, h] of [[-6, 3], [-3, 6], [0, 4], [3, 7], [5, 3]]) { box(c, x - 1, -12 - h, 3, h + 1, INK); box(c, x, -11 - h, 1, h, '#f4fdff'); } }
   else if (k === 'halo') { const y = -18 + Math.round(Math.sin(T * 2.2)); box(c, -5, y, 10, 1, '#fff0a8'); box(c, -6, y + 1, 1, 1, '#f0c457'); box(c, 5, y + 1, 1, 1, '#f0c457'); box(c, -5, y + 2, 10, 1, '#c99a2e'); }
 }
+// a bow on the skull (or low on the side when a hat is on). In the skull's own frame: x 0 its middle, top y -11
+function drawBow(c, C, low) { const y = low ? -7 : -12, x = low ? -7 : -4; inked(c, x - 3, y, 3, 3, C[1]); inked(c, x + 2, y, 3, 3, C[1]); box(c, x - 3, y, 1, 1, C[2]); box(c, x + 4, y, 1, 1, C[2]); inked(c, x, y + 1, 2, 2, C[2]); box(c, x - 1, y + 3, 1, 2, C[0]); box(c, x + 2, y + 3, 1, 2, C[0]); }
+// the soul remembering a shape: translucent, in the soul's colour, drawn behind the bones so they stay the frame. Rows, so the edges stay crisp
+const lighten = (h, k) => { const n = parseInt(h.slice(1), 16), f = v => Math.round(v + (255 - v) * k); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
+function soulForm(c, F, col, q, sx, sy, hy, hx, hY, front) {
+  const A = c.globalAlpha, T = q.t || 0, body = lighten(col, .35), rim = lighten(col, .75), row = (x, y, w, a) => { c.globalAlpha = A * a; c.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), 1); }, f = front ? .32 : 1;
+  if (F.gown) { const top = Math.round(sy) + 1, waist = Math.round(hy) - 1, n = -1 - waist, skirt = j => { const k = j / Math.max(1, n), w = lerp(7, 17, k * k * .45 + k * .55), x = -q.lean * 2 * k + Math.sin(T * 3 - k * 2) * k * 1.3 - k * .8; return [x - w / 2, w]; };
+    c.fillStyle = body; for (let y = top; y < waist; y++) { const k = (y - top) / Math.max(1, waist - top), w = lerp(9, 6, k), x = lerp(sx, 0, k); row(x - w / 2, y, w, .5 * f); } for (let j = 0; j <= n; j++) { const [l, w] = skirt(j); row(l, waist + j, w, .48 * f); }
+    if (!front) { c.fillStyle = rim; for (let j = 0; j <= n; j++) { const [l, w] = skirt(j); row(l, waist + j, 1, .7); row(l + w - 1, waist + j, 1, .45); } const [l, w] = skirt(n); row(l, waist + n, w, .8); row(sx - 4, top, 9, .6); } } // a bodice that narrows to the waist, then a skirt that flares and sways, with a bright hem
+  if (F.hair && !front) { const y0 = Math.round(hY) - 14, y1 = Math.round(hy) + 3, n = y1 - y0; c.fillStyle = body; for (let j = 0; j <= n; j++) { const k = j / n, sw = Math.sin(T * 2.6 - j * .35) * k * 1.6 - k * (2 + q.lean * 3); if (j < 5) row(hx - 9 + (j < 1 ? 3 : j < 2 ? 1 : 0), y0 + j, 12 - (j < 1 ? 4 : j < 2 ? 1 : 0), .55); else row(hx - 9.5 + sw, y0 + j, lerp(9, 4, (k - .25) / .75), lerp(.55, .3, k)); }
+    c.fillStyle = rim; for (let j = 0; j <= n; j++) { const k = j / n, sw = Math.sin(T * 2.6 - j * .35) * k * 1.6 - k * (2 + q.lean * 3); row(j < 1 ? hx - 6 : j < 2 ? hx - 8 : j < 5 ? hx - 9 : hx - 9.5 + sw, y0 + j, 1, .75); if (j % 3 === 1 && j > 5) row(hx - 7 + sw, y0 + j, 1, .5); } row(hx - 6, y0, 8, .8); } // long hair: a crown round the skull, then locks down the back
+  c.globalAlpha = A;
+}
 // behind the body: (sx, sy) is the neck, hy the hips
 function drawWorn(c, L, sx, sy, hy, q) {
   const k = L.back, C = L.backC, T = q.t || 0, X = Math.round(sx), Y = Math.round(sy);
@@ -4055,12 +4105,15 @@ function drawBones(c, x, y, face, L, q, alpha = 1) {
   const arm = (a, b, off, hold) => { const w = L.big && hold !== undefined ? 1.6 : 1, ex = sx + off + Math.sin(a) * 3.4, ey = sy + 1 + Math.cos(a) * 3.4, hx = ex + Math.sin(b) * 3.8, hY = ey + Math.cos(b) * 3.8; limb(c, sx + off, sy + 1, ex, ey, w, R('arms')); limb(c, ex, ey, hx, hY, w, R('arms')); if (hold !== undefined && L.weapon && !q.back) { const s = weaponSprite(L.weapon); c.save(); c.translate(Math.round(hx), Math.round(hY)); c.rotate(hold); c.drawImage(s, -s.ax, -s.ay); c.restore(); } c.fillStyle = INK; c.fillRect(Math.round(hx) - 2, Math.round(hY) - 2, 4, 4); c.fillStyle = R('hands')[3]; c.fillRect(Math.round(hx) - 1, Math.round(hY) - 1, 2, 2); };
   if (q.back && L.weapon) { const s = weaponSprite(L.weapon), A = q.stow ? .1 : q.a1, Bq = q.stow ? 1.9 : q.b1, hx = sx - 1.5 + Math.sin(A) * 3.4 + Math.sin(Bq) * 3.8, hY = sy + 1 + Math.cos(A) * 3.4 + Math.cos(Bq) * 3.8; c.save(); c.translate(Math.round(hx), Math.round(hY)); c.rotate(q.stow ? -2.45 : q.w); c.drawImage(s, -s.ax, -s.ay); c.restore(); }
   if (q.cloak) { const Y = Math.round(sy) - 10; c.fillStyle = '#2c4a5c'; c.fillRect(-9, Y, 18, 2); c.fillRect(-7, Y - 1, 14, 1); c.fillStyle = '#4f7f93'; c.fillRect(-8, Y, 16, 1); c.fillStyle = '#2c4a5c'; for (let i = -9; i < 9; i += 3) c.fillRect(i, Y + 2, 2, 1 + ((i + 9) % 2)); c.fillStyle = '#e6f4ff'; c.fillRect(-1, Y - 1, 2, 1); } // the Gale Cloak, held up like a sail
+  const F = BODY_PARTS[L.body] || {}, soulC = L.soul || L.eye || '#5fe3d0', hx0 = sx + .5 + q.hx, hY0 = sy + q.hy;
+  if ((F.hair || F.gown) && !q.spin) soulForm(c, F, soulC, q, sx, sy, hy, hx0, hY0, false);
   if (L.back) drawWorn(c, L, sx, sy, hy, q);
   arm(q.a2, q.b2, 1.5); leg(q.l2, q.k2, 1);
   limb(c, 0, hy, sx, sy, 1, R('spine')); c.fillStyle = INK; c.fillRect(Math.round(sx) - 4, Math.round(sy) - 1, 8, 6); for (let i = 0; i < 2; i++) { c.fillStyle = R('ribs')[3]; c.fillRect(Math.round(sx) - 3, Math.round(sy) + i * 2, 6, 1); c.fillStyle = R('ribs')[4]; c.fillRect(Math.round(sx) - 3, Math.round(sy) + i * 2, 2, 1); } c.fillStyle = '#5fe3d0'; c.fillRect(Math.round(sx), Math.round(sy) + 1, 2, 2); c.fillStyle = R('legs')[2]; c.fillRect(-2, Math.round(hy) - 1, 4, 2);
   if (L.back === 'scarf') { const C = L.backC, X = Math.round(sx), Y = Math.round(sy); box(c, X - 5, Y - 2, 10, 4, INK); box(c, X - 4, Y - 1, 8, 2, C[1]); box(c, X - 4, Y - 1, 8, 1, C[2]); } else if (L.back === 'cape') { box(c, Math.round(sx) - 1, Math.round(sy) - 1, 3, 3, INK); box(c, Math.round(sx), Math.round(sy), 1, 1, '#f0c457'); }
   leg(q.l1, q.k1, -1);
-  const h = headSprite(13, 12, L.skull, L.style), hx = sx + .5 + q.hx, hY = sy + q.hy; c.save(); c.translate(Math.round(hx), Math.round(hY)); c.rotate(q.tilt); c.drawImage(h, -Math.round(h.ax), -Math.round(h.ay)); if (!q.shut) for (const [ex, ey] of h.eyes) { c.fillStyle = q.eye || L.eye || '#5fe3d0'; c.fillRect(ex - Math.round(h.ax) + (q.ex || 0), ey - Math.round(h.ay) + (q.ey || 0), 2, 2); c.fillStyle = '#eafff8'; c.fillRect(ex - Math.round(h.ax) + (q.ex || 0), ey - Math.round(h.ay) + (q.ey || 0), 1, 1); } if (q.jaw) { c.fillStyle = INK; c.fillRect(-2, 0, 6, 2); } if (L.hat) drawHat(c, L.hat, L.hatC, q.t || 0); c.restore();
+  if (F.gown && !q.spin) soulForm(c, F, soulC, q, sx, sy, hy, hx0, hY0, true); // the same gown, very faint, over the legs: the soul wraps round the bones
+  const h = headSprite(13, 12, L.skull, L.style), hx = sx + .5 + q.hx, hY = sy + q.hy; c.save(); c.translate(Math.round(hx), Math.round(hY)); c.rotate(q.tilt); c.drawImage(h, -Math.round(h.ax), -Math.round(h.ay)); if (!q.shut) for (const [ex, ey] of h.eyes) { c.fillStyle = q.eye || L.eye || '#5fe3d0'; c.fillRect(ex - Math.round(h.ax) + (q.ex || 0), ey - Math.round(h.ay) + (q.ey || 0), 2, 2); c.fillStyle = '#eafff8'; c.fillRect(ex - Math.round(h.ax) + (q.ex || 0), ey - Math.round(h.ay) + (q.ey || 0), 1, 1); } if (q.jaw) { c.fillStyle = INK; c.fillRect(-2, 0, 6, 2); } if (F.lash || F.blush) for (const [ex, ey] of h.eyes) { const X = ex - Math.round(h.ax), Y = ey - Math.round(h.ay); if (F.lash) { c.fillStyle = INK; c.fillRect(X - 1, Y - 1, 4, 1); c.fillRect(X + 2, Y - 2, 1, 1); if (!q.shut) { c.fillRect(X - 1, Y, 1, 1); } } if (F.blush) { c.fillStyle = '#f29ab4'; c.fillRect(X - 1, Y + 3, 2, 1); } } if (F.bow) drawBow(c, L.hatC || ['#5e1f24', '#8f2d3c', '#c4504a'], !!L.hat); if (L.hat) drawHat(c, L.hat, L.hatC, q.t || 0); c.restore();
   arm(q.a1, q.b1, -1.5, q.w); c.restore(); return { x: x + face * hx, y: y + hY - 5 };
 }
 const restPose = t => { const b = Math.sin(t * 2.4); return { t, sq: 0, sit: 0, bob: 0, lean: 0, spin: 0, hx: 0, hy: b * .6, tilt: 0, l1: -.12, k1: 0, l2: .18, k2: 0, a1: .1 + b * .05, b1: 1.9, a2: .3, b2: .5, w: -2.45 + b * .04, back: true }; };
@@ -4811,7 +4864,7 @@ function hop(f, P) {
     f.vy = -300; f.y -= 1; f.ground = false; f.leap = vx; f.hopAt = f.age + 1.2; FX.smoke(f.x, f.y, 3, '#4b4f63'); return; }
 }
 const notice = (f, P) => { if (!f.seen && !f.boss && !f.asleep && !HIDES.has(likeOf(f)) && Math.hypot(P.x - f.x, P.y - f.y) < 140 && !away(f) && sees(f.x, f.y - f.h * .6, P.x, P.y - 10)) { f.seen = true; f.noteAt = f.age; } }; // the moment it sees you. Drawn over its head
-const touching = (f, P) => { notice(f, P); if (!f.dead && f.touch && !f.asleep && !(f.k === 'mimic' && !f.awake) && !away(f) && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, boxOf(P)) && f.st !== 'stun' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x); };
+const touching = (f, P) => { notice(f, P); if (!f.dead && f.touch && !f.asleep && !(f.k === 'mimic' && !f.awake) && !away(f) && over({ x: f.x - f.w / 2 + 2, y: f.y - f.h + 2, w: f.w - 4, h: f.h - 3 }, hurtOf(P)) && f.st !== 'stun' && !(P.atk && P.atk.dir === 'down')) hurtPlayer(1, f.x); };
 function followFoes(dt) { // a friend runs this room's enemies: move them toward where they were last reported
   for (const f of G.foes) { f.px = f.x; f.py = f.y; f.age += dt; f.t -= dt; f.flash = Math.max(0, f.flash - dt); if (f.dead || f.tx === undefined) continue; f.tx += f.vx * dt; if (!f.ground) f.ty += f.vy * dt; f.x += (f.tx - f.x) * .35; f.y += (f.ty - f.y) * .4; if (!(f.rise > 0)) touching(f, G.P); }
 }
@@ -5230,7 +5283,42 @@ const f = .85 + Math.sin(t * 6 + p.x) * .05, [ox, oy] = signAt(p); shine(X, Y - 
   }
 }
 function fireColumn(c, x, y, h, w, t) { for (let j = 0; j < h; j += 3) { const k = j / h, s = w * (1 - k * k * .7) * (.8 + Math.sin(t * 30 + j * .4) * .2), X = x + Math.sin(t * 18 + j * .22) * 2 * k; c.fillStyle = '#b83d2a'; c.fillRect(Math.round(X - s), Math.round(y - j) - 3, Math.round(s * 2), 3); c.fillStyle = '#ffbf69'; c.fillRect(Math.round(X - s * .6), Math.round(y - j) - 3, Math.round(s * 1.2), 3); if (k < .7) { c.fillStyle = '#fff0c8'; c.fillRect(Math.round(X - s * .25), Math.round(y - j) - 3, Math.max(1, Math.round(s * .5)), 3); } } }
+// ---------- townsfolk: each one has a build of their own and a soul of their own colour ----------
+// [rows taller (+) or shorter (-), columns wider on each side, hunch in pixels, soul colour]. Reshaped by repeating or dropping whole pixel rows and columns, so the art stays crisp
+const FOLK = {
+  apprentice: [-2, 0, 0, '#9fd8ff'], wick: [3, 0, 1, '#ffd08a'], odile: [4, 0, 0, '#c9d8ff'], barnaby: [0, 1, 0, '#ffe08a'], oriel: [-1, 0, 2, '#fff0b0'], pell: [2, 0, 1, '#c3dfea'], quill: [-3, 0, 0, '#b8f0ff'],
+  bram: [1, 2, 0, '#ffb07a'], mags: [-1, 1, 0, '#ff9f7a'], nettle: [0, 0, 2, '#b0ff9a'], smith: [0, 2, 0, '#ffa060'], surveyor: [3, 0, 0, '#a8ffcf'], sorrel: [1, 0, 0, '#8affea'], mason: [2, 1, 0, '#e0c8a0'],
+  chartist: [-2, 0, 0, '#ffe6a8'], wendel: [1, 0, 1, '#c8ffb0'], moll: [0, 1, 0, '#ffcf8a'], keeper: [5, 0, 0, '#bcd8ff'], mourner: [2, 0, 0, '#d4b8ff'], tallow: [0, 2, 0, '#fff1c0'], joss: [-4, 0, 0, '#ffd9a0'],
+  burl: [2, 2, 0, '#c0e0a0'], maren: [1, 0, 0, '#8ad8ff'], corra: [2, 0, 0, '#e0a8ff'], hask: [0, 0, 2, '#ff9a9a'], wren: [-5, 0, 0, '#ffd0e8'], crier: [3, 0, 0, '#ffe080'], tollan: [0, 1, 0, '#a8d8ff'],
+  fennick: [-1, 0, 0, '#c8e8ff'], iva: [1, 0, 0, '#d8c8ff'], collector: [0, 1, 0, '#e8b0ff'], cartographer: [1, 0, 1, '#ffe0b0'], maelis: [3, 0, 0, '#ffb3d9'], odo: [2, 0, 2, '#c3dfea'], sable: [-4, 0, 0, '#ffd08a'], merrow: [3, 0, 0, '#8ad8ff'] };
+// people drawn with the hero's own bones, dressed from the wardrobe
+const BONEFOLK = {
+  maelis: { skull: 'bone', style: '', arms: 'bone', ribs: 'bone', spine: 'bone', hands: 'bone', legs: 'bone', weapon: null, body: 'graceful', eye: '#ffb3d9', soul: '#ffb3d9', hat: 'flower', hatC: ['#5e1f3c', '#c0447a', '#ff9ac8'] },
+  odo: { skull: 'old', style: '', arms: 'old', ribs: 'old', spine: 'old', hands: 'shade', legs: 'old', weapon: null, eye: '#c3dfea', soul: '#c3dfea', hat: 'hood' },
+  sable: { skull: 'bone', style: '', arms: 'bone', ribs: 'bone', spine: 'bone', hands: 'bone', legs: 'bone', weapon: null, eye: '#ffd08a', soul: '#ffd08a', hat: 'wick', back: 'lantern' },
+  merrow: { skull: 'frost', style: '', arms: 'frost', ribs: 'frost', spine: 'frost', hands: 'frost', legs: 'frost', weapon: null, eye: '#8ad8ff', soul: '#8ad8ff', hat: 'barnacle', back: 'scarf', backC: ['#123a42', '#1f6670', '#3fa3a0'] } };
+function boneFolk(c, who, t) { const q = restPose(t), s = Math.sin(t * 1.6); q.back = false; q.stow = 1;
+  if (who === 'maelis') { q.a1 = 1.6 + s * .2; q.b1 = 1.1 + s * .3; q.a2 = 2.5; q.b2 = 2.9 - s * .2; q.l1 = .25 + s * .15; q.l2 = -.25 + s * .1; q.k2 = .5; q.bob = -Math.abs(s) * .6; q.tilt = s * .08; q.lean = s * .15; } // a slow dance on the spot
+  else if (who === 'odo') { q.a1 = 1.3; q.b1 = 1.9 + Math.sin(t * 9) * .12; q.a2 = 1.1; q.b2 = 1.5; q.tilt = .2; q.lean = .3; q.ey = 1; } // writing, always writing
+  else if (who === 'sable') { q.a1 = .4; q.b1 = 1.2; q.a2 = .2 + s * .1; q.b2 = .5; q.tilt = s * .06; q.ey = -1; } // small, looking up
+  else { q.a1 = 1.5; q.b1 = 2.3; q.a2 = .3; q.b2 = .5; q.tilt = -.05; q.lean = -.1; } // standing watch
+  const L = BONEFOLK[who]; q.t = t; drawBones(c, 0, 0, 1, { ...L, hatC: L.hatC || ['#232338', '#3b3b5c', '#5c5c8a'], backC: L.backC || ['#5e1f24', '#8f2d3c', '#c4504a'] }, q); }
+const FC = { a: null, b: null, d: null }, PW0 = 96, PH0 = 96, PX0 = 48, PY0 = 84, PWAIST = 9;
 function drawPerson(c, who, x, y, t, face = 1) {
+  const S = FOLK[who]; if (!S) return personRaw(c, who, x, y, t, face);
+  if (!FC.a) { FC.a = mkCanvas(PW0, PH0); FC.b = mkCanvas(PW0, PH0); FC.d = mkCanvas(PW0, PH0); } const a = FC.a.getContext('2d'), b = FC.b.getContext('2d'), d = FC.d.getContext('2d'), sway = Math.sin(t * .9 + who.length) * .5;
+  for (const g of [a, b, d]) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, PW0, PH0); g.imageSmoothingEnabled = false; }
+  personRaw(a, who, PX0, PY0, t, face, true);
+  const [rows, cols, hunch, soul] = S; // wider: the left half moves left and the right half right, the middle column fills the gap
+  if (cols) { b.drawImage(FC.a, 0, 0, PX0, PH0, -cols, 0, PX0, PH0); b.drawImage(FC.a, PX0, 0, PW0 - PX0, PH0, PX0 + cols, 0, PW0 - PX0, PH0); for (let i = -cols; i < cols; i++) b.drawImage(FC.a, PX0, 0, 1, PH0, PX0 + i, 0, 1, PH0); } else b.drawImage(FC.a, 0, 0);
+  const w = PY0 - PWAIST; d.drawImage(FC.b, 0, w, PW0, PH0 - w, 0, w, PW0, PH0 - w); // below the waist stays put
+  const top = w - Math.max(0, -rows), lift = rows; // taller: the waist row repeats; shorter: rows just above the waist are dropped
+  for (let i = 1; i <= rows; i++) d.drawImage(FC.b, 0, w, PW0, 1, 0, w - i, PW0, 1);
+  for (let r = 0; r < top; r++) { const k = 1 - r / top, off = Math.round((hunch * k * k + sway * k) * face); d.drawImage(FC.b, 0, r, PW0, 1, off, r - lift + (rows < 0 ? -rows : 0) - (rows < 0 ? 0 : 0), PW0, 1); }
+  const X = Math.round(x) - PX0, Y = Math.round(y) - PY0; soulHalo(c, FC.d, X, Y, PW0, PH0, soul, .2 + Math.sin(t * 1.7 + who.length) * .04); c.drawImage(FC.d, X, Y);
+  if (who === 'apprentice' && G.room) { shine(x + face * 11, y - 9, '#ffb45e', 30, .6); lampAt(x + face * 11, y - 9, 110, '#ffc98c'); }
+}
+function personRaw(c, who, x, y, t, face = 1, quiet = false) {
   c.save(); c.translate(Math.round(x), Math.round(y)); c.scale(face, 1); const b = Math.sin(t * 2) * .7;
   if (who === 'apprentice') { for (const s of [-1, 1]) limb(c, s * 2.5, -8, s * 3, -1, 1.5, RAMP.bone); cloth(c, 0, -21, -5, 10, 15, RAMP.frost, t * .6, 1, 3); limb(c, -3, -18, -7, -11, 1.5, RAMP.bone); limb(c, 3, -18, 9, -17 + b, 1.5, RAMP.bone); blit(c, memo('applamp', () => { const p = new Paint(11, 14); p.rect(2, 3, 7, 8, '#ffe0a8'); p.rect(3, 4, 5, 6, '#ffc27a'); p.rect(1, 1, 9, 2, RAMP.iron[2]); p.rect(1, 11, 9, 2, RAMP.iron[1]); return p.outline().done(5, 1); }), 11, -16 + b); const h = headSprite(13, 13, 'bone', '', 'hood', false, 'frost'); blit(c, h, 0, -21 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ffd9a0'; c.fillRect(Math.round(ex - h.ax), Math.round(-21 + b + ey - h.ay), 2, 2); } }
   else if (who === 'wick') { cloth(c, 0, -17, 0, 12, 19, RAMP.wood, t * .4, .5, 2); limb(c, 4, -14, 11, -20 + b, 1.5, RAMP.old); c.fillStyle = INK; c.fillRect(11, -34, 2, 34); c.fillStyle = RAMP.wood[3]; c.fillRect(11, -33, 1, 33); const lit = !!G.save && flag('q.jar.done'); c.fillStyle = INK; c.fillRect(8, -42, 8, 10); c.fillStyle = lit ? '#fff0a8' : '#4a4034'; c.fillRect(9, -41, 6, 8); const h = headSprite(14, 12, 'old'); blit(c, h, 0, -16 + b); c.fillStyle = INK; c.fillRect(-9, Math.round(-27 + b), 19, 4); c.fillStyle = RAMP.blood[3]; c.beginPath(); c.ellipse(0, Math.round(-25 + b), 9, 7, 0, Math.PI, 0); c.fill(); for (const [ex, ey] of h.eyes) { c.fillStyle = '#ffd9a0'; c.fillRect(Math.round(ex - h.ax), Math.round(-16 + b + ey - h.ay), 2, 2); } }
@@ -5308,8 +5396,9 @@ function drawPerson(c, who, x, y, t, face = 1) {
     const h = headSprite(11, 11, 'bone'); blit(c, h, 0, -22 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#c9a4ee'; c.fillRect(Math.round(ex - h.ax), Math.round(-22 + b + ey - h.ay), 2, 2); } c.fillStyle = '#fffbea'; c.fillRect(5, Math.round(-36 + b), 1, 9); c.fillRect(6, Math.round(-36 + b), 2, 3);
   }
   else if (who === 'collector') { cloth(c, 0, -19, 0, 12, 21, RAMP.curse, t * .5, .7, 3); limb(c, -4, -16, -10, -12 + b, 1.5, RAMP.old); limb(c, 4, -16, 11, -13, 1.5, RAMP.old); c.fillStyle = INK; c.fillRect(-17, -16, 11, 14); c.fillStyle = RAMP.wood[2]; c.fillRect(-16, -15, 9, 12); for (const [i, j, col] of [[-15, -13, '#f0c457'], [-11, -13, '#a5d8ee'], [-15, -8, '#efe4c6'], [-11, -8, '#ff8b74']]) { c.fillStyle = col; c.fillRect(i, j, 2, 2); } const h = headSprite(13, 12, 'old', '', 'hood', false, 'curse'); blit(c, h, 0, -19 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#f0c457'; c.fillRect(Math.round(ex - h.ax), Math.round(-19 + b + ey - h.ay), 2, 2); } c.fillStyle = INK; c.fillRect(-7, Math.round(-33 + b), 14, 3); c.fillRect(-4, Math.round(-38 + b), 8, 6); c.fillStyle = RAMP.curse[2]; c.fillRect(-3, Math.round(-37 + b), 6, 4); }
+  else if (BONEFOLK[who]) boneFolk(c, who, t);
   else { cloth(c, -1, -20, 0, 14, 24, RAMP.blood, t * .4, .6, 3); limb(c, 4, -17, 11, -14, 1.5, RAMP.old); limb(c, -4, -17, 9, -11, 1.5, RAMP.old); blitRot(c, memo('scroll', () => { const p = new Paint(24, 17); p.rect(2, 3, 20, 11, '#dccfae'); p.rect(2, 3, 20, 1, '#fffbea'); p.rect(1, 1, 3, 15, RAMP.old[3]); p.rect(20, 1, 3, 15, RAMP.old[3]); p.line(6, 6, 11, 9, RAMP.blood[2]); p.line(11, 9, 17, 6, RAMP.blood[2]); p.rect(7, 10, 4, 2, RAMP.iron[2]); return p.outline().done(12, 8); }), 13, -12, -.12 + b * .03); const h = headSprite(14, 13, 'old', '', 'crown'); blit(c, headSprite(14, 13, 'old'), 0, -20 + b); for (const [ex, ey] of h.eyes) { c.fillStyle = '#c08bff'; c.fillRect(Math.round(ex - h.ax), Math.round(-20 + b + ey - h.ay), 2, 2); } c.fillStyle = '#f0c457'; c.fillRect(4, -26 + b | 0, 5, 1); c.fillRect(4, -22 + b | 0, 5, 1); c.fillRect(4, -26 + b | 0, 1, 5); c.fillRect(8, -26 + b | 0, 1, 5); }
-  c.restore(); if (who === 'apprentice' && G.room) { shine(x + face * 11, y - 9, '#ffb45e', 30, .6); lampAt(x + face * 11, y - 9, 110, '#ffc98c'); }
+  c.restore(); if (!quiet && who === 'apprentice' && G.room) { shine(x + face * 11, y - 9, '#ffb45e', 30, .6); lampAt(x + face * 11, y - 9, 110, '#ffc98c'); }
 }
 
 // ===== world/scene.js =====
@@ -5325,9 +5414,13 @@ function flashDraw(c, f, x, y, t, faint) { // the whole enemy turns white for a 
 // ---------- every enemy wears the place it lives in: a rim of that area's light, and snow, moss, embers or salt on top of it ----------
 const COAT = { frost: ['#f4fdff', 2], hoar: ['#e8fff8', 2], grove: ['#6fae48', 1], moss: ['#7cc05c', 2], fen: ['#5c924c', 1], rootdeep: ['#58c8b0', 1], ash: ['#ff8a3c', -1], slag: ['#ff7a2c', -1], gearwork: ['#ffb060', -1], brine: ['#e8f0e0', 1], docks: ['#8ab8b8', 1], crown: ['#ffe08a', 1], strongvault: ['#f4d878', 1], hollows: ['#ffd890', -1] };
 let coatA = null, coatB = null;
+// a boss is drawn straight on (it can reach far), with its soul glow taken from a copy; the copy's lights are thrown away so nothing is lit twice
+function bossSoul(c, f, x, y, t) { const n = glows.length; return soulFigure(c, Math.round(x) - 110, Math.round(y) - 170, 220, 190, f.mad ? '#ffd2b4' : '#c8f6ff', .28 + Math.sin(t * 2) * .05, g => { const r = drawFoe(g, f, x, y, t); if (g !== c) glows.length = n; return r; }); }
+// the hero and friends: the soul round the bones takes the colour of the eyes
+const heroSoul = (c, x, y, P, L, t, a, col) => soulFigure(c, Math.round(x) - 40, Math.round(y) - 62, 80, 72, P.dead ? '' : col, (.26 + Math.sin(t * 2.2) * .05) * a, g => drawHero(g, x, y, P, L, t, a));
 function coatDraw(c, f, x, y, t, where) {
   if (!coatA) { coatA = mkCanvas(160, 120); coatB = mkCanvas(160, 120); } const a = coatA.getContext('2d'), b = coatB.getContext('2d'), X = Math.round(x) - 80, Y = Math.round(y) - 100;
-  a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, 160, 120); a.save(); a.translate(-X, -Y); drawFoe(a, f, x, y, t); a.restore(); c.drawImage(coatA, X, Y);
+  a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, 160, 120); a.save(); a.translate(-X, -Y); drawFoe(a, f, x, y, t); a.restore(); soulHalo(c, coatA, X, Y, 160, 120, '#a8f0ff', .18 + Math.sin(t * 2 + x * .05) * .04); c.drawImage(coatA, X, Y);
   const edge = (dx, dy, col, v) => { b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, 160, 120); b.drawImage(coatA, 0, 0); b.globalCompositeOperation = 'destination-out'; b.drawImage(coatA, dx, dy); b.globalCompositeOperation = 'source-in'; b.fillStyle = col; b.fillRect(0, 0, 160, 120); c.globalAlpha = v; c.drawImage(coatB, X, Y); c.globalAlpha = 1; };
   const pal = SKIN[where] || BIOME[where], coat = COAT[where]; edge(1, 1, pal && pal.top ? pal.top[3] : '#c8d0e0', .5); if (coat) edge(0, coat[1], coat[0], coat[1] === 2 ? .8 : .6);
 }
@@ -5351,9 +5444,9 @@ function render(al, dt) {
   Scene.sh += ((P.shift ? 1 : 0) - Scene.sh) * Math.min(1, dt * 12); if (Scene.sh > .02) { c.globalCompositeOperation = 'color'; c.globalAlpha = Scene.sh * .6; c.fillStyle = '#7a3fc0'; c.fillRect(cx, cy, G.vw, G.vh); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; } /* only the room changes color, never what can hurt */ for (const q of r.twin) drawTwin(c, q, P.shift, t);
   for (const a of r.ash) drawAsh(c, a, t); for (const q of r.glaze) drawGlaze(c, q, cx, t);
   for (const m of G.movers) { const x = Math.round(I(m, 'x')), my = Math.round(I(m, 'y')); if (m.kind) { drawPlat(c, m, x, my, t, shine); continue; } if (m.lift) { for (const ox of [3, m.w - 5]) { c.fillStyle = INK; c.fillRect(x + ox, m.ya - 48, 2, my - m.ya + 48); c.fillStyle = RAMP.old[3]; c.fillRect(x + ox, m.ya - 48, 1, my - m.ya + 48); } } c.fillStyle = INK; c.fillRect(x - 1, my - 1, m.w + 2, 9); for (let i = 0; i < m.w; i += 12) { c.fillStyle = RAMP.old[2]; c.fillRect(x + i, my, 11, 7); c.fillStyle = RAMP.old[4]; c.fillRect(x + i, my, 11, 1); c.fillStyle = RAMP.old[1]; c.fillRect(x + i, my + 5, 11, 2); } c.fillStyle = '#5fe3d0'; c.fillRect(x + m.w / 2 - 2, my + 2, 4, 3); shine(x + m.w / 2, my + 4, '#5fe3d0', 26, .5); lampAt(x + m.w / 2, my, 70, '#8fe8dc'); }
-  drawDying(c, t, flashDraw); for (const f of G.foes) if (on(f.x, 80) && !f.gone) { const x = I(f, 'x'), y = I(f, 'y'); if (Number.isFinite(f.realm)) { const col = f.realm ? '#c08bff' : '#f0c457'; shine(x, y - f.h / 2, col, f.h * 1.1, .5); if (f.boss) { c.globalAlpha = .5 + Math.sin(t * 4) * .15; c.strokeStyle = col; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, 24, 4, 0, 0, TAU); c.stroke(); c.globalAlpha = 1; } } f.flash > 0 ? flashDraw(c, f, x, y, t) : away(f) ? flashDraw(c, f, x, y, t, .38) : f.boss ? drawFoe(c, f, x, y, t) : coatDraw(c, f, x, y, t, skinOf(G.room.d)); if (!f.boss && !(f.rise > 0)) signs(c, f, x, y); if (f.k === 'wisp') lampAt(x, y - 7, 66, '#8fe8dc'); if (f.boss) lampAt(x - f.face * 8, y - 24, 130, f.mad ? '#ffb27a' : '#8fe8dc'); }
-  Scene.cx = cx; Scene.cy = cy; if (G.co) for (const m of G.co.here()) { const x = I(m, 'x'), y = I(m, 'y'), h = drawHero(c, x, y, m, m.bones, t, m.shift !== P.shift && !m.dead ? .45 : m.inv && !m.dead ? .7 : 1); if (!m.dead) drawEmote(c, x, y, m.emote, t); if (!m.dead) { shine(h.x, h.y, m.eye, 12, .4); lampAt(x, y - 8, 80, '#bfe9e0'); } }
-  FX.draw(c, 1); const L = lookOf(G.save), hx = I(P, 'x'), hy = I(P, 'y'); if (!(P.inv > 0 && !P.hurt && Math.floor(t * 16) & 1 && G.stop <= 0 && !P.lock) || P.roll) { const h = drawHero(c, hx, hy, P, L, t); if (P.emote && !P.dead) drawEmote(c, hx, hy, P.emote.k, t); if (!P.dead) shine(h.x, h.y, P.full ? '#fff7d0' : P.shift ? '#c08bff' : P.eye || L.eye, 12, .4); } if (!P.dead) lampAt(hx, hy - 8, P.mend > 0 ? 130 : 92, '#bfe9e0');
+  drawDying(c, t, flashDraw); for (const f of G.foes) if (on(f.x, 80) && !f.gone) { const x = I(f, 'x'), y = I(f, 'y'); if (Number.isFinite(f.realm)) { const col = f.realm ? '#c08bff' : '#f0c457'; shine(x, y - f.h / 2, col, f.h * 1.1, .5); if (f.boss) { c.globalAlpha = .5 + Math.sin(t * 4) * .15; c.strokeStyle = col; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, 24, 4, 0, 0, TAU); c.stroke(); c.globalAlpha = 1; } } f.flash > 0 ? flashDraw(c, f, x, y, t) : away(f) ? flashDraw(c, f, x, y, t, .38) : f.boss ? bossSoul(c, f, x, y, t) : coatDraw(c, f, x, y, t, skinOf(G.room.d)); if (!f.boss && !(f.rise > 0)) signs(c, f, x, y); if (f.k === 'wisp') lampAt(x, y - 7, 66, '#8fe8dc'); if (f.boss) lampAt(x - f.face * 8, y - 24, 130, f.mad ? '#ffb27a' : '#8fe8dc'); }
+  Scene.cx = cx; Scene.cy = cy; if (G.co) for (const m of G.co.here()) { const x = I(m, 'x'), y = I(m, 'y'), mA = m.shift !== P.shift && !m.dead ? .45 : m.inv && !m.dead ? .7 : 1, h = heroSoul(c, x, y, m, m.bones, t, mA, m.eye || '#5fe3d0'); if (!m.dead) drawEmote(c, x, y, m.emote, t); if (!m.dead) { shine(h.x, h.y, m.eye, 12, .4); lampAt(x, y - 8, 80, '#bfe9e0'); } }
+  FX.draw(c, 1); const L = lookOf(G.save), hx = I(P, 'x'), hy = I(P, 'y'); if (!(P.inv > 0 && !P.hurt && Math.floor(t * 16) & 1 && G.stop <= 0 && !P.lock) || P.roll) { const h = heroSoul(c, hx, hy, P, L, t, 1, P.shift ? '#c08bff' : P.eye || L.eye || '#5fe3d0'); if (P.emote && !P.dead) drawEmote(c, hx, hy, P.emote.k, t); if (!P.dead) shine(h.x, h.y, P.full ? '#fff7d0' : P.shift ? '#c08bff' : P.eye || L.eye, 12, .4); } if (!P.dead) lampAt(hx, hy - 8, P.mend > 0 ? 130 : 92, '#bfe9e0');
   for (const s of G.shots) if (on(s.x)) drawShot(c, s, I(s, 'x'), I(s, 'y'), t); for (const s of G.picks) { blit(c, shardSprite(), I(s, 'x'), I(s, 'y') - 3); shine(s.x, s.y - 3, '#fff0a8', 7, .4); }
   for (const q of r.wind) drawWind(c, q, cx, cy, t); drawLava(c, r, cx, t); drawSlag(c, r, cx, t); drawWater(c, r, cx, cy, t); drawDeep(c, r, cx, cy, t); for (const q of r.draft) drawDraft(c, q, cx, cy, t); drawSway(c, r, cx, cy, t); c.drawImage(Scene.paint.over, cx, Math.max(0, cy), G.vw, G.vh, cx, Math.max(0, cy), G.vw, G.vh);
   // ---- light: a soft dark over everything, with holes where things glow ----
@@ -5827,6 +5920,16 @@ Object.assign(DRAW, {
   }
 });
 
+// ---------- how big each kind really looks: measured once from its own drawing, facing right, from the feet: [left, top, right, bottom] ----------
+// combat.js uses it so a swing at a head or a raised arm lands; the box that moves the enemy (f.w by f.h) stays as it is
+const SHAPES = {}; let shapeC = null;
+function foeShape(f) {
+  if (Object.hasOwn(SHAPES, f.k)) return SHAPES[f.k]; if (!shapeC) shapeC = mkCanvas(260, 260); const g = shapeC.getContext('2d', { willReadFrequently: true }); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, 260, 260);
+  const face = f.face; f.face = 1; try { drawFoe(g, f, 130, 200, 1); } catch (e) { /* a kind that cannot be drawn alone keeps its plain box */ } f.face = face;
+  const d = g.getImageData(0, 0, 260, 260).data; let x0 = 260, y0 = 260, x1 = -1, y1 = -1; for (let y = 0; y < 260; y++) for (let x = 0; x < 260; x++) if (d[(y * 260 + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return SHAPES[f.k] = x1 < 0 ? null : [x0 - 130, y0 - 200, x1 - 129, y1 - 199];
+}
+
 // ===== enemies/deaths.js =====
 // ---------- how every enemy goes. Drawing only: by now it is already gone from the fight, and everyone in a party sees it on their own screen ----------
 // A picture is taken of the enemy as it stood. That picture then moves (MOVES), and at the end it breaks into pieces that fall and roll, or crumbles away (ENDS).
@@ -6052,7 +6155,7 @@ function updProps(dt) {
     if (p.k === 'icicle') { // hangs, trembles when someone walks below, falls, and grows back
       p.w = Math.max(0, p.w - dt); if (p.st === 0) { if (!p.w && party.some(q => !q.dead && Math.abs(q.x - p.x) < 20 && q.y > p.home && q.y - p.home < 210)) { p.st = 1; p.w = .42; if (d < 200) Snd.play('bone'); } }
       else if (p.st === 1) { if (!p.w) { p.st = 2; p.vy = 40; p.end = groundBelow(p.x, p.home + 4); } }
-      else if (p.st === 2) { p.vy = Math.min(360, p.vy + 900 * dt); p.y += p.vy * dt; if (d < 9 && P.y > p.y - 12 && P.y - 14 < p.y) hurtPlayer(1, p.x); if (p.y >= p.end) { p.st = 3; p.w = 2.6; if (d < 260) Snd.play('shatter'); FX.burst(p.x, p.end - 3, 9, ['#c3dfea', '#f4fdff', '#7da4bd'], 90, .4); p.y = p.home; } }
+      else if (p.st === 2) { p.vy = Math.min(360, p.vy + 900 * dt); p.y += p.vy * dt; if (d < 9 && P.y > p.y - 12 && P.y - 20 < p.y) hurtPlayer(1, p.x); if (p.y >= p.end) { p.st = 3; p.w = 2.6; if (d < 260) Snd.play('shatter'); FX.burst(p.x, p.end - 3, 9, ['#c3dfea', '#f4fdff', '#7da4bd'], 90, .4); p.y = p.home; } }
       else if (!p.w) p.st = 0; }
     if (p.k === 'vent') { const c = p.age % 3.4; p.sw = c < 1.8 ? 0 : c < 2.5 ? (c - 1.8) / .7 : -1; if (p.sw < 0) { if (!p.puffed) { p.puffed = true; if (d < 260) Snd.play('flare'); } if (d < 11 && P.y > p.y - 58 && P.y < p.y + 8) hurtPlayer(1, p.x); } else p.puffed = false; } // smokes, then throws up a tongue of fire
     if (p.k === 'racegoal' && G.race && G.race.id === p.id && d < 16 && Math.abs(P.y - p.y) < 40 && !P.dead) raceDone(p);
@@ -6066,7 +6169,7 @@ function updProps(dt) {
   if (G.room.d.tide) { const b = G.boss, want = b && b.k === 'ringer' && b.turned && !b.dead ? 5 : 0, r = G.room; r.tide += clamp(want - r.tide, -dt * 2.2, dt * 2.2); r.water = r.tide > .05 ? [{ x: 2, y: 13 - r.tide, w: r.W - 4, h: r.tide }] : []; } // the boss lets the sea in
   if (G.room.d.rime) { const b = G.boss; G.room.glaze = b && b.k === 'abbess' && b.turned && !b.dead ? [{ x: 2, y: 13, w: G.room.W - 4 }] : []; } // the floor freezes over halfway through
   const boss = G.foes.find(f => f.boss); if (lead && boss && boss.asleep && party.some(q => q.x > 9 * TS && !q.dead) && (!BOSSES[boss.k].bell || flag('rung.' + boss.k) || G.rematch)) startBoss(boss); // a hidden boss with bell sleeps until the Truesight Bell rings
-  for (const m of G.movers) { m.px = m.x; m.py = m.y; if (m.kind) { stepPlat(m, dt); if (m.kind === 'saw' && !P.dead && !P.lock && !G.fadeTo && sawHits(m, boxOf(P))) { FX.burst(P.x, P.y - 8, 10, ['#fff8e4', '#e8465a'], 150, .5); hurtPlayer(1, m.x, { hazard: true }); } continue; } if (m.lift) { if (m.wait > 0) { m.wait -= dt; continue; } m.y += m.vy * dt; if (m.y < m.ya) { m.y = m.ya; m.vy = m.sp; m.wait = 1.4; } if (m.y > m.yb) { m.y = m.yb; m.vy = -m.sp; m.wait = 1.4; } continue; } m.x += m.vx * dt; if (m.x > m.b) { m.x = m.b; m.vx = -m.sp; } if (m.x < m.a) { m.x = m.a; m.vx = m.sp; } }
+  for (const m of G.movers) { m.px = m.x; m.py = m.y; if (m.kind) { stepPlat(m, dt); if (m.kind === 'saw' && !P.dead && !P.lock && !G.fadeTo && sawHits(m, hurtOf(P))) { FX.burst(P.x, P.y - 8, 10, ['#fff8e4', '#e8465a'], 150, .5); hurtPlayer(1, m.x, { hazard: true }); } continue; } if (m.lift) { if (m.wait > 0) { m.wait -= dt; continue; } m.y += m.vy * dt; if (m.y < m.ya) { m.y = m.ya; m.vy = m.sp; m.wait = 1.4; } if (m.y > m.yb) { m.y = m.yb; m.vy = -m.sp; m.wait = 1.4; } continue; } m.x += m.vx * dt; if (m.x > m.b) { m.x = m.b; m.vx = -m.sp; } if (m.x < m.a) { m.x = m.a; m.vx = m.sp; } }
   for (const s of G.picks) { s.px = s.x; s.py = s.y; s.t += dt; const dx = P.x - s.x, dy = P.y - 8 - s.y, d = Math.hypot(dx, dy) || 1, R = wears('magnet') ? 150 : 34; if (s.t > .35 && d < R && !P.dead) { s.fly = true; s.vx += dx / d * 900 * dt; s.vy += dy / d * 900 * dt; s.vx *= .94; s.vy *= .94; s.x += s.vx * dt; s.y += s.vy * dt; } else { s.fly = false; s.vy += 700 * dt; const v = s.vy; moveBody(s, dt); if (s.ground) { s.vx *= .8; if (v > 60) { s.vy = -v * .4; Snd.play('bone'); } } } if (s.t > .25 && d < 12 && !P.dead) { s.got = true; addShards(s.v); Snd.play('clink'); FX.burst(s.x, s.y, 3, '#fffbea', 50, .25); } if (s.t > 25) s.got = true; }
   G.picks = G.picks.filter(s => !s.got);
 }
@@ -6296,7 +6399,7 @@ const Co = {
   },
   show(e) { const [k, a, b, c] = e;
     if (k === 'f') { if (FXOK.includes(a) && Array.isArray(b)) FX[a](...b.map((v, i) => i === { burst: 2, bones: 2, smoke: 2, soul: 3 }[a] ? Math.min(40, v) : v)); }
-    else if (k === 's') Snd.play(String(a)); else if (k === 'q') quake(clamp(fin(a), 0, 10)); else if (k === 'h') { if (a && Number.isFinite(a.x + a.y + a.w + a.h) && over(a, boxOf(G.P))) hurtPlayer(clamp(fin(b, 1), 0, 3), fin(c)); }
+    else if (k === 's') Snd.play(String(a)); else if (k === 'q') quake(clamp(fin(a), 0, 10)); else if (k === 'h') { if (a && Number.isFinite(a.x + a.y + a.w + a.h) && over(a, hurtOf(G.P))) hurtPlayer(clamp(fin(b, 1), 0, 3), fin(c)); }
     else if (k === 'shot') { if (Object.hasOwn(SHOTS, a) && Array.isArray(b) && b.every(Number.isFinite)) G.shots.push({ ...SHOTS[a](...b), id: String(c) }); } else if (k === 'clear') G.shots.length = 0; else if (k === 'cut') for (const s of G.shots) if (s.id === a) s.dead = true; },
   world(w) { // the keeper's enemies replace mine
     if (!Array.isArray(w.f)) return; const seen = new Set();
@@ -6535,12 +6638,12 @@ const UI = {
   invShow(id) { const c = this.invCats().find(q => q.k === this.ic); if (!c) return; this.isel = id; document.querySelectorAll('#screen .ib').forEach(b => b.classList.toggle('sel', b.dataset.id === id)); const d = $('#idet'); if (d) { d.innerHTML = this.invCard(c, id); this.icons(); } },
   doll() { const c = $('#doll'); if (!c) return; const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 64, 60); g.imageSmoothingEnabled = false; g.setTransform(2, 0, 0, 2, 0, 0); drawBones(g, c.width / 2 - 18, c.height / 2 - 2, 1, lookOf(G.save), restPose(performance.now() / 1000)); },
   // ---- the wardrobe: looks only. Your outfit is kept in this browser and worn in every journey ----
-  t_wear() { const s = G.save, have = s.player.shards, T = { hat: HATS, back: BACKS, eye: EYES };
+  t_wear() { const s = G.save, have = s.player.shards, T = { hat: HATS, back: BACKS, eye: EYES, body: BODIES }, fixed = k => k === 'eye' || k === 'body';
     const dyes = which => `<div class="swatches">${Object.entries(CLOTH).map(([id, c]) => `<button class="swatch ${Wear[which] === id ? 'on' : ''}" data-a="wearDye" data-k="${which}" data-id="${id}" title="${c.n}" aria-label="${c.n}" style="background:${c.c[1]}"></button>`).join('')}</div>`;
-    const sec = (k, n, extra) => { const L = T[k], ids = [...(k === 'eye' ? [] : ['none']), ...Object.keys(L)], owns = id => id === 'none' || wearOwns(k, id), it = id => L[id] || { n: 'Nothing', d: 'Bare bone.' };
-      return { k, n, ids, extra, icon: `wear:${k}.${Wear[k] || (k === 'eye' ? Object.keys(L)[0] : '')}`, iconOf: id => `wear:${k}.${id === 'none' ? '' : id}`, on: id => (Wear[k] || (k === 'eye' ? Object.keys(L)[0] : 'none')) === id, dim: id => !owns(id), name: id => it(id).n,
-        card: id => { const x = it(id), on = (Wear[k] || (k === 'eye' ? Object.keys(L)[0] : 'none')) === id; let a; if (owns(id)) a = on ? '<span class="badge">Wearing</span>' : btn('wearPick', 'Wear', 'pri sm', `data-k="${k}" data-id="${id === 'none' ? '' : id}"`); else if (x.price) a = btn('wearBuy', `Buy for ${x.price} shards`, 'pri sm buy', `data-k="${k}" data-id="${id}" ${have < x.price ? 'disabled' : ''}`); else a = `<small class="how">${x.boss ? 'Beat ' + esc(WEAR_BOSS[x.boss]) : x.find ? 'Hidden ' + esc(x.find) : x.lights ? `Light ${x.lights} waylights (${lightsLit()} so far)` : 'Restart the Heart'}</small>`; return `<b>${esc(x.n)}</b><p class="d">${esc(x.d || '')}</p><div class="acts">${a}</div>`; } }; };
-    return `<div class="kit"><div class="me"><canvas class="px" id="doll" width="72" height="76"></canvas><div><p class="purse"><b>${have}</b> Bone Shards to spend</p><p class="note">Looks only: nothing here changes how you fight. You keep your outfit in every journey, and friends see it.</p>${G.co ? '<p class="note">In a party your eyes show your seat colour, so everyone can tell you apart.</p>' : ''}</div></div>${this.shelf('wear', [sec('hat', 'Hats', `<h3>Hat colour <small>for the cap, the top hat and the flower</small></h3>${dyes('hatCol')}`), sec('back', 'On your back', `<h3>Cloth colour <small>for the scarf and the cape</small></h3>${dyes('backCol')}`), sec('eye', 'Eyes')])}</div>`;
+    const sec = (k, n, extra) => { const L = T[k], ids = [...(fixed(k) ? [] : ['none']), ...Object.keys(L)], owns = id => id === 'none' || wearOwns(k, id), it = id => L[id] || { n: 'Nothing', d: 'Bare bone.' };
+      return { k, n, ids, extra, icon: `wear:${k}.${Wear[k] || (fixed(k) ? Object.keys(L)[0] : '')}`, iconOf: id => `wear:${k}.${id === 'none' ? '' : id}`, on: id => (Wear[k] || (fixed(k) ? Object.keys(L)[0] : 'none')) === id, dim: id => !owns(id), name: id => it(id).n,
+        card: id => { const x = it(id), on = (Wear[k] || (fixed(k) ? Object.keys(L)[0] : 'none')) === id; let a; if (owns(id)) a = on ? '<span class="badge">Wearing</span>' : btn('wearPick', 'Wear', 'pri sm', `data-k="${k}" data-id="${id === 'none' ? '' : id}"`); else if (x.price) a = btn('wearBuy', `Buy for ${x.price} shards`, 'pri sm buy', `data-k="${k}" data-id="${id}" ${have < x.price ? 'disabled' : ''}`); else a = `<small class="how">${x.boss ? 'Beat ' + esc(WEAR_BOSS[x.boss]) : x.find ? 'Hidden ' + esc(x.find) : x.lights ? `Light ${x.lights} waylights (${lightsLit()} so far)` : 'Restart the Heart'}</small>`; return `<b>${esc(x.n)}</b><p class="d">${esc(x.d || '')}</p><div class="acts">${a}</div>`; } }; };
+    return `<div class="kit"><div class="me"><canvas class="px" id="doll" width="72" height="76"></canvas><div><p class="purse"><b>${have}</b> Bone Shards to spend</p><p class="note">Looks only: nothing here changes how you fight. You keep your outfit in every journey, and friends see it.</p>${G.co ? '<p class="note">In a party your eyes show your seat colour, so everyone can tell you apart.</p>' : ''}</div></div>${this.shelf('wear', [sec('hat', 'Hats', `<h3>Hat colour <small>for the cap, the top hat and the flower</small></h3>${dyes('hatCol')}`), sec('back', 'On your back', `<h3>Cloth colour <small>for the scarf and the cape</small></h3>${dyes('backCol')}`), sec('eye', 'Eyes'), sec('body', 'Body', '<p class="note">Your bones stay the same. The soul round them can remember a shape. Friends see it too.</p>')])}</div>`;
   },
   t_abil() { const where = { dash: 'Hollowroot Forest', cling: 'the Sunken Kingdom', breaker: 'the Ashen Depths', breath: 'the Frozen Reliquary', shift: 'the Soul Cathedral', lung: 'the Tidewrack Docks', gale: 'the Galestep Heights', ember: 'the Slagfall Pits', hook: 'the Ossein Gate' }, A = Object.keys(ABILITIES), n = A.filter(has).length;
     return this.shelf('abil', [{ k: 'abil', n: 'Abilities', title: `Abilities <small>${n} of ${A.length}</small>`, ids: A, iconOf: id => `ability:${id}`, on: () => false, hide: id => !has(id), name: id => has(id) ? ABILITIES[id].n : 'Not found yet',
@@ -6606,7 +6709,7 @@ function settingsHtml() {
 function drawIcon(c, k, id) {
   const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 64, 64); g.imageSmoothingEnabled = false; const put = (s, z = 2, a = 0) => { g.save(); g.translate(32, 32); g.rotate(a); g.scale(z, z); g.drawImage(s, -Math.round(s.width / 2), -Math.round(s.height / 2)); g.restore(); };
   if (k === 'bone' || k === 'own') { const slot = k === 'own' ? id : BONES[id].slot, R = RAMP[k === 'own' ? 'bone' : BONES[id].ramp]; put(boneIcon(slot, k === 'own' ? 'bone' : BONES[id].ramp, k === 'bone' ? BONES[id].look : ''), slot === 'skull' ? 2 : 2.4); }
-  else if (k === 'wear') { const [kind, wid] = id.split('.'), L = { ...PLAIN, weapon: null, ...wearLook({ ...Wear, hat: kind === 'hat' ? wid : '', back: kind === 'back' ? wid : '', eye: kind === 'eye' ? wid : Wear.eye }) }, z = kind === 'back' ? 2.5 : 3; g.save(); g.scale(z, z); drawBones(g, kind === 'back' ? 15 : 10, kind === 'back' ? 26 : kind === 'eye' ? 27 : 32, 1, L, restPose(0)); g.restore(); }
+  else if (k === 'wear') { const [kind, wid] = id.split('.'), full = kind === 'back' || kind === 'body', L = { ...PLAIN, weapon: null, ...wearLook({ ...Wear, hat: kind === 'hat' ? wid : '', back: kind === 'back' ? wid : '', eye: kind === 'eye' ? wid : Wear.eye, body: kind === 'body' ? wid : 'plain' }) }, z = full ? 2.5 : 3; g.save(); g.scale(z, z); drawBones(g, full ? 15 : 10, full ? 26 : kind === 'eye' ? 27 : 32, 1, L, restPose(0)); g.restore(); }
   else if (k === 'weapon') put(weaponSprite(id), 2, -.75); else if (k === 'charm') put(memo('ch' + id, () => { const p = new Paint(24, 26), R = RAMP[CHARMS[id].icon]; p.line(6, 0, 12, 6, RAMP.old[2]); p.line(18, 0, 12, 6, RAMP.old[2]); p.blob(12, 14, 8, 9, RAMP.old); p.blob(12, 14, 5.4, 6.4, R); if (id === 'fragile') p.line(12, 8, 10, 13, INK).line(10, 13, 14, 16, INK).line(14, 16, 12, 20, INK); if (id === 'magnet') { p.rect(9, 12, 2, 5, INK); p.rect(13, 12, 2, 5, INK); p.rect(9, 11, 6, 2, INK); } if (id === 'collector') p.blob(12, 14, 2, 3, [R[4]]); if (id === 'breath') { p.line(8, 14, 16, 14, R[4]); p.line(12, 9, 12, 19, R[4]); } return p.outline().done(); }), 2);
   else if (k === 'key') put(id === 'pearl' ? memo('pearli', () => { const p = new Paint(20, 20); p.blob(10, 10, 8, 8, RAMP.frost); p.blob(7, 7, 2, 2, ['#ffffff']); return p.outline().done(); }) : id === 'jar' ? memo('jari', () => { const p = new Paint(18, 22); p.rect(5, 2, 8, 3, RAMP.wood[3]); p.blob(9, 13, 6.5, 7.5, RAMP.spirit); for (const [a, b] of [[7, 11], [11, 14], [8, 16], [10, 9]]) p.rect(a, b, 2, 2, '#fff0a8'); return p.outline().done(); }) : ['map', 'rootMap', 'seaMap'].includes(id) ? memo('mapi', () => { const p = new Paint(26, 22); p.rect(3, 3, 20, 16, '#dccfae'); p.rect(3, 3, 20, 1, '#fffbea'); p.rect(9, 3, 1, 16, '#b3a583'); p.rect(16, 3, 1, 16, '#b3a583'); p.line(5, 14, 11, 8, RAMP.blood[2]); p.line(11, 8, 19, 12, RAMP.blood[2]); p.rect(18, 11, 3, 3, RAMP.blood[3]); return p.outline().done(); }) : id === 'bell' ? memo('belli', () => { const p = new Paint(20, 20); p.poly([[7, 4], [13, 4], [15, 13], [18, 16], [2, 16], [5, 13]], (a) => a < 8 ? RAMP.gold[4] : a < 12 ? RAMP.gold[3] : RAMP.gold[2]); p.blob(10, 17, 2, 2, RAMP.gold); return p.outline().done(); }) : memo('keyi', () => { const p = new Paint(24, 13); p.blob(6, 6.5, 5, 5, RAMP.gold); p.blob(6, 6.5, 2, 2, [INK]); p.rect(10, 6, 11, 2, RAMP.gold[3]); p.rect(16, 8, 2, 3, RAMP.gold[2]); p.rect(20, 8, 1, 4, RAMP.gold[2]); return p.outline().done(); }), 2.4);
   else if (k === 'relic') put(memo('rel' + id, () => { const p = new Paint(24, 26), R = RAMP[RELICS[id].icon], q = Object.keys(RELICS).indexOf(id); p.line(12, 0, 12, 5, RAMP.old[2]); p.blob(12, 6, 2, 2, RAMP.gold); if (q % 3 === 0) p.poly([[12, 7], [21, 15], [12, 25], [3, 15]], (x, y) => R[clamp(4 - Math.floor((x + y) / 10), 1, 4)]); else if (q % 3 === 1) p.blob(12, 16, 8, 8, R); else p.poly([[5, 8], [19, 8], [17, 24], [7, 24]], (x, y) => R[clamp(4 - Math.floor(y / 6), 1, 4)]); p.blob(10, 13, 2, 2, [R[4]]); p.px(12 + (q % 4) - 2, 18, INK); return p.outline().done(); }), 2);
@@ -6900,5 +7003,5 @@ addEventListener('resize', fit); document.addEventListener('visibilitychange', (
 addEventListener('pagehide', () => { if (G.mode === 'play') store(); }); addEventListener('pointerdown', () => Snd.wake());
 loadSettings(); fit(); initScene(cv); wireUI(); UI.menu(); bootParty(); requestAnimationFrame(frame);
 
-if (/[?&]dev\b/.test(location.search)) window.BONE = { dyingNow, DEATHS, FOES, killFoe, G, SET, UI, Snd, Music, SONGS, FX, ROOMS, MOVE, In, tick, endTick, enterRoom, beginPlay, freshSave, repair, buildRoom, newPlayer, updPlayer, award, setFlag, flag, loadSlot, store, refresh, makeFoe, hurtFoe, Scene, render, keyOf, isDown, KEYDEF, DO, drawHero, drawFoe, hurtPlayer, strike, useProp, exportSlot, importSlot, stats, equipBone, wearCharm, notchesLeft, moveBody, Net, Co, sketch, syncWorld, actNow, MAPV, drawMap, showsAs, setZoom, zoomGoal, setDoors, AREAS, hitProp, nodeBox, viewSize, HOMES, ride, stairSpot, grips, travel, NPCS, SHOPS, roomAt, FOES, mapOwned, MEMORIES, bossRush, respawnAfter, Wear, wearOwns, putOn, buyWear, Cloud, useProp, dye, cleanWear, lookOf, HATS, BACKS, EYES, CLOTH };
+if (/[?&]dev\b/.test(location.search)) window.BONE = { drawPerson, foeHurt, hurtOf, reach, dyingNow, DEATHS, FOES, killFoe, G, SET, UI, Snd, Music, SONGS, FX, ROOMS, MOVE, In, tick, endTick, enterRoom, beginPlay, freshSave, repair, buildRoom, newPlayer, updPlayer, award, setFlag, flag, loadSlot, store, refresh, makeFoe, hurtFoe, Scene, render, keyOf, isDown, KEYDEF, DO, drawHero, drawFoe, hurtPlayer, strike, useProp, exportSlot, importSlot, stats, equipBone, wearCharm, notchesLeft, moveBody, Net, Co, sketch, syncWorld, actNow, MAPV, drawMap, showsAs, setZoom, zoomGoal, setDoors, AREAS, hitProp, nodeBox, viewSize, HOMES, ride, stairSpot, grips, travel, NPCS, SHOPS, roomAt, FOES, mapOwned, MEMORIES, bossRush, respawnAfter, Wear, wearOwns, putOn, buyWear, Cloud, useProp, dye, cleanWear, lookOf, HATS, BACKS, EYES, CLOTH };
 })();
