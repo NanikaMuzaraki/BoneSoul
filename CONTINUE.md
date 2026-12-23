@@ -27,9 +27,9 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Harder, and every fight its own (2026-12-23), built and tested, NOT PUSHED
+## Harder, and every fight its own (2026-12-23), pushed and live
 
-- **Where the code is:** only on the local branch `unique-fights` of the computer it was made on. The public game does not have it. It waits for the player's yes.
+- **Where the code is:** on `main`, merge commit `8bbcb94`, version `512053170887`. The live site was checked: all 62 files match, and the tests passed on the live copy.
 - **Why:** the player found the game too easy once weapons came in, items too easy to get, bosses sharing attacks, and later enemies feeling like the first ones recoloured.
 - **Weapons:** a damage bonus is now scaled by swing time and counts less after the first 3 points (`stats` in `src/systems/progress.js`, `pace`). Attack speed counts half after 20%. Upgrades give 12% a level and cost more. With everything, all weapons land at 60 to 87 damage a second (measured), where fast ones used to reach about 150 to 210. Soul per hit follows swing time too.
 - **Enemies and bosses:** more health deeper in (`HARDY` in `foes.js`), hits cannot freeze an enemy again within .55 s, and bosses are harder to stagger each time. Hits take 2 hearts in the Soul Cathedral, acts two and three, and from the fourth boss on (`bite` in `combat.js`). Gentle mode stays at 1.
@@ -40,7 +40,7 @@ The older run-based game was removed. It is still in the git history at commit `
 - **Tested:** all rooms, all 10 bosses with a bot, every boss attack in pictures, every guarded find opened, 53 screens at three sizes, random keys, 60 frames a second, and co-op with two browsers (a guest wakes a guarded chest, both see the same boss attacks). No errors.
 - **Not tested:** how hard it feels to a person. The numbers above are the ones to change if it is too much.
 - **Left out on purpose:** lighting and shaders. The player asked, then took it back.
-- **Next step:** ask whether to push. After pushing, check the live copy.
+- **Next step:** hear from the player how hard it feels, and tune.
 
 ## A map button, and M for the map (2026-12-23), pushed and live
 
