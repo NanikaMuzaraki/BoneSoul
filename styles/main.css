@@ -102,5 +102,6 @@ kbd.pb { font-family: system-ui, 'Segoe UI', sans-serif; font-weight: 700; min-w
 @media (orientation: portrait) and (max-width: 600px) {
   .touch .rest, .touch .inv { grid-template-columns: 1fr; } .touch .rest > :last-child { order: -1; } .touch #screen[data-k=menu] { background: linear-gradient(rgba(8, 7, 14, .72), rgba(8, 7, 14, .1) 75%); }
   .touch .menu { padding: 9vh 0 0 6vw; } .touch .title { font-size: 17vw; } .touch .btn.m { min-height: 48px; font-size: 22px; } .touch .panel header { padding: 14px 16px 8px; } .touch .body { padding: 8px 16px 20px; } .touch .row { flex-wrap: wrap; } .touch .panel header { flex-wrap: wrap; }
+  .touch .panel.side .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; padding: 4px 6px; gap: 2px; } .touch .panel.side .tabset { display: contents; } .touch .panel.side .tab { width: auto; padding: 9px 2px; font-size: 14px; text-align: center; white-space: normal; line-height: 1.15; } /* every pause tab on screen at once, four to a row, instead of a strip that runs off the edge */
   .touch .talk { padding: 12px 14px; gap: 12px; margin-bottom: 14px; } .touch .talk canvas { width: 72px; height: 72px; } .touch .talk p { font-size: 17px; } .touch #banner h1 { font-size: 24px; } .touch #banner p { font-size: 14px; } .touch #h-prompt.teach { font-size: 15px; top: 44%; }
 }

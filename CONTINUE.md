@@ -27,6 +27,14 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
+## Pause menu on an upright phone (2026-12-23), pushed
+
+Held upright, the pause menu's 11 tabs sat in one strip and only the first four fitted (Paused, Skeleton, Wardrobe, Abilities); the rest ran off the edge.
+
+- In the portrait phone rules at the end of `styles/main.css`, the tabs of `.panel.side` are now a grid, four to a row (three rows), so every tab is on screen. Landscape and PC are unchanged.
+- The map (`#bigmap` in `t_map`, `src/ui/ui.js`) is drawn 720 by 900 instead of 1136 by 400 when the page is upright and under 600 pixels wide, so it is tall instead of a thin strip.
+- **Checked by screenshot at 390x760:** main menu, journeys, Play together, all 11 pause tabs, talking, Hob's forge. At 360x640 all 11 tabs fit (none cut off, each at least 40 pixels wide). No errors.
+
 ## Touch controls you can arrange (2026-12-23), pushed in `72326f3`
 
 From a player asking for a fixed stick, or a way to move the controls.
