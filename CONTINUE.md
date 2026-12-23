@@ -27,9 +27,9 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## The insides of the houses, redrawn (2026-12-23), game code NOT pushed yet
+## The insides of the houses, redrawn (2026-12-23), pushed and live
 
-- **Where the code is:** only on one computer, local branch `interiors`, uncommitted. Waiting for the player's yes.
+- **Where the code is:** on `main`, merge commit `ad2291d`, version `3291297f7b68`. The live site was checked: all 60 files match, and the tests passed on the live copy.
 - **What it is:** all 19 houses have their own walls, ceiling, windows, lamps and furniture, in the new `src/world/interior.js`. `HOUSE_IN` has one entry per house: `wall`, `dado` (lower wall), `ceil`, and `set`, a list of `[piece, x, y, options]` in pixels (y 0 means it stands on the floor). The pieces are in `FURN`, the small things on shelves and tables in `SMALL`.
 - **How it draws:** `paintInterior` paints the still things once with the room (called from `dress` in `terrain.js`); `liveInterior` draws what moves every frame (fires, lamps, steam, pendulums, gears, fish), called from `scene.js`. It is only scenery: nothing to bump into, and the rooms keep their size, doors and people.
 - **`rooms.js`:** the old `decor` things, and most standing lamps, are gone from the houses. Doors and people are untouched. The 34 `decor` things outside the houses use the same new furniture through `furniture()`, except the two small forges, which keep the old drawing.
