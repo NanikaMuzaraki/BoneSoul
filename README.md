@@ -71,7 +71,7 @@ On phones and tablets there are buttons on the screen instead: slide the left th
 
 Keys can be changed in Settings. S with Space drops through boards. A downward strike bounces off enemies and spikes.
 
-## What is in 0.6
+## Regions and what is in them
 
 The Soul Cathedral, through the doors at the end of the ice:
 
@@ -230,7 +230,7 @@ The game has 364 rooms, counting houses, in 29 area maps. The whole story, with 
     src/player          movement and combat (player.js), the drawn skeleton (art.js)
     src/enemies         enemy behaviour, the bosses, enemy art
     src/systems         damage, progress and equipment, saves, the wardrobe (wardrobe.js; its pieces are in data/cosmetics.js)
-    src/net             rooms and messages (net.js, `NET_V` 7), playing together (coop.js), sending a journey to another computer (send.js), cloud saves (cloud.js)
+    src/net             rooms and messages (net.js, `NET_V` 8), playing together (coop.js), sending a journey to another computer (send.js), cloud saves (cloud.js)
     src/ui              menus, HUD, map, title picture
     tools/bundle.py     makes play-offline.js
     play-offline.js     generated: the whole game in one file, which is what runs
