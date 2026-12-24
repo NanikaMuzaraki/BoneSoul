@@ -27,14 +27,14 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Small polish after a full check (2026-12-24), built but NOT pushed
+## Small polish after a full check (2026-12-24), pushed and live
 
-- **Where the code is:** only on the computer it was made on, not committed, version `a05deb9b127e`. The public game does not have it yet.
+- **Where the code is:** on `main`, commit `d284aa1`, version `a05deb9b127e`. The live site was checked: the game file, styles and page match.
 - **Changed:** messages no longer cover the Map button, on phones (`--msg` in `placeTouch`, `src/ui/touch.js`) or on a computer (`#toasts` in `styles/main.css`). The map's - and + and the Bestiary buttons are bigger on touch screens. The credits say only "Coded with help from Claude." Save and cloud texts say "device" instead of "computer". The README section "What is in 0.6" is now "Regions and what is in them".
 - **Tested:** messages and buttons at five phone and tablet sizes and three computer sizes, 16 menus at three sizes, touch, controller, four players, and two PCs with two phones. No errors.
 - **The live game was checked first:** all 364 rooms open, and guarded chests work with four players, also when the one running the room leaves.
 - **Still needs people:** difficulty, real phones, sound by ear, long co-op between real computers.
-- **Next step:** push once the owner says so.
+- **Next step:** hear from the player how hard the new fights feel, and tune.
 
 ## Harder, and every fight its own (2026-12-23), pushed and live
 
