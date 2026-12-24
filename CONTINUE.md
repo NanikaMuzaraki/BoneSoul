@@ -27,6 +27,12 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
+## Check of the live game (2026-12-24), nothing changed
+
+- **Passed:** all 364 rooms, 16 menus at three sizes, all deaths, controller, touch, a party of two PCs and two phones, and guarded chests with four players: the guards rise for all, the one running the room can leave, and the seal still breaks. Walking out resets a seal. A simulated phone six times slower still runs at full speed.
+- **Small polish left:** on phones a message can slide under the Map button; the map's - and + are only 32 px wide; "Designed by you" in the credits reads as the player; cloud and save texts say "computer" on a phone; `README.md` still has a section "What is in 0.6".
+- **Still needs people:** difficulty, real phones, sound by ear, long co-op between real computers.
+
 ## Harder, and every fight its own (2026-12-23), pushed and live
 
 - **Where the code is:** on `main`, merge commit `8bbcb94`, version `512053170887`. The live site was checked: all 62 files match, and the tests passed on the live copy.
