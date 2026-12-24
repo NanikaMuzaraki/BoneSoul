@@ -27,11 +27,14 @@ Bonesoul is a side-scrolling Metroidvania about a small skeleton, built one regi
 
 The older run-based game was removed. It is still in the git history at commit `f023364`, in `classic/`.
 
-## Check of the live game (2026-12-24), nothing changed
+## Small polish after a full check (2026-12-24), built but NOT pushed
 
-- **Passed:** all 364 rooms, 16 menus at three sizes, all deaths, controller, touch, a party of two PCs and two phones, and guarded chests with four players: the guards rise for all, the one running the room can leave, and the seal still breaks. Walking out resets a seal. A simulated phone six times slower still runs at full speed.
-- **Small polish left:** on phones a message can slide under the Map button; the map's - and + are only 32 px wide; "Designed by you" in the credits reads as the player; cloud and save texts say "computer" on a phone; `README.md` still has a section "What is in 0.6".
+- **Where the code is:** only on the computer it was made on, not committed, version `a05deb9b127e`. The public game does not have it yet.
+- **Changed:** messages no longer cover the Map button, on phones (`--msg` in `placeTouch`, `src/ui/touch.js`) or on a computer (`#toasts` in `styles/main.css`). The map's - and + and the Bestiary buttons are bigger on touch screens. The credits say only "Coded with help from Claude." Save and cloud texts say "device" instead of "computer". The README section "What is in 0.6" is now "Regions and what is in them".
+- **Tested:** messages and buttons at five phone and tablet sizes and three computer sizes, 16 menus at three sizes, touch, controller, four players, and two PCs with two phones. No errors.
+- **The live game was checked first:** all 364 rooms open, and guarded chests work with four players, also when the one running the room leaves.
 - **Still needs people:** difficulty, real phones, sound by ear, long co-op between real computers.
+- **Next step:** push once the owner says so.
 
 ## Harder, and every fight its own (2026-12-23), pushed and live
 
